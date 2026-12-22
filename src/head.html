@@ -119,6 +119,9 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
 }
 #dialog .d-name { position: absolute; top: -14px; left: 10px; background: var(--petal); color: #2a1030; border: 2px solid var(--edge); border-radius: 8px; padding: 2px 9px; font-size: 13px; }
 #dialog .d-text { font-size: 15px; line-height: 1.6; }
+#dialog .d-face { position: absolute; left: 6px; bottom: 4px; width: 84px; height: 78px; pointer-events: none; }
+#dialog.has-face { padding-left: 94px; min-height: 84px; } #dialog.has-face .d-name { left: 88px; }
+#dialog.has-face[data-mood="angry"] .d-face, #dialog.has-face[data-mood="shock"] .d-face { animation: dshake 0.32s ease-out; } @keyframes dshake { 0%, 100% { transform: none; } 25% { transform: translateX(-3px) rotate(-2deg); } 60% { transform: translateX(3px) rotate(2deg); } }
 #dialog.dim .d-text { color: var(--paper-dim); }
 #dialog.intel { box-shadow: 0 4px 0 var(--edge), 0 0 0 3px var(--lamp); }
 
@@ -632,7 +635,7 @@ details.old .intel { margin-top: 6px; color: var(--ink-dim); }
 }
 
 /* 街坊故事 */
-.fk-h { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; } .fk-c { width: 66px; height: 66px; border-radius: 50%; border: 2px solid var(--edge); background: #ffe6d0; } .fk-h b { display: block; font-weight: 400; font-size: 19px; } .fk-h small { display: block; font-size: 12.5px; color: var(--ink-dim); } .fk-h span { font-size: 11px; letter-spacing: 3px; color: #ffd45a; }
+.fk-h { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; } .fk-c { width: 108px; height: 100px; flex: none; border-radius: 18px; border: 2px solid var(--edge); background: #ffe6d0; } .fk-h b { display: block; font-weight: 400; font-size: 19px; } .fk-h small { display: block; font-size: 12.5px; color: var(--ink-dim); } .fk-h span { font-size: 11px; letter-spacing: 3px; color: #ffd45a; }
 .fk-p { margin: 9px 0; font-size: 16px; line-height: 1.8; text-wrap: pretty; } .fk-p.old { color: var(--ink-dim); } .fk-p.new { animation: fkin 0.5s ease-out; } @keyframes fkin { from { opacity: 0; transform: translateY(8px); } }
 .fk-g { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 13.5px; color: #ffd0e0; } .fk-g img { width: 24px; height: 24px; object-fit: contain; }
 

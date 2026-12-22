@@ -131,7 +131,7 @@ NightScene.prototype.render3D = function () {
     if (p.gone) continue;
     const ph = p.top ? roofH(p) : 0;
     pushSprite(F.sprites, ART.pot(p, this), p.x, p.y + 0.5, { lift: ph * cp });
-    shadowAt(F, p.x, p.y + 0.4, 0.7, 0.28, 1, ph);
+    shadowAt(F, p.x, p.y + 0.4, 0.7, 0.28, 1, ph); fairyPot(this, F, p, ph);
   }
   for (const o of this.objs) {
     if (o.k === 'crates' || o.k === 'doghouse') continue;

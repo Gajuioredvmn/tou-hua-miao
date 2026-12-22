@@ -1,7 +1,8 @@
 import trimesh,numpy as np,base64,io,json,sys
-from PIL import Image
+from PIL import Image,ImageEnhance
+BLD='station hospital school villa aptA aptB glasshouse temple gate florist'.split()
 import pymeshlab
-T=dict(scooter=2600,delivery=4000,tower=900,cart=2400,potted=2600,trash=1300,ac=2200,sign=800)
+T=dict(scooter=2600,delivery=4000,tower=900,cart=2400,potted=2600,trash=1300,ac=2200,sign=800,station=2300,hospital=2200,school=2800,villa=2800,aptA=1900,aptB=3600,glasshouse=2400,temple=2400,gate=2400,florist=2600)
 out={}
 for n,t in T.items():
     s=trimesh.load(f'meshy/{n}.glb'); g=s.to_geometry() if hasattr(s,'to_geometry') else s.dump(concatenate=True)
@@ -32,9 +33,10 @@ for n,t in T.items():
     first=np.full(len(ix),10**9); 
     for i,v in enumerate(inv): first[v]=min(first[v],i)
     o=np.argsort(first); r=np.empty_like(o); r[o]=np.arange(len(o)); ix=ix[o]; inv=r[inv]
+    if n in BLD: im=ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.45)).enhance(1.06)
     sz=512 if n not in('ac','sign','tower') else 256
     if n=='sign': sz=512
-    b=io.BytesIO(); im.resize((sz,sz),Image.LANCZOS).save(b,'JPEG',quality=80,optimize=True)
+    b=io.BytesIO(); im.resize((sz,sz),Image.LANCZOS).save(b,'JPEG',quality=78 if n in('station','hospital','school','villa','aptA','aptB','glasshouse','temple','gate','florist') else 80,optimize=True)
     e=lambda a:base64.b64encode(a.tobytes()).decode()
     d=dict(s=float(1/32767),nv=len(ix),p=e(P[ix]),n=e(NN[ix]),u=e(U[ix]),i=e(inv.astype('<u2')),t=base64.b64encode(b.getvalue()).decode())
     sz3=(hi-lo)/sc; d['b']=[round(float(x),3) for x in sz3]; out[n]=d

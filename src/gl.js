@@ -342,7 +342,7 @@ const GL3 = {
     if (canvas && canvas.__mdl) {
       const L = this.lit;
       if (!o.blend && this.q !== 0) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.uniform1f(L.u.uFat, 0.015); gl.uniform1f(L.u.uUnlit, 1); gl.uniform4f(L.u.uTint, 0.05, 0.05, 0.12, 1); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uUnlit, 0); }
-      const k = this.env.rim ? 1.45 : 1.12, t = o.tint || [1, 1, 1, 1]; gl.uniform4f(L.u.uTint, t[0] * k, t[1] * k, t[2] * k, t[3]);
+      const k = canvas.__gain || (this.env.rim ? 1.45 : 1.12), t = o.tint || [1, 1, 1, 1]; gl.uniform4f(L.u.uTint, t[0] * k, t[1] * k, t[2] * k, t[3]);
     }
     gl.drawArrays(gl.TRIANGLES, 0, m.n);
     if (o.a2c && this.aa) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);

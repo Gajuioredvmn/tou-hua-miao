@@ -40,6 +40,11 @@ const RECIPES = [
   { id: 'wedding', name: '婚禮捧花', need: { rose: 1, orchid: 1, babys: 1 }, mult: 2.0, line: '白色裡面一點紅，新娘最愛' },
   { id: 'fortune', name: '富貴花開', need: { peony: 1, rose: 1 }, mult: 2.0, line: '牡丹配玫瑰，開店送禮都氣派' },
   { id: 'mansion', name: '大宅的秘密', need: { orchid: 1, peony: 1, hydrangea: 1 }, mult: 2.3, line: '全是大宅花園裡的花……噓' },
+  { id: 'formosa', name: '福爾摩沙', need: { hibiscus: 1, wildginger: 1, tung: 1 }, mult: 1.9, line: '籬笆邊、溪邊、山上，全是台灣的味道' },
+  { id: 'provence', name: '午後的薰衣草田', need: { lavender: 2, chamomile: 1 }, mult: 1.75, line: '聞一聞就想睡午覺' },
+  { id: 'picnic', name: '野餐日', need: { chamomile: 1, anemone: 1, ranunculus: 1 }, mult: 1.8, line: '像是從草地上隨手採的（其實是隨手偷的）' },
+  { id: 'world', name: '環遊世界', need: { sakura: 1, iris: 1, dahlia: 1 }, mult: 2.4, line: '東京、巴黎、紐約，一次到齊' },
+  { id: 'fairy', name: '不可思議的一束', need: { starflower: 1, bubbleflower: 1 }, mult: 2.8, line: '客人問這是什麼花。美玲說，她也不知道' },
 ];
 const BQ_MIN = 3; let BQ_MAX = 5;
 

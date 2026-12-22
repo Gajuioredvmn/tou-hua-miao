@@ -314,13 +314,14 @@ class DayScene {
       update(dt) {
         if (!this.started) {
           this.started = true; self.skip = false;
-          if (who && who !== self.meiling) who.face(o.faceX || self.meiling.x, o.faceY || self.meiling.y);
+          if (who && who !== self.meiling) { who.face(o.faceX || self.meiling.x, o.faceY || self.meiling.y); if (who.dir === 'up') who.dir = self.meiling.x >= who.x ? 'right' : 'left'; }
           if (o.listener) o.listener.face(who.x, who.y);
           if (o.intel && !self.run.intel[o.intel] && who) self.spawnBubble(who, o.intel);
           else if (!o.intel && who && who !== self.meiling && !o.always && Math.random() < (self.n === 1 ? 0.12 : 0.2)) self.spawnBubble(who, null, false, 'gold');
         }
-        if (who) who.bubble = true;
-        UI.say(name, text, { intel: !!o.intel && !self.run.intel[o.intel] });
+        const md = o.mood || moodOf(text), ls = o.listener || (who === self.meiling ? null : self.meiling);
+        if (who) { who.bubble = this.t < text.length * 0.1 + 0.2; setMood(who, md); } if (ls && this.t > 0.35) setMood(ls, reactTo(md));
+        UI.say(name, text, { intel: !!o.intel && !self.run.intel[o.intel], who: who ? who.key : null, mood: md });
         this.t += dt;
         if (this.t >= this.dur || (self.skip && this.t > 0.5)) {
           self.skip = false; if (who) who.bubble = false;

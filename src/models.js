@@ -27,6 +27,12 @@ const MDL = {
     for (let i = 0; i < a.length; i += 4) { const mx = Math.max(a[i + 1], a[i + 2]); if (mx < 60 || a[i] >= mx - 8) continue; const t = Math.min(1, (mx - a[i]) / mx * 3.4), v = Math.min(1, mx / 235); a[i] = lerp(a[i], R * v, t); a[i + 1] = lerp(a[i + 1], G * v, t); a[i + 2] = lerp(a[i + 2], B * v, t); }
     g.putImageData(D, 0, 0); c.__mip = c.__mdl = true; return (this.img[key] = c);
   },
+  // 同一種房子換不同的牆色（整體染一點點）
+  tone(k, col) {
+    if (!col) return this.img[k]; const key = k + '*' + col; if (this.img[key]) return this.img[key];
+    const s = this.img[k], c = makeCanvas(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); c.__mip = c.__mdl = true; return (this.img[key] = c);
+  },
+  house(mb, k, x, z, s, r, col) { const v = this.verts(k, x, 0, z, s, r), im = this.tone(k, col), a = mb.arr(im); im.__gain = 0.98; for (let i = 0; i < v.length; i++) a.push(v[i]); },
   // 寫進一組頂點：s = 高度（格），r = 轉幾度（弧度）
   verts(k, x, y, z, s = 1, r = 0) {
     const g = this.geo[k], o = new Float32Array(g.length), c = Math.cos(r), q = Math.sin(r);

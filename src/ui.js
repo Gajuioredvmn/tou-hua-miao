@@ -114,7 +114,7 @@ const UI = {
     this.bannerTimer = setTimeout(() => { el.hidden = true; }, 2200);
   },
   say(name, text, o = {}) {
-    this.dialogEl.hidden = false;
+    this.dialogEl.hidden = false; if (this.last.dtext !== text || this.last.dname !== name) Portrait.show(name, text, o);
     this.setText(this.dNameEl, 'dname', name);
     this.setText(this.dTextEl, 'dtext', text);
     this.dialogEl.classList.toggle('dim', !!o.dim);

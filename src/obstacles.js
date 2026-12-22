@@ -503,3 +503,5 @@ function obstShopNote(run) {
   const m = run.month || 1, next = OBSTACLES.find(o => o.m > m);
   return `<p class="hint">物價：本事開放之後每個月漲一成，越早買越便宜。${next ? `第${cn(next.m)}個月巷子會出現「${next.name}」。` : ''}</p>`;
 }
+// 奇幻的花（flowers3.js）
+{ const _u = NightScene.prototype.update; NightScene.prototype.update = function (dt) { const r = _u.call(this, dt); if (this.fantasy && this.mode === 'play' && !G.paused) updateFairy(this, dt); return r; }; }

@@ -169,7 +169,7 @@ const townUI = {
     el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation()));
     this.place();
   },
-  place() { if (!this.el || this.el.hidden || !R3.on) return; this.el.querySelectorAll('.tw-folk').forEach(b => { const p = FOLK.find(q => q.id === b.dataset.f), [sx, sy] = GL3.project(p.pos[0], 1.75, p.pos[1]); b.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); this.el.querySelectorAll('.tw-pin').forEach(p => { const B = TBR.find(b => b.id === p.dataset.b), [x, z] = B ? B.pos : TOWN_HOME, h = B && p.classList.contains('own') ? 3.4 : 2.5; const [sx, sy] = GL3.project(x, h, z); p.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); },
+  place() { if (!this.el || this.el.hidden || !R3.on) return; const lim = this.el.querySelector('.tw-top') ? this.el.querySelector('.tw-top').offsetHeight + 12 : 0, up = (b, y) => { b.style.visibility = y - b.offsetHeight < lim ? 'hidden' : ''; }; this.el.querySelectorAll('.tw-folk').forEach(b => { const p = FOLK.find(q => q.id === b.dataset.f), [sx, sy] = GL3.project(p.pos[0], 1.75, p.pos[1]); up(b, sy); b.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); this.el.querySelectorAll('.tw-pin').forEach(p => { const B = TBR.find(b => b.id === p.dataset.b), [x, z] = B ? B.pos : TOWN_HOME, h = B && p.classList.contains('own') ? 3.4 : 2.5; const [sx, sy] = GL3.project(x, h, z); up(p, sy); p.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); },
 };
 { const _h = UI.hud; UI.hud = function (m) { townUI.hide(); return _h.call(this, m); }; }
 
@@ -221,11 +221,20 @@ function buildTownStage() {
   const add = (id, fn) => { const m = new MeshBuilder(); fn(m); const o = { id, meshes: m.build(), box: [0, 0, 0, 0, 0, 0], fade: 1 }; return o; };
   // 街屋
   const cols = ['#e8d8c0', '#d8b8a0', '#c8d4d8', '#e8c8b0', '#d0d8b8', '#e0d0dc', '#c0b0a0'], roofs = ['#b0705c', '#7a8a9a', '#8a6a5a', '#5a8a86', '#a88a6a'];
-  st.blocks.push(add('fill', m => { [[4.9, 15.6, 6.2, 17.7, 2.6], [8.9, 15.4, 10.3, 17.6, 3.3], [13.6, 15.2, 14.9, 17.6, 2.5], [4.7, 9.0, 6.2, 11.4, 3.1], [8.9, 9.0, 10.3, 11.4, 2.5], [13.7, 8.8, 14.9, 11.4, 3.2], [0.1, 20.4, 1.7, 22.6, 2.7], [2.0, 20.3, 3.5, 22.6, 3.4], [3.8, 20.5, 5.3, 22.7, 2.5], [9.7, 20.4, 11.2, 22.6, 3.1], [11.5, 20.5, 13.0, 22.6, 2.5], [13.3, 20.3, 14.9, 22.6, 3.3], [0.1, 15.2, 1.2, 17.6, 3.0], [0.1, 8.8, 1.1, 11.4, 2.4]].forEach(([a, b, c, d, h], i) => { twBox(m, a, b, c, d, h, { wall: cols[i % 7], roof: roofs[i % 5], brick: i % 3 === 0, seed: i + 2, ground: (g, w, hh, gf) => { g.fillStyle = '#6a6470'; g.fillRect(0.12, hh - gf + 0.3, w - 0.24, gf - 0.3); g.fillStyle = 'rgba(255,255,255,0.13)'; for (let y = hh - gf + 0.36; y < hh; y += 0.1) g.fillRect(0.12, y, w - 0.24, 0.04); } }); if (i % 2 === 0) addWaterTower(m, (a + c) / 2, h, (b + d) / 2 - 0.3); else m.box(a + 0.15, h, b + 0.2, a + 0.85, h + 0.55, b + 0.9, { front: { img: TEX.tin }, top: { img: TEX.tinBlue }, left: { img: TEX.tin }, right: { img: TEX.tin } }); }); }));
+  const M3 = MDL.has('aptA') && MDL.has('florist');
+  if (M3) st.blocks.push(add('fill', m => {
+    // [種類, x, z, 高度, 牆色]
+    const pinkish = '#ffe4e0', mint = '#dff4e6', cream = '#fff2d8', sky = '#dceaf8', lilac = '#efe2f6';
+    [['aptA', 14.2, 16.5, 2.9, cream], ['aptB', 0.65, 16.5, 3.1, mint], ['aptA', 14.3, 10.1, 3.1, pinkish], ['aptB', 0.6, 10.2, 2.9, lilac],
+      ['aptA', 0.95, 21.5, 2.8, sky], ['aptB', 2.55, 21.5, 3.2, cream], ['aptA', 4.3, 21.6, 2.7, pinkish], ['aptB', 10.35, 21.5, 3.1, pinkish], ['aptA', 12.1, 21.5, 2.8, mint], ['aptB', 13.9, 21.4, 3.2, sky],
+      ['hospital', 5.55, 10.1, 1.75], ['gate', 9.65, 10.2, 1.85], ['school', 9.75, 16.4, 2.3], ['villa', 14.0, 3.2, 2.4], ['temple', 7.5, 4.95, 1.85]].forEach(([k, x, z, h, c], i) => MDL.house(m, k, x, z, h, [0.02, -0.03, 0.03][i % 3], c));
+    twSign(m, '夜市', 9.65, 1.22, 10.2 + 0.76, 0.8, 0.3, '#fff4dc', '#c83a2a');
+  }));
+  else st.blocks.push(add('fill', m => { [[4.9, 15.6, 6.2, 17.7, 2.6], [8.9, 15.4, 10.3, 17.6, 3.3], [13.6, 15.2, 14.9, 17.6, 2.5], [4.7, 9.0, 6.2, 11.4, 3.1], [8.9, 9.0, 10.3, 11.4, 2.5], [13.7, 8.8, 14.9, 11.4, 3.2], [0.1, 20.4, 1.7, 22.6, 2.7], [2.0, 20.3, 3.5, 22.6, 3.4], [3.8, 20.5, 5.3, 22.7, 2.5], [9.7, 20.4, 11.2, 22.6, 3.1], [11.5, 20.5, 13.0, 22.6, 2.5], [13.3, 20.3, 14.9, 22.6, 3.3], [0.1, 15.2, 1.2, 17.6, 3.0], [0.1, 8.8, 1.1, 11.4, 2.4]].forEach(([a, b, c, d, h], i) => { twBox(m, a, b, c, d, h, { wall: cols[i % 7], roof: roofs[i % 5], brick: i % 3 === 0, seed: i + 2, ground: (g, w, hh, gf) => { g.fillStyle = '#6a6470'; g.fillRect(0.12, hh - gf + 0.3, w - 0.24, gf - 0.3); g.fillStyle = 'rgba(255,255,255,0.13)'; for (let y = hh - gf + 0.36; y < hh; y += 0.1) g.fillRect(0.12, y, w - 0.24, 0.04); } }); if (i % 2 === 0) addWaterTower(m, (a + c) / 2, h, (b + d) / 2 - 0.3); else m.box(a + 0.15, h, b + 0.2, a + 0.85, h + 0.55, b + 0.9, { front: { img: TEX.tin }, top: { img: TEX.tinBlue }, left: { img: TEX.tin }, right: { img: TEX.tin } }); }); }));
   // 地標
   st.blocks.push(add('marks', m => {
-    // 車站：鐘樓、月台
-    twBox(m, 5.2, 23.4, 9.8, 24.4, 1.5, { wall: '#d8a078', roof: '#7a4a3a', brick: true, seed: 31, gf: 1.5, ground: (g, w, h) => { for (let i = 0; i < 6; i++) { g.fillStyle = '#5a3a30'; g.beginPath(); g.arc(0.45 + i * 0.74, h - 0.55, 0.25, Math.PI, 0); g.rect(0.2 + i * 0.74, h - 0.55, 0.5, 0.55); g.fill(); } } });
+    // 車站
+    if (M3) MDL.house(m, 'station', 7.5, 23.3, 1.85, 0); else twBox(m, 5.2, 23.4, 9.8, 24.4, 1.5, { wall: '#d8a078', roof: '#7a4a3a', brick: true, seed: 31, gf: 1.5, ground: (g, w, h) => { for (let i = 0; i < 6; i++) { g.fillStyle = '#5a3a30'; g.beginPath(); g.arc(0.45 + i * 0.74, h - 0.55, 0.25, Math.PI, 0); g.rect(0.2 + i * 0.74, h - 0.55, 0.5, 0.55); g.fill(); } } });
     // 夜市：一排攤子
     ['#e85a4a', '#f0b83a', '#4aa0c8'].forEach((c, i) => { const x = 9.4 + i * 1.6; if (MDL.has('cart')) { const p = [[11.3, 23.75], [3.9, 23.75], [1.7, 23.65]][i]; MDL.into(m, 'cart', p[0], 0, p[1], 1.3, [0.12, -0.1, 0.1][i], i ? ['', '#f0b32e', '#3f9fd0'][i] : null); return; } const W2 = { img: TEX.wood }; m.box(x, 0, 13.9, x + 1.1, 0.5, 14.4, { front: W2, top: W2, left: W2, right: W2 }); twAwning(m, x - 0.08, x + 1.18, 1.18, 13.95, c, '#fff4e0'); for (const dx of [0.02, 1.02]) m.box(x + dx, 0, 14.36, x + dx + 0.05, 0.95, 14.41, { front: W2, left: W2, right: W2 }); });
     // 街邊停的機車、車站門口的盆栽
@@ -234,17 +243,24 @@ function buildTownStage() {
     m.cyl(paintFlat('#e8e0d0'), 3.2, 0, 3.6, 1.05, 0.4, 24, [0, 0, 1, 1], { img: paintFlat('#f4eee0') });
     m.cyl(paintFlat('#6ab07a'), 3.2, 0.4, 3.6, 0.13, 2.1, 10, [0, 0, 1, 1]);
     // 別墅的圍牆
-    const c = { img: TEX.cap }; m.box(8.6, 0, 5.2, 14.4, 0.42, 5.35, { front: c, top: c, left: c, right: c });
+    if (!M3) { const c = { img: TEX.cap }; m.box(8.6, 0, 5.2, 14.4, 0.42, 5.35, { front: c, top: c, left: c, right: c }); }
   }));
   // 花博玻璃館
-  for (const p of buildGreenhouse(0.5, 5.9, 0.6, 2.2, [], 0, 1.25)) st.glassMeshes.push(p);
+  if (M3) st.blocks.push(add('glass', m => MDL.house(m, 'glasshouse', 3.2, 0.9, 1.95, 0))); else for (const p of buildGreenhouse(0.5, 5.9, 0.6, 2.2, [], 0, 1.25)) st.glassMeshes.push(p);
   // 老店
-  const home = own => add('home', m => { twBox(m, 5.6 + 0.5, 20.3, 8.9, 22.5, 2.7, { wall: own ? '#ffe2ec' : '#e0c8c0', roof: own ? '#e08aa0' : '#a0705c', seed: 77, gf: 1.2, ground: twShop(own ? 3 : 1) }); twAwning(m, 6.05, 8.95, 1.72, 22.5, '#ff8fb4', '#fff6f8'); twSign(m, '美玲花坊', 7.5, 1.78, 22.52, 2.2, 0.5, own ? '#fff0c8' : '#f4e4d0', '#c83a62'); });
+  const home = own => add('home', m => { if (M3) { MDL.house(m, 'florist', 7.5, 21.35, own ? 3.25 : 2.9, 0, own ? '#fff0f4' : '#f0e2d4'); twSign(m, '美玲花坊', 7.5, own ? 1.62 : 1.44, own ? 21.98 : 21.92, 1.5, 0.36, own ? '#fff0c8' : '#f4e4d0', '#c83a62'); if (own) twSign(m, '花', 7.5, 3.2, 21.4, 0.8, 0.8, '#e8396a', '#ffffff'); return; } twBox(m, 5.6 + 0.5, 20.3, 8.9, 22.5, 2.7, { wall: own ? '#ffe2ec' : '#e0c8c0', roof: own ? '#e08aa0' : '#a0705c', seed: 77, gf: 1.2, ground: twShop(own ? 3 : 1) }); twAwning(m, 6.05, 8.95, 1.72, 22.5, '#ff8fb4', '#fff6f8'); twSign(m, '美玲花坊', 7.5, 1.78, 22.52, 2.2, 0.5, own ? '#fff0c8' : '#f4e4d0', '#c83a62'); });
   st.home = [home(false), home(true)];
   // 五家分店：空店面、一～三級
   for (const B of TBR) {
     const [x, z] = B.pos; st.br[B.id] = [0, 1, 2, 3].map(lv => add(B.id, m => {
       const w = lv >= 3 ? 1.55 : 1.25, h = [1.9, 1.9, 2.75, 3.6][lv], zf = z + 1.0;
+      if (M3) {
+        if (!lv) { MDL.house(m, 'florist', x, z, 1.95, 0, '#a8a6b0'); twSign(m, '招租', x, 0.92, z + 0.5, 0.95, 0.42, '#fff4d0', '#c83a2a'); return; }
+        const H = [0, 2.1, 2.7, 3.3][lv]; MDL.house(m, 'florist', x, z, H, 0, ['', '#fff6ea', '#fff0f4', '#fffaf0'][lv]); twSign(m, B.name, x, H * 0.5, z + H * 0.205, H * 0.6, H * 0.125, '#fff6e8', '#c83a62');
+        if (lv >= 2) for (const d of [-1, 1]) MDL.into(m, 'potted', x + d * H * 0.42, 0, z + H * 0.3, 0.62, d);
+        if (lv >= 3) { twSign(m, '花', x, H * 0.98, z + 0.1, 0.85, 0.85, '#e8396a', '#ffffff'); }
+        return;
+      }
       if (!lv) { twBox(m, x - w, z - 1, x + w, zf, h, { wall: '#a8a49c', roof: '#7a7670', seed: 50 + x, gf: 1.2, ground: (g, ww, hh, gf) => { g.fillStyle = '#7a7e88'; g.fillRect(0.12, hh - gf + 0.26, ww - 0.24, gf - 0.26); g.fillStyle = 'rgba(0,0,0,0.18)'; for (let y = hh - gf + 0.32; y < hh; y += 0.1) g.fillRect(0.12, y, ww - 0.24, 0.035); g.fillStyle = '#fff4d0'; g.fillRect(ww / 2 - 0.5, hh - 0.86, 1.0, 0.52); twText(g, '招租', ww / 2, hh - 0.6, 0.38, '#c83a2a'); } }); return; }
       twBox(m, x - w, z - 1, x + w, zf, h, { wall: ['', '#ffe8dc', '#ffe0ea', '#fff0dc'][lv], roof: '#e08aa0', seed: 60 + x, gf: 1.2, ground: twShop(lv) });
       twAwning(m, x - w - 0.05, x + w + 0.05, 1.18, zf, '#ff8fb4', '#fff6f8'); twSign(m, B.name, x, h > 2.2 ? 1.25 : 1.22, zf + 0.02, w * 1.7, 0.48, '#fff6e8', '#c83a62');
@@ -278,7 +294,7 @@ TownScene.prototype.render3D = function () {
   { if (!st.train) { const m = new MeshBuilder(); for (let i = 0; i < 4; i++) twBox(m, i * 2.3, -0.42, i * 2.3 + 2.2, 0.42, 0.85, { wall: i ? '#e8ecf0' : '#4a90c8', roof: '#c8ccd4', seed: 9 + i, gf: 0.2 }); st.train = m.build(); } const k = (t % 26) / 9; if (k < 1) { const x = lerp(17, -12, k); if (!st.trM) st.trM = st.train.map(p => ({ img: p.img, src: p.mesh.data.slice(), mesh: p.mesh })); for (const p of st.trM) { for (let i = 0; i < p.src.length; i += 8) { p.mesh.data[i] = p.src[i] + x; p.mesh.data[i + 2] = p.src[i + 2] + 25.25; } p.mesh.gen = 0; p.mesh.buf && GL3.gl.deleteBuffer(p.mesh.buf); F.lit.push({ mesh: p.mesh, img: p.img, o: { alphaTest: 0.5 } }); } } }
   folkRender(this, F);
   // 花博的大花、開幕的花浪
-  { const a = ART.icon('sunflower'), s = 3.4 + Math.sin(t) * 0.05; pushSprite(F.sprites, Object.assign({}, a, { w: a.w * s, h: a.h * s, lift: 0 }), 3.2 * TS, 3.62 * TS, { lift: 1.2, minLight: [0.6, 0.55, 0.4] }); }
+  { const a = ART.icon('sunflower'), s = 3.0 + Math.sin(t) * 0.05; pushSprite(F.sprites, Object.assign({}, a, { w: a.w * s, h: a.h * s, lift: 0 }), 3.2 * TS, 3.62 * TS, { lift: 1.2, minLight: [0.6, 0.55, 0.4] }); }
   if (T.b.station) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + t * 0.4; glowQuad(F.glow, 3.2 + Math.cos(a) * 1.9, 0.4, 3.6 + Math.sin(a) * 1.6, 0.14, [1, 0.85, 0.5, 0.8]); }
   if (this.pop) { const p = this.pop; p.t += R3.dt; if (p.t < 1.4) { const k = p.t / 1.4; ringVerts(F.decalAdd, p.x, p.z + 0.8, k * 6, 0.6, [1, 0.75, 0.88, 1 - k]); for (let i = 0; i < 60; i++) { const a = i * 2.4, r = k * (1.5 + (i % 7) * 0.5); groundQuad(F.flat, p.x + Math.cos(a) * r, p.z + 0.8 + Math.sin(a) * r * 0.8, 0.16, 0.1, a + t * 4, [1, 0.6 + (i % 3) * 0.13, 0.78, 1 - k], 0.3 + Math.sin(k * 3.14) * (1.5 + (i % 5) * 0.4)); } } else this.pop = null; }
   if (T.own) for (let i = 0; i < 70; i++) { const s = i * 7.77, x = (s * 1.7 + t * 0.5) % 16 - 0.5, z = (s * 2.9 + t * 0.25) % 26, h = 4 - ((s * 0.61 + t * 0.35) % 1) * 4; groundQuad(F.flat, x, z, 0.15, 0.09, s + t * 2, [1, 0.72, 0.84, 0.95], h); }

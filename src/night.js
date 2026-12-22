@@ -229,7 +229,7 @@ class NightScene {
     // 盆栽：昨晚被偷的今晚只剩花梗
     const regrow = this.run.regrow || {}, ni = this.run.nightIdx || n;
     // （大宅有錢，蘭花被偷了隔天就補滿）
-    this.pots = ALL_POTS.map((d, i) => { const p = new Pot(d); p.idx = i; p.top = !!d.top; if (regrow[i] === ni - 1 && d.owner !== 'mansion') { p.avail = false; p.regrowing = true; } return p; });
+    this.pots = ALL_POTS.map((d, i) => { const p = new Pot(d); p.idx = i; p.top = !!d.top; if (regrow[i] === ni - 1 && d.owner !== 'mansion') { p.avail = false; p.regrowing = true; } return p; }); varyPots(this);
     for (const p of this.pots) (p.top ? this.topBlocked : this.blocked).add(p.tx + ',' + p.ty);
     // 鄰居學乖：警戒兩顆星的人家裝防貓設施；三顆星的人家門口貼告示、盯得更緊
     this.reacts = HEAT_OWNERS.filter(o => REACTIONS[o] && starsOf(this.run, o) >= 2);

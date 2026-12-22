@@ -408,7 +408,19 @@ function drawPerson(spec, view, ph, o = {}) {
     }
   };
   const flash = o.night && S.flashlight;
-  if (side) arm(-0.5, shY + 2, sw * 0.5, false);
+  // 動作：手伸到指定的地方，手肘自己彎
+  const PO = o.pose && POSES[o.pose] ? POSES[o.pose]([0, 1, 0, -1][(o.f || 0) % 4]) : null;
+  const reach = (x0, y0, hx, hy, near, out) => {
+    const L = 7, dx = hx - x0, dy = hy - y0, d = Math.min(L * 2 - 0.2, Math.max(2, Math.hypot(dx, dy))), a = Math.atan2(dy, dx), b = Math.acos(Math.min(1, d / (2 * L)));
+    const c1 = [x0 + Math.cos(a + b) * L, y0 + Math.sin(a + b) * L], c2 = [x0 + Math.cos(a - b) * L, y0 + Math.sin(a - b) * L], k = side ? (c1[1] > c2[1] ? c1 : c2) : ((c1[0] - c2[0]) * (x0 < 0 ? -1 : 1) + (c1[1] - c2[1]) * (out ? 0 : 0.6) > 0 ? c1 : c2);
+    const ex = x0 + Math.cos(a) * d, ey = y0 + Math.sin(a) * d, sk = near ? S.skin : shade(S.skin, -0.15), sl = S.clothes === 'tank' ? sk : near ? S.shirt : shirtD;
+    O.limb(k[0], k[1], ex, ey, 3.5, S.clothes === 'suit' ? sl : sk); O.limb(x0, y0, k[0], k[1], S.clothes === 'tank' ? 3.7 : 4.6, sl);
+    if (S.clothes === 'suit') O.limb(lerp(k[0], ex, 0.72), lerp(k[1], ey, 0.72), lerp(k[0], ex, 0.8), lerp(k[1], ey, 0.8), 3.7, '#ffffff', { noOutline: true });
+    if (PO.finger && x0 > 0) O.limb(ex, ey, ex + 3.4, ey - 0.4, 1.7, S.gloves ? '#f4f4f0' : sk);
+    O.eo(ex, ey, 2.3, 2.3, S.gloves ? '#f4f4f0' : sk);
+  };
+  const front = [];
+  if (side && !(PO && !walking && ['cheer', 'clap', 'please', 'hold', 'photo', 'explain'].includes(o.pose))) arm(-0.5, shY + 2, sw * 0.5, false);
   // ---- 身體 ----
   const tw = side ? 11 : 15.5, tb = side ? 11.5 : 16.5;
   const top = shY, bot = hipY + 1.2;
@@ -440,13 +452,28 @@ function drawPerson(spec, view, ph, o = {}) {
   if (S.clothes === 'polo' && view === 'down') { O.p([[-2.8, top], [0, top + 3], [2.8, top], [0, top + 1.2]], '#ffffff'); }
   if (S.pearls && view === 'down') for (let i = 0; i < 7; i++) { const a = Math.PI * (0.15 + i / 6 * 0.7); O.dot(Math.cos(a) * 3.6, top + 0.6 + Math.sin(a) * 2.4, 0.9, '#fff8ee'); }
   // ---- 近側手臂 ----
-  if (side) arm(0.5, shY + 2, -sw * 0.5, true, flash ? 'flash' : null);
+  drawExtras(S, view, shY);
+  if (PO && !walking && view !== 'up') {
+    if (side) { const h = POSE_SIDE[o.pose]; if (h) { const go = () => reach(0.5, shY + 2, h[0], h[1] + bob, true); if (h[1] < -31) front.push(go); else go(); if (flash && h[1] > -31) O.eo(h[0] + 2, h[1], 1.8, 1.8, '#ffe58a'); } else arm(0.5, shY + 2, 0, true, flash ? 'flash' : null); }
+    else for (const [sd, h] of [[-1, PO.L], [1, PO.R]]) {
+      const x0 = sd * (tw / 2 + 0.4);
+      if (!h) { arm(x0, shY + 2, 0.16 * sd, true, flash && sd > 0 ? 'flash' : null); continue; }
+      const go = () => reach(x0, shY + 2, h[0], h[1] + bob, true, PO.out); if (h[2]) front.push(go); else go();
+    }
+  }
+  else if (side) arm(0.5, shY + 2, -sw * 0.5, true, flash ? 'flash' : null);
   else {
     arm(-tw / 2 - 0.6, shY + 2, -0.16 + (walking ? sw * 0.08 : 0), true, null);
     arm(tw / 2 + 0.6, shY + 2, 0.16 + (walking ? sw * 0.08 : 0), true, flash ? 'flash' : null);
   }
-  // ---- 頭 ----
-  drawPersonHead(S, view, headY, o);
+  // ---- 頭（可以點頭、歪頭）----
+  if (PO && !walking) {
+    const a = PO.tilt || 0, sx = TOX, sy = TOY; OT.set(a); TOX = sx - 33 * Math.sin(a); TOY = sy - 33 + 33 * Math.cos(a) + (PO.dy || 0);
+    drawPersonHead(S, view, headY, o); OT.set(0); TOX = sx; TOY = sy;
+    if (PO.prop && !side && view !== 'up' && PO.prop !== 'cam') drawPoseProp(PO.prop, PO, S);
+    for (const go of front) go();
+    if (PO.prop === 'cam' && !side && view !== 'up') drawPoseProp('cam', PO, S);
+  } else drawPersonHead(S, view, headY, o);
 }
 function drawPersonHead(S, view, hy, o) {
   const side = view === 'right', back = view === 'up';
@@ -505,19 +532,22 @@ function drawPersonHead(S, view, hy, o) {
   const eyeY = hy + 1.6;
   const ex = side ? [5.2] : [-3.9, 3.9];
   const blink = o.blink;
-  for (const x of ex) {
+  drawHeadband(S, side, hy);
+  const done = o.expr && drawExpression(S, side, hy, o.expr, o.talk, o.f || 0);
+  if (!done) for (const x of ex) {
     if (blink) O.curve([[x - 1.5, eyeY], [x + 1.5, eyeY]], CM.ink, 1);
     else { O.e(x, eyeY, 1.35, 1.9, CM.ink); O.dot(x - 0.4, eyeY - 0.8, 0.5, '#ffffff'); }
     if (S.brows) O.curve([[x - 2, eyeY - 3.6], [x + 1.6, eyeY - 3.2]], '#d9d9e0', 1.4);
   }
   if (S.glasses) {
-    for (const x of ex) VXR.shape({}, g => { g.strokeStyle = '#b8862e'; g.lineWidth = 0.9; g.beginPath(); g.arc(TOX + x, TOY + eyeY, 2.8, 0, 7); g.stroke(); });
+    for (const x of ex) VXR.shape({}, g => { g.strokeStyle = '#b8862e'; g.lineWidth = 0.9; g.beginPath(); const q = TXY(x, eyeY); g.arc(q[0], q[1], 2.8, 0, 7); g.stroke(); });
     if (!side) O.curve([[-1.1, eyeY], [1.1, eyeY]], '#b8862e', 0.9);
   }
-  if (S.blush) for (const x of side ? [3.4] : [-6.2, 6.2]) O.e(x, hy + 5.2, 1.9, 1.1, 'rgba(255,120,140,0.55)');
+  if (S.blush && !done) for (const x of side ? [3.4] : [-6.2, 6.2]) O.e(x, hy + 5.2, 1.9, 1.1, 'rgba(255,120,140,0.55)');
   if (side) O.curve([[9.4, hy + 2], [10.6, hy + 4], [9.2, hy + 4.8]], CM.ink, 0.9);
   const mx = side ? 6.8 : 0, my = hy + 6.6;
   if (S.mustache) O.blob(side ? [[mx - 1, my - 1.6], [mx + 3.2, my - 1.4], [mx + 3, my - 0.4], [mx - 0.6, my - 0.6]] : [[-3.6, my - 1.4], [0, my - 2.2], [3.6, my - 1.4], [3, my - 0.4], [0, my - 1], [-3, my - 0.4]], S.hair);
+  if (done) return;
   if (o.talk) { O.e(mx, my, 1.6, 1.3, CM.ink); O.e(mx, my + 0.3, 1.0, 0.7, '#e06a7a'); }
   else O.curve(side ? [[mx - 1, my - 0.4], [mx + 0.6, my + 0.4], [mx + 1.8, my - 0.2]] : [[mx - 1.6, my - 0.3], [mx, my + 0.8], [mx + 1.6, my - 0.3]], CM.ink, 0.9);
 }
@@ -530,6 +560,13 @@ function toonHuman(h, night) {
   const talk = h.bubble && Math.floor(h.t * 7) % 2 === 0;
   const blink = !walking && (h.t % 3.1) < 0.12;
   const fl = night && spec.flashlight ? 'n' : '';
+  const md = view === 'up' ? null : (h.mood && h.moodT > 0 ? h.mood : idleMood(h));
+  if (md) {
+    const still = POSE_STILL[md.p] && { smile: 1, tender: 1, firm: 1, shy: 1, doubt: 1, happy: 1 }[md.e], ef = still ? 0 : Math.floor(Math.max(0, h.t - (h.moodAt || 0)) * (md.p === 'nod' ? 3 : 5)) % 4, pose = walking ? null : md.p;
+    const k2 = `h-${h.key}-${view}-${f}-${talk ? 1 : 0}${fl}-${md.e}-${pose}-${ef}`;
+    const c2 = toonFrame(k2, 40, 58, () => drawPerson(spec, view, walking ? f / 6 : null, { talk, night: !!fl, expr: md.e, pose, f: ef }));
+    moodFrameKeep(k2, c2); return toonFrameInfo(c2, flip, 0.5, 1.06);
+  }
   const key = `h-${h.key}-${view}-${f}-${talk ? 1 : 0}${blink ? 'b' : ''}${fl}`;
   const cv = toonFrame(key, 40, 58, () => drawPerson(spec, view, walking ? f / 6 : null, { talk, blink, night: !!fl }));
   return toonFrameInfo(cv, flip, 0.5, 1.06);

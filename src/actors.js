@@ -197,7 +197,7 @@ class Human {
     return false;
   }
   setEmote(k, t = 1.2) { this.emote = k; this.emoteT = t; }
-  update(dt) { this.t += dt; if (this.emoteT > 0) { this.emoteT -= dt; if (this.emoteT <= 0) this.emote = null; } }
+  update(dt) { this.t += dt; if (this.moodT > 0) this.moodT -= dt; if (this.emoteT > 0) { this.emoteT -= dt; if (this.emoteT <= 0) this.emote = null; } }
   draw(ctx) {
     if (this.hidden) return;
     shadow(ctx, this.x, this.y, 10);

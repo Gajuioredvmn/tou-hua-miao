@@ -29,6 +29,31 @@ const FLOWERS = {
   camellia: { name: '山茶花', price: 380, color: '#d8304a', hue: 352, where: '隔壁巷花藝老師的院子（新區域）' },
   lotus: { name: '荷花', price: 560, color: '#ffc2d8', hue: 340, where: '公園的荷花池（要會跳高高，踩荷葉過去）' },
   ghostorchid: { name: '幽靈蘭', price: 2200, color: '#e4fbff', white: true, where: '下水道最深的地方，黑暗裡會發光' },
+  // 台灣常見
+  hibiscus: { name: '朱槿', price: 130, color: '#ff4a62', hue: 352, where: '巷子各處（每晚不一定）' },
+  wildginger: { name: '野薑花', price: 210, color: '#fffefa', fragrant: true, white: true, where: '林家附近（每晚不一定）' },
+  tung: { name: '油桐花', price: 230, color: '#fff6f2', white: true, where: '屋頂、林家（每晚不一定）' },
+  goldrain: { name: '阿勃勒', price: 190, color: '#ffd23a', hue: 48, where: '巷子各處（每晚不一定）' },
+  // 花店人氣
+  lavender: { name: '薰衣草', price: 170, color: '#9a7ae0', hue: 264, fragrant: true, where: '巷子各處（每晚不一定）' },
+  chamomile: { name: '洋甘菊', price: 110, color: '#fff8d8', white: true, where: '社區花圃（每晚不一定）' },
+  calla: { name: '海芋', price: 340, color: '#fffef0', white: true, where: '林家、王家（每晚不一定）' },
+  ranunculus: { name: '陸蓮', price: 330, color: '#ff9a7a', hue: 14, where: '王家院子（每晚不一定）' },
+  anemone: { name: '銀蓮花', price: 310, color: '#dfe6ff', hue: 230, where: '王家、社區花圃（每晚不一定）' },
+  // 世界各地：開了那個城市的分店，巷子裡就會開始種
+  azalea: { name: '杜鵑花', price: 480, color: '#ff6aa8', hue: 334, where: '台北分店開幕後的巷子' },
+  sakura: { name: '櫻花', price: 800, color: '#ffd3e2', hue: 340, where: '花博夜館、東京分店開幕後的巷子' },
+  iris: { name: '鳶尾花', price: 900, color: '#7a6ad8', hue: 248, where: '花博夜館、巴黎分店開幕後的巷子' },
+  dahlia: { name: '大理花', price: 1100, color: '#ff7a5a', hue: 12, where: '花博夜館、紐約分店開幕後的巷子' },
+  blacktulip: { name: '黑鬱金香', price: 1250, color: '#5a2a56', hue: 304, where: '花博夜館、阿姆斯特丹分店開幕後的巷子' },
+  desertrose: { name: '沙漠玫瑰', price: 1600, color: '#ff5a8e', hue: 340, where: '杜拜分店開幕後的巷子' },
+  iceflower: { name: '冰晶花', price: 2600, color: '#c4ecff', hue: 200, where: '南極分店開幕後的巷子' },
+  moonbell: { name: '月鈴花', price: 4200, color: '#fff2b8', hue: 50, fragrant: true, where: '月球分店開幕後的巷子' },
+  // 奇幻：第二個月起，偶爾出現在屋頂上
+  bubbleflower: { name: '泡泡花', price: 1000, color: '#c8e8ff', hue: 210, where: '第二個月起，偶爾在屋頂上' },
+  singbell: { name: '唱歌風鈴花', price: 1300, color: '#b8a0ff', hue: 255, where: '第二個月起，偶爾在屋頂上（跑過去會唱很大聲）' },
+  starflower: { name: '星光花', price: 1700, color: '#ffe06a', hue: 50, where: '第二個月起，偶爾在屋頂上' },
+  catflower: { name: '貓臉花', price: 2000, color: '#ffb0c8', hue: 340, where: '第二個月起，偶爾在屋頂上' },
 };
 // 圖鑑、行情表的順序（便宜的在前面）
 const FLOWER_ORDER = Object.keys(FLOWERS).filter(t => !FLOWERS[t].toxic).sort((a, b) => FLOWERS[a].price - FLOWERS[b].price);

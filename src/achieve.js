@@ -37,7 +37,7 @@ const ACH = [
   // 街坊故事、見聞
   { id: 'fk1', name: '好聽眾', desc: '聽完第一位居民的故事', c: r => Object.values((r.town || {}).folk || {}).some(n => n >= 4), cans: 20 },
   { id: 'fk6', name: '小鎮的朋友', desc: '六位居民的故事都聽完', c: r => Object.values((r.town || {}).folk || {}).filter(n => n >= 4).length >= 6, cans: 120, title: '大家的貓' },
-  { id: 'fnd', name: '好奇心', desc: '找到全部的小鎮見聞', c: r => Object.keys((r.town || {}).finds || {}).length >= 16, cans: 50 },
+  { id: 'fnd', name: '好奇心', desc: '找到全部的小鎮見聞', c: r => Object.keys((r.town || {}).finds || {}).length >= 18, cans: 50 },
   // 小鎮、花博、全世界
   { id: 'br1', name: '第一家分店', desc: '開了第一家分店', c: r => Object.keys((r.town || {}).b || {}).length >= 1, cans: 15 },
   { id: 'br5', name: '花滿小鎮', desc: '五個街區都有美玲花坊', c: r => Object.keys((r.town || {}).b || {}).length >= 5, cans: 80 },
