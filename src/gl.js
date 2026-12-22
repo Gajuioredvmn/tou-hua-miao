@@ -33,21 +33,22 @@ precision mediump float;
 #endif
 `;
 const NPL = 10, NSL = 3;
+const ZERO3 = [0, 0, 0];
 const LIT_VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
-uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway;
+uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uOff; uniform float uFat;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
 void main() {
-  vec3 q = aPos;
+  vec3 q = aPos + uOff + aNor * uFat;
   // 風：花草的上半截輕輕搖
   if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
   vPos = q; vNor = aNor; vUV = aUV; gl_Position = uVP * vec4(q, 1.0);
-  vec4 sp = uSVP * vec4(aPos + aNor * 0.05 + uShOff, 1.0); vSh = sp.xyz * 0.5 + 0.5;
+  vec4 sp = uSVP * vec4(aPos + uOff + aNor * 0.05 + uShOff, 1.0); vSh = sp.xyz * 0.5 + 0.5;
 }`;
 // 月光／陽光的影子圖：深度塞進 RGBA
 const SHD_VS = `
-attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV; uniform mat4 uVP; varying vec2 vUV; varying float vZ;
-void main() { vUV = aUV; vec4 p = uVP * vec4(aPos, 1.0); vZ = p.z * 0.5 + 0.5; gl_Position = p; }`;
+attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV; uniform mat4 uVP; uniform vec3 uOff; varying vec2 vUV; varying float vZ;
+void main() { vUV = aUV; vec4 p = uVP * vec4(aPos + uOff, 1.0); vZ = p.z * 0.5 + 0.5; gl_Position = p; }`;
 const SHD_FS = `precision highp float;
 uniform sampler2D uTex; varying vec2 vUV; varying float vZ;
 void main() { if (texture2D(uTex, vUV).a < 0.5) discard;
@@ -304,7 +305,7 @@ const GL3 = {
     gl.uniform3fv(L.u.uMinLight, o.minLight || [0, 0, 0]);
     gl.uniform1f(L.u.uAlpha, o.alpha === undefined ? 1 : o.alpha);
     const sp = o.sprite, sd = this.env && this.env.sunDir;
-    gl.uniform1f(L.u.uSway, 0); gl.uniform4fv(L.u.uRim, sp && this.env.rim ? this.env.rim : [0, 0, 0, 0]);
+    gl.uniform3fv(L.u.uOff, o.off || ZERO3); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uSway, 0); gl.uniform4fv(L.u.uRim, sp && this.env.rim ? this.env.rim : [0, 0, 0, 0]);
     gl.uniform3fv(L.u.uShOff, sp && sd ? [sd[0] * 0.55, sd[1] * 0.55, sd[2] * 0.55] : [0, 0, 0]);
   },
   blend(mode) {
@@ -337,6 +338,12 @@ const GL3 = {
     if (o.a2c && this.aa) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     this.bindLitAttribs(m.buf);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex(canvas || this.white));
+    // 立體模型：跟其他角色一樣有深色描邊，晚上稍微亮一點才看得清楚
+    if (canvas && canvas.__mdl) {
+      const L = this.lit;
+      if (!o.blend && this.q !== 0) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.uniform1f(L.u.uFat, 0.015); gl.uniform1f(L.u.uUnlit, 1); gl.uniform4f(L.u.uTint, 0.05, 0.05, 0.12, 1); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uUnlit, 0); }
+      const k = this.env.rim ? 1.45 : 1.12, t = o.tint || [1, 1, 1, 1]; gl.uniform4f(L.u.uTint, t[0] * k, t[1] * k, t[2] * k, t[3]);
+    }
     gl.drawArrays(gl.TRIANGLES, 0, m.n);
     if (o.a2c && this.aa) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     if (o.cull) gl.disable(gl.CULL_FACE);
@@ -445,7 +452,8 @@ const GL3 = {
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.viewport(0, 0, T.n, T.n);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clearColor(1, 1, 1, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(S.p); gl.uniformMatrix4fv(S.u.uVP, false, this.SVP); gl.uniform1i(S.u.uTex, 0); gl.activeTexture(gl.TEXTURE0);
-    for (const m of meshes) { if (!m.mesh || !m.mesh.n) continue; this.upload(m.mesh); this.bindLitAttribs(m.mesh.buf); gl.bindTexture(gl.TEXTURE_2D, this.tex(m.img || this.white)); gl.drawArrays(gl.TRIANGLES, 0, m.mesh.n); }
+    for (const m of meshes) { if (!m.mesh || !m.mesh.n) continue; this.upload(m.mesh); this.bindLitAttribs(m.mesh.buf); gl.uniform3fv(S.u.uOff, (m.o && m.o.off) || ZERO3); gl.bindTexture(gl.TEXTURE_2D, this.tex(m.img || this.white)); gl.drawArrays(gl.TRIANGLES, 0, m.mesh.n); }
+    gl.uniform3fv(S.u.uOff, ZERO3);
     if (sprites.length) {
       const h = Math.hypot(L[0], L[2]) || 1, px = L[2] / h, pz = -L[0] / h, data = new Float32Array(sprites.length * 48), sq = Math.cos(this.pitch);
       sprites.forEach((s, i) => { data.set(s.v, i * 48); const cx = (s.v[0] + s.v[16]) / 2; for (let k = 0; k < 6; k++) { const o = i * 48 + k * 8, w = data[o] - cx; data[o] = cx + px * w; data[o + 2] += pz * w; data[o + 1] *= sq; } });

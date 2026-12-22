@@ -107,6 +107,7 @@ function buildNightStage(map) {
   }
   // 花店升級：屋頂霓虹招牌（買了才畫）
   st.up = {};
+  if (MDL.has('potted')) { const pm = new MeshBuilder(); MDL.into(pm, 'potted', 6.15, 0, 5.4, 1.05, 0.4); st.up.potted = pm.build(); }
   {
     const nm = new MeshBuilder(), D = { img: TEX.lampHead };
     nm.quad(paintNeon('heart'), [6.6, 4.55, 4.86], [8.4, 4.55, 4.86], [8.4, 3.05, 4.86], [6.6, 3.05, 4.86], [0, 0, 1]);
@@ -182,7 +183,7 @@ function buildHouse(map, b) {
   // 冷氣室外機
   if (b.ac !== undefined) {
     const ax = b.ac + 0.5, A = { img: TEX.ac }, C = { img: TEX.cap };
-    m.box(ax - 0.3, 1.66, z1, ax + 0.3, 2.0, z1 + 0.3, { front: A, top: C, left: C, right: C });
+    if (MDL.has('ac')) MDL.into(m, 'ac', ax, 1.58, z1 + 0.13, 0.56, 0); else m.box(ax - 0.3, 1.66, z1, ax + 0.3, 2.0, z1 + 0.3, { front: A, top: C, left: C, right: C });
   }
   return { id: b.id, meshes: m.build(), box: [x0 - 0.05, 0, z0, x1 + 0.05, h + 0.1, z1 + 0.4], fade: 1, h };
 }
@@ -361,6 +362,7 @@ function buildGreenhouse(x0, x1, z0, z1, doors, y0 = 0, k = 1) {
 }
 
 function addWaterTower(m, x, y0, z) {
+  if (MDL.has('tower')) { MDL.into(m, 'tower', x, y0, z, 1.16, 0.35 + (Math.round(x * 3 + z) % 3) * 0.5); return; }
   const S = TEX.steel, L = { img: TEX.lampHead };
   for (const [dx, dz] of [[-0.24, -0.2], [0.24, -0.2], [-0.24, 0.2], [0.24, 0.2]]) m.box(x + dx - 0.03, y0, z + dz - 0.03, x + dx + 0.03, y0 + 0.32, z + dz + 0.03, { front: L, left: L, right: L });
   m.box(x - 0.34, y0 + 0.3, z - 0.3, x + 0.34, y0 + 0.36, z + 0.3, { top: L, front: L, left: L, right: L });
@@ -483,6 +485,8 @@ function buildShopStage(map) {
     m2.box(4.55, 0, 9.38, 7.05, 0.2, 9.95, { top: W, front: Wd, left: Wd, right: Wd });
     st.stand = m2.build();
   }
+  // 門口的立牌（佈置 1 級）、九重葛大盆栽（佈置 2 級）
+  if (MDL.has('sign')) { const g1 = new MeshBuilder(); addStandSign(g1, 6.4, 17.3, 1.15); st.up.stand1 = g1.build(); const g2 = new MeshBuilder(); MDL.into(g2, 'potted', 1.9, 0, 17.2, 1.35, 0.3); MDL.into(g2, 'potted', 13.1, 0, 17.2, 1.35, 2.1); st.up.pot2 = g2.build(); }
   // 一閃一閃的舊燈管、玻璃上的「頂讓」
   {
     const t = new MeshBuilder(), W2 = { img: paintFlat('#f4f8f2', { seed: 3 }) }, D = { img: TEX.lampHead };

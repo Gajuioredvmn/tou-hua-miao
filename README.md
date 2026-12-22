@@ -31,6 +31,7 @@
 
 ## 檔案
 
+- `tools/conv.py`：把 Meshy 產生的 GLB 模型減面、壓縮成 `src/modeldata.js`
 - `index.html`：可以直接玩的完整遊戲（單一檔案）
 - `src/`：原始碼
 - `build.py`：把 `src/` 組合成遊戲檔，執行 `python3 build.py` 後輸出在 `dist/`

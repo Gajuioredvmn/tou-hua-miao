@@ -25,7 +25,7 @@ const R3 = {
   },
   fontsOk: false,
   waitFonts() {
-    const done = () => { this.fontsOk = true; };
+    const done = () => { const go = () => { this.fontsOk = true; }; MDL.load().then(go, go); setTimeout(go, 6000); };
     try {
       if (!document.fonts || !document.fonts.load) { done(); return; }
       Promise.race([document.fonts.load('20px Huninn'), new Promise(r => setTimeout(r, 2500))]).then(done, done);
@@ -88,7 +88,7 @@ const R3 = {
   render(st, F, env, post) {
     const gl = GL3; this.autoQ();
     env.time = (performance.now() / 1000) % 1000;
-    if (env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.shOn = false;
+    if (env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => m.sh && !(m.o.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.shOn = false;
     gl.begin(env);
     if (st.sky) for (const p of st.sky) gl.drawMesh(p.mesh, p.img, { unlit: 1, alphaTest: 0 });
     for (const p of st.ground) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 });

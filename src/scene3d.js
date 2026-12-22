@@ -136,11 +136,15 @@ NightScene.prototype.render3D = function () {
   for (const o of this.objs) {
     if (o.k === 'crates' || o.k === 'doghouse') continue;
     const blink = o.used && o.knock === 'scooter' && Math.floor(vt * 4) % 2 === 0;
-    pushSprite(F.sprites, ART.obj(o), o.px, o.py + 0.5, { tint: blink ? [1.4, 1.25, 0.9, 1] : undefined });
+    const tint = blink ? [1.4, 1.25, 0.9, 1] : undefined;
+    if (o.k === 'scooter' && MDL.has('scooter')) MDL.draw(F, 'scooter', o.px / TS, 0, o.py / TS - 0.25, 1.2, 0.3, { tint, hex: scooterHex(o) });
+    else if (o.k === 'trash' && !o.used && MDL.has('trash')) MDL.draw(F, 'trash', o.px / TS, 0, o.py / TS - 0.28, 0.9, 0);
+    else pushSprite(F.sprites, ART.obj(o), o.px, o.py + 0.5, { tint });
     shadowAt(F, o.px, o.py + 0.4, 0.9, 0.32);
     if (o.used && o.knock === 'scooter' && blink) glowQuad(F.glow, o.px / TS + 0.35, 0.55, o.py / TS + 0.1, 0.5, [1, 0.6, 0.2, 0.7]);
   }
-  if (store.scooter) { pushSprite(F.sprites, ART.delivery(), 3.1 * TS, 5.62 * TS); shadowAt(F, 3.1 * TS, 5.62 * TS, 1.3, 0.34); }
+  if ((store.decor || 0) >= 2 && st.up.potted) for (const p of st.up.potted) F.lit.push({ mesh: p.mesh, img: p.img, sh: true, o: {} });
+  if (store.scooter) { if (MDL.has('delivery')) MDL.draw(F, 'delivery', 3.1, 0, 5.5, 1.3, 0.3); else pushSprite(F.sprites, ART.delivery(), 3.1 * TS, 5.62 * TS); shadowAt(F, 3.1 * TS, 5.62 * TS, 1.3, 0.34); }
   // 監視器：大宅的、林家（被偷過之後）的
   {
     const cm = this.cam, flip = Math.cos(cm.ang) < 0;
@@ -443,8 +447,10 @@ DayScene.prototype.render3D = function () {
     if (!this.leaves) { const R = rng(51); this.leaves = []; for (let i = 0; i < 14; i++) this.leaves.push([1.6 + R() * 11.8, 4.3 + R() * 2.2 + (i % 3) * 3.5, R() * 3, R() < 0.5]); }
     for (const [x, z, r, k] of this.leaves) groundQuad(F.flat, x, z, k ? 0.16 : 0.11, k ? 0.08 : 0.07, r, k ? [0.62, 0.46, 0.28, 0.85] : [0.72, 0.6, 0.38, 0.75], 0.013);
   }
+  if (decor >= 1 && st.up.stand1) lit(st.up.stand1); if (decor >= 2 && st.up.pot2) lit(st.up.pot2);
   // 店門口：停著的機車（買了外送機車就換成載花的那台）、門邊的盆栽
-  pushSprite(F.sprites, store.scooter ? ART.delivery() : ART.obj({ k: 'scooter', x: 1, y: 0 }), 11.6 * TS, 18.6 * TS, { alpha: fresh('scooter') && fadeIn('scooter') < 1 ? fadeIn('scooter') : undefined }); shadowAt(F, 11.6 * TS, 18.6 * TS, 1.3, 0.34);
+  if (MDL.has('delivery')) { const al = fresh('scooter') && fadeIn('scooter') < 1 ? fadeIn('scooter') : undefined; MDL.draw(F, store.scooter ? 'delivery' : 'scooter', 11.6, 0, 18.4, store.scooter ? 1.4 : 1.25, 0.12, { alpha: al }); }
+  else pushSprite(F.sprites, store.scooter ? ART.delivery() : ART.obj({ k: 'scooter', x: 1, y: 0 }), 11.6 * TS, 18.6 * TS, { alpha: fresh('scooter') && fadeIn('scooter') < 1 ? fadeIn('scooter') : undefined }); shadowAt(F, 11.6 * TS, 18.6 * TS, 1.3, 0.34);
   const upPts = [];
   if (store.lights >= 1) {
     for (const p of st.up.lights1) F.lit.push({ mesh: p.mesh, img: p.img, o: {} });
