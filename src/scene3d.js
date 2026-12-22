@@ -1,7 +1,7 @@
 // ================= 各場景的 3D 畫面 =================
 const WARM = [0.95, 0.68, 0.36], WARM_HI = [1.35, 0.88, 0.45];
-const NIGHT_ENV = { clear: [0.04, 0.05, 0.12], amb: [0.1, 0.12, 0.23], sky: [0.06, 0.07, 0.13], sunDir: [0.35, 0.75, 0.55], sunCol: [0.15, 0.17, 0.29], toon: 0.45 };
-const NIGHT_POST = { bloom: 0.75, thresh: 0.7, tilt: [0.15, 0.9], vig: 0.42, grade: [0.98, 1, 1.06], sat: 1.08 };
+const NIGHT_ENV = { clear: [0.04, 0.05, 0.12], amb: [0.085, 0.1, 0.175], sky: [0.035, 0.045, 0.09], sunDir: [0.62, 0.7, 0.35], sunCol: [0.27, 0.34, 0.5], toon: 0.3, shadow: 13, cloud: 0.55, ao: 0.8, rim: [0.5, 0.62, 0.9, 1], mist: [0.2, 0.25, 0.38, 0.26] };
+const NIGHT_POST = { bloom: 0.75, thresh: 0.74, tilt: [0.13, 0.92], vig: 0.5, grade: [1, 1, 1], sat: 1.1, film: 1, exp: 0.9 };
 
 function pushSprite(list, a, xpx, ypx, o = {}) {
   if (!a) return null;
@@ -12,10 +12,10 @@ function pushSprite(list, a, xpx, ypx, o = {}) {
 function catSprites(F, c, o = {}) {
   const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1);
   const w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0;
-  const alpha = c.inv > 0 ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow ? 0.42 : 1;
+  const alpha = c.inv > 0 ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1;
   const hw = (c.h || 0), lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0);
   const a = c.box ? ART.catBox(c) : ART.cat(c);
-  const b = pushSprite(F.sprites, a, c.x + w, c.y + 0.6, { lift: hop + lift0, minLight: o.minLight || [0.4, 0.37, 0.44], alpha: alpha < 1 ? alpha : undefined });
+  const b = pushSprite(F.sprites, a, c.x + w, c.y + 0.6, { lift: hop + lift0, minLight: c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.4, 0.37, 0.44], alpha: alpha < 1 ? alpha : undefined });
   if (b && !c.home) F.sil.push(b);
   shadowAt(F, c.x, c.y + 0.6, 0.78 * (1 - hop * 0.35), 0.3 * (1 - hop * 0.35), 1 - hop * 0.4, hw);
   if (c.box) return b;
@@ -50,9 +50,9 @@ function catSprites(F, c, o = {}) {
 // ---------- 夜晚 ----------
 const ENV_BY_EVENT = {
   clear: {},
-  rain: { clear: [0.03, 0.04, 0.09], amb: [0.085, 0.1, 0.2], sky: [0.05, 0.06, 0.12], sunCol: [0.1, 0.12, 0.23] },
-  bbq: { amb: [0.12, 0.12, 0.23], sunCol: [0.2, 0.2, 0.3] },
-  outage: { clear: [0.02, 0.025, 0.06], amb: [0.075, 0.08, 0.16], sky: [0.04, 0.045, 0.09], sunCol: [0.13, 0.14, 0.26] },
+  rain: { clear: [0.03, 0.04, 0.09], amb: [0.085, 0.1, 0.2], sky: [0.05, 0.06, 0.12], sunCol: [0.13, 0.17, 0.27], cloud: 0.3, wet: 1, mist: [0.17, 0.21, 0.36, 0.45] },
+  bbq: { amb: [0.12, 0.12, 0.23], sunCol: [0.28, 0.32, 0.45] },
+  outage: { clear: [0.02, 0.025, 0.06], amb: [0.075, 0.08, 0.16], sky: [0.04, 0.045, 0.09], sunCol: [0.34, 0.43, 0.66] },
 };
 const POST_BY_EVENT = {
   clear: {},
@@ -106,6 +106,7 @@ NightScene.prototype.render3D = function () {
   repNight3D(this, F, L);
   obRender3D(this, F, L);
   jhRender3D(this, F);
+  moonRender3D(this, F, L);
   roofwayRender3D(this, F, st);
   expNight3D(this, F, L);
   winNight3D(this, F, L);
@@ -293,11 +294,12 @@ NightScene.prototype.render3D = function () {
     glowQuad(F.glow, b.x + Math.sin(ph) * 0.55, 0.45 + Math.cos(ph * 1.3) * 0.25, b.z - 0.2 + Math.cos(ph) * 0.3, 0.13, [0.8, 1, 0.45, (gl - 0.25) / 0.75]);
   }
   const env = Object.assign({}, NIGHT_ENV, ENV_BY_EVENT[ev] || {}, { points: R3.pickLights(L, NPL), spots: R3.pickLights(S, NSL) });
-  R3.render(st, F, env, Object.assign({}, NIGHT_POST, POST_BY_EVENT[ev] || {}));
+  R3.render(st, F, moonEnv(this, env), moonPost(this, Object.assign({}, NIGHT_POST, POST_BY_EVENT[ev] || {})));
   // ---- 疊加層 ----
   const g = R3.ovBegin(); if (!g) return;
   listenOverlay(this, g);
   rareOverlay(this, g);
+  moonOverlay(this, g);
   const sc = (R3.ppu || 40) / 44;
   if (bbq) {
     // 中秋的大月亮
@@ -520,11 +522,11 @@ DayScene.prototype.render3D = function () {
   const spots = lv >= 1 ? [aim(5.8, 3.6, 12.6, 5.8, 0.3, 9.3, spotC, 0.84, 10), aim(3.0, 3.6, 10.8, 1.5, 0.3, 7.9, spotC.map(v => v * 0.85), 0.84, 10), aim(11.4, 3.6, 11.0, 11.6, 0.9, 7.4, spotC.map(v => v * 0.75), 0.82, 10)] : [];
   const warm = lv >= 2 ? 1.04 : 1;
   const env = eve
-    ? { clear: [0.2, 0.13, 0.14], amb: [0.36 * warm, 0.29, 0.29], sky: [0.1, 0.08, 0.1], sunDir: [-0.55, 0.5, 0.67], sunCol: [0.42, 0.26, 0.14], toon: 0.2, points: pts, spots }
+    ? { clear: [0.2, 0.13, 0.14], amb: [0.36 * warm, 0.29, 0.29], sky: [0.1, 0.08, 0.1], sunDir: [-0.62, 0.5, 0.6], sunCol: [0.7, 0.38, 0.16], toon: 0.2, shadow: 12, ao: 0.5, rim: [1, 0.6, 0.3, 0.7], points: pts, spots }
     : lv === 0 ? { clear: [0.42, 0.42, 0.44], amb: [0.4, 0.4, 0.42], sky: [0.12, 0.12, 0.13], sunDir: [0.35, 0.8, 0.5], sunCol: [0.2, 0.19, 0.17], toon: 0, points: pts, spots }
-    : { clear: [0.4, 0.36, 0.32], amb: [0.38 * warm, 0.35, 0.32], sky: [0.1, 0.09, 0.09], sunDir: [0.35, 0.8, 0.5], sunCol: [0.18, 0.16, 0.13], toon: 0, points: pts, spots };
+    : { clear: [0.4, 0.36, 0.32], amb: [0.38 * warm, 0.35, 0.32], sky: [0.1, 0.09, 0.09], sunDir: [0.5, 0.62, 0.6], sunCol: [0.42, 0.36, 0.25], toon: 0, shadow: 12, ao: 0.5, rim: [1, 0.86, 0.62, 0.6], points: pts, spots };
   const grade = eve ? [1.05, 0.96, 0.9] : lv === 0 ? [0.97, 0.98, 1.0] : [1.03, 0.99, 0.93];
-  R3.render(st, F, env, { bloom: lv === 2 ? 0.3 : 0.22, thresh: 0.9, tilt: [0.12, 0.93], vig: 0.42, grade, sat: lv === 0 ? 0.88 : 1.05 });
+  R3.render(st, F, env, { bloom: lv === 2 ? 0.3 : 0.22, thresh: 0.9, tilt: [0.12, 0.93], vig: 0.42, grade, film: lv === 0 ? 0 : 1, exp: 0.86, sat: lv === 0 ? 0.88 : 1.08 });
   const g = R3.ovBegin(); if (!g) return;
   const sc = (R3.ppu || 40) / 44;
   for (const p of this.people) {

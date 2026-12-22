@@ -34,6 +34,12 @@ function accumNightStats(run, st) {
 
 // ---------- 成就 ----------
 const ACH = [
+  // 月光之夜
+  { id: 'mn1', name: '月下花開', desc: '第一次發動「月下花開」', c: r => ((r.moon || {}).rushes || 0) >= 1, cans: 5 },
+  { id: 'mn8', name: '一口氣', desc: '盛開連擊 8 朵', c: r => ((r.moon || {}).best || 0) >= 8, cans: 15 },
+  { id: 'mn15', name: '停不下來', desc: '盛開連擊 15 朵', c: r => ((r.moon || {}).best || 0) >= 15, cans: 40 },
+  { id: 'mnr', name: '百花齊放', desc: '一次月下花開收到 10 朵', c: r => ((r.moon || {}).rush || 0) >= 10, cans: 30 },
+  { id: 'mnall', name: '讀月的貓', desc: '十二張月籤都選過', c: r => Object.keys((r.moon || {}).seen || {}).length >= 12, cans: 60, title: '讀月的貓' },
   // 偷花
   { id: 'first', name: '第一朵花', desc: '偷到第一朵花', c: r => r.stats.stolen >= 1, cans: 3 },
   { id: 'hundred', name: '百花大盜', desc: '累計偷到 100 朵花', c: r => r.stats.stolen >= 100, cans: 20 },

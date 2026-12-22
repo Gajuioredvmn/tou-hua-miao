@@ -630,6 +630,26 @@ details.old .intel { margin-top: 6px; color: var(--ink-dim); }
   .pad.sk { width: 54px; height: 54px; font-size: 14px; }
 }
 
+/* 月籤、月亮按鈕 */
+.card.moon { max-width: 440px; text-align: center; background: linear-gradient(180deg, #262a5c, #171a3a); }
+.moon-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 8px; }
+.moon-card { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; min-height: 206px; padding: 14px 6px 12px; border: 2px solid var(--mc); border-radius: 16px; background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(10,11,30,0.5)); color: var(--ink); font: inherit; cursor: pointer; animation: moonin 0.45s cubic-bezier(.2,1.4,.4,1) backwards; animation-delay: calc(var(--i) * 0.09s); }
+.moon-card:active { transform: scale(0.95); }
+.moon-card b { font-weight: 400; font-size: 16px; color: var(--mc); }
+.moon-d { font-size: 12.5px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.moon-card em { position: absolute; top: -9px; right: -4px; padding: 1px 7px; border-radius: 9px; background: #ff6fa8; color: #fff; font-style: normal; font-size: 11px; }
+.moon-disc { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 36% 32%, #fffdf0, #f6e7b0 55%, var(--mc)); box-shadow: 0 0 20px var(--mc); }
+.moon-disc svg { width: 34px; height: 34px; fill: none; stroke: #2a2450; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes moonin { from { opacity: 0; transform: translateY(26px) rotate(-5deg); } }
+#btn-moon { position: absolute; right: 16px; bottom: 114px; width: 58px; height: 58px; padding: 0; border: 3px solid var(--edge); border-radius: 50%; background: #14173a; color: #2a2450; font: inherit; cursor: pointer; pointer-events: auto; touch-action: none; }
+#btn-moon i { position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fffdf0, #f3e2a4 70%, #d9bf74); clip-path: inset(calc((1 - var(--k, 0)) * 100%) 0 0 0); opacity: 0.85; }
+#btn-moon span { position: absolute; right: 0; bottom: 64px; white-space: nowrap; font-size: 13px; color: #fff2b8; text-shadow: 0 2px 0 #14122c, 0 0 8px #14122c; }
+#btn-moon.full { box-shadow: 0 0 26px 6px rgba(255,240,170,0.75); animation: moonpulse 0.9s ease-in-out infinite alternate; }
+#btn-moon.full i, #btn-moon.rush i { opacity: 1; }
+#btn-moon.rush { box-shadow: 0 0 22px 5px rgba(255,170,220,0.8); }
+@keyframes moonpulse { to { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .moon-card, #btn-moon.full { animation: none; } }
+
 /* 花藝論劍 */
 .card.duel { max-width: 460px; }
 .du-q { margin: 4px 0 6px; font-size: 14px; color: #ffe9a8; }

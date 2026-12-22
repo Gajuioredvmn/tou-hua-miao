@@ -73,7 +73,7 @@ const UI = {
       let h = '';
       for (let i = 0; i < cap; i++) {
         const f = sc.cat.carry[i];
-        h += f ? `<span class="slot full"><img src="${G.icons[f.t]}" alt="${FLOWERS[f.t].name}"><i style="width:${Math.round(f.fresh * 100)}%"></i></span>` : '<span class="slot"></span>';
+        h += f ? `<span class="slot full"><img src="${G.icons[f.t]}" alt="${FLOWERS[f.t].name}"><i style="width:${Math.min(100, Math.round(f.fresh * 100))}%"></i></span>` : '<span class="slot"></span>';
       }
       const of = sc.orange && sc.orange.carry[0];
       if (of) h += `<span class="slot full oc" title="橘貓叼著"><img src="${G.icons[of.t]}" alt="橘貓叼著${FLOWERS[of.t].name}"></span>`;
@@ -184,6 +184,7 @@ const UI = {
         <div><b>移動</b>按住畫面任何地方拖曳。輕推潛行，推到底奔跑（有腳步聲、會掉花瓣）</div>
         <div><b>互動</b>右下角按鈕：叼花、撥倒東西、跳、爬、收工</div>
         <div><b>躲藏</b>走進草叢鄰居就看不到；躲好時可以「母雞蹲」快轉</div>
+        <div><b>月光</b>連著偷，花會越開越盛、越值錢。右邊的月亮滿了按下去就是「月下花開」：大家看不到你，附近的花自己飛過來</div>
         <div><b>能力</b>第二晚起學會爬屋頂、第三晚紙箱、第四晚帶橘貓出門（右下角按鈕）</div>
         <div><b>熟門熟路</b>同一家偷熟了（帶回 6 朵），第二個月起在花店貓門按「熟門」，花喵自己去帶回來</div>
         <div><b>警戒</b>偷太多、被抓到，那一家就會起疑：一顆星上門盤問、兩顆星裝防貓設施、三顆星里長約談。送花賠罪、幾晚不去就會降</div>
@@ -191,6 +192,7 @@ const UI = {
       </div>${(() => { let L = []; try { L = JSON.parse(localStorage.getItem('thm-err') || '[]'); } catch (e) { } return L.length ? `<details class="old errlog" open><summary>最近的錯誤紀錄（截圖給我）</summary><pre style="white-space:pre-wrap;font-size:11px;line-height:1.4;margin:6px 0 0;user-select:text">${esc(L.map(e => `[${e.t}] ${e.w} ${e.c}\n${e.m}\n${(e.f || []).join('\n')}`).join('\n\n'))}</pre></details>` : ''; })()}`;
     this.modal(html, [
       { label: SFX.muted ? '打開音效' : '關掉音效', onClick: () => { SFX.muted = !SFX.muted; try { localStorage.setItem('thm-mute', SFX.muted ? '1' : '0'); } catch (e) { } this.pause(); } },
+      ...(R3.on ? [{ label: '畫質：' + { auto: '自動', high: '精緻', low: '流暢' }[R3.qMode], onClick: () => { R3.setQ({ auto: 'high', high: 'low', low: 'auto' }[R3.qMode]); this.pause(); } }] : []),
       ...((() => { try { return localStorage.getItem('thm-err') ? [{ label: '清除錯誤紀錄', onClick: () => { try { localStorage.removeItem('thm-err'); } catch (e) { } this.pause(); } }] : []; } catch (e) { return []; } })()),
       { label: '重新開始', onClick: () => this.confirm('重新開始？', '這一輪的進度會清掉。', '重新開始', '取消', ok => { if (ok) Flow.restart(); }) },
       { label: '繼續', primary: true },

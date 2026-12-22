@@ -35,9 +35,23 @@ precision mediump float;
 const NPL = 10, NSL = 3;
 const LIT_VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
-uniform mat4 uVP;
-varying vec3 vPos; varying vec3 vNor; varying vec2 vUV;
-void main() { vPos = aPos; vNor = aNor; vUV = aUV; gl_Position = uVP * vec4(aPos, 1.0); }`;
+uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway;
+varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
+void main() {
+  vec3 q = aPos;
+  // 風：花草的上半截輕輕搖
+  if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
+  vPos = q; vNor = aNor; vUV = aUV; gl_Position = uVP * vec4(q, 1.0);
+  vec4 sp = uSVP * vec4(aPos + aNor * 0.05 + uShOff, 1.0); vSh = sp.xyz * 0.5 + 0.5;
+}`;
+// 月光／陽光的影子圖：深度塞進 RGBA
+const SHD_VS = `
+attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV; uniform mat4 uVP; varying vec2 vUV; varying float vZ;
+void main() { vUV = aUV; vec4 p = uVP * vec4(aPos, 1.0); vZ = p.z * 0.5 + 0.5; gl_Position = p; }`;
+const SHD_FS = `precision highp float;
+uniform sampler2D uTex; varying vec2 vUV; varying float vZ;
+void main() { if (texture2D(uTex, vUV).a < 0.5) discard;
+  vec4 e = fract(clamp(vZ, 0.0, 0.9999) * vec4(1.0, 255.0, 65025.0, 16581375.0)); e -= e.yzww * vec4(1.0 / 255.0, 1.0 / 255.0, 1.0 / 255.0, 0.0); gl_FragColor = e; }`;
 const LIT_FS = GLSL_HEAD + `
 #define NP ${NPL}
 #define NS ${NSL}
@@ -47,19 +61,40 @@ uniform vec4 uPL[NP]; uniform vec3 uPLc[NP];
 uniform vec4 uSL[NS]; uniform vec4 uSLd[NS]; uniform vec3 uSLc[NS];
 uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uCam;
 uniform float uAlphaTest; uniform float uUnlit; uniform vec4 uTint; uniform vec3 uMinLight; uniform float uAlpha; uniform float uToon;
-varying vec3 vPos; varying vec3 vNor; varying vec2 vUV;
+varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
+uniform sampler2D uShadow; uniform float uShOn; uniform float uShPx; uniform float uTime; uniform float uCloud; uniform float uWet; uniform vec4 uMist; uniform float uAO; uniform vec4 uRim; uniform vec2 uRimPx;
+float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 1.7); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+float dep(vec2 u) { return dot(texture2D(uShadow, u), vec4(1.0, 1.0 / 255.0, 1.0 / 65025.0, 1.0 / 16581375.0)); }
+float shadow() {
+  if (uShOn < 0.5 || vSh.x < 0.01 || vSh.y < 0.01 || vSh.x > 0.99 || vSh.y > 0.99) return 1.0;
+  vec2 t = vSh.xy / uShPx - 0.5, f = fract(t), b = (floor(t) + 0.5) * uShPx; float z = vSh.z - 0.0022, s = 0.0;
+  float a0 = step(z, dep(b)), a1 = step(z, dep(b + vec2(uShPx, 0.0))), a2 = step(z, dep(b + vec2(0.0, uShPx))), a3 = step(z, dep(b + uShPx));
+  s = mix(mix(a0, a1, f.x), mix(a2, a3, f.x), f.y);
+  s += step(z, dep(vSh.xy + uShPx * vec2(-1.6, 0.7))) + step(z, dep(vSh.xy + uShPx * vec2(1.7, -0.8))) + step(z, dep(vSh.xy + uShPx * vec2(0.8, 1.8))) + step(z, dep(vSh.xy + uShPx * vec2(-0.7, -1.7)));
+  return s / 5.0;
+}
 void main() {
   vec4 tex = texture2D(uTex, vUV) * uTint;
   tex.a *= uAlpha;
   if (tex.a < uAlphaTest) discard;
   vec3 n = normalize(vNor);
   float sky = n.y * 0.5 + 0.5;
-  vec3 light = uAmb + uSkyCol * sky + uSunCol * max(dot(n, uSunDir), 0.0);
-  vec3 pts = vec3(0.0);
+  vec3 light = uAmb + uSkyCol * sky * 1.0;
+  // 雲影慢慢飄過去
+  float cloud = uCloud > 0.0 ? mix(1.0, smoothstep(0.28, 0.62, vn(vPos.xz * 0.13 + vec2(uTime * 0.045, uTime * 0.02))), uCloud) : 1.0;
+  float sh = uUnlit > 0.99 ? 1.0 : shadow() * cloud;
+  light += uSunCol * max(dot(n, uSunDir), uRim.a * 0.45) * sh;
+  // 牆腳、角落自然暗一點
+  light *= mix(1.0, smoothstep(-0.25, 0.75, vPos.y) * 0.5 + 0.5, uAO * (1.0 - abs(n.y)));
+  vec3 pts = vec3(0.0); vec3 spec = vec3(0.0);
+  vec3 ev = normalize(uCam - vPos); float wetN = 0.0; vec3 wn = n;
+  if (uWet > 0.0 && n.y > 0.9) { wetN = uWet * smoothstep(0.3, 0.75, vn(vPos.xz * 0.9) * 0.6 + vn(vPos.xz * 3.1) * 0.4); wn = normalize(n + vec3(vn(vPos.xz * 9.0 + uTime * 1.3) - 0.5, 0.0, vn(vPos.zx * 9.0 - uTime) - 0.5) * 0.16); }
   for (int i = 0; i < NP; i++) {
     vec3 d = uPL[i].xyz - vPos; float dist = length(d) + 0.0001;
     float att = clamp(1.0 - dist / uPL[i].w, 0.0, 1.0); att *= att;
     pts += uPLc[i] * att * (0.35 + 0.65 * max(dot(n, d / dist), 0.0));
+    if (wetN > 0.0) spec += uPLc[i] * sqrt(att) * pow(max(dot(wn, normalize(d / dist + ev)), 0.0), 60.0);
   }
   for (int i = 0; i < NS; i++) {
     vec3 d = uSL[i].xyz - vPos; float dist = length(d) + 0.0001; vec3 l = d / dist;
@@ -74,6 +109,11 @@ void main() {
   pts *= mix(1.0, clamp(band, 0.0, 1.6), uToon);
   light = max(light + pts, uMinLight);
   vec3 col = mix(tex.rgb * light, tex.rgb, uUnlit);
+  if (wetN > 0.0) col = col * (1.0 - 0.3 * wetN) + (spec * 1.6 + uSunCol * 0.16 * sh) * wetN;
+  // 月光勾邊：朝月亮那一側的輪廓亮起來
+  if (uRim.a > 0.0) { float e = tex.a - texture2D(uTex, vUV + uRimPx).a * uTint.a * uAlpha; col += uRim.rgb * clamp(e, 0.0, 1.0) * (0.25 + 0.75 * sh) * (1.0 - uUnlit); }
+  // 貼著地面的薄霧
+  if (uMist.a > 0.0) { float mk = exp(-max(vPos.y, 0.0) * 1.9) * smoothstep(0.35, 0.85, vn(vPos.xz * vec2(0.32, 0.5) + vec2(uTime * 0.09, 0.0)) * 0.65 + vn(vPos.xz * 1.1 - vec2(uTime * 0.06, 0.0)) * 0.35); col = mix(col, uMist.rgb, mk * uMist.a * (1.0 - uUnlit)); }
   float f = clamp((length(vPos - uCam) - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0);
   gl_FragColor = vec4(mix(col, uFogCol, f * f), tex.a);
 }`;
@@ -107,7 +147,7 @@ void main() {
 }`;
 const COMP_FS = GLSL_HEAD + `
 uniform sampler2D uScene; uniform sampler2D uBloom; uniform sampler2D uBlur;
-uniform float uBloomK; uniform vec2 uTilt; uniform float uVig; uniform vec3 uGrade; uniform float uSat; uniform vec2 uAspect;
+uniform float uBloomK; uniform vec2 uTilt; uniform float uVig; uniform vec3 uGrade; uniform float uSat; uniform vec2 uAspect; uniform float uFilm; uniform float uExp; uniform vec4 uPulse;
 varying vec2 vUV;
 void main() {
   vec3 s = texture2D(uScene, vUV).rgb;
@@ -118,13 +158,21 @@ void main() {
   c += texture2D(uBloom, vUV).rgb * uBloomK;
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(vec3(l), c, uSat) * uGrade;
+  // 電影感：亮部柔和收住、暗部偏冷、亮部偏暖
+  if (uFilm > 0.0) {
+    vec3 f = c * uExp; f = clamp((f * (2.51 * f + 0.06)) / (f * (2.2 * f + 0.62) + 0.12), 0.0, 1.0);
+    float k = smoothstep(0.05, 0.75, dot(f, vec3(0.299, 0.587, 0.114)));
+    f = f * mix(vec3(0.94, 0.99, 1.08), vec3(1.05, 1.0, 0.94), k) + vec3(0.006, 0.01, 0.024) * (1.0 - k);
+    c = mix(c, f, uFilm);
+  }
+  c = mix(c, vec3(dot(c, vec3(0.333))) * vec3(1.05, 0.98, 1.1) + uPulse.rgb, uPulse.a);
   vec2 q = (vUV - 0.5) * uAspect;
   c *= 1.0 - uVig * smoothstep(0.35, 1.05, length(q));
   gl_FragColor = vec4(c, 1.0);
 }`;
 
 const GL3 = {
-  ok: false, gl: null, cv: null, gen: 1, aa: false, maxTex: 2048, cssW: 1, cssH: 1, pr: 1, pitch: 0.9,
+  q: 1, qPr: 1, ok: false, gl: null, cv: null, gen: 1, aa: false, maxTex: 2048, cssW: 1, cssH: 1, pr: 1, pitch: 0.9,
   init(canvas) {
     try {
       const gl = canvas.getContext('webgl', { antialias: true, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' })
@@ -143,6 +191,8 @@ const GL3 = {
     this.lit = this.program(LIT_VS, LIT_FS, ['aPos', 'aNor', 'aUV']);
     this.col = this.program(COL_VS, COL_FS, ['aPos', 'aCol', 'aUV']);
     if (!this.lit || !this.col) return false;
+    const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+    this.shd = hp && hp.precision > 0 ? this.program(SHD_VS, SHD_FS, ['aPos', 'aNor', 'aUV']) : null; this.shF = null;
     this.ppDown = this.program(PP_VS, DOWN_FS, ['aPos']);
     this.ppBlur = this.program(PP_VS, BLUR_FS, ['aPos']);
     this.ppComp = this.program(PP_VS, COMP_FS, ['aPos']);
@@ -197,7 +247,7 @@ const GL3 = {
     let pr = Math.min(dpr || 1, 2);
     const budget = 2.4e6;
     if (cssW * cssH * pr * pr > budget) pr = Math.sqrt(budget / (cssW * cssH));
-    this.pr = Math.max(0.75, pr);
+    this.pr = Math.max(0.75, pr * (this.qPr || 1));
     this.cv.width = Math.round(cssW * this.pr); this.cv.height = Math.round(cssH * this.pr);
     this.cv.style.width = cssW + 'px'; this.cv.style.height = cssH + 'px';
     this.aspect = cssW / cssH;
@@ -239,6 +289,10 @@ const GL3 = {
     for (let i = 0; i < NSL; i++) { const s = S[i]; if (s) { sl.set([s.x, s.y, s.z, s.r], i * 4); sld.set([s.dx, s.dy, s.dz, s.cos], i * 4); slc.set(s.c, i * 3); } else { sl[i * 4 + 3] = 0.001; sld[i * 4 + 3] = 2; } }
     gl.uniform4fv(L.u.uSL, sl); gl.uniform4fv(L.u.uSLd, sld); gl.uniform3fv(L.u.uSLc, slc);
     gl.uniform1i(L.u.uTex, 0);
+    gl.uniform1i(L.u.uShadow, 3); gl.uniform1f(L.u.uShOn, this.shOn ? 1 : 0); gl.uniform1f(L.u.uTime, env.time || 0);
+    gl.uniform1f(L.u.uShPx, this.shF ? 1 / this.shF.n : 1); gl.uniformMatrix4fv(L.u.uSVP, false, this.SVP || this.VP);
+    gl.uniform1f(L.u.uCloud, env.cloud || 0); gl.uniform1f(L.u.uWet, this.q === 0 ? 0 : env.wet || 0); gl.uniform4fv(L.u.uMist, env.mist || [0, 0, 0, 0]); gl.uniform1f(L.u.uAO, env.ao || 0);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.shOn ? this.shF.t : this.tex(this.white)); gl.activeTexture(gl.TEXTURE0);
     this.env = env;
   },
   useLit(o) {
@@ -249,6 +303,9 @@ const GL3 = {
     gl.uniform4fv(L.u.uTint, o.tint || [1, 1, 1, 1]);
     gl.uniform3fv(L.u.uMinLight, o.minLight || [0, 0, 0]);
     gl.uniform1f(L.u.uAlpha, o.alpha === undefined ? 1 : o.alpha);
+    const sp = o.sprite, sd = this.env && this.env.sunDir;
+    gl.uniform1f(L.u.uSway, 0); gl.uniform4fv(L.u.uRim, sp && this.env.rim ? this.env.rim : [0, 0, 0, 0]);
+    gl.uniform3fv(L.u.uShOff, sp && sd ? [sd[0] * 0.55, sd[1] * 0.55, sd[2] * 0.55] : [0, 0, 0]);
   },
   blend(mode) {
     const gl = this.gl;
@@ -293,7 +350,8 @@ const GL3 = {
     list.forEach((s, i) => data.set(s.v, i * 48));
     gl.bindBuffer(gl.ARRAY_BUFFER, this.dynBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
     const a2c = this.aa && o.a2c !== false && !o.blend;
-    this.useLit({ alphaTest: o.alphaTest === undefined ? (a2c ? 0.1 : 0.5) : o.alphaTest });
+    this.useLit({ alphaTest: o.alphaTest === undefined ? (a2c ? 0.1 : 0.5) : o.alphaTest, sprite: true });
+    let lastSw = 0; const rs = this.env.sunDir ? Math.sign(this.env.sunDir[0]) || 1 : 1;
     if (o.blend) this.blend(o.blend);
     if (a2c) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     this.bindLitAttribs(this.dynBuf);
@@ -305,6 +363,8 @@ const GL3 = {
       if (mn !== lastMin) { gl.uniform3fv(L.u.uMinLight, mn || [0, 0, 0]); lastMin = mn; }
       if (un !== lastUnlit) { gl.uniform1f(L.u.uUnlit, un); lastUnlit = un; }
       if (al !== lastAlpha) { gl.uniform1f(L.u.uAlpha, al); lastAlpha = al; }
+      const sw = s.sway || o.sway || 0; if (sw !== lastSw) { gl.uniform1f(L.u.uSway, sw); lastSw = sw; }
+      const fl = s.v[6] > s.v[22] ? -1 : 1; gl.uniform2f(L.u.uRimPx, rs * fl * 2.6 / s.img.width, -2.2 / s.img.height);
       gl.bindTexture(gl.TEXTURE_2D, this.tex(s.img));
       gl.drawArrays(gl.TRIANGLES, i * 6, 6);
     });
@@ -354,6 +414,46 @@ const GL3 = {
     this.blend(null);
   },
   // ---------- 後製：光暈 + 移軸模糊 + 暗角 ----------
+  // ---------- 影子圖 ----------
+  shadowTarget() {
+    if (!this.shd || this.q === 0) return null;
+    if (this.shF && this.shF.gen === this.gen) return this.shF.ok ? this.shF : null;
+    const gl = this.gl, n = this.maxTex >= 4096 ? 2048 : 1024;
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const k of ['TEXTURE_MIN_FILTER', 'TEXTURE_MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl[k], gl.NEAREST);
+    for (const k of ['TEXTURE_WRAP_S', 'TEXTURE_WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl[k], gl.CLAMP_TO_EDGE);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, n, n);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.shF = { gen: this.gen, ok, t, f, n };
+    return ok ? this.shF : null;
+  },
+  // meshes = [{mesh,img}]、sprites = 立牌（轉成面向月亮，影子才是完整的輪廓）
+  shadowPass(env, meshes, sprites) {
+    this.shOn = false; const T = env.shadow ? this.shadowTarget() : null; if (!T) return;
+    const gl = this.gl, S = this.shd, l0 = env.sunDir, ll = Math.hypot(l0[0], l0[1], l0[2]), L = l0.map(v => v / ll);
+    const R = env.shadow, tx = this.target[0], tz = this.target[2] - R * 0.12;
+    const V0 = M4.lookAt(L, [0, 0, 0], [0, 0, -1]);
+    // 對齊到影子圖的格子，鏡頭移動時影子邊緣才不會抖
+    const ps = R * 2 / T.n; let ex = V0[0] * tx + V0[8] * tz, ey = V0[1] * tx + V0[9] * tz;
+    ex = Math.round(ex / ps) * ps; ey = Math.round(ey / ps) * ps; const ez = V0[2] * tx + V0[10] * tz;
+    const D = 30, O = new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / D, 0, -ex / R, -ey / R, ez / D, 1]);
+    this.SVP = M4.mul(O, V0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.viewport(0, 0, T.n, T.n);
+    gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clearColor(1, 1, 1, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(S.p); gl.uniformMatrix4fv(S.u.uVP, false, this.SVP); gl.uniform1i(S.u.uTex, 0); gl.activeTexture(gl.TEXTURE0);
+    for (const m of meshes) { if (!m.mesh || !m.mesh.n) continue; this.upload(m.mesh); this.bindLitAttribs(m.mesh.buf); gl.bindTexture(gl.TEXTURE_2D, this.tex(m.img || this.white)); gl.drawArrays(gl.TRIANGLES, 0, m.mesh.n); }
+    if (sprites.length) {
+      const h = Math.hypot(L[0], L[2]) || 1, px = L[2] / h, pz = -L[0] / h, data = new Float32Array(sprites.length * 48), sq = Math.cos(this.pitch);
+      sprites.forEach((s, i) => { data.set(s.v, i * 48); const cx = (s.v[0] + s.v[16]) / 2; for (let k = 0; k < 6; k++) { const o = i * 48 + k * 8, w = data[o] - cx; data[o] = cx + px * w; data[o + 2] += pz * w; data[o + 1] *= sq; } });
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.dynBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); this.bindLitAttribs(this.dynBuf);
+      sprites.forEach((s, i) => { gl.bindTexture(gl.TEXTURE_2D, this.tex(s.img)); gl.drawArrays(gl.TRIANGLES, i * 6, 6); });
+    }
+    this.shOn = true;
+  },
   makeFbo(w, h) {
     const gl = this.gl;
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -415,6 +515,7 @@ const GL3 = {
       gl.uniform1f(u.uVig, o.vig === undefined ? 0.35 : o.vig);
       gl.uniform3fv(u.uGrade, o.grade || [1, 1, 1]);
       gl.uniform1f(u.uSat, o.sat === undefined ? 1.05 : o.sat);
+      gl.uniform1f(u.uFilm, o.film || 0); gl.uniform1f(u.uExp, o.exp || 1); gl.uniform4fv(u.uPulse, o.pulse || [0, 0, 0, 0]);
       const a = this.cssW / this.cssH;
       gl.uniform2fv(u.uAspect, a > 1 ? [1, 1 / a] : [a, 1]);
     });

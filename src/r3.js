@@ -86,7 +86,9 @@ const R3 = {
     }
   },
   render(st, F, env, post) {
-    const gl = GL3;
+    const gl = GL3; this.autoQ();
+    env.time = (performance.now() / 1000) % 1000;
+    if (env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.shOn = false;
     gl.begin(env);
     if (st.sky) for (const p of st.sky) gl.drawMesh(p.mesh, p.img, { unlit: 1, alphaTest: 0 });
     for (const p of st.ground) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 });
@@ -95,7 +97,7 @@ const R3 = {
     if (F.lit.length) for (const m of F.lit) gl.drawMesh(m.mesh, m.img, m.o || {});
     gl.drawSprites(F.sprites);
     gl.drawSilhouettes(F.sil, [1, 0.95, 0.85, 0.42]);
-    gl.drawSprites(F.bushes);
+    gl.drawSprites(F.bushes, { sway: 0.035 });
     gl.drawColor(F.decal, TEX.shadow, 'alpha', { offset: true });
     if (F.flat.length) gl.drawColor(F.flat, null, 'alpha', { offset: true });
     if (F.decalCone.length) gl.drawColor(F.decalCone, TEX.cone, 'add', { offset: true });
@@ -111,6 +113,15 @@ const R3 = {
     if (F.beams && F.beams.length) gl.drawColor(F.beams, null, 'add');
     if (F.glow.length) gl.drawColor(F.glow, TEX.glow, 'add', { depthTest: true });
     gl.postFx(post);
+  },
+  // ---- 畫質：自動的話，跑不順就先關影子、再降解析度 ----
+  qMode: 'auto', qA: 0, qN: 0, qLow: 0,
+  setQ(m) { this.qMode = m; this.qN = 0; this.qA = 0; this.qLow = 0; GL3.q = m === 'low' ? 0 : 1; GL3.qPr = m === 'low' ? 0.7 : 1; try { localStorage.setItem('thm-q', m); } catch (e) { } if (this.W) this.resize(this.W, this.H, window.devicePixelRatio || 1); },
+  autoQ() {
+    if (this.qMode !== 'auto' || this.qLow > 1 || this.dt >= 0.099) return;
+    this.qA += this.dt; if (++this.qN < 120) return;
+    const a = this.qA / this.qN; this.qA = 0; this.qN = 0;
+    if (a > 0.03) { this.qLow++; if (this.qLow === 1) GL3.q = 0; else { GL3.qPr = 0.72; this.resize(this.W, this.H, window.devicePixelRatio || 1); } }
   },
   // ---- 疊在 3D 上面的 2D 圖層（CSS 像素）----
   ovBegin() {
