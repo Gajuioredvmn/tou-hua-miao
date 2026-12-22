@@ -190,7 +190,7 @@ class CuteGame {
   }
   artState() {
     const mood = this.mood(), st = CUTE_KIND[this.kind].art(this, mood);
-    st.t = this.t; st.v = st.v !== undefined ? st.v : this.v; st.mood = mood;
+    st.t = this.t; st.v = st.v !== undefined ? st.v : this.v; st.mood = mood; if (this.castM && this.move === 'rub') st.cast = this.rubZ();
     return st;
   }
   drawArt(pen, k) {
@@ -645,24 +645,12 @@ const CUTE_KIND = {
     art(g, mood) { return { open: mood === 'happy' ? 0.3 : 0, blink: mood === 'play' && g.held }; },
     panel(g, c, L, T, pw, ph, s) { if (g.held && g.playing) CM.text(c, L + pw * 0.72, T + ph * 0.22, '眨～', '#fff', Math.round(pw * 0.07), 1, { stroke: '#7a5ad8', rot: 0.1 }); },
     ui(g, c, ux, B, pw) {
-      // 鄰居的臉放大：看眼睛
-      const lid = CUTE_KIND.blink.lid(g), full = lid > 0.97;
-      const fc = toonFace(g.faceKey, full ? 'happy' : 'neutral', 0), fs = 116 / (fc.height / TK);
-      const fw = fc.width / TK * fs, fh = fc.height / TK * fs, fx0 = ux - fw / 2, fy0 = B - 6;
-      c.save(); c.beginPath(); c.arc(ux, fy0 + fh * 0.5, fh * 0.52, 0, TAU); c.fillStyle = 'rgba(255,240,210,0.16)'; c.fill(); c.restore();
-      c.drawImage(fc, fx0, fy0, fw, fh);
-      if (!full && lid > 0.02) {
-        const skin = (PEOPLE[g.faceKey] || PEOPLE.lin).skin;
-        for (const ox of [-3.9, 3.9]) {
-          const ex = fx0 + (20 + ox) * fs, ey = fy0 + 19.6 * fs, rx = 2.5 * fs, ry = 2.9 * fs, edge = ey - ry + ry * 2 * lid;
-          c.save(); c.beginPath(); c.ellipse(ex, ey, rx, ry, 0, 0, TAU); c.clip(); c.fillStyle = skin; c.fillRect(ex - rx, ey - ry, rx * 2, ry * 2 * lid); c.restore();
-          c.strokeStyle = CM.ink; c.lineWidth = Math.max(1.6, fs * 0.45); c.beginPath(); c.moveTo(ex - rx * 0.9, edge); c.quadraticCurveTo(ex, edge + ry * 0.35, ex + rx * 0.9, edge); c.stroke();
-        }
-      }
+      // 眼睛大特寫：他閉眼，你就跟著閉眼
+      eyeBand(c, ux - pw * 0.03, B + 46, Math.min(210, pw * 0.56), 74, g.faceKey, { lid: CUTE_KIND.blink.lid(g), t: g.t });
       // 三次眨眼的結果
       const real = g.sched.filter(b => !b.fake);
       real.forEach((b, i) => { const x = ux + 70 + i * 0, y = B + 18 + i * 26; c.fillStyle = b.j === 'ok' ? '#ff86a8' : b.j === 'miss' ? '#5a5478' : 'rgba(255,255,255,0.25)'; c.strokeStyle = CM.ink; c.lineWidth = 2.5; c.beginPath(); c.arc(ux + pw * 0.36, y, 8, 0, TAU); c.fill(); c.stroke(); if (b.j === 'ok') CM.emote(c, ux + pw * 0.36, y + 6, 'heart', 0.45, 1); });
-      CM.text(c, ux - pw * 0.36, B + 30, g.held ? '閉眼中' : '睜眼', g.held ? '#ff86a8' : '#ffffff', 14, 1);
+      CM.text(c, ux - pw * 0.03, B + 100, g.held ? '你：閉眼中' : '你：睜著眼', g.held ? '#ff86a8' : '#ffffff', 15, 1);
       for (const q of g.pops) if (q.where === 'ui') CM.text(c, ux, B + 120 - q.t * 10, q.text, q.col, 18, 1 - q.t / 0.9);
     },
   },
@@ -839,8 +827,6 @@ const CUTE_KIND = {
     progress: g => g.pats / g.pneed,
     art(g, mood) { return { r: mood === 'happy' ? Math.sin(g.t * 7) : g.hand.patting ? 0.8 : Math.sin(g.t * 2) * 0.2 }; },
     panel(g, c, L, T, pw, ph, s) {
-      const h = g.hand, down = h.patting ? Math.sin(Math.min(1, h.t / 0.62) * Math.PI) : 0;
-      cuteHand(c, L + 62 * s, T + (2 + down * 20) * s, s * 0.9, g.faceKey);
     },
     ui(g, c, ux, B, pw) {
       const w = pw * 0.88, h = 118, x0 = ux - w / 2, y0 = B - 2, hd = g.hand;
@@ -849,7 +835,7 @@ const CUTE_KIND = {
       const hx = x0 + hd.u * w, down = hd.patting ? Math.sin(Math.min(1, hd.t / 0.62) * Math.PI) : 0;
       // 手的影子：會拍在這裡
       c.fillStyle = hd.patting ? 'rgba(255,134,168,0.45)' : 'rgba(255,214,90,0.22)'; c.beginPath(); c.ellipse(hx, y0 + h - 22, w * g.prad, 10, 0, 0, TAU); c.fill();
-      cuteHand(c, hx, y0 + 8 + down * 46, 1.15, g.faceKey);
+      c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip(); cuteHand(c, hx, y0 + 14 + down * 42, 1.15, g.faceKey); c.restore();
       cuteHead(c, x0 + g.head * w, y0 + h - 26, hd.patting && down > 0.6 ? Math.sin(g.t * 20) * 0.08 : 0, hd.patting && Math.abs(g.head - hd.u) < g.prad, 0.9);
       CM.text(c, x0 + w - 30, y0 + 16, `${g.pats} / ${g.pneed}`, '#ffffff', 15, 1);
       for (const q of g.pops) if (q.where === 'ui') CM.text(c, x0 + g.head * w, y0 + h - 64 - q.t * 14, q.text, q.col, 18, 1 - q.t / 0.9);
@@ -883,8 +869,8 @@ const CUTE_KIND = {
     art(g, mood) { return { v: 1, r: mood === 'happy' ? Math.sin(g.t * 7) : g.ball ? Math.max(0, 1 - g.ball.d * 2) : 0 }; },
     panel(g, c, L, T, pw, ph, s) {
       if (!g.ball) return;
-      const k = g.ball.d, x = L + (40 + 28 * k) * s, y = T + (56 - Math.sin(k * Math.PI) * 7) * s;
-      c.strokeStyle = g.yarnCol; c.lineWidth = 1.5 * s; c.beginPath(); c.moveTo(L + 38 * s, T + 58 * s); c.quadraticCurveTo((L + 38 * s + x) / 2, y + 6 * s, x, y); c.stroke();
+      const k = g.ball.d, x = L + (46 + 30 * k) * s, y = T + (60 - Math.sin(k * Math.PI) * 7) * s;
+      c.strokeStyle = g.yarnCol; c.lineWidth = 1.5 * s; c.beginPath(); c.moveTo(L + 44 * s, T + 63 * s); c.quadraticCurveTo((L + 44 * s + x) / 2, y + 5 * s, x, y); c.stroke();
       cuteYarn(c, x, y, 5 * s, g.yarnCol, k * 9);
     },
     ui(g, c, ux, B, pw) {
@@ -1190,6 +1176,7 @@ CuteGame.prototype.render3D = function (g, W, H) {
   else { g.fillStyle = '#d29a5f'; g.fillRect(L, T + ph * 0.86, pw, ph * 0.14); g.fillStyle = '#a8703c'; g.fillRect(L, T + ph * 0.86, pw, 3); }
   const KK = CUTE_KIND[this.kind];
   if (KK.bg) KK.bg(this, g, L, T, pw, ph);
+  this.castDraw(g, L, T, pw, ph, pw / 104);
   // 貓（每秒最多重畫 30 次）
   const k = Math.max(2, Math.min(4, (pw / 104) * (R3.dpr || 2)));
   if (!this.art || t - this.artT >= 1 / 30 || this.artK !== k || this.artR !== this.tries) {
@@ -1198,20 +1185,22 @@ CuteGame.prototype.render3D = function (g, W, H) {
     const ag = this.art.getContext('2d'); ag.clearRect(0, 0, a.width, a.height); ag.drawImage(a, 0, 0);
     this.artT = t; this.artK = k; this.artR = this.tries;
   }
-  const s = pw / 104, pad = VXR.pad;
+  const s = pw / 104, pad = VXR.pad, SH = m === 'rub' ? 0 : 9.5;
   const showRes = ph0 === 'result' || ph0 === 'outro' || ph0 === 'assist';
   const over = m === 'belly' && this.gag === 'over' && showRes ? Math.min(1, this.pt / 0.4) : 0;
   g.save();
+  if (SH) g.translate(-SH * s, 0);
   if (over) { g.translate(L + 52 * s, T + 40 * s); g.rotate(over * 0.5); g.translate(-(L + 52 * s) + over * 18 * s, -(T + 40 * s)); }
   g.drawImage(this.art, L + (4 - pad) * s, T + (4 - pad) * s, this.art.width / k * s, this.art.height / k * s);
   g.restore();
+  this.castOver(g, L, T, s);
   if (KK.panel) KK.panel(this, g, L, T, pw, ph, s);
   for (const n of this.notes) {
     const a = Math.max(0, 1 - n.t / 1.1);
-    CM.emote(g, L + (n.x + n.t * 12) * s, T + (n.y - n.t * 16) * s, 'note', s * 0.85, a);
-    if (n.t < 0.5) CM.text(g, L + (n.x - 14) * s, T + (n.y - 6 - n.t * 10) * s, n.w, '#fff', Math.round(pw * 0.06), 1 - n.t * 2, { stroke: '#7a5ad8', rot: -0.1 });
+    CM.emote(g, L + (n.x - SH + n.t * 12) * s, T + (n.y - n.t * 16) * s, 'note', s * 0.85, a);
+    if (n.t < 0.5) CM.text(g, L + (n.x - SH - 14) * s, T + (n.y - 6 - n.t * 10) * s, n.w, '#fff', Math.round(pw * 0.06), 1 - n.t * 2, { stroke: '#7a5ad8', rot: -0.1 });
   }
-  for (const h of this.hearts) { if (h.t < 0) continue; const a = Math.max(0, 1 - h.t / 1.2); CM.emote(g, L + (h.x + Math.sin(h.t * 6 + h.x) * 2) * s, T + (h.y - h.t * 22) * s, 'heart', s * 0.7 * h.s, a); }
+  for (const h of this.hearts) { if (h.t < 0) continue; const a = Math.max(0, 1 - h.t / 1.2); CM.emote(g, L + (h.x - SH + Math.sin(h.t * 6 + h.x) * 2) * s, T + (h.y - h.t * 22) * s, 'heart', s * 0.7 * h.s, a); }
   for (const q of this.pops) if (q.where === 'panel') CM.text(g, L + q.x * s, T + (q.y - q.t * 12) * s, q.text, q.col, Math.round(pw * 0.07), 1 - q.t / 0.9, { stroke: '#c43a6a', rot: 0.1 });
   if (this.kind === 'hold' && this.inZone && this.playing) CM.text(g, L + pw * 0.78, T + ph * 0.2, '咕嚕嚕', '#fff', Math.round(pw * 0.075), 1, { rot: 0.12, stroke: '#c46a2a' });
   // 計時條：準備時是滿的，開始後才會減少
@@ -1257,22 +1246,6 @@ CuteGame.prototype.render3D = function (g, W, H) {
     CM.text(g, 0, T + ph * 0.2, this.word, okNow ? '#ffe27a' : '#dfe4ff', Math.round(pw * 0.1 * (0.6 + 0.4 * smooth(pop))), 1, { stroke: okNow ? '#c43a6a' : '#3a3a6a', rot: -0.05 });
   }
   if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash * 2})`; g.fillRect(L, T, pw, ph); }
-  g.restore();
-  // ---- 鄰居反應小格 ----
-  const iw = pw * 0.34, ih = iw * 0.86;
-  g.save();
-  g.translate(L + pw - iw * 0.42, T - ih * 0.18); g.rotate(0.07);
-  g.fillStyle = CM.ink; g.fillRect(-iw / 2 - 4, -ih / 2 - 4, iw + 8, ih + 8);
-  g.fillStyle = '#fff6e8'; g.fillRect(-iw / 2 - 1.5, -ih / 2 - 1.5, iw + 3, ih + 3);
-  const expr = this.faceExpr();
-  g.fillStyle = expr === 'angry' ? '#ffd0c8' : expr === 'neutral' ? '#e8eef8' : expr === 'shock' ? '#dfe8ff' : '#fff0c8';
-  g.fillRect(-iw / 2, -ih / 2, iw, ih);
-  if (expr !== 'neutral' && expr !== 'angry' && expr !== 'shock') { g.fillStyle = 'rgba(255,170,190,0.35)'; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + t; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * iw, Math.sin(a) * iw); g.lineTo(Math.cos(a + 0.18) * iw, Math.sin(a + 0.18) * iw); g.closePath(); g.fill(); } }
-  g.beginPath(); g.rect(-iw / 2, -ih / 2, iw, ih); g.clip();
-  const fc = toonFace(this.faceKey, expr, Math.floor(t * 6) % 2);
-  const fs = ih * 1.02 / (fc.height / TK);
-  g.drawImage(fc, -fc.width / TK * fs / 2, ih / 2 - fc.height / TK * fs + 3, fc.width / TK * fs, fc.height / TK * fs);
-  if ((ph0 === 'result' || ph0 === 'outro') && !this.ok && expr === 'angry') CM.emote(g, iw * 0.3, -ih * 0.2, 'anger', iw / 90);
   g.restore();
   g.restore();   // 主格的位移、旋轉到這裡結束
   // ---- 操作說明與介面（在主格下面）----

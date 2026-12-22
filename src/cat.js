@@ -1,10 +1,12 @@
 // ================= 程序化像素畫：賣萌特寫 =================
 // 照影片裡的虎斑貓畫：趴著喵喵叫、翻身露肚、蹭腳。每一格都即時用形狀算出像素，不會有縮放糊掉。
-const TAB = {
-  out: '#24160d', fur: '#b37645', furL: '#d9a36a', furD: '#8c5631', stripe: '#4a2b18',
-  cream: '#f5eadb', creamS: '#ddcab0', nose: '#d98b7d', noseD: '#a3574c',
-  eye: '#acd46c', eyeD: '#5c8935', pupil: '#15100b', mouth: '#3d1418', tongue: '#ea717e',
-  ear: '#eda290', whisker: '#fff7ea', white: '#ffffff',
+const TAB = {   // 花喵的毛色：照影片裡那隻古銅色虎斑
+  out: '#24160d', fur: '#a97845', furL: '#cf9f5f', furD: '#7f5631', stripe: '#452d1b',
+  cream: '#faf1e4', creamS: '#e2d2ba', nose: '#c9705f', noseD: '#7a3a30',
+  eye: '#bcd98f', eyeD: '#7fa765', pupil: '#15100b', mouth: '#3d1418', tongue: '#ea717e',
+  ear: '#ecb4a0', whisker: '#fffaf0', white: '#ffffff',
+  // 只有花喵有的：橘色肚子、深色脊椎線、黑腳跟、灰褐色的麒麟尾（尾尖是黑的）
+  belly: '#dd9c57', bellyL: '#eebd84', chest: '#e2b27a', spine: '#35251a', sole: '#2a1c14', tailC: '#8d7354', tip: '#1f1712', earB: '#6b4a2c', inner: '#c98a4c', paw: '#a97845', rim: '#1c120b', brow: '#d9b27a', bob: 1,
 };
 
 const PXR = {

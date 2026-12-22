@@ -208,7 +208,7 @@ function jhAction(sc, n0) {
   if (n.cool > 0 && j.solve !== 'shake') { SFX.play('nope'); return; }
   if (j.solve === 'stare') {
     sc.jhDuel = new RivalDuel(sc, { rv: { skill: j.skill, final: !!j.final }, name: j.name, title: j.final ? '單挑！' : '比氣勢！',
-      art: t => jhCatArt(Object.assign(new Cat(0, 0), { j, dir: 'left', moving: false, t })),
+      art: (t, play) => jhCatArt(Object.assign(new Cat(0, 0), { j, slot: 'duel', dir: 'left', moving: false, t, play })),
       winText: `${j.name}低下頭了……`, loseText: `輸了……${j.name}瞪得你耳朵都縮起來了` });
     sc.jhDuelN = n; sc.mode = 'jhduel'; Input.release(); c.moving = false;
     Input.game = (type, a) => sc.jhDuel.input(type, a);

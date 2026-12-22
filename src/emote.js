@@ -246,20 +246,3 @@ function moodFrameKeep(key, cv) {
   if (MOOD_LRU.has(key)) { MOOD_LRU.delete(key); MOOD_LRU.set(key, cv); return; } MOOD_LRU.set(key, cv);
   if (MOOD_LRU.size > 150) { const k = MOOD_LRU.keys().next().value, c = MOOD_LRU.get(k); MOOD_LRU.delete(k); TOON_CACHE.delete(k); try { const e = GL3.texMap && GL3.texMap.get(c); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(c); } } catch (er) { } }
 }
-// ---------- 說話框旁邊的大頭 ----------
-const NAME_KEY = { '美玲': 'meiling', '王太太': 'wang', '林先生': 'lin', '阿伯': 'bo', '里長': 'chief', '管家': 'butler' };
-function drawPortrait(cv, key, mood, t, talk) {
-  try {
-    const a = toonHuman({ key, dir: 'down', moving: false, t, bubble: talk, mood, moodT: 9, moodAt: 0 }), g = cv.getContext('2d'), im = a.img, K = (PEOPLE[key] || {}).kid || 1, sw = im.width * 0.94, sh = sw * cv.height / cv.width, pop = 1 + Math.max(0, 0.12 - t) * 0.9;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.translate(cv.width / 2, cv.height); g.scale(pop, 2 - pop); g.imageSmoothingQuality = 'high'; g.drawImage(im, (im.width - sw) / 2, im.height * (K < 1 ? 0.1 : 0), sw, sh, -cv.width / 2, -cv.height, cv.width, cv.height);
-  } catch (e) { }
-}
-const Portrait = {
-  cv: null, key: null, mood: null, t0: 0, dur: 0, raf: 0,
-  show(name, text, o) {
-    const key = o.who || NAME_KEY[name.replace(/[「」]/g, '')]; const d = UI.dialogEl; if (!this.cv) { this.cv = document.createElement('canvas'); this.cv.width = 168; this.cv.height = 156; this.cv.className = 'd-face'; d.appendChild(this.cv); }
-    const ok = !!(key && PEOPLE[key]); d.classList.toggle('has-face', ok); this.cv.hidden = !ok; this.key = ok ? key : null; if (!ok) return;
-    this.mood = o.mood || moodOf(text); this.t0 = performance.now(); this.dur = Math.min(3.2, text.replace(/[…。，！？「」～ ]/g, '').length * 0.1 + 0.2); d.dataset.mood = this.mood.e; if (!this.raf) this.loop();
-  },
-  loop() { const P = Portrait; if (UI.dialogEl.hidden || !P.key) { P.raf = 0; return; } const t = (performance.now() - P.t0) / 1000; drawPortrait(P.cv, P.key, P.mood, t, t < P.dur); P.raf = setTimeout(() => requestAnimationFrame(P.loop), 70); },
-};

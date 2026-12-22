@@ -114,9 +114,11 @@ class RivalDuel {
     const cy = H * 0.42;
     // 兩隻貓的大頭
     const sc = this.sc;
-    const me = ART.cat(Object.assign({}, sc.cat, { pose: null, dir: 'right', moving: false })), him = this.o.art ? this.o.art(this.t) : rivalArt(Object.assign(new Cat(0, 0), { dir: 'left', moving: false, t: this.t }));
+    // 弓背炸毛互瞪；對方是人的話就用原本的圖
+    const pz = (psi, k) => ({ n: 'hiss', o: { ny: Math.sin(this.t * 2.2 + k) * 0.12, py: 15.4 + Math.sin(this.t * 9 + k) * 0.18, hp: -0.1 + Math.sin(this.t * 3 + k) * 0.05, mo: Math.sin(this.t * 1.7 + k) > 0.72 ? 0.75 : 0.12 }, psi }), old = CAT_PX; CAT_PX = 5;
+    const me = ART.cat(Object.assign(new Cat(0, 0), { slot: 'duel', t: this.t, dir: 'right', play: pz(0.42, 0) })), him = this.o.art ? this.o.art(this.t, pz(Math.PI - 0.42, 2)) : rivalArt(Object.assign(new Cat(0, 0), { slot: 'duel', dir: 'left', moving: false, t: this.t, play: pz(Math.PI - 0.42, 2) })); CAT_PX = old;
     const big = Math.min(W / 2.6, 170);
-    const draw = (a, x, flip) => { if (!a || !a.img) return; const w = big, h = big * a.h / a.w; g.save(); g.translate(x, cy); if (flip) g.scale(-1, 1); g.drawImage(a.img, -w / 2, -h + 20, w, h); g.restore(); };
+    const draw = (a, x, flip) => { if (!a || !a.img) return; const w = a.rig ? big * 1.62 : big, h = w * a.h / a.w, ft = a.rig ? h * a.foot / a.h - 14 : 0; g.save(); g.translate(x, cy); if (flip) g.scale(-1, 1); g.drawImage(a.img, -w / 2, -h + 20 + ft, w, h); g.restore(); };
     for (const [x, col] of [[W * 0.27, 'rgba(255,214,140,'], [W * 0.73, 'rgba(160,255,190,']]) { const gr = g.createRadialGradient(x, cy - big * 0.3, 4, x, cy - big * 0.3, big * 0.75); gr.addColorStop(0, col + '0.55)'); gr.addColorStop(1, col + '0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, cy - big * 0.3, big * 0.75, 0, TAU); g.fill(); }
     // 中間的火花
     for (let i = 0; i < 6; i++) { const a = this.t * 4 + i, r = 6 + (i % 3) * 5; g.fillStyle = i % 2 ? '#ffd25a' : '#ffffff'; g.beginPath(); g.arc(W / 2 + Math.cos(a) * r, cy - big * 0.35 + Math.sin(a * 1.3) * r, 2.2, 0, TAU); g.fill(); }

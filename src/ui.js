@@ -114,7 +114,7 @@ const UI = {
     this.bannerTimer = setTimeout(() => { el.hidden = true; }, 2200);
   },
   say(name, text, o = {}) {
-    this.dialogEl.hidden = false; if (this.last.dtext !== text || this.last.dname !== name) Portrait.show(name, text, o);
+    this.dialogEl.hidden = false;
     this.setText(this.dNameEl, 'dname', name);
     this.setText(this.dTextEl, 'dtext', text);
     this.dialogEl.classList.toggle('dim', !!o.dim);
@@ -194,6 +194,7 @@ const UI = {
       { label: SFX.muted ? '打開音效' : '關掉音效', onClick: () => { SFX.muted = !SFX.muted; try { localStorage.setItem('thm-mute', SFX.muted ? '1' : '0'); } catch (e) { } this.pause(); } },
       ...(R3.on ? [{ label: '畫質：' + { auto: '自動', high: '精緻', low: '流暢' }[R3.qMode], onClick: () => { R3.setQ({ auto: 'high', high: 'low', low: 'auto' }[R3.qMode]); this.pause(); } }] : []),
       ...((() => { try { return localStorage.getItem('thm-err') ? [{ label: '清除錯誤紀錄', onClick: () => { try { localStorage.removeItem('thm-err'); } catch (e) { } this.pause(); } }] : []; } catch (e) { return []; } })()),
+      { label: Film.voice ? '關掉說話聲' : '打開說話聲', onClick: () => { Film.voice = !Film.voice; try { localStorage.setItem('thm-voice', Film.voice ? '1' : '0'); } catch (e) { } this.pause(); } },
       { label: MUSIC.on ? '關掉音樂' : '打開音樂', onClick: () => { MUSIC.on = !MUSIC.on; try { localStorage.setItem('thm-music', MUSIC.on ? '1' : '0'); } catch (e) { } this.pause(); } },
       { label: '重新開始', onClick: () => this.confirm('重新開始？', '這一輪的進度會清掉。', '重新開始', '取消', ok => { if (ok) Flow.restart(); }) },
       { label: '繼續', primary: true },
@@ -736,6 +737,7 @@ const Flow = {
   },
 };
 
+const UI_title0 = UI.title;
 // ---------- 標題畫面 ----------
 class TitleScene {
   constructor() {

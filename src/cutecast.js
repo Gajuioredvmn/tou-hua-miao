@@ -1,0 +1,78 @@
+// ================= 賣萌：鄰居也在同一格裡演 =================
+// 以前右上角是一張鄰居的大頭照；現在人就站在貓旁邊，從叉腰瞪你，慢慢彎下腰、蹲下來、伸手摸你。
+Object.assign(GEST, {
+  // 蹲下來摸貓（CAST_PAT：小遊戲可以自己控制手什麼時候拍下去）
+  petcat: t => { const d = CAST_PAT === null ? 0.5 + 0.5 * Math.sin(t * 5.5) : CAST_PAT; return { L: [11.8, 27.4 - d * 3.8, -2.4], R: [5.2, 14.6, 7.6], py: -5.2, ln: 0.3, hp: -0.06, px: 0.4 }; },
+  lean: t => ({ L: [4.6, 14.2, -7.4], R: [4.6, 14.2, 7.4], py: -1.8, ln: 0.34, hp: -0.04 + Math.sin(t * 1.4) * 0.03, le: 0.8, re: 0.8 }),
+  melt: t => ({ L: [7.4, 34.0, -6.2], R: [7.4, 34.0, 6.2], lo: 1, ro: 1, py: -5.2, ln: 0.2, hr: Math.sin(t * 3.4) * 0.15, pz: Math.sin(t * 3.4) * 0.9 }),
+});
+let CAST_PAT = null, RUB_CAST = 0;
+class CastMan {
+  constructor(key) { this.key = key; this.h = Object.assign(new Human(PEOPLE[key] ? key : 'lin', 0, 0, 'left'), { live: true }); this.melt = 0; this.lt = 0; }
+  // K：一格骨架單位要畫幾個 CSS px；(X, Y) 是腳底
+  draw(g, X, Y, K, film) {
+    const h = this.h; h.film = Object.assign({ k: 1.15, cam: 0.22, mouth: null }, film); const r = manRigOf(h); r.drive(h); const px = clamp(Math.round(K * (R3.dpr || 2) * 2) / 2, 2.5, 7), a = r.frame({ px });
+    g.fillStyle = 'rgba(40,24,48,0.2)'; g.beginPath(); g.ellipse(X, Y - 0.4 * K, 11.5 * K, 2.7 * K, 0, 0, TAU); g.fill(); g.drawImage(a.img, X - MF.w * K / 2, Y - MF.base * K, MF.w * K, MF.h * K);
+  }
+}
+// 心情 → 怎麼演。near：貓就在腳邊（蹭腳），可以伸手摸
+const CAST_ALL = {}; const castOf = key => { const c = CAST_ALL[key] || (CAST_ALL[key] = new CastMan(key)); c.melt = 0; c.over = false; return c; };
+function castMood(ex, near, t) {
+  const slow = Math.floor(t * 0.4) % 2; return M_({ neutral: near ? 'doubt hips' : slow ? 'doubt cross' : 'doubt hips', smile: near ? 'smile lean' : 'smile mouth', heart: near ? 'love petcat' : slow ? 'love cheeks' : 'love heart', blush: 'shy scratch', tears: near ? 'moved petcat' : 'moved wipe', happy: near ? 'laugh petcat' : 'laugh clap', angry: 'angry hips', shock: 'shock mouth', phone: 'love phone', meat: 'happy give' }[ex] || 'smile idle');
+}
+CuteGame.prototype.castDraw = function (g, L, T, pw, ph, s) {
+  const c = this.castM || (this.castM = castOf(this.faceKey)), ex = this.faceExpr(), kd = this.kind, t = this.t, near = this.move === 'rub', on = this.phase === 'play', dt = clamp(t - c.lt, 0, 0.1); c.lt = t; c.ex = ex;
+  const goal = { smile: 0.5, heart: 1, tears: 1, happy: 1, phone: 0.35, blush: 0.3 }[ex] || 0; c.melt += (goal - c.melt) * Math.min(1, dt * 4); CAST_PAT = null;
+  const W = { psi: Math.PI - 0.84, look: Math.PI - 0.62, lookY: -0.3, mood: castMood(ex, near, t) };
+  if (near) { // 蹭腳：貓和人一樣大小，鏡頭跟著慢慢推近
+    if (kd === 'pet' && on) { const h = this.hand; CAST_PAT = h && h.patting ? Math.sin(Math.min(1, h.t / 0.62) * Math.PI) : 0; W.mood = M_(ex === 'neutral' ? 'calm petcat' : 'smile petcat'); }
+    W.psi = Math.PI - 0.62; W.look = Math.PI - 0.5; W.lookY = -0.38; c.draw(g, L + (79 + c.melt * 6.5) * s, T + 64.6 * s, this.rubZ() * s, W); c.over = /petcat/.test(W.mood.p); CAST_PAT = null; return;
+  }
+  if (kd === 'blink') { const lid = on ? CUTE_KIND.blink.lid(this) : 0; if (on) W.eo = 1 - lid; W.mood = M_(on ? 'calm lean' : ex === 'neutral' ? 'doubt hips' : W.mood.e + ' ' + W.mood.p); W.cam = 0.45; }
+  else if (kd === 'gaze' && on) { W.look = Math.PI - 0.62 - (this.gx || 0) * 1.0; W.lookY = -0.35 * (1 - Math.abs(this.gx || 0)); }
+  else if ((kd === 'sparkle' || kd === 'sneak') && on) { W.look = this.look ? Math.PI - 0.6 : 0.4; W.lookY = this.look ? -0.35 : 0.1; if (!this.look) W.mood = M_('think chin'); }
+  c.draw(g, L + 88.5 * s, T + 65.5 * s, (0.9 + c.melt * 0.05 + (kd === 'blink' ? 0.12 : 0)) * s, W);
+  if (ex === 'angry' && !on) CM.emote(g, L + 97 * s, T + 13 * s, 'anger', s * 0.8);
+};
+// 摸頭的那隻手要在貓的前面：貓畫完再補一次手臂
+CuteGame.prototype.castOver = function (g, L, T, s) {
+  const c = this.castM; if (!c || !c.over || !c.h.mrig || this.move !== 'rub') return; const r = c.h.mrig, [J, q] = r.solve(), K = this.rubZ() * s; g.save(); g.translate(L + (79 + c.melt * 6.5) * s, T + 64.6 * s); g.scale(K, K); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'L' }); g.restore();
+};
+CuteGame.prototype.rubZ = function () { return 0.95 + (this.castM ? this.castM.melt : 0) * 0.17; };
+// ---------- 眼睛大特寫：要看清楚他有沒有閉眼、有沒有在看你 ----------
+function eyeBand(c, x, y, w, h, key, o = {}) {
+  const S = PEOPLE[key] || PEOPLE.lin, lid = clamp(o.lid || 0, 0, 1), lk = o.look || 0, t = o.t || 0; c.save(); c.translate(x, y); c.rotate(-0.02); c.fillStyle = CM.ink; CM.rr(c, -w / 2 - 4, -h / 2 - 4, w + 8, h + 8, 9); c.fill(); c.fillStyle = '#fff6e8'; CM.rr(c, -w / 2 - 1.5, -h / 2 - 1.5, w + 3, h + 3, 7); c.fill(); CM.rr(c, -w / 2, -h / 2, w, h, 6); c.clip();
+  c.fillStyle = S.skin; c.fillRect(-w / 2, -h / 2, w, h); const u = h / 60, ox = lk * 15 * u, big = 11.5 * u;
+  c.fillStyle = 'rgba(255,110,130,0.28)'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 47 * u + ox * 0.6, 21 * u, 14 * u, 8 * u, 0, 0, TAU); c.fill(); }
+  // 瀏海
+  const hr = S.hairStyle === 'bald' ? null : S.hairStyle === 'cap' ? S.cap : S.hair; if (hr) { c.fillStyle = CM.ink; c.beginPath(); c.moveTo(-w / 2, -h / 2); for (let i = 0; i <= 8; i++) { const X = -w / 2 + i / 8 * w, Y = -h / 2 + (S.hairStyle === 'cap' ? 13 : (i % 2 ? 19 : 10)) * u; c.lineTo(X, Y + 2.6); } c.lineTo(w / 2, -h / 2); c.fill(); c.fillStyle = hr; c.beginPath(); c.moveTo(-w / 2, -h / 2); for (let i = 0; i <= 8; i++) { const X = -w / 2 + i / 8 * w, Y = -h / 2 + (S.hairStyle === 'cap' ? 13 : (i % 2 ? 19 : 10)) * u; c.lineTo(X, Y); } c.lineTo(w / 2, -h / 2); c.fill(); }
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const s of [-1, 1]) {
+    const ex = s * 27 * u + ox, ey = 6 * u; c.strokeStyle = S.hairStyle === 'bald' || S.brows ? '#9a98a4' : shade(S.hair || '#3a2a24', -0.15); c.lineWidth = 4.4 * u; c.beginPath(); c.moveTo(ex - 11 * u, ey - 19 * u + s * 1.5 * u - lid * -2); c.quadraticCurveTo(ex, ey - 23 * u, ex + 11 * u, ey - 19 * u - s * 1.5 * u); c.stroke();
+    if (lid < 0.96) { c.save(); c.beginPath(); c.ellipse(ex, ey, big, big * 1.22, 0, 0, TAU); c.clip(); c.fillStyle = '#2b1c22'; c.fillRect(ex - big, ey - big * 1.3, big * 2, big * 2.6); c.fillStyle = '#7a4a34'; c.beginPath(); c.ellipse(ex, ey + big * 0.55, big * 0.72, big * 0.62, 0, 0, TAU); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(ex - big * 0.32 + lk * 2, ey - big * 0.42, big * 0.34, big * 0.4, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(ex + big * 0.36, ey + big * 0.4, big * 0.15, 0, TAU); c.fill(); if (lid > 0.02) { c.fillStyle = S.skin; c.fillRect(ex - big, ey - big * 1.3, big * 2, big * 0.08 + big * 2.44 * lid); } c.restore(); if (lid > 0.02) { const yy = ey - big * 1.22 + big * 2.44 * lid, ww = big * Math.sqrt(Math.max(0.1, 1 - Math.pow((yy - ey) / (big * 1.22), 2))); c.strokeStyle = CM.ink; c.lineWidth = 3.4 * u; c.beginPath(); c.moveTo(ex - ww, yy); c.quadraticCurveTo(ex, yy + 3 * u * lid, ex + ww, yy); c.stroke(); } }
+    else { c.strokeStyle = CM.ink; c.lineWidth = 3.8 * u; c.beginPath(); c.moveTo(ex - big * 1.05, ey + 3 * u); c.quadraticCurveTo(ex, ey + 12 * u, ex + big * 1.05, ey + 3 * u); c.stroke(); }
+    if (S.glasses) { c.strokeStyle = S.key === 'wang' || S.hairStyle === 'perm' ? '#e0b030' : '#4a5470'; c.lineWidth = 3.6 * u; c.beginPath(); c.arc(ex, ey, 19 * u, 0, TAU); c.stroke(); }
+  }
+  if (S.glasses) { c.beginPath(); c.moveTo(-8 * u + ox, 5 * u); c.quadraticCurveTo(ox, 1 * u, 8 * u + ox, 5 * u); c.stroke(); }
+  c.restore();
+}
+// ---------- 蹭腳的貓：不用再畫兩條大腿 ----------
+{
+  const _r = drawRubArt2; drawRubArt2 = function (s, who, pen, k = 4) {
+    if (!s.cast && RUB_CAST) s = Object.assign({}, s, { cast: RUB_CAST }); if (!s.cast) return _r(s, who, pen, k); const [cv, g] = cuteCanvas(k), t = s.t, v = s.v || 0, fail = s.mood === 'fail', r = fail ? 0 : (s.r || 0), Z = s.cast, push = v === 1 ? 1.9 : 1.1;
+    const G2 = cposeQ('rub', { cx: 7.6 + r * push, px: -8.8 + r * push * 0.7, hr: 0.42 + r * 0.3, ny: 0.1 + r * 0.32, hp: -0.12 + r * 0.14, ax: 7.9 + Math.max(0, r) * 1.6, bx: 7.9 + Math.max(0, -r) * 1.2, dx: -9.6 + Math.max(0, -r) * 1.4, ty: r * 0.6, flick: 1 });
+    if (fail) Object.assign(G2, cposeQ('crouch', { np: 0.1, hp: -0.35, ax: 13, dx: -12, ez: -5, dz: 5 })); const f = cuteFace(s, {}); if (fail) Object.assign(G2, f); else { G2.eo = 0.02; G2.arc = 0.42; G2.smile = 1; }
+    const sc = 1.18 * Z, X = 75 - (v === 2 ? 25.5 : 27) * sc + r * (v === 2 ? 4.5 : 1.8); cuteCat(g, 'rb', t, G2, v === 2 && !fail ? 0.2 + r * 0.25 : 0.12, X, 61.4, sc);
+    if (v === 1 && r > 0.6 && !fail) { g.strokeStyle = TAB.out; g.lineWidth = 1.4; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = -2.3 + i * 0.55; g.beginPath(); g.moveTo(67 + Math.cos(a) * 3, 34 + Math.sin(a) * 3); g.lineTo(67 + Math.cos(a) * 7.4, 34 + Math.sin(a) * 7.4); g.stroke(); } }
+    if (fail) cuteDrop(g, X + 14, 27, 1.0); return cv;
+  };
+}
+// ---------- 橘貓出馬：人（或小柴）也站在格子裡 ----------
+CharmCut.prototype.nearK = function () { return this.faceKey && (this.routine === 'rub' || this.routine === 'headbutt') ? 0.98 : 0; };
+CharmCut.prototype.castDraw = function (g, L, T, pw, ph) {
+  const ex = this.expr(), t = this.t, nk = this.nearK(), sx = pw / 104 * 0.88, X = nk ? L + 79 * sx : L + pw * 0.845, Y = nk ? T + 68.4 * sx : T + ph * 0.86;
+  if (this.faceKey) { const c = this.castM || (this.castM = castOf(this.faceKey)), W = { psi: Math.PI - (nk ? 0.62 : 0.84), look: Math.PI - (nk ? 0.5 : 0.6), lookY: -0.3, mood: castMood(ex === 'blush' && nk ? 'smile' : ex === 'phone' && nk ? 'heart' : ex, !!nk, t) }; this.nx = [X, Y, nk ? sx * nk : ph * 0.79 / 66]; c.draw(g, X, Y, this.nx[2], W); c.over = nk && /petcat/.test(W.mood.p); }
+  else { const d = toonDog({ dir: 'left', state: 'awake', barkT: t < 0.7 ? 1 : 0, moving: false, t }), sc = ph * 0.42 / (d.img.height / TK), w = d.img.width / TK * sc, h = d.img.height / TK * sc; g.save(); g.translate(X, 0); if (d.flip) g.scale(-1, 1); g.drawImage(d.img, -w / 2, Y - h + 2, w, h); g.restore(); }
+  if (ex === 'shock') CM.emote(g, X + pw * 0.03, T + ph * 0.18, 'ex', pw / 250);
+};
+CharmCut.prototype.castOver = function (g) { const c = this.castM; if (!c || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.solve(), [X, Y, K] = this.nx; g.save(); g.translate(X, Y); g.scale(K, K); drawMan(g, J, q, r.S, { det: 1, ink: 0.9, only: 'L' }); g.restore(); };

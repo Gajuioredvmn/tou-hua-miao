@@ -490,7 +490,7 @@ class Zone {
       const [sx, sy] = S(this.cx, this.cy);
       g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(sx, sy, cs * 0.34, cs * 0.12, 0, 0, TAU); g.fill();
       zoneDrawArt(g, ART.cat(c), sx, sy, cs, null, this.wet > 0 ? 0.9 : 1);
-      if (c.carry.length) c.carry.forEach((f, i) => zoneDrawArt(g, ART.icon(f.t), sx + (c.dir === 'left' ? -0.32 : c.dir === 'right' ? 0.32 : (i - (c.carry.length - 1) / 2) * 0.22) * cs, sy - cs * 0.42 + i * 2, cs * 0.9));
+      if (c.carry.length) { const [mx, my] = catMouth(c); c.carry.forEach((f, i) => zoneDrawArt(g, ART.icon(f.t), sx + (mx + (i - (c.carry.length - 1) / 2) * 0.16) * cs, sy - (my - 0.24) * cs + i * 2, cs * 0.8)); }
       if (this.wet > 0) for (let i = 0; i < 3; i++) { g.fillStyle = '#9ad0ff'; g.beginPath(); g.arc(sx + Math.sin(vt * 9 + i * 2) * cs * 0.3, sy - cs * 0.7 + ((vt * 2 + i / 3) % 1) * cs * 0.5, 2, 0, TAU); g.fill(); }
     });
     // 牆（每一列）

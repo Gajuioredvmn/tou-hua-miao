@@ -345,7 +345,7 @@ class Heist {
       const art = ART.cat(Object.assign({}, c, { jump: !this.ground && !this.climb ? { x0: 0, x1: 1 } : null, pose: this.hidden() ? 'loaf' : null }));
       const hid = this.hidden();
       zoneDrawArt(g, art, sx + (this.wob > 0 ? Math.sin(this.t * 20) * 2 : 0), sy, cs, null, hid ? 0.55 : 1);
-      if (c.carry.length) c.carry.forEach((f, i) => zoneDrawArt(g, ART.icon(f.t), sx + (c.dir === 'left' ? -0.32 : 0.32) * cs, sy - cs * 0.45 + i * 2, cs * 0.9));
+      if (c.carry.length) { const [mx, my] = catMouth(c); c.carry.forEach((f, i) => zoneDrawArt(g, ART.icon(f.t), sx + (mx + i * 0.08) * cs, sy - (my - 0.24) * cs + i * 2, cs * 0.8)); }
       if (this.stun > 0) CM.emote(g, sx, sy - cs, 'dots', 0.8, 1);
     }
     // 前景：遮擋物（帆布、衣服、水桶、水塔）

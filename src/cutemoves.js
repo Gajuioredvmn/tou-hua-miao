@@ -97,11 +97,8 @@ Object.assign(CUTE_KIND, {
     progress: g => (g.sOK + Math.min(1, g.sp) * 0.6) / g.sNeed,
     art(g, mood) { return { v: 2, tilt: 0.2 + Math.min(1, g.sp) * 0.25, open: 0, blink: false }; },
     ui(g, c, ux, B, pw) {
-      const fc = toonFace(g.faceKey, g.look ? 'smile' : 'neutral', 0), fs = 70 / (fc.height / TK), fw = fc.width / TK * fs, fh = fc.height / TK * fs;
-      const fx = ux - pw * 0.28;
-      c.save(); if (!g.look) { c.translate(fx, 0); c.scale(-1, 1); c.translate(-fx, 0); c.globalAlpha = 0.55; }
-      c.drawImage(fc, fx - fw / 2, B + 6, fw, fh); c.restore();
-      CM.text(c, fx, B + fh + 18, g.look ? '在看你！' : '沒在看', g.look ? '#ff86a8' : '#b8b3d8', 14, 1, { weight: 700 });
+      const fx = ux - pw * 0.24; eyeBand(c, fx, B + 38, Math.min(150, pw * 0.38), 56, g.faceKey, { look: g.lkS = (g.lkS || 0) + ((g.look ? 0 : 1.15) - (g.lkS || 0)) * 0.3, t: g.t });
+      CM.text(c, fx, B + 86, g.look ? '在看你！' : '沒在看', g.look ? '#ff86a8' : '#b8b3d8', 14, 1, { weight: 700 });
       const bx = ux + pw * 0.08, bw = pw * 0.32, by = B + 18, bh = 22;
       c.fillStyle = 'rgba(255,255,255,0.15)'; CM.rr(c, bx, by, bw, bh, 11); c.fill();
       c.fillStyle = 'rgba(255,214,90,0.35)'; c.fillRect(bx + bw * 0.75 / 1.15, by, bw * (1 - 0.75 / 1.15) - 6, bh);
@@ -236,10 +233,8 @@ Object.assign(CUTE_KIND, {
     progress: g => Math.min(1, g.pt / g.survive),
     art(g, mood) { return { p: 1, dead: mood === 'play' && g.puff <= 0, open: g.puff > 0 ? 0.4 : 0 }; },
     ui(g, c, ux, B, pw) {
-      const fc = toonFace(g.faceKey, g.look ? 'neutral' : 'neutral', 0), fs = 66 / (fc.height / TK), fw = fc.width / TK * fs, fh = fc.height / TK * fs, fx = ux - pw * 0.26;
-      c.save(); if (!g.look) { c.translate(fx, 0); c.scale(-1, 1); c.translate(-fx, 0); c.globalAlpha = 0.55; }
-      c.drawImage(fc, fx - fw / 2, B + 6, fw, fh); c.restore();
-      CM.text(c, fx, B + fh + 18, g.look ? '在看！別動' : '轉頭了！', g.look ? '#ff86a8' : '#7ad37a', 14, 1, { weight: 700 });
+      const fx = ux - pw * 0.24; eyeBand(c, fx, B + 38, Math.min(150, pw * 0.38), 56, g.faceKey, { look: g.lkS = (g.lkS || 0) + ((g.look ? 0 : 1.15) - (g.lkS || 0)) * 0.3, t: g.t });
+      CM.text(c, fx, B + 86, g.look ? '在看！別動' : '轉頭了！', g.look ? '#ff86a8' : '#7ad37a', 14, 1, { weight: 700 });
       const bx = ux + pw * 0.06, bw = pw * 0.34, by = B + 20, bh = 20;
       c.fillStyle = 'rgba(255,255,255,0.15)'; CM.rr(c, bx, by, bw, bh, 10); c.fill();
       c.fillStyle = g.air < 0.3 ? '#ff7a7a' : '#9ad0e8'; CM.rr(c, bx + 2, by + 2, Math.max(0, (bw - 4) * g.air), bh - 4, 8); c.fill();

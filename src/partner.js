@@ -504,26 +504,25 @@ class CharmCut {
     for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + t * 0.5, a2 = a + 0.08; g.beginPath(); g.moveTo(Math.cos(a) * pw * 0.12, Math.sin(a) * pw * 0.12); g.lineTo(Math.cos(a) * pw, Math.sin(a) * pw); g.lineTo(Math.cos(a2) * pw, Math.sin(a2) * pw); g.closePath(); g.fill(); }
     g.restore();
     g.fillStyle = this.routine === 'rub' || this.routine === 'headbutt' ? '#d29a5f' : '#f7f1e6'; g.fillRect(L, T + ph * 0.84, pw, ph * 0.16);
+    this.castDraw(g, L, T, pw, ph);
     // 橘貓
     if (this.routine === 'chase') {
-      const a = this.chaseImg(), sc = ph * 0.78 / (a.h * TU);
-      const w = a.img.width / TK * sc, h = a.img.height / TK * sc;
-      g.save(); g.translate(-pw * 0.12, T + ph * 0.86 + a.img.__pad * sc - h / 2);
-      if (a.flip) g.scale(-1, 1);
-      g.drawImage(a.img, -w / 2, -h / 2, w, h); g.restore();
+      const a = this.chaseImg(), S = ph * 0.6;
+      g.drawImage(a.img, -pw * 0.12 - a.w * S / 2, T + ph * 0.88 - (a.h - a.foot) * S, a.w * S, a.h * S);
       g.strokeStyle = 'rgba(160,80,20,0.55)'; g.lineWidth = 3;
       for (let i = 0; i < 3; i++) { const r = pw * (0.18 + i * 0.05), a0 = t * 9 + i * 2; g.beginPath(); g.arc(-pw * 0.12, T + ph * 0.56, r, a0, a0 + 1.2); g.stroke(); }
       CM.text(g, -pw * 0.12, T + ph * 0.14, '轉轉轉～', '#fff', Math.round(pw * 0.07), 1, { stroke: '#c46a2a', rot: -0.08 });
     } else {
       const kk = Math.max(2, Math.min(3, s * (R3.dpr || 2)));
       if (!this.art || t - this.artT >= 1 / 24) {
-        const a = orangeCloseup(this.routine, t, this.key, this.v, VXR, kk);
+        RUB_CAST = this.nearK(); const a = orangeCloseup(this.routine, t, this.key, this.v, VXR, kk); RUB_CAST = 0;
         if (!this.art || this.art.width !== a.width || this.art.height !== a.height) this.art = makeCanvas(a.width, a.height);
         const ag = this.art.getContext('2d'); ag.clearRect(0, 0, a.width, a.height); ag.drawImage(a, 0, 0);
         this.artT = t; this.artK = kk;
       }
-      const pad = VXR.pad, sx = s * 0.92, ox = L + 4 * sx, oy = T + 5 * sx;
+      const pad = VXR.pad, sx = s * 0.88, ox = L - 5 * sx, oy = T + 7 * sx;
       g.drawImage(this.art, ox + (1 - pad) * sx, oy - pad * sx, this.art.width / this.artK * sx, this.art.height / this.artK * sx);
+      this.castOver(g);
       // 送花：嘴邊叼一朵小花
       if (this.routine === 'gift' && this.gift) {
         const ic = ART.icon(this.gift), iw = ic.w * TU * s * 1.35, ih = ic.h * TU * s * 1.35;
@@ -537,33 +536,13 @@ class CharmCut {
     g.fillStyle = 'rgba(29,21,38,0.82)'; g.fillRect(L, T + ph - ph * 0.2, pw, ph * 0.2);
     CM.text(g, L + pw * 0.04, T + ph - ph * 0.1, `橘貓・${ORANGE_ROUTINE_NAME[this.routine]}！`, '#ffcf8a', Math.round(pw * 0.068), 1, { align: 'left', stroke: '#2a1a40' });
     g.restore();
-    // 鄰居的反應（右上小格）
-    const iw = pw * 0.36, ih = iw * 0.86;
-    g.save(); g.translate(L + pw - iw * 0.38, T + ih * 0.32); g.rotate(0.06);
-    g.fillStyle = CM.ink; g.fillRect(-iw / 2 - 3, -ih / 2 - 3, iw + 6, ih + 6);
-    const ex = this.expr();
-    g.fillStyle = ex === 'shock' ? '#dfe8ff' : '#fff0c8'; g.fillRect(-iw / 2, -ih / 2, iw, ih);
-    g.save(); g.beginPath(); g.rect(-iw / 2, -ih / 2, iw, ih); g.clip();
-    if (this.faceKey) {
-      const fc = toonFace(this.faceKey, ex, Math.floor(t * 6) % 2), fs = ih * 1.02 / (fc.height / TK);
-      g.drawImage(fc, -fc.width / TK * fs / 2, ih / 2 - fc.height / TK * fs + 3, fc.width / TK * fs, fc.height / TK * fs);
-    } else {
-      // 小柴
-      const d = toonDog({ dir: 'left', state: 'awake', barkT: t < 0.7 ? 1 : 0, moving: false, t });
-      const sc = ih * 0.9 / (d.img.height / TK), w = d.img.width / TK * sc, h = d.img.height / TK * sc;
-      g.drawImage(d.img, -w / 2, ih / 2 - h + 2, w, h);
-    }
-    g.restore();
-    if (ex === 'shock') CM.emote(g, iw * 0.3, -ih * 0.18, 'ex', iw / 70);
-    g.restore();
     // 對白泡泡
-    const by = T + ih * 0.32 + ih * 0.62, bx = L + pw - iw * 0.5;
-    const fs = Math.round(Math.min(14, pw * 0.058));
+    const fs = Math.round(Math.min(14, pw * 0.058)), bx = L + pw * 0.64, by = T - fs - 16;
     g.font = `900 ${fs}px ${BOLD_FONT}`;
     const tw = Math.min(pw * 0.62, g.measureText(this.line).width + 16);
     g.fillStyle = '#fff'; g.strokeStyle = CM.ink; g.lineWidth = 2.5;
     CM.rr(g, bx - tw / 2, by, tw, fs + 12, 9); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(bx + 6, by + 1); g.lineTo(bx + 14, by - 8); g.lineTo(bx + 16, by + 1); g.closePath(); g.fill();
+    { const tx = L + pw * 0.8, y1 = by + fs + 12; g.beginPath(); g.moveTo(tx - 7, y1 - 1.5); g.lineTo(tx + 5, y1 + 9); g.lineTo(tx + 5, y1 - 1.5); g.closePath(); g.fill(); g.beginPath(); g.moveTo(tx - 7, y1); g.lineTo(tx + 5, y1 + 9); g.lineTo(tx + 5, y1); g.stroke(); }
     CM.text(g, bx, by + (fs + 12) / 2 + 0.5, this.line, CM.ink, fs, 1, { stroke: '#ffffff' });
     g.restore();
   }

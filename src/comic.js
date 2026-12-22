@@ -169,9 +169,3 @@ CuteCut.prototype.render3D = function (g, W, H) {
   g.restore();
 };
 
-// 標題的大貓臉（向量版）
-function titleCatCanvas() {
-  const c = makeCanvas(192, 128);
-  const g = c.getContext('2d');
-  return { c, draw(t) { const a = drawTitleCat(t, VXR, 2); g.clearRect(0, 0, 192, 128); g.drawImage(a, 0, 0, 192 + VXR.pad * 4, 128 + VXR.pad * 4); } };
-}

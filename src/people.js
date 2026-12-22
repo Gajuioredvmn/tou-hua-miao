@@ -7,22 +7,22 @@ const FOLK = [
     { t: ['老周把向日葵別在站長帽上，對著月台的玻璃照了好久。', '「她叫阿滿，在福利社賣便當。每天幫我留一顆滷蛋。」', '「有一天她搭上往北的車，說想去看看別的地方。我是站長，我幫她吹的哨子。」'], opt: [['「你有叫她留下來嗎？」', '「沒有。我說，祝您旅途愉快。」他笑了一下，「站長都這樣說的。」'], ['蹭蹭他的褲管', '他蹲下來摸摸花喵的頭：「你倒是比我會挽留人。」']] },
     { t: ['今天老周拿著一封信，信封都黃了，沒有拆。', '「三十年前寄來的。我怕裡面寫的是她不回來了。」', '花喵用爪子把信封勾開。裡面只有一張便當的收據，背面寫：「滷蛋還欠你一顆。茉莉開的時候，月台見。」', '沒有寫是哪一年。'], ask: '他想要一朵茉莉' },
     { t: ['六點零二分，最後一班車進站。老周舉起茉莉，手一直抖。', '下車的是一位三十幾歲的小姐，提著便當盒。', '「請問……您是周站長嗎？我媽說，欠您一顆滷蛋，一定要我親手拿來。」', '「她說她每年茉莉開的時候，都有想起這個月台。」', '老周吹了一聲哨子，很長很長。那天之後，他還是每天來。不過，是來教小朋友認火車了。'] } ] },
-  { id: 'yu', name: '小雨', job: '攝影社的大學生', skin: 'yu', pos: [7.9, 15.7], m: 2, want: ['periwinkle', 'hydrangea', null], gift: '口碑大幅上升，她每晚都會幫忙拍照宣傳', ch: [
+  { id: 'yu', name: '小雨', job: '攝影社的大學生', skin: 'yu', pos: [7.95, 16.3], m: 2, want: ['periwinkle', 'hydrangea', null], gift: '口碑大幅上升，她每晚都會幫忙拍照宣傳', ch: [
     { t: ['「不要動！對，就是這個不屑的表情……好了！」', '小雨蹲在斑馬線旁邊，鏡頭快貼到花喵鼻子上。', '「社團成發要拍『小鎮上沒有人注意的東西』。你知道路邊那種粉紅色小花叫什麼嗎？我想拍它。」'], ask: '她想要一朵日日春' },
     { t: ['「日日春……原來它有名字。天天開花，所以沒有人看它。」', '她拍了四十張，每一張都有點糊。', '「其實我想拍一個人。他每天坐圖書館靠窗的位子，窗台上有一盆藍色的繡球花，花謝了他都沒發現。」'], ask: '她想要一朵繡球花' },
     { t: ['窗台換上了新的繡球花。小雨躲在樹後面，相機舉了又放下。', '「他發現了！他在找是誰放的……花喵，我要不要過去？」'], opt: [['推她一把', '花喵用頭頂了她一下。她踉蹌跌出樹叢，手裡還抓著相機。他看著她說：「妳就是一直在拍貓的那個人。我也在拍妳。」'], ['先陪她坐著', '他們隔著一扇窗坐了一下午，誰都沒說話。天黑的時候，他在玻璃上貼了一張紙條：「明天也會來嗎？」']] },
     { t: ['攝影展開幕了，叫《沒有人注意的東西》。', '入口第一張是日日春，第二張是窗台的繡球花，最後一張，是一隻虎斑貓叼著花、回頭看鏡頭。', '「這張拍到你做壞事了喔。」小雨小聲說，「可是我覺得，這是整個展覽最溫柔的一張。」', '展覽的留言本第一頁寫著：「請問這隻貓的花店在哪裡？」'] } ] },
-  { id: 'hua', name: '無名', job: '在花博外面畫畫的人', skin: 'hua', pos: [5.9, 5.0], m: 2, want: ['lisianthus', 'rose', 'peony'], gift: '花喵的畫像掛進店裡，每筆生意多 3%', ch: [
+  { id: 'hua', name: '無名', job: '在花博外面畫畫的人', skin: 'hua', pos: [4.75, 5.6], m: 2, want: ['lisianthus', 'rose', 'peony'], gift: '花喵的畫像掛進店裡，每筆生意多 3%', ch: [
     { t: ['「我畫不出來了。」畫布上什麼都沒有，只有一枚貓腳印。', '「啊，是你踩的。……嗯，這是我這半年畫得最好的東西。」', '「我想要一種紫色。不是顏料的紫，是那種，花自己決定要紫的紫。」'], ask: '他想要一朵桔梗' },
     { t: ['他盯著桔梗看到天黑，畫了一塊歪歪的紫色。', '「以前我的畫賣很好。有人教我，紅色要多一點，客廳才喜歡。」', '「後來我每一張都很紅，紅到我自己都不想看。……你可以帶紅玫瑰來嗎？我想跟紅色和好。」'], ask: '他想要一朵紅玫瑰' },
     { t: ['紅玫瑰畫好了，不大，就在桔梗旁邊，靠著。', '「原來紅色可以不用那麼大聲。」', '「最後一個。我想畫一種很滿的東西，滿到不好意思的那種。」'], ask: '他想要一朵牡丹' },
     { t: ['畫完成了。紫色、紅色、滿到畫布外面的牡丹，中間坐著一隻貓。', '「有人出很高的價錢要買。」他把畫包好，塞給花喵，「我說，這是模特兒的薪水。」', '「我決定去旅行，去畫別的貓。你不要吃醋。」', '右下角終於有了簽名。不是名字，是一枚很小很小的腳印。'] } ] },
-  { id: 'fen', name: '阿芬', job: '大夜班護理師', skin: 'fen', pos: [5.0, 13.7], m: 3, want: ['babys', null, 'carnation'], gift: '每天傍晚，醫院的窗台會留 4 個罐罐給你', ch: [
+  { id: 'fen', name: '阿芬', job: '大夜班護理師', skin: 'fen', pos: [5.9, 13.72], m: 3, want: ['babys', null, 'carnation'], gift: '每天傍晚，醫院的窗台會留 4 個罐罐給你', ch: [
     { t: ['「欸，醫院不能帶……算了，你坐那邊就好，不要說是我准的。」', '阿芬剛下大夜班，一邊吃冷掉的飯糰一邊打瞌睡。', '「三樓有個小朋友叫小豆，每天趴在窗戶看你走過去。他說你是夜行俠。」', '「他想要星星，可是他出不來。有沒有哪一種花，長得像星星？」'], ask: '她想要滿天星' },
     { t: ['小豆把滿天星一小朵一小朵貼在天花板上，關燈躺著看。', '「他說有一顆是你。」阿芬指指最歪的那一顆。', '「他下禮拜要動手術。他問我會不會痛。我說會，可是夜行俠會在外面站崗。」'], opt: [['在窗下坐一整夜', '那天晚上花喵沒有出去偷花。三樓的燈亮到四點，窗簾後面有一隻小小的手在揮。'], ['叼一條小魚放窗台', '隔天早上，窗台上的小魚不見了，多了一張畫：一隻披披風的貓，標題是「我的朋友」。']] },
     { t: ['手術很順利。阿芬坐在樓梯間哭，哭完把妝補好，再上樓。', '「不可以在病房哭，會被學姊唸。」她擤擤鼻子。', '「小豆說想送他媽媽一朵花，因為媽媽睡在折疊椅上睡了四十天。」'], ask: '她想要一朵康乃馨' },
     { t: ['小豆出院了。他站在醫院門口，比花喵想像的還要小一點。', '「夜行俠。」他很認真地敬禮，然後把一個罐頭放在地上，「這是保護費。」', '他媽媽手上拿著那朵康乃馨，花瓣都捏皺了，還是沒有放開。', '後來三樓的窗台，每天都會有人放罐頭。阿芬說不是她。那個窗台下面排了好幾雙小小的拖鞋。'] } ] },
-  { id: 'shui', name: '阿水伯', job: '湯圓攤老闆', skin: 'shui', pos: [10.6, 14.75], m: 4, want: ['osmanthus', null, 'osmanthus'], gift: '宵夜暖暖的，每晚多 10 分鐘可以偷花', ch: [
+  { id: 'shui', name: '阿水伯', job: '湯圓攤老闆', skin: 'shui', pos: [3.0, 24.52], m: 4, want: ['osmanthus', null, 'osmanthus'], gift: '宵夜暖暖的，每晚多 10 分鐘可以偷花', ch: [
     { t: ['「賣完了。……沒有，其實是沒人買。」', '阿水伯的湯圓攤擺了四十年，招牌只剩一個「圓」字會亮。', '「以前有一味桂花湯圓，要排隊排到橋頭。是我太太煮的。她走了以後，我怎麼煮都不對。」'], ask: '他想要桂花' },
     { t: ['第一鍋太甜，第二鍋太香，第三鍋他自己不敢吃。', '「她都說，桂花要最後放。我都有最後放啊。」', '花喵聞了聞鍋子，打了一個噴嚏，把蓋子撥了下來。'], opt: [['把蓋子蓋回去', '悶了三分鐘再打開，整個攤子的燈都像亮了一點。「……是悶的。她不是忘了講，她以為我知道。」'], ['跳上她以前坐的椅子', '椅子底下黏著一張紙條：「放花，蓋鍋，數到一百八。數快一點你會燙到。」阿水伯看了很久，數到了三百。']] },
     { t: ['「差一點點。就差一點點。」', '阿水伯嚐了一口，眼睛紅紅的，「味道對了，可是還沒對。花不夠。她每次都多放一把，說這樣才不會有人覺得沒有吃到。」'], ask: '他想要再多一點桂花' },
@@ -56,12 +56,10 @@ function folkIdle(p, s, t) {
   const k = (t * 0.22 + p.pos[0] * 0.7) % 3, A = { zhou: ['firm salute', 'think look', 'tender hold'], yu: ['firm photo', 'happy photo', 'smile look'], hua: ['think paint', 'think chin', 'smile paint'], fen: ['sleepy mouth', 'smile hold', 'sleepy droop'], shui: ['smile stir', 'tender stir', 'think wipe'], yan: ['shy whisper', 'think look', 'smile hold'] }[p.id];
   return M_(s === 'talk' && k > 2 ? 'happy wave' : s === 'want' && k > 2 ? 'think chin' : s === 'end' && k > 2 ? 'laugh wave' : A[Math.floor(k)]);
 }
-const FolkFace = { cv: null, key: null, mood: null, t0: 0, on: false, loop() { const F = FolkFace; if (!F.cv || !F.cv.isConnected || !UI.modalOpen) { F.on = false; return; } const t = (performance.now() - F.t0) / 1000; drawPortrait(F.cv, F.key, F.mood, t, F.talk && t < 1.8); setTimeout(() => requestAnimationFrame(F.loop), 70); } };
-function folkFace(cv, p, mood, talk) { Object.assign(FolkFace, { cv, key: p.skin, mood: M_(mood || 'smile nod'), t0: performance.now(), talk }); drawPortrait(cv, p.skin, FolkFace.mood, 0, talk); if (!FolkFace.on) { FolkFace.on = true; FolkFace.loop(); } }
 function folkTalk(S, p) {
   const run = S.run, st = folkState(run, p), i = folkStep(run, p), T = townOf(run); if (st === 'no') return;
-  const head = `<div class="fk-h"><canvas width="216" height="200" class="fk-c"></canvas><div><b>${p.name}</b><small>${p.job}</small><span>${'●'.repeat(Math.min(4, i))}${'○'.repeat(4 - Math.min(4, i))}</span></div></div>`;
-  const show = (body, btns, mood, talk) => { UI.modal(head + body, btns, { pause: true, cls: 'folk' }); const c = UI.cardEl.querySelector('.fk-c'); if (c) folkFace(c, p, mood, talk); };
+  const head = `<div class="fk-h"><div><b>${p.name}</b><small>${p.job}</small><span>${'●'.repeat(Math.min(4, i))}${'○'.repeat(4 - Math.min(4, i))}</span></div></div>`;
+  const show = (body, btns, mood, talk) => { UI.modal(head + body, btns, { pause: true, cls: 'folk' }); };
   if (st === 'want') { show(`<p class="fk-p">「不急，等你。」</p><p class="tw-want">${p.ch[i - 1].ask}：<span><img src="${G.icons[p.want[i - 1]]}" alt="">${FLOWERS[p.want[i - 1]].name}</span></p><p class="hint">晚上偷到帶回店裡，明天傍晚再來找${p.name}。（${FLOWERS[p.want[i - 1]].where || ''}）</p>`, [{ label: '知道了', primary: true }], 'tender nod', true); return; }
   if (st === 'wait') { show(`<p class="fk-p">${p.name}向花喵揮揮手。明天再來聊吧。</p>`, [{ label: '喵', primary: true }], 'happy wave'); return; }
   if (st === 'end') { show(`<p class="fk-p">${p.ch[3].t[p.ch[3].t.length - 1]}</p><p class="hint">${p.gift}</p>`, [{ label: '喵', primary: true }], 'laugh wave'); return; }
@@ -99,7 +97,7 @@ function townTap(S, sx, sy) {
   const F = T.finds || (T.finds = {}), n = F[b.i] = (F[b.i] || 0) + 1, c = Object.keys(F).length; S.found = { i: b.i, t: 0 }; SFX.tone(1175, 0.15, { vol: 0.09, type: 'triangle' }); SFX.tone(1568, 0.2, { delay: 0.08, vol: 0.07, type: 'triangle' });
   UI.toast(`${b.f.n}：${b.f.t[n > 1 ? 1 : 0]}${n === 1 ? `（小鎮見聞 ${c}/${FINDS.length}，罐罐 +2）` : ''}`, 5200); if (n === 1) { run.cans += 2; if (c === FINDS.length) setTimeout(() => { run.cans += 40; UI.toast('整個小鎮都被你摸透了！罐罐 +40', 4000); checkAchievements(run); }, 5400); }
 }
-document.addEventListener('click', e => { const s = G.scene; if (!s || s.kind !== 'town' || s.phase !== 'idle' || UI.modalOpen || s.finale || !R3.on || (e.target.closest && e.target.closest('button, .tw-card, .tw-top, #modal'))) return; const r = GL3.cv.getBoundingClientRect(); townTap(s, e.clientX - r.left, e.clientY - r.top); });
+document.addEventListener('click', e => { const s = G.scene; if (!s || s.kind !== 'town' || s.phase !== 'idle' || s.leaving || s.play || Film.on || UI.modalOpen || s.finale || !R3.on || (e.target.closest && e.target.closest('button, .tw-card, .tw-top, #modal'))) return; const r = GL3.cv.getBoundingClientRect(); townTap(s, e.clientX - r.left, e.clientY - r.top); });
 // 小鎮畫面：居民、光點、發現
 function folkRender(S, F) {
   const run = S.run, t = S.t; for (const p of FOLK) { const s = folkState(run, p); if (s === 'no') continue; const A = ART.human({ key: p.skin, dir: 'down', moving: false, t: t + p.pos[0], mood: folkIdle(p, s, t), moodT: 1 }), k = 0.78 * (PEOPLE[p.skin].kid || 1); pushSprite(F.sprites, Object.assign({}, A, { w: A.w * k, h: A.h * k, lift: A.lift * k }), p.pos[0] * TS, p.pos[1] * TS, { minLight: [0.62, 0.58, 0.56] }); if (s === 'talk' || s === 'want') { if (s === 'talk') ringVerts(F.decalAdd, p.pos[0], p.pos[1], 0.5 + (t % 1.2) * 0.4, 0.07, [1, 0.85, 0.4, 0.8 * (1 - (t % 1.2) / 1.2)]); } }
