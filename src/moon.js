@@ -69,6 +69,7 @@ function moonPicked(sc, f, p) {
   moonGauge(sc, 9 + Math.min(10, M.combo) * 1.6);
   if (p && moonHas(sc, 'again') && !p.again && p.t !== 'tanhua') { p.again = true; M.again.push({ p, t: 15 }); }
   if (moonHas(sc, 'firework') && M.count % 5 === 0) moonFirework(sc);
+  if (p && sc.fx) { const b = wantedBy(sc.run, f.t); if (b) sc.fx.text(p.x, p.y - 32, b.short + '店要的花！', '#9ff0b8', 1.8); }
   const c = sc.cat; if (p) moonBloom(M, p.x, p.y, 7, 12);
   const R = moonRec(sc.run); if (M.combo > R.best) { R.best = M.combo; M.newBest = true; }
   if (!sc.tips.moonCombo && M.combo >= 2) { sc.tips.moonCombo = 1; UI.toast('盛開連擊！連著偷，花會越開越盛、越值錢。圈圈轉完就謝了；嘴巴滿的時候會等你', 4200); }

@@ -194,6 +194,7 @@ const UI = {
       { label: SFX.muted ? '打開音效' : '關掉音效', onClick: () => { SFX.muted = !SFX.muted; try { localStorage.setItem('thm-mute', SFX.muted ? '1' : '0'); } catch (e) { } this.pause(); } },
       ...(R3.on ? [{ label: '畫質：' + { auto: '自動', high: '精緻', low: '流暢' }[R3.qMode], onClick: () => { R3.setQ({ auto: 'high', high: 'low', low: 'auto' }[R3.qMode]); this.pause(); } }] : []),
       ...((() => { try { return localStorage.getItem('thm-err') ? [{ label: '清除錯誤紀錄', onClick: () => { try { localStorage.removeItem('thm-err'); } catch (e) { } this.pause(); } }] : []; } catch (e) { return []; } })()),
+      { label: MUSIC.on ? '關掉音樂' : '打開音樂', onClick: () => { MUSIC.on = !MUSIC.on; try { localStorage.setItem('thm-music', MUSIC.on ? '1' : '0'); } catch (e) { } this.pause(); } },
       { label: '重新開始', onClick: () => this.confirm('重新開始？', '這一輪的進度會清掉。', '重新開始', '取消', ok => { if (ok) Flow.restart(); }) },
       { label: '繼續', primary: true },
     ], { pause: true });
@@ -280,9 +281,9 @@ const UI = {
     if (R.moonB > 0) extra.push(`<li class="mult"><span></span><span class="nm">月光花加成（滿月的花多賣三成）</span><b class="px">+${N(R.moonB)}</b></li>`);
     if (R.cuteCans > 0) extra.push(`<li class="mult"><img src="${G.icons.can}" alt=""><span class="nm">賣萌連擊，鄰居塞的罐罐</span><b class="px">+${R.cuteCans}</b></li>`);
     const note = R.lost ? '<p class="warn">天亮前沒趕回家，嘴裡的花掉在路上了。</p>' : '';
-    const HS = R.heat || { changes: [], newMaster: [] };
+    const HS = R.heat || { changes: [], newMaster: [] }; HS.newMaster = HS.newMaster.filter(o => OWNERS[o]); HS.changes = HS.changes.filter(c => OWNERS[c.o]);
     const heatHtml = HS.changes.length ? `<h3>鄰居的警戒</h3><ul class="tally heat">${HS.changes.map(c => `<li class="${c.to > c.from ? 'up' : c.to < c.from ? 'down' : ''}"><span class="nm">${esc(OWNERS[c.o].person)}<em>${c.taken ? '昨晚少了 ' + c.taken + ' 朵' : '昨晚沒去'}</em></span><span class="fr">${c.to > c.from ? '變緊張了' : c.to < c.from ? '放鬆了' : ''}</span><b class="stars">${starStr(c.to)}</b></li>`).join('')}</ul>${HS.changes.some(c => c.to >= 1) ? '<p class="hint">一顆星：隔天會來店裡問問題　兩顆星：裝防貓設施　三顆星：里長約談。送花賠罪、幾晚不去，星星就會降。</p>' : ''}` : '';
-    const masterHtml = HS.newMaster.length ? `<div class="newab master"><span class="tagnew">熟門熟路</span><b>${HS.newMaster.map(o => OWNERS[o].name).join('、')}</b><p>偷熟了！${raidUnlocked(run) ? '' : '第二個月起，'}晚上在花店貓門按「熟門」，花喵就會自己去把那一家的花帶回來（會花一點時間）。</p></div>` : '';
+    const masterHtml = HS.newMaster.length ? `<div class="newab master"><span class="tagnew">熟門熟路</span><b>${HS.newMaster.filter(o => OWNERS[o]).map(o => OWNERS[o].name).join('、')}</b><p>偷熟了！${raidUnlocked(run) ? '' : '第二個月起，'}晚上在花店貓門按「熟門」，花喵就會自己去把那一家的花帶回來（會花一點時間）。</p></div>` : '';
     const gv = R.gardenValue || 0, GH = R.garden || [], GF = R.gifts || [], CU = R.cuts || [];
     const gardenHtml = (GH.length || GF.length || (CU.length && gardenOpen(run))) ? `<div class="newab garden"><span class="tagnew">頂樓花園</span>
       ${GH.length ? `<p>收成：<b>${GH.map(h => FLOWERS[h.t].name + ' ×' + h.n).join('、')}</b></p>` : ''}
@@ -341,7 +342,7 @@ const UI = {
         }).join('');
         body = `<p class="lead">「先投資店面，之後每天都多賺一點……可是房租也要留著。」</p>
           <p class="hint">還剩 <b>${nightsLeft}</b> 晚。越早裝回本越多；買下去馬上會看到店裡變樣。</p>
-          ${this.rentBar(run)}${repShopHTML(run)}${chainShopHTML(run)}${floraHTML(run)}
+          ${this.rentBar(run)}${townOpen(run) && townGoal(run) ? `<p class="hint">大目標：${townGoal(run).t}（${Math.min(100, Math.floor(run.money / townGoal(run).cost * 100))}%）。出門前在小鎮地圖就能開分店</p>` : ''}${repShopHTML(run)}${chainShopHTML(run)}${floraHTML(run)}
           <ul class="ups">${rows}</ul>${windowHTML(run)}`;
       } else if (tab === 'garden') {
         body = gardenTabHTML(run, pickIdx);

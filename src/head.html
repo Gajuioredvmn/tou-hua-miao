@@ -105,6 +105,7 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
   padding: 8px 12px; background: var(--panel); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 0 3px 0 var(--edge);
   font-size: 14px; line-height: 1.5; text-align: center; color: var(--ink); text-wrap: balance;
 }
+#toast { z-index: 3; }
 #toast.show { animation: pop 0.25s ease-out; }
 #meter:not([hidden]) ~ #toast { top: 140px; }
 #banner { position: absolute; top: 32%; left: 0; right: 0; text-align: center; font-size: 30px; letter-spacing: 3px; color: var(--ink); text-shadow: 0 3px 0 var(--edge), 0 0 20px rgba(255, 210, 90, 0.4); }
@@ -629,6 +630,33 @@ details.old .intel { margin-top: 6px; color: var(--ink-dim); }
   #skills { right: 80px; gap: 6px; }
   .pad.sk { width: 54px; height: 54px; font-size: 14px; }
 }
+
+/* 街坊故事 */
+.fk-h { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; } .fk-c { width: 66px; height: 66px; border-radius: 50%; border: 2px solid var(--edge); background: #ffe6d0; } .fk-h b { display: block; font-weight: 400; font-size: 19px; } .fk-h small { display: block; font-size: 12.5px; color: var(--ink-dim); } .fk-h span { font-size: 11px; letter-spacing: 3px; color: #ffd45a; }
+.fk-p { margin: 9px 0; font-size: 16px; line-height: 1.8; text-wrap: pretty; } .fk-p.old { color: var(--ink-dim); } .fk-p.new { animation: fkin 0.5s ease-out; } @keyframes fkin { from { opacity: 0; transform: translateY(8px); } }
+.fk-g { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 13.5px; color: #ffd0e0; } .fk-g img { width: 24px; height: 24px; object-fit: contain; }
+
+/* 小鎮、世界 */
+#town, #world { position: absolute; inset: 0; pointer-events: none; }
+#town button, #world button { pointer-events: auto; font: inherit; cursor: pointer; }
+.tw-top { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; gap: 8px; align-items: stretch; }
+.tw-goal { flex: 1; min-width: 0; padding: 8px 12px; border: 2px solid var(--edge); border-radius: 14px; background: var(--panel); color: var(--ink); font-size: 15px; }
+.tw-goal small { font-size: 11.5px; color: #ffe9a8; }
+.tw-bar { height: 9px; margin: 5px 0 3px; border-radius: 5px; background: rgba(8,9,24,0.6); overflow: hidden; } .tw-bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #ff8fb4, #ffd45a); }
+.tw-side { display: grid; align-content: center; gap: 3px; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 14px; background: var(--panel); color: var(--ink-dim); text-align: right; } .tw-side small { font-size: 11.5px; white-space: nowrap; }
+.tw-pin { position: absolute; left: 0; top: 0; min-height: 30px; padding: 3px 9px; border: 2px solid var(--edge); border-radius: 12px; background: #4b4c66; color: #e4e2f0; font-size: 13px; line-height: 1.2; white-space: nowrap; will-change: transform; }
+.tw-pin i { display: block; font-style: normal; font-size: 9px; color: #fff0a8; } .tw-pin.own { background: #d8487a; color: #fff; } .tw-pin.home { background: #8a4a9a; color: #fff; }
+.tw-folk { position: absolute; left: 0; top: 0; min-height: 40px; padding: 4px 10px 5px; border: 2px solid var(--edge); border-radius: 14px 14px 14px 3px; background: #fff8e6; color: #8a5a2a; font-size: 10px; line-height: 1.25; white-space: nowrap; will-change: transform; } .tw-folk b { display: block; font-size: 14px; color: #3a2410; } .tw-folk.want { background: #dfe3f7; color: #55608a; }
+.tw-pin.can { background: #ffd45a; color: #2a1a08; box-shadow: 0 0 16px rgba(255,212,90,0.9); } .tw-pin.on { outline: 3px solid #fff; }
+.tw-card { position: absolute; left: 12px; right: 12px; bottom: 12px; max-width: 460px; margin: 0 auto; padding: 12px 14px; border: 2px solid var(--edge); border-radius: 18px; background: var(--panel); color: var(--ink); pointer-events: auto; }
+.tw-card p { margin: 5px 0; font-size: 13.5px; line-height: 1.55; } .tw-card em { font-style: normal; color: #ffe27a; } .tw-card em.bad { color: #ff9a8a; } .tw-dim { color: var(--ink-dim); }
+.tw-h { display: flex; justify-content: space-between; align-items: center; font-size: 17px; } .tw-h b { font-weight: 400; } .tw-x { width: 40px; height: 36px; border: 0; background: none; color: var(--ink-dim); font-size: 16px; }
+.tw-buy { width: 100%; min-height: 46px; margin-top: 6px; border: 2px solid var(--edge); border-radius: 14px; background: var(--lamp); color: #2a1a08; font-size: 16px; box-shadow: 0 3px 0 var(--edge); } .tw-buy:disabled { background: #4a4e74; color: #b4b0cc; } .tw-buy.alt { background: #3a3f70; color: var(--ink); }
+.tw-want { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } .tw-want span { display: inline-flex; align-items: center; gap: 2px; color: #ffd0e0; } .tw-want img { width: 20px; height: 20px; object-fit: contain; } .tw-want small { color: var(--ink-dim); }
+.tw-ms { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; } .tw-m { flex: 0 0 auto; min-height: 44px; padding: 5px 10px; border: 2px solid var(--edge); border-radius: 12px; background: rgba(10,11,24,0.4); color: var(--ink); font-size: 13px; } .tw-m small { display: block; font-size: 10.5px; color: var(--ink-dim); } .tw-m.on { background: #d8487a; color: #fff; } .tw-m.on small { color: #ffe0ea; }
+.tw-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .tw-v { min-height: 74px; padding: 9px 10px; border: 2px solid var(--edge); border-radius: 14px; background: linear-gradient(160deg, #39408a, #232856); color: #fff; text-align: left; } .tw-v.expo { background: linear-gradient(160deg, #b04a8a, #5a2a7a); } .tw-v b { display: block; font-weight: 400; font-size: 16px; } .tw-v small { font-size: 11.5px; line-height: 1.4; color: #e4def4; } .tw-v:disabled { background: #34364e; color: #a8a6bc; }
+.tw-globe { position: absolute; right: 12px; top: 92px; min-height: 40px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 20px; background: #3a7ac8; color: #fff; font-size: 14px; }
+.town-steps { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; } .town-steps li { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 10px; background: rgba(10,11,24,0.35); font-size: 13.5px; } .town-steps b { font-weight: 400; } .town-steps .fin { background: rgba(216,72,122,0.45); }
 
 /* 月籤、月亮按鈕 */
 .card.moon { max-width: 440px; text-align: center; background: linear-gradient(180deg, #262a5c, #171a3a); }

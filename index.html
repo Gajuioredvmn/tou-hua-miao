@@ -113,6 +113,7 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
   padding: 8px 12px; background: var(--panel); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 0 3px 0 var(--edge);
   font-size: 14px; line-height: 1.5; text-align: center; color: var(--ink); text-wrap: balance;
 }
+#toast { z-index: 3; }
 #toast.show { animation: pop 0.25s ease-out; }
 #meter:not([hidden]) ~ #toast { top: 140px; }
 #banner { position: absolute; top: 32%; left: 0; right: 0; text-align: center; font-size: 30px; letter-spacing: 3px; color: var(--ink); text-shadow: 0 3px 0 var(--edge), 0 0 20px rgba(255, 210, 90, 0.4); }
@@ -637,6 +638,33 @@ details.old .intel { margin-top: 6px; color: var(--ink-dim); }
   #skills { right: 80px; gap: 6px; }
   .pad.sk { width: 54px; height: 54px; font-size: 14px; }
 }
+
+/* 街坊故事 */
+.fk-h { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; } .fk-c { width: 66px; height: 66px; border-radius: 50%; border: 2px solid var(--edge); background: #ffe6d0; } .fk-h b { display: block; font-weight: 400; font-size: 19px; } .fk-h small { display: block; font-size: 12.5px; color: var(--ink-dim); } .fk-h span { font-size: 11px; letter-spacing: 3px; color: #ffd45a; }
+.fk-p { margin: 9px 0; font-size: 16px; line-height: 1.8; text-wrap: pretty; } .fk-p.old { color: var(--ink-dim); } .fk-p.new { animation: fkin 0.5s ease-out; } @keyframes fkin { from { opacity: 0; transform: translateY(8px); } }
+.fk-g { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 13.5px; color: #ffd0e0; } .fk-g img { width: 24px; height: 24px; object-fit: contain; }
+
+/* 小鎮、世界 */
+#town, #world { position: absolute; inset: 0; pointer-events: none; }
+#town button, #world button { pointer-events: auto; font: inherit; cursor: pointer; }
+.tw-top { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; gap: 8px; align-items: stretch; }
+.tw-goal { flex: 1; min-width: 0; padding: 8px 12px; border: 2px solid var(--edge); border-radius: 14px; background: var(--panel); color: var(--ink); font-size: 15px; }
+.tw-goal small { font-size: 11.5px; color: #ffe9a8; }
+.tw-bar { height: 9px; margin: 5px 0 3px; border-radius: 5px; background: rgba(8,9,24,0.6); overflow: hidden; } .tw-bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #ff8fb4, #ffd45a); }
+.tw-side { display: grid; align-content: center; gap: 3px; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 14px; background: var(--panel); color: var(--ink-dim); text-align: right; } .tw-side small { font-size: 11.5px; white-space: nowrap; }
+.tw-pin { position: absolute; left: 0; top: 0; min-height: 30px; padding: 3px 9px; border: 2px solid var(--edge); border-radius: 12px; background: #4b4c66; color: #e4e2f0; font-size: 13px; line-height: 1.2; white-space: nowrap; will-change: transform; }
+.tw-pin i { display: block; font-style: normal; font-size: 9px; color: #fff0a8; } .tw-pin.own { background: #d8487a; color: #fff; } .tw-pin.home { background: #8a4a9a; color: #fff; }
+.tw-folk { position: absolute; left: 0; top: 0; min-height: 40px; padding: 4px 10px 5px; border: 2px solid var(--edge); border-radius: 14px 14px 14px 3px; background: #fff8e6; color: #8a5a2a; font-size: 10px; line-height: 1.25; white-space: nowrap; will-change: transform; } .tw-folk b { display: block; font-size: 14px; color: #3a2410; } .tw-folk.want { background: #dfe3f7; color: #55608a; }
+.tw-pin.can { background: #ffd45a; color: #2a1a08; box-shadow: 0 0 16px rgba(255,212,90,0.9); } .tw-pin.on { outline: 3px solid #fff; }
+.tw-card { position: absolute; left: 12px; right: 12px; bottom: 12px; max-width: 460px; margin: 0 auto; padding: 12px 14px; border: 2px solid var(--edge); border-radius: 18px; background: var(--panel); color: var(--ink); pointer-events: auto; }
+.tw-card p { margin: 5px 0; font-size: 13.5px; line-height: 1.55; } .tw-card em { font-style: normal; color: #ffe27a; } .tw-card em.bad { color: #ff9a8a; } .tw-dim { color: var(--ink-dim); }
+.tw-h { display: flex; justify-content: space-between; align-items: center; font-size: 17px; } .tw-h b { font-weight: 400; } .tw-x { width: 40px; height: 36px; border: 0; background: none; color: var(--ink-dim); font-size: 16px; }
+.tw-buy { width: 100%; min-height: 46px; margin-top: 6px; border: 2px solid var(--edge); border-radius: 14px; background: var(--lamp); color: #2a1a08; font-size: 16px; box-shadow: 0 3px 0 var(--edge); } .tw-buy:disabled { background: #4a4e74; color: #b4b0cc; } .tw-buy.alt { background: #3a3f70; color: var(--ink); }
+.tw-want { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } .tw-want span { display: inline-flex; align-items: center; gap: 2px; color: #ffd0e0; } .tw-want img { width: 20px; height: 20px; object-fit: contain; } .tw-want small { color: var(--ink-dim); }
+.tw-ms { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; } .tw-m { flex: 0 0 auto; min-height: 44px; padding: 5px 10px; border: 2px solid var(--edge); border-radius: 12px; background: rgba(10,11,24,0.4); color: var(--ink); font-size: 13px; } .tw-m small { display: block; font-size: 10.5px; color: var(--ink-dim); } .tw-m.on { background: #d8487a; color: #fff; } .tw-m.on small { color: #ffe0ea; }
+.tw-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .tw-v { min-height: 74px; padding: 9px 10px; border: 2px solid var(--edge); border-radius: 14px; background: linear-gradient(160deg, #39408a, #232856); color: #fff; text-align: left; } .tw-v.expo { background: linear-gradient(160deg, #b04a8a, #5a2a7a); } .tw-v b { display: block; font-weight: 400; font-size: 16px; } .tw-v small { font-size: 11.5px; line-height: 1.4; color: #e4def4; } .tw-v:disabled { background: #34364e; color: #a8a6bc; }
+.tw-globe { position: absolute; right: 12px; top: 92px; min-height: 40px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 20px; background: #3a7ac8; color: #fff; font-size: 14px; }
+.town-steps { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; } .town-steps li { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 10px; background: rgba(10,11,24,0.35); font-size: 13.5px; } .town-steps b { font-weight: 400; } .town-steps .fin { background: rgba(216,72,122,0.45); }
 
 /* 月籤、月亮按鈕 */
 .card.moon { max-width: 440px; text-align: center; background: linear-gradient(180deg, #262a5c, #171a3a); }
@@ -1914,10 +1942,11 @@ const Input = {
       SFX.init(); SFX.resume();
       this.stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, cx: e.clientX, cy: e.clientY, x: 0, y: 0 };
       try { zone.setPointerCapture(e.pointerId); } catch (er) { }
-      this.showStick(true);
+      if (!(G.scene && (G.scene.kind === 'town' || G.scene.kind === 'world'))) this.showStick(true);
       e.preventDefault();
     });
     const move = e => {
+      if (G.scene && (G.scene.kind === 'town' || G.scene.kind === 'world')) return;
       if (this.game) { this.game('move', e); return; }
       if (!this.stick || e.pointerId !== this.stick.id) return;
       this.stick.cx = e.clientX; this.stick.cy = e.clientY;
@@ -7345,6 +7374,7 @@ function shopDecor3D(sc, F, st, store) {
   repDecor3D(sc, F);
   equipDecor3D(sc, F);
   duelDecor3D(sc, F);
+  if (folkDone(sc.run, 'hua')) pushSprite(F.sprites, ART.fix(toonPortrait()), 3.2 * TS, 3.05 * TS, { lift: 1.45 * Math.cos(R3.pitch), minLight: [0.75, 0.7, 0.66] });
   floraDecor3D(sc, F);
   gangDay3D(sc, F);
   winDay3D(sc, F);
@@ -11348,7 +11378,7 @@ function* newMonthScript(S) {
   const th = themeOf(run);
   UI.banner(`第${cn(run.month)}個月`);
   yield wait(1.2);
-  yield S.say(`這個月的房租是 ${money(rentDue(run))}${run.debt ? '（含上個月欠的）' : ''}……房東又漲價了。`);
+  if (run.town && run.town.own) yield S.say('房租……啊，不用付了！這間店是我們的。'); else yield S.say(`這個月的房租是 ${money(rentDue(run))}${run.debt ? '（含上個月欠的）' : ''}……房東又漲價了。`);
   if (th) yield S.say(th.line);
   if (run.month === 2) setTimeout(() => UI.toast('偷熟的人家可以「熟門熟路」一鍵帶回；但偷太兇，鄰居會起疑、上門盤問、裝防貓設施', 5200), 400);
   UI.hideDialog();
@@ -11614,6 +11644,7 @@ const UI = {
       { label: SFX.muted ? '打開音效' : '關掉音效', onClick: () => { SFX.muted = !SFX.muted; try { localStorage.setItem('thm-mute', SFX.muted ? '1' : '0'); } catch (e) { } this.pause(); } },
       ...(R3.on ? [{ label: '畫質：' + { auto: '自動', high: '精緻', low: '流暢' }[R3.qMode], onClick: () => { R3.setQ({ auto: 'high', high: 'low', low: 'auto' }[R3.qMode]); this.pause(); } }] : []),
       ...((() => { try { return localStorage.getItem('thm-err') ? [{ label: '清除錯誤紀錄', onClick: () => { try { localStorage.removeItem('thm-err'); } catch (e) { } this.pause(); } }] : []; } catch (e) { return []; } })()),
+      { label: MUSIC.on ? '關掉音樂' : '打開音樂', onClick: () => { MUSIC.on = !MUSIC.on; try { localStorage.setItem('thm-music', MUSIC.on ? '1' : '0'); } catch (e) { } this.pause(); } },
       { label: '重新開始', onClick: () => this.confirm('重新開始？', '這一輪的進度會清掉。', '重新開始', '取消', ok => { if (ok) Flow.restart(); }) },
       { label: '繼續', primary: true },
     ], { pause: true });
@@ -11700,9 +11731,9 @@ const UI = {
     if (R.moonB > 0) extra.push(`<li class="mult"><span></span><span class="nm">月光花加成（滿月的花多賣三成）</span><b class="px">+${N(R.moonB)}</b></li>`);
     if (R.cuteCans > 0) extra.push(`<li class="mult"><img src="${G.icons.can}" alt=""><span class="nm">賣萌連擊，鄰居塞的罐罐</span><b class="px">+${R.cuteCans}</b></li>`);
     const note = R.lost ? '<p class="warn">天亮前沒趕回家，嘴裡的花掉在路上了。</p>' : '';
-    const HS = R.heat || { changes: [], newMaster: [] };
+    const HS = R.heat || { changes: [], newMaster: [] }; HS.newMaster = HS.newMaster.filter(o => OWNERS[o]); HS.changes = HS.changes.filter(c => OWNERS[c.o]);
     const heatHtml = HS.changes.length ? `<h3>鄰居的警戒</h3><ul class="tally heat">${HS.changes.map(c => `<li class="${c.to > c.from ? 'up' : c.to < c.from ? 'down' : ''}"><span class="nm">${esc(OWNERS[c.o].person)}<em>${c.taken ? '昨晚少了 ' + c.taken + ' 朵' : '昨晚沒去'}</em></span><span class="fr">${c.to > c.from ? '變緊張了' : c.to < c.from ? '放鬆了' : ''}</span><b class="stars">${starStr(c.to)}</b></li>`).join('')}</ul>${HS.changes.some(c => c.to >= 1) ? '<p class="hint">一顆星：隔天會來店裡問問題　兩顆星：裝防貓設施　三顆星：里長約談。送花賠罪、幾晚不去，星星就會降。</p>' : ''}` : '';
-    const masterHtml = HS.newMaster.length ? `<div class="newab master"><span class="tagnew">熟門熟路</span><b>${HS.newMaster.map(o => OWNERS[o].name).join('、')}</b><p>偷熟了！${raidUnlocked(run) ? '' : '第二個月起，'}晚上在花店貓門按「熟門」，花喵就會自己去把那一家的花帶回來（會花一點時間）。</p></div>` : '';
+    const masterHtml = HS.newMaster.length ? `<div class="newab master"><span class="tagnew">熟門熟路</span><b>${HS.newMaster.filter(o => OWNERS[o]).map(o => OWNERS[o].name).join('、')}</b><p>偷熟了！${raidUnlocked(run) ? '' : '第二個月起，'}晚上在花店貓門按「熟門」，花喵就會自己去把那一家的花帶回來（會花一點時間）。</p></div>` : '';
     const gv = R.gardenValue || 0, GH = R.garden || [], GF = R.gifts || [], CU = R.cuts || [];
     const gardenHtml = (GH.length || GF.length || (CU.length && gardenOpen(run))) ? `<div class="newab garden"><span class="tagnew">頂樓花園</span>
       ${GH.length ? `<p>收成：<b>${GH.map(h => FLOWERS[h.t].name + ' ×' + h.n).join('、')}</b></p>` : ''}
@@ -11761,7 +11792,7 @@ const UI = {
         }).join('');
         body = `<p class="lead">「先投資店面，之後每天都多賺一點……可是房租也要留著。」</p>
           <p class="hint">還剩 <b>${nightsLeft}</b> 晚。越早裝回本越多；買下去馬上會看到店裡變樣。</p>
-          ${this.rentBar(run)}${repShopHTML(run)}${chainShopHTML(run)}${floraHTML(run)}
+          ${this.rentBar(run)}${townOpen(run) && townGoal(run) ? `<p class="hint">大目標：${townGoal(run).t}（${Math.min(100, Math.floor(run.money / townGoal(run).cost * 100))}%）。出門前在小鎮地圖就能開分店</p>` : ''}${repShopHTML(run)}${chainShopHTML(run)}${floraHTML(run)}
           <ul class="ups">${rows}</ul>${windowHTML(run)}`;
       } else if (tab === 'garden') {
         body = gardenTabHTML(run, pickIdx);
@@ -12685,7 +12716,7 @@ function settleNight(run, deposited, sc) {
   for (const f of deposited) {
     if (!f.owner) continue;
     taken[f.owner] = (taken[f.owner] || 0) + 1;
-    if (!f.raid) { const was = isMastered(run, f.owner); F[f.owner] = (F[f.owner] || 0) + 1; if (!was && isMastered(run, f.owner)) newMaster.push(f.owner); }
+    if (!f.raid && OWNERS[f.owner]) { const was = isMastered(run, f.owner); F[f.owner] = (F[f.owner] || 0) + 1; if (!was && isMastered(run, f.owner)) newMaster.push(f.owner); }
   }
   for (const o of HEAT_OWNERS) {
     if (taken[o]) heatAdd(run, o, taken[o] * (o === 'mansion' ? HEAT.mansion : HEAT.flower));
@@ -14390,6 +14421,18 @@ function accumNightStats(run, st) {
 
 // ---------- 成就 ----------
 const ACH = [
+  // 街坊故事、見聞
+  { id: 'fk1', name: '好聽眾', desc: '聽完第一位居民的故事', c: r => Object.values((r.town || {}).folk || {}).some(n => n >= 4), cans: 20 },
+  { id: 'fk6', name: '小鎮的朋友', desc: '六位居民的故事都聽完', c: r => Object.values((r.town || {}).folk || {}).filter(n => n >= 4).length >= 6, cans: 120, title: '大家的貓' },
+  { id: 'fnd', name: '好奇心', desc: '找到全部的小鎮見聞', c: r => Object.keys((r.town || {}).finds || {}).length >= 16, cans: 50 },
+  // 小鎮、花博、全世界
+  { id: 'br1', name: '第一家分店', desc: '開了第一家分店', c: r => Object.keys((r.town || {}).b || {}).length >= 1, cans: 15 },
+  { id: 'br5', name: '花滿小鎮', desc: '五個街區都有美玲花坊', c: r => Object.keys((r.town || {}).b || {}).length >= 5, cans: 80 },
+  { id: 'brown', name: '再也沒有房東', desc: '買下老店面', c: r => !!(r.town || {}).own, cans: 100, title: '老闆貓' },
+  { id: 'expo8', name: '當代藝術', desc: '一晚從花博夜館帶回 8 朵花', c: r => ((r.town || {}).expoBest || 0) >= 8, cans: 30 },
+  { id: 'expoC', name: '花博冠軍花', desc: '偷到花博正中央那一盆', c: r => ((r.town || {}).crown || 0) >= 1, cans: 40, title: '展品本人' },
+  { id: 'wd4', name: '跨國企業', desc: '在 4 個城市開分店', c: r => Object.keys((r.town || {}).w || {}).length >= 4, cans: 100 },
+  { id: 'wdall', name: '統治全世界花店', desc: '連月球都開了分店', c: r => Object.keys((r.town || {}).w || {}).length >= 8, cans: 300, title: '世界花店之王' },
   // 月光之夜
   { id: 'mn1', name: '月下花開', desc: '第一次發動「月下花開」', c: r => ((r.moon || {}).rushes || 0) >= 1, cans: 5 },
   { id: 'mn8', name: '一口氣', desc: '盛開連擊 8 朵', c: r => ((r.moon || {}).best || 0) >= 8, cans: 15 },
@@ -20946,7 +20989,13 @@ const OBSTACLES = [
   { m: 12, id: 'spike', name: '防貓刺墊', where: '所有柵欄上面', skill: 'padguard', sname: '肉球護墊', cost: 210, color: '#c8c8d8',
     odesc: '年底大家聯合起來，所有柵欄都鋪了防貓刺墊，爬不上去了', sdesc: '肉球套上護墊：刺墊照爬，而且爬上爬下更快（掛上星星吊飾）' },
 ];
-for (const o of OBSTACLES) UPGRADES.push({ id: o.skill, name: o.sname, group: '破解', max: 1, cost: [o.cost], mon: [o.m], lv: [o.sdesc], base: `${o.name}：${o.odesc}`, obst: o.id });
+// 沒學技能也過得去：每個障礙都有破綻，看懂就能偷（技能只是比較輕鬆）
+const OB_TIPS = {
+  ir: '躲進紙箱推過去，紅外線只認得會動的貓，不認得箱子', bigdog: '在院子門口丟罐罐，趁牠吃的時候進去偷', laser: '雷射掃一陣子會熄滅充電兩秒，看準時間衝過去',
+  spray: '頂著紙箱走，水只會噴到箱子', drone: '燈照過來前躲進草叢，或在紙箱裡不動', parrot: '牠會打瞌睡，聽到打呼再走', motion: '燈亮過一次會休息五秒，故意讓它亮，等它滅了馬上過', spike: '在柵欄邊套上紙箱再按「爬」，把箱子當墊腳石',
+};
+const laserLive = t => (t % 6.5) < 4.5;
+for (const o of OBSTACLES) UPGRADES.push({ id: o.skill, name: o.sname, group: '破解', max: 1, cost: [o.cost], mon: [o.m], lv: [o.sdesc], base: `${o.name}：${o.odesc}。沒學的話：${OB_TIPS[o.id]}`, obst: o.id });
 function obOn(run, id) { const o = OBSTACLES.find(x => x.id === id); return !!o && (run.month || 1) >= o.m; }
 function obSkill(run, id) { const o = OBSTACLES.find(x => x.id === id); return !!o && !!(run.upg && run.upg[o.skill]); }
 // 物價：越晚買越貴（開放之後每個月漲一成）
@@ -21038,7 +21087,8 @@ function obUpdate(sc, dt) {
     for (const g of IR_GATES) {
       const bx = (g.x + 0.5) * TS, ty = Math.floor((c.y - 2) / TS);
       if (ty === g.y && ((O.prevX < bx && c.x >= bx) || (O.prevX > bx && c.x <= bx))) {
-        if (obSkill(run, 'ir') && !c.running) { sc.fx.text(c.x, c.y - 14, '（從紅外線下面鑽過去）', '#ffb0b8', 1.2); }
+        if (c.box) sc.fx.text(c.x, c.y - 16, '（只是一個箱子……）', '#ffd8a0', 1.2);
+        else if (obSkill(run, 'ir') && !c.running) { sc.fx.text(c.x, c.y - 14, '（從紅外線下面鑽過去）', '#ffb0b8', 1.2); }
         else obAlarm(sc, g.o, bx, (g.y + 0.5) * TS, '嗶嗶嗶！紅外線警報！', 'ir' + g.o);
       }
     }
@@ -21050,7 +21100,8 @@ function obUpdate(sc, dt) {
     D.t += dt; if (D.barkT > 0) D.barkT -= dt;
     const [x0, y0, x1, y1] = DOG_YARD;
     const inYard = !c.top && c.x > x0 * TS && c.x < x1 * TS && c.y > y0 * TS && c.y < (y1 + 0.3) * TS;
-    if (!D.friend && inYard && !inv) {
+    if (D.eat > 0) { D.eat -= dt; const dx = D.ex - D.x, dy = D.ey - D.y, d = Math.hypot(dx, dy); D.moving = d > 3; if (d > 3) { D.x += dx / d * 60 * dt; D.y += dy / d * 60 * dt; D.dir = dx > 0 ? 'right' : 'left'; } if (D.eat < 2 && !D.warn) { D.warn = 1; sc.fx.text(D.x, D.y - 18, '（快吃完了！）', '#ffd25a'); } }
+    else if (!D.friend && inYard && !inv) {
       const dx = c.x - D.x, dy = c.y - D.y, d = Math.hypot(dx, dy) || 1;
       const sp = 50 * dt;
       D.x = clamp(D.x + dx / d * sp, x0 * TS, x1 * TS); D.y = clamp(D.y + dy / d * sp, y0 * TS, y1 * TS); D.moving = true; D.dir = dx > 0 ? 'right' : 'left';
@@ -21069,7 +21120,7 @@ function obUpdate(sc, dt) {
     } else D.moving = false;
   }
   // 雷射網
-  if (obOn(run, 'laser') && !c.top && c.y > 43 * TS && !inv) {
+  if (obOn(run, 'laser') && laserLive(O.t) && !c.top && c.y > 43 * TS && !inv) {
     for (let i = 0; i < 2; i++) {
       const by = laserY(O.t, i) * TS;
       if (Math.abs(c.y - by) < 3 && c.x > 1.2 * TS && c.x < 13.8 * TS) {
@@ -21084,7 +21135,8 @@ function obUpdate(sc, dt) {
       if (s.on > 0) s.on -= dt; if (s.cd > 0) s.cd -= dt;
       if (s.cd <= 0 && !c.top && !inv && dist(c.x, c.y, s.x * TS, s.y * TS) < 1.6 * TS) {
         s.on = 2.2; s.cd = 7; SFX.tone(300, 0.4, { to: 700, vol: 0.05, type: 'sawtooth' });
-        if (obSkill(run, 'spray')) sc.fx.text(c.x, c.y - 14, '（毛會撥水，不怕！）', '#9ad8ff');
+        if (c.box) sc.fx.text(c.x, c.y - 16, '（噴到箱子了）', '#9ad8ff');
+        else if (obSkill(run, 'spray')) sc.fx.text(c.x, c.y - 14, '（毛會撥水，不怕！）', '#9ad8ff');
         else {
           O.wet = 4; for (const f of c.carry) f.fresh = Math.max(0.35, f.fresh - 0.25);
           sc.noise(s.x * TS, s.y * TS, 3.5 * TS, 'obj'); sc.fx.text(c.x, c.y - 14, '噗哧——濕答答！', '#9ad0ff');
@@ -21119,8 +21171,8 @@ function obUpdate(sc, dt) {
   if (O.lights) {
     const slow = obSkill(run, 'motion') && Input.vector().mag < 0.6 && !c.running;
     for (const l of O.lights) {
-      if (l.on > 0) l.on -= dt;
-      if (!c.top && !inv && c.moving && !slow && dist(c.x, c.y, l.x * TS, l.y * TS) < 1.5 * TS) {
+      if (l.on > 0) { l.on -= dt; if (l.on <= 0) l.cd = 5; } if (l.cd > 0) l.cd -= dt;
+      if (!c.top && !inv && c.moving && !slow && !(l.cd > 0) && dist(c.x, c.y, l.x * TS, l.y * TS) < 1.5 * TS) {
         if (l.on <= 0) { SFX.tone(1800, 0.05, { vol: 0.04, type: 'square' }); sc.fx.text(l.x * TS, l.y * TS - 18, '喀！', '#fff6c8'); if (l.o === 'wang' && sc.wang && sc.wang.wake) sc.wang.wake(); if (!sc.tips.mlight) { sc.tips.mlight = 1; UI.toast('感應燈亮了！燈下大家看得很遠。老貓攤的「超慢步」輕輕推慢慢走就不會亮', 3800); } }
         l.on = 7;
       }
@@ -21165,7 +21217,7 @@ function obRender3D(sc, F, L) {
     const a = obSkill(run, 'ir') ? 0.55 : 0.07;
     for (const g of IR_GATES) for (let k = 0; k <= 6; k++) glowQuad(F.glow, g.x + 0.5, 0.25 + (k % 2) * 0.2, g.y + k / 6, 0.07, [1, 0.2, 0.25, a]);
   }
-  if (obOn(run, 'laser')) for (let i = 0; i < 2; i++) { const y = laserY(t, i); for (let x = 1.2; x <= 13.8; x += 0.35) glowQuad(F.glow, x, 0.35, y, 0.09, [1, 0.25, 0.6, 0.7]); }
+  if (obOn(run, 'laser') && (laserLive(t) || (t * 10 | 0) % 5 === 0)) for (let i = 0; i < 2; i++) { const y = laserY(t, i); for (let x = 1.2; x <= 13.8; x += 0.35) glowQuad(F.glow, x, 0.35, y, 0.09, [1, 0.25, 0.6, 0.7]); }
   if (O.dog) { const D = O.dog, a = ART.dog({ dir: D.dir, state: D.friend ? 'sleep' : 'stand', barkT: D.barkT, moving: D.moving, t: t }); if (a) pushSprite(F.sprites, Object.assign({}, a, { w: a.w * 1.45, h: a.h * 1.45 }), D.x, D.y, { tint: D.friend ? undefined : [0.55, 0.48, 0.45, 1] }); shadowAt(F, D.x, D.y, 1.0, 0.36); }
   if (O.spray) for (const s of O.spray) { pushSprite(F.sprites, ART.fix(toonSprayer(s.on > 0)), s.x * TS, s.y * TS); if (s.on > 0) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + t * 3, r = ((t * 2 + i * 0.1) % 1) * 1.6; glowQuad(F.glow, s.x + Math.cos(a) * r, 0.2 + Math.sin(r / 1.6 * Math.PI) * 0.7, s.y + Math.sin(a) * r * 0.7, 0.07, [0.7, 0.85, 1, 0.8]); } }
   if (O.drone) { const D = O.drone; pushSprite(F.sprites, ART.fix(toonDrone()), D.x, D.y, { lift: 3.0 * cp + Math.sin(t * 3) * 0.05, unlit: true }); if (D.jam <= 0) { groundQuad(F.decalGlow, D.x / TS, D.y / TS, 1.5, 1.5, 0, D.meter > 0.2 ? [1, 0.4, 0.3, 0.45] : [0.8, 0.85, 1, 0.32], 0.02); L.push({ x: D.x / TS, y: 2.6, z: D.y / TS, r: 2.2, c: [0.6, 0.65, 0.8], pri: 1.2 }); } }
@@ -21193,7 +21245,7 @@ function obRender3D(sc, F, L) {
   // 防貓刺墊：柵欄爬不上去
   const _cl = P.climbable;
   P.climbable = function (tx, ty) {
-    if (obOn(this.run, 'spike') && !obSkill(this.run, 'spike') && this.map.at(tx, ty) === 'f') return false;
+    if (obOn(this.run, 'spike') && !obSkill(this.run, 'spike') && !this.cat.box && this.map.at(tx, ty) === 'f') return false;
     return _cl.call(this, tx, ty);
   };
   // 互動：狗語、餵鸚鵡
@@ -21202,6 +21254,7 @@ function obRender3D(sc, F, L) {
     _ft.call(this);
     const O = this.ob, c = this.cat; if (!O || this.mode !== 'play' || c.top || c.jump) return;
     if (O.dog && !O.dog.friend && obSkill(this.run, 'bigdog') && dist(c.x, c.y, O.dog.x, O.dog.y) < 2.2 * TS) { this.target = { kind: 'doglang', ref: { x: O.dog.x, y: O.dog.y } }; UI.setAction('狗語'); return; }
+    if (O.dog && !O.dog.friend && !(O.dog.eat > 0) && !obSkill(this.run, 'bigdog') && this.run.cans >= 3 && c.x > DOG_YARD[0] * TS - 20 && c.x < DOG_YARD[2] * TS + 34 && c.y > DOG_YARD[1] * TS - 30 && c.y < DOG_YARD[3] * TS + 34) { this.target = { kind: 'dogcan', ref: { x: c.x, y: c.y - 6 } }; UI.setAction('丟罐罐 3'); return; }
     if (O.parrot && !O.parrot.friend && obSkill(this.run, 'parrot') && c.carry.some(f => f.t === 'sunflower') && dist(c.x, c.y, PARROT.x * TS, (PARROT.y + 0.8) * TS) < 2.4 * TS) { this.target = { kind: 'parrot', ref: { x: PARROT.x * TS, y: PARROT.y * TS } }; UI.setAction('餵葵花子'); }
   };
   const _oa = P.onAction;
@@ -21212,6 +21265,7 @@ function obRender3D(sc, F, L) {
       if (this.dog) this.dog.friendT = 999; this.stats.dogTalk = (this.stats.dogTalk || 0) + 1;
       UI.toast('狗語：大狼狗今晚是你的朋友了（小柴今晚也不會叫）', 3000); return;
     }
+    if (this.mode === 'play' && tg && tg.kind === 'dogcan' && O && O.dog) { const D = O.dog; this.run.cans -= 3; D.eat = 10; D.warn = 0; D.ex = (DOG_YARD[0] + 0.7) * TS; D.ey = (DOG_YARD[1] + 0.8) * TS; SFX.play('knock'); this.fx.text(D.ex, D.ey - 12, '罐罐！', '#ffd25a'); UI.toast('大狼狗跑去角落吃罐罐了，你有 10 秒！', 2600); return; }
     if (this.mode === 'play' && tg && tg.kind === 'parrot' && O && O.parrot) {
       const i = c.carry.findIndex(f => f.t === 'sunflower'); if (i < 0) return;
       c.carry.splice(i, 1); O.parrot.friend = true; this.run.flags.parrotFriend = 1;
@@ -21292,7 +21346,7 @@ function* obstStoryScript(S) {
     const h = S.customer(who); yield S.walkIn(h);
     yield* S.talk(h, name, [line]);
     yield S.walkOut(h);
-    UI.toast(`新的防貓設施：${o.name}（${o.where}）。老貓攤進貨了專門破解它的「${o.sname}」`, 5000);
+    UI.toast(`新的防貓設施：${o.name}（${o.where}）。老貓攤的「${o.sname}」可以破解；不學也行：${OB_TIPS[o.id]}`, 7000);
     S.shopOn = wasOn;
     return true;
   }
@@ -22506,6 +22560,7 @@ function moonPicked(sc, f, p) {
   moonGauge(sc, 9 + Math.min(10, M.combo) * 1.6);
   if (p && moonHas(sc, 'again') && !p.again && p.t !== 'tanhua') { p.again = true; M.again.push({ p, t: 15 }); }
   if (moonHas(sc, 'firework') && M.count % 5 === 0) moonFirework(sc);
+  if (p && sc.fx) { const b = wantedBy(sc.run, f.t); if (b) sc.fx.text(p.x, p.y - 32, b.short + '店要的花！', '#9ff0b8', 1.8); }
   const c = sc.cat; if (p) moonBloom(M, p.x, p.y, 7, 12);
   const R = moonRec(sc.run); if (M.combo > R.best) { R.best = M.combo; M.newBest = true; }
   if (!sc.tips.moonCombo && M.combo >= 2) { sc.tips.moonCombo = 1; UI.toast('盛開連擊！連著偷，花會越開越盛、越值錢。圈圈轉完就謝了；嘴巴滿的時候會等你', 4200); }
@@ -22701,6 +22756,725 @@ function moonOverlay(sc, g) {
 }
 { const _h = UI.hud; UI.hud = function (mode) { if (moonBtn.el && mode !== 'night') moonBtn.el.hidden = true; return _h.call(this, mode); }; }
 
+// ================= 小鎮：經營的大目標 =================
+// 美玲的夢想：把分店開滿全鎮五個街區，最後買下這間老店面（再也沒有房東）。
+// 每天傍晚出門前會來到小鎮地圖：分店冒出今天賺的錢、處理一件突發事件、開新分店／派店長，再決定今晚去哪裡偷花。
+// 操作都是點一下：分店每天自己賺錢；晚上帶回「分店缺的花」，那家隔天生意就變好。
+const TBR = [
+  { id: 'station', name: '車站前店', short: '車站', m: 2, cost: 60000, base: 4000, pos: [3.0, 17.0], want: ['rose', 'carnation', 'sunflower', 'periwinkle'], d: '人來人往，趕車的人順手帶一把花。旁邊就是去花博的接駁車', open: '開往花博的接駁車停在店門口：晚上可以去「花博夜館」偷花了！' },
+  { id: 'school', name: '大學城店', short: '大學', m: 3, cost: 140000, base: 9000, pos: [12.1, 16.4], want: ['periwinkle', 'hydrangea', 'sunflower', 'babys'], d: '畢業季、告白、社團成發，學生什麼都要拍照', open: '學生社團把花喵畫成吉祥物，口碑傳開了！' },
+  { id: 'hospital', name: '醫院旁店', short: '醫院', m: 4, cost: 280000, base: 17000, pos: [2.9, 10.6], want: ['babys', 'lisianthus', 'carnation', 'hydrangea'], d: '探病的花要溫柔、不能太香。每天都有人需要', open: '護理師說，窗邊有花的病房，笑聲比較多。' },
+  { id: 'nightm', name: '夜市口店', short: '夜市', m: 5, cost: 480000, base: 28000, pos: [12.1, 10.2], want: ['bougain', 'jasmine', 'osmanthus', 'rose'], d: '越晚越熱鬧，香花串、告白花束都好賣', open: '整條夜市都聞得到花香，老闆們搶著來合作。' },
+  { id: 'villa', name: '山上別墅店', short: '別墅', m: 6, cost: 800000, base: 46000, pos: [11.3, 3.7], want: ['orchid', 'peony', 'hydrangea', 'lisianthus'], d: '一束抵別人十束，但客人的眼光很刁', open: '大宅夫人剪了綵：「這家店，配得上這座山。」' },
+];
+const BUILDING_COST = 1200000;
+const BLV = [0, 1, 1.8, 3];
+// 店長：打敗過的高手、來幫忙的人。合得來的街區效果更好
+const MANAGERS = [
+  { id: 'an', name: '工讀生小安', skin: 'cust1', fit: 'school', k: 1, ok: () => true },
+  { id: 'min', name: '小敏', skin: 'cust2', fit: 'station', k: 1.25, ok: r => !!((r.chain || {}).closed), how: '花漾連鎖收掉後來幫忙' },
+  { id: 'ji', name: '阿吉', skin: 'shopC', fit: 'nightm', k: 1.2 }, { id: 'rose', name: 'Rose 姐', skin: 'shopE', fit: 'station', k: 1.2 }, { id: 'kui', name: '小葵', skin: 'shopA', fit: 'school', k: 1.25 },
+  { id: 'liu', name: '劉師傅', skin: 'bo', fit: 'hospital', k: 1.25 }, { id: 'gui', name: '桂嬸', skin: 'wang', fit: 'nightm', k: 1.3 }, { id: 'kevin', name: 'Kevin', skin: 'butler', fit: 'station', k: 1.35 },
+  { id: 'bai', name: '白先生', skin: 'teacher', fit: 'hospital', k: 1.4 }, { id: 'lin', name: '林老', skin: 'lin', fit: 'villa', k: 1.4 }, { id: 'peony', name: '牡丹夫人', skin: 'shopB', fit: 'villa', k: 1.5 },
+];
+for (const m of MANAGERS) if (!m.ok) { const i = MASTERS.findIndex(x => x.id === m.id); m.ok = r => ((r.duel || {}).beaten || 0) > i; m.how = `風雲榜打敗${m.name}`; }
+const FIT = 1.35;
+function townOf(run) { return run.town || (run.town = { b: {}, own: false, wants: {}, hit: {}, paid: '', ev: null, bad: {}, venue: {}, seen: 0, earn: 0 }); }
+function townOpen(run) { return (run.month || 1) >= 2; }
+function brN(run) { return Object.keys(townOf(run).b).length; }
+function mgrOf(run, id) { const b = townOf(run).b[id]; return b && b.mg ? MANAGERS.find(m => m.id === b.mg) : null; }
+function brIncome(run, B, o = {}) {
+  const T = townOf(run), s = T.b[B.id]; if (!s) return 0; const m = mgrOf(run, B.id);
+  const hit = o.hit === undefined ? T.hit[B.id] || 0 : o.hit;
+  const bad = T.bad[B.id] || 0;
+  return Math.round(B.base * BLV[s.lv] * (m ? m.k * (m.fit === B.id ? FIT : 1) : 0.7) * [1, 1.5, 2][Math.min(2, hit)] * (bad > 0 ? 0.4 : 1) * (T.boost === B.id ? 1.5 : 1) / 10) * 10;
+}
+// 下一個目標
+function townGoal(run) {
+  const T = townOf(run), nx = TBR.find(b => !T.b[b.id]);
+  if (nx) return { t: `開「${nx.name}」`, cost: nx.cost, id: nx.id, m: nx.m, n: brN(run) };
+  if (!T.own) return { t: '買下老店面', cost: BUILDING_COST, id: 'home', m: 1, n: 5 };
+  return null;
+}
+function townWants(run) {
+  const T = townOf(run); T.wants = {};
+  for (const B of TBR) if (T.b[B.id]) { const l = B.want.slice(); T.wants[B.id] = [0, 1].map(() => l.splice(Math.floor(Math.random() * l.length), 1)[0]); }
+}
+// 今晚哪些花是分店要的（偷的時候提示）
+function wantedBy(run, t) { const T = run.town; if (!T) return null; const id = Object.keys(T.wants || {}).find(k => T.wants[k].includes(t)); return id ? TBR.find(b => b.id === id) : null; }
+// 突發事件：兩個選項，點一個
+const TOWN_EVENTS = [
+  { t: b => `${b.short}店的水管爆了，地板淹成池塘！`, a: ['找師傅來修', r => 3000 + (r.month || 1) * 1500, () => '修好了，明天照常營業。'], b: ['先拿水桶接', 0, (r, b) => { townOf(r).bad[b.id] = 2; return '客人踩著水進來……這兩天生意少一大半。'; }] },
+  { t: b => `有電視節目想拍${b.name}，但要先整理店面。`, a: ['花錢好好佈置', r => 4000 + (r.month || 1) * 2000, (r, b) => { townOf(r).boost = b.id; repOf(r).xp += 12; return '播出大成功！口碑上升，明天生意 ×1.5。'; }], b: ['就這樣拍吧', 0, r => { repOf(r).xp += 3; return '鏡頭很誠實。不過還是有人記住了店名。'; }] },
+  { t: b => `一位奶奶每天來${b.short}店看花，但從來不買。`, a: ['送她一束', r => 800 + (r.month || 1) * 200, r => { repOf(r).xp += 15; r.cans += 8; return '她是街口罐頭行的老闆娘！隔天送來 8 個罐罐，還到處誇妳。'; }], b: ['請她坐著慢慢看', 0, r => { repOf(r).xp += 5; return '她笑了：「這裡的椅子比家裡舒服。」'; }] },
+  { t: b => `${b.short}店隔壁開了一家便宜花店，價錢只有一半！`, a: ['辦買一送一', r => 5000 + (r.month || 1) * 2500, () => '人潮全部回來了，對面老闆還來問怎麼包花。'], b: ['相信老客人', 0, (r, b) => { if (mgrOf(r, b.id)) return `${mgrOf(r, b.id).name}撐住了場面，客人一個都沒跑！`; townOf(r).bad[b.id] = 2; return '沒有店長坐鎮……這兩天客人被搶走了。'; }] },
+  { t: b => `${b.short}店的冷藏櫃半夜壞了，花開始垂頭。`, a: ['連夜換新的', r => 3500 + (r.month || 1) * 1500, () => '花都救回來了！'], b: ['做成乾燥花賣', 0, r => { if (floraLv(r) >= 6) { const v = 3000 * (r.month || 1); r.money += v; return `美玲的手藝好，乾燥花反而大賣 +${money(v)}！`; } return '做得有點醜……只賣掉幾束。（花藝 Lv.6 就會變成好事）'; }] },
+  { t: b => `有人在${b.short}店門口放了一箱小貓。`, a: ['全部帶去看醫生', r => 2000 + (r.month || 1) * 800, r => { r.cans += 20; repOf(r).xp += 10; return '三隻都找到家了。新主人們送來 20 個罐罐當謝禮。'; }], b: ['讓花喵想辦法', 0, r => { r.cans += 6; return '花喵叼著牠們一隻一隻送去老貓那裡。罐罐 +6。'; }] },
+  { t: b => `市公所想跟${b.short}店訂一大批花，但要先墊錢。`, a: ['接！', r => 6000 + (r.month || 1) * 3000, r => { const v = Math.round((6000 + (r.month || 1) * 3000) * (Math.random() < 0.8 ? 2.2 : 0.5)); r.money += v; return `貨款入帳 ${money(v)}！${v < 10000 ? '……預算被砍了，小虧。' : '大賺一筆。'}`; }], b: ['太冒險了', 0, () => '安全第一。'] },
+];
+// 偷花場地
+const VENUES = [
+  { id: 'alley', name: '自己的巷子', d: '熟門熟路，花最多', need: null },
+  { id: 'expo', name: '花博夜館', d: '假裝成展品，混過巡館的燈。花很貴，偷越多燈越快', need: 'station' },
+];
+function venueState(run, v) {
+  const T = townOf(run); if (!v.need) return 'ok'; if (!T.b[v.need]) return `開了${TBR.find(b => b.id === v.need).name}就能去`;
+  const left = (T.venue[v.id] || 0) - (run.nightIdx || 0); return left > 0 ? `剛失竊，加強戒備中（再 ${left} 晚）` : 'ok';
+}
+(function () {
+  const _r = rentDue; rentDue = function (run) { return run.town && run.town.own ? (run.debt || 0) : _r(run); };
+  const _nd = Flow.nightDone;
+  Flow.nightDone = function (res) {
+    const run = G.run, T = run.town;
+    if (T && brN(run)) { T.hit = {}; for (const id in T.wants) T.hit[id] = T.wants[id].filter(t => res.deposited.some(f => f.t === t)).length; T.wants = {}; }
+    return _nd.call(this, res);
+  };
+  // 傍晚升級完 → 小鎮 → 出門
+  const _dd = Flow.dayDone;
+  Flow.dayDone = function (n) {
+    const run = G.run; if (!townOpen(run)) return _dd.call(this, n);
+    UI.shop(run, () => UI.fade(() => setScene(new TownScene(run, n), 'none')));
+  };
+})();
+
+class TownScene {
+  constructor(run, n) { this.kind = 'town'; this.run = run; this.n = n; this.t = 0; this.fx = new FX(); this.sel = null; this.focus = 0; this.coins = []; this.works = []; this.phase = 'in'; this.pt = 0.7; this.walkers = Array.from({ length: 12 }, (_, i) => ({ key: ['cust1', 'cust2', 'shopA', 'shopB', 'shopC', 'shopD', 'shopE', 'teacher'][i % 8], r: i % 5, k: Math.random(), s: rnd(0.35, 0.6) * (i % 2 ? 1 : -1), off: rnd(-0.25, 0.25) })); this.cat = { x: 0, y: 0 }; }
+  update(dt) {
+    this.t += dt; this.fx.update(dt); const T = townOf(this.run), run = this.run;
+    if (this.phase === 'in' && (this.pt -= dt) <= 0) {
+      const dk = (run.month || 1) + '-' + this.n; this.queue = [];
+      if (T.paid !== dk) { T.paid = dk; for (const B of TBR) if (T.b[B.id]) this.queue.push([B, brIncome(run, B)]); if (worldIncome(run)) this.queue.push([{ id: 'world', pos: [7.5, 6.5] }, worldIncome(run)]); }
+      this.phase = 'pay'; this.pt = 0.1; this.sum = 0; this.paidB = this.queue.length;
+    } else if (this.phase === 'pay' && (this.pt -= dt) <= 0) {
+      const q = this.queue.shift();
+      if (q) { const [B, v] = q; run.money += v; T.earn += v; this.sum += v; this.coins.push({ x: B.pos[0], z: B.pos[1], t: 0, v, hit: T.hit[B.id] || 0 }); SFX.tone(880 + this.queue.length * 90, 0.12, { vol: 0.12, type: 'triangle' }); SFX.play('coin'); this.pt = 0.42; }
+      else {
+        if (this.paidB) { for (const k in T.bad) if (T.bad[k] > 0) T.bad[k]--; T.boost = null; T.hit = {}; townWants(run); }
+        this.phase = 'idle'; this.ui();
+        if (!T.seen) { T.seen = 1; this.intro(); }
+        else if (this.paidB && Math.random() < 0.5) this.event();
+      }
+    }
+    for (const c of this.coins) c.t += dt; this.coins = this.coins.filter(c => c.t < 2.2);
+  }
+  intro() {
+    UI.modal(`<p class="eyebrow">美玲的夢想</p><h2>把花開滿整個小鎮</h2><p class="lead">「花喵，每個月都在追房租，好累喔……我想要有一天，鎮上每個街區都有我們的花店。」</p><p class="lead">「然後，把這間老店面買下來。再也沒有人可以叫我們搬走。」</p>
+      <ul class="town-steps">${TBR.map(b => `<li><b>${b.name}</b><span class="px">${b.cost.toLocaleString('en-US')}</span></li>`).join('')}<li class="fin"><b>買下老店面</b><span class="px">${BUILDING_COST.toLocaleString('en-US')}</span></li></ul><p class="lead">花喵喵了一聲。意思大概是：「然後<b>統治全世界的花店</b>。」</p>
+      <p class="hint">分店每天傍晚自己會賺錢。第一個目標：車站前店！</p>`, [{ label: '一起努力！', primary: true }], { pause: true });
+  }
+  event() {
+    const run = this.run, bs = TBR.filter(b => townOf(run).b[b.id]); if (!bs.length) return;
+    const last = townOf(run).lastEv, E = pick(TOWN_EVENTS.filter((e, i) => i !== last)), B = pick(bs), c = E.a[1](run); townOf(run).lastEv = TOWN_EVENTS.indexOf(E);
+    const res = txt => { this.ui(); UI.toast(txt, 4200); };
+    UI.modal(`<p class="eyebrow">${B.name}</p><h2>店裡來電話了</h2><p class="lead">${E.t(B)}</p>`, [
+      { label: E.b[0], onClick: () => res(E.b[2](run, B)) },
+      { label: `${E.a[0]}　${money(c)}`, primary: run.money >= c, onClick: () => { if (run.money < c) { res('錢不夠……' + E.b[2](run, B)); return; } run.money -= c; SFX.play('coin'); res(E.a[2](run, B)); } }], { pause: true, cls: 'small' });
+  }
+  buy(B) {
+    const run = this.run, T = townOf(run); if (run.money < B.cost || (run.month || 1) < B.m) { SFX.play('nope'); return; }
+    run.money -= B.cost; T.b[B.id] = { lv: 1, mg: null }; const free = MANAGERS.find(m => m.ok(run) && !Object.values(T.b).some(b => b.mg === m.id) && m.fit === B.id) || MANAGERS.find(m => m.ok(run) && !Object.values(T.b).some(b => b.mg === m.id)); if (free) T.b[B.id].mg = free.id;
+    townWants(run); this.party(B.pos); UI.banner(`${B.name}　開幕！`); setTimeout(() => UI.toast(B.open, 4600), 1600); this.ui(); checkAchievements(run);
+  }
+  party(pos) { this.pop = { x: pos[0], z: pos[1], t: 0 }; [523, 659, 784, 1047, 1319].forEach((f, i) => SFX.tone(f, 0.3, { delay: i * 0.09, vol: 0.12, type: 'triangle' })); vibrate([40, 30, 80]); for (let i = 0; i < 6; i++) this.works.push({ t: -i * 0.35, x: rnd(0.15, 0.85), y: rnd(0.08, 0.32), c: pick(['#ff8ab8', '#ffd45a', '#7fe0ff', '#b8ff9a', '#c8a0ff']), n: 28, r: rnd(60, 105), snd: false }); }
+  upgrade(B) { const s = townOf(this.run).b[B.id], c = this.upCost(B); if (s.lv >= 3 || this.run.money < c) { SFX.play('nope'); return; } this.run.money -= c; s.lv++; this.party(B.pos); UI.toast(`${B.name}擴建完成！店面變大、每天多賺 ${money(brIncome(this.run, B, { hit: 0 }) * (1 - BLV[s.lv - 1] / BLV[s.lv]))}`, 3200); this.ui(); }
+  upCost(B) { return Math.round(B.cost * [0, 0.7, 1.4][townOf(this.run).b[B.id].lv] / 1000) * 1000; }
+  buyHome() {
+    const run = this.run, T = townOf(run); if (run.money < BUILDING_COST) { SFX.play('nope'); return; }
+    run.money -= BUILDING_COST; T.own = true; run.debt = 0; checkAchievements(run); this.finale = 0.01; this.sel = null; this.ui(true);
+    for (let i = 0; i < 40; i++) this.works.push({ t: -i * 0.42, x: rnd(0.08, 0.92), y: rnd(0.06, 0.42), c: pick(['#ff8ab8', '#ffd45a', '#7fe0ff', '#b8ff9a', '#c8a0ff', '#ffffff']), n: 34, r: rnd(70, 130), snd: false });
+    [392, 523, 659, 784, 1047, 1319, 1568].forEach((f, i) => SFX.tone(f, 0.9, { delay: i * 0.16, vol: 0.12, type: 'triangle' }));
+    setTimeout(() => { if (G.scene === this) UI.modal(`<p class="eyebrow">第${cn(run.month)}個月</p><h2>這間店，是我們的了</h2><p class="lead">從一間快倒的小花店，到鎮上每個街區都有美玲花坊。房東把鑰匙放在櫃台上，鞠了一個躬。</p><p class="lead">「花喵……」美玲抱起妳，很久沒有說話。</p><p class="lead">分店一共賺了 <b>${money(T.earn)}</b>，偷了 <b>${run.stats.stolen}</b> 朵花。從今天起，不用再付房租了。</p><p class="hint">巷子裡的花還開著。想繼續偷，隨時可以出門。</p>`, [{ label: '回到小鎮', primary: true, onClick: () => { this.finale = 0; this.ui(); } }], { pause: true }); }, 9000);
+  }
+  go(v) {
+    if (this.leaving) return; const run = this.run, n = this.n; if (venueState(run, v) !== 'ok') { SFX.play('nope'); return; }
+    this.leaving = true; townUI.hide(); run.venue = v.id; 
+    if (v.id === 'alley') UI.brief(n, run, () => Flow.startNight(n)); else Flow.startNight(n);
+  }
+  ui(hide) { townUI.draw(this, hide); }
+  onAction() { }
+}
+// ---------- 小鎮的按鈕 ----------
+const townUI = {
+  el: null,
+  hide() { if (this.el) this.el.hidden = true; },
+  draw(S, hide) {
+    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'town'; document.getElementById('btn-act').closest('#safe').appendChild(this.el); }
+    const el = this.el, run = S.run, T = townOf(run); el.hidden = !!hide || G.scene !== S || !!S.leaving; if (el.hidden) return;
+    const g = townGoal(run), f = n => Math.round(n).toLocaleString('en-US');
+    const top = `<div class="tw-top"><div class="tw-goal">${g ? `<span>目標　${g.t}</span><div class="tw-bar"><i style="width:${Math.min(100, run.money / g.cost * 100).toFixed(1)}%"></i></div><small class="px">${f(run.money)} / ${f(g.cost)}</small>` : `<span>美玲花坊・全鎮的花店</span><small class="px">現金 ${f(run.money)}</small>`}</div>
+      <div class="tw-side"><small>${T.own ? '房租　不用付了' : `月底房租 ${f(rentDue(run))}`}</small><small>${T.own ? '統治率 ' + worldPct(run) + '%' : `分店 ${brN(run)}/5`}</small></div></div>${T.own ? '<button type="button" class="tw-globe" data-globe="1">世界地圖</button>' : ''}`;
+    const pins = TBR.map(B => { const s = T.b[B.id], can = !s && run.money >= B.cost && (run.month || 1) >= B.m; return `<button type="button" class="tw-pin ${s ? 'own' : ''} ${can ? 'can' : ''} ${S.sel === B.id ? 'on' : ''}" data-b="${B.id}">${B.short}${s ? `<i>${'★'.repeat(s.lv)}</i>` : ''}</button>`; }).join('') + `<button type="button" class="tw-pin home ${S.sel === 'home' ? 'on' : ''}" data-b="home">老店</button>` + FOLK.map(p => [p, folkState(run, p)]).filter(x => x[1] === 'talk' || x[1] === 'want').map(([p, st]) => `<button type="button" class="tw-folk ${st}" data-f="${p.id}">${st === 'talk' ? '有話說' : '想要花'}<b>${p.name}</b></button>`).join('');
+    let card; const B = TBR.find(b => b.id === S.sel), s = B && T.b[B.id];
+    if (S.sel === 'home') card = `<div class="tw-h"><b>美玲花坊・老店</b><button type="button" class="tw-x" data-x="1" aria-label="關閉">✕</button></div><p>${T.own ? '買下來了。門口的招牌，是美玲自己寫的。' : brN(run) < 5 ? '一切開始的地方。五家分店都開好，房東就願意賣。' : '房東說：「看妳們把整個鎮都種滿花，這間賣給妳，我放心。」'}</p>${!T.own && brN(run) >= 5 ? `<button type="button" class="tw-buy" data-home="1" ${run.money >= BUILDING_COST ? '' : 'disabled'}>買下老店面　${money(BUILDING_COST)}</button>` : ''}`;
+    else if (B && !s) card = `<div class="tw-h"><b>${B.name}</b><button type="button" class="tw-x" data-x="1" aria-label="關閉">✕</button></div><p>${B.d}</p><p class="tw-dim">每天大約賺 ${money(B.base)}，愛買：${B.want.map(t => FLOWERS[t].name).join('、')}</p><button type="button" class="tw-buy" data-buy="1" ${run.money >= B.cost && (run.month || 1) >= B.m ? '' : 'disabled'}>${(run.month || 1) < B.m ? `第${cn(B.m)}個月店面才會空出來` : run.money < B.cost ? `還差 ${money(B.cost - run.money)}` : `開分店　${money(B.cost)}`}</button>`;
+    else if (B) {
+      const m = mgrOf(run, B.id), W = T.wants[B.id] || [];
+      card = `<div class="tw-h"><b>${B.name}　<em>${'★'.repeat(s.lv)}${'☆'.repeat(3 - s.lv)}</em></b><button type="button" class="tw-x" data-x="1" aria-label="關閉">✕</button></div>
+      <p>每天 <b>${money(brIncome(run, B, { hit: 0 }))}</b>${T.bad[B.id] > 0 ? '　<em class="bad">有狀況，生意變差</em>' : ''}</p>
+      <p class="tw-want">今晚缺：${W.map(t => `<span><img src="${G.icons[t]}" alt="">${FLOWERS[t].name}</span>`).join('')}　<small>偷到一種 ×1.5、兩種 ×2</small></p>
+      <div class="tw-ms">${MANAGERS.filter(x => x.ok(run)).map(x => { const at = TBR.find(b => T.b[b.id] && T.b[b.id].mg === x.id); return `<button type="button" class="tw-m ${m === x ? 'on' : ''}" data-m="${x.id}">${x.name}<small>${x.fit === B.id ? '最合' : ''} ×${(x.k * (x.fit === B.id ? FIT : 1)).toFixed(1)}${at && at !== B ? '・在' + at.short : ''}</small></button>`; }).join('')}</div>
+      ${s.lv < 3 ? `<button type="button" class="tw-buy" data-up="1" ${run.money >= S.upCost(B) ? '' : 'disabled'}>擴建店面　${money(S.upCost(B))}</button>` : ''}`;
+    } else card = `<div class="tw-h"><b>今晚去哪裡偷花？</b></div>${brN(run) ? `<p class="tw-want">分店缺：${[...new Set(Object.values(T.wants).flat())].map(t => `<span><img src="${G.icons[t]}" alt="">${FLOWERS[t].name}</span>`).join('')}</p>` : '<p class="tw-dim">點街區開分店；有光點的人想跟你說話；到處點點看，也許有什麼。</p>'}
+      <div class="tw-vs">${VENUES.map(v => { const st = venueState(run, v); return `<button type="button" class="tw-v ${v.id}" data-v="${v.id}" ${st === 'ok' ? '' : 'disabled'}><b>${v.name}</b><small>${st === 'ok' ? v.d : st}</small></button>`; }).join('')}</div>`;
+    el.innerHTML = top + pins + `<div class="tw-card">${card}</div>`;
+    const on = (q, fn) => el.querySelectorAll(q).forEach(b => b.addEventListener('click', e => { SFX.init(); SFX.resume(); SFX.play('ui'); fn(b); }));
+    on('.tw-folk', b => folkTalk(S, FOLK.find(p => p.id === b.dataset.f)));
+    on('.tw-pin', b => { S.sel = S.sel === b.dataset.b ? null : b.dataset.b; S.ui(); }); on('[data-x]', () => { S.sel = null; S.ui(); });
+    on('[data-globe]', () => { townUI.hide(); UI.fade(() => setScene(new WorldScene(S), 'none')); });
+    on('[data-buy]', () => S.buy(B)); on('[data-up]', () => S.upgrade(B)); on('[data-home]', () => S.buyHome());
+    on('[data-m]', b => { const id = b.dataset.m; for (const k in T.b) if (T.b[k].mg === id && k !== B.id) T.b[k].mg = T.b[B.id].mg && T.b[B.id].mg !== id ? T.b[B.id].mg : null; T.b[B.id].mg = id; S.ui(); });
+    on('.tw-v', b => S.go(VENUES.find(v => v.id === b.dataset.v)));
+    el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation()));
+    this.place();
+  },
+  place() { if (!this.el || this.el.hidden || !R3.on) return; this.el.querySelectorAll('.tw-folk').forEach(b => { const p = FOLK.find(q => q.id === b.dataset.f), [sx, sy] = GL3.project(p.pos[0], 1.75, p.pos[1]); b.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); this.el.querySelectorAll('.tw-pin').forEach(p => { const B = TBR.find(b => b.id === p.dataset.b), [x, z] = B ? B.pos : TOWN_HOME, h = B && p.classList.contains('own') ? 3.4 : 2.5; const [sx, sy] = GL3.project(x, h, z); p.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); },
+};
+{ const _h = UI.hud; UI.hud = function (m) { townUI.hide(); return _h.call(this, m); }; }
+
+// ---------- 小鎮 3D ----------
+const TOWN_HOME = [7.5, 21.6], TWP = 44;
+function twCv(w, h, fn) { const [c, g] = cvs(Math.round(w * TWP), Math.round(h * TWP)); g.scale(TWP, TWP); fn(g, w, h); return c; }
+function twText(g, s, x, y, size, col, o = {}) { g.save(); g.font = `900 ${size}px ${BOLD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; if (o.st) { g.lineWidth = size * 0.22; g.lineJoin = 'round'; g.strokeStyle = o.st; g.strokeText(s, x, y); } g.fillStyle = col; g.fillText(s, x, y); g.restore(); }
+function twFacade(w, h, o) {
+  return twCv(w, h, g => {
+    g.fillStyle = o.wall; g.fillRect(0, 0, w, h); const R = rng(o.seed || 3);
+    if (o.brick) { g.strokeStyle = 'rgba(60,30,20,0.14)'; g.lineWidth = 0.02; for (let y = 0.1; y < h; y += 0.12) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }
+    for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(40,30,40,${0.02 + R() * 0.04})`; g.fillRect(R() * w, R() * h, R() * 0.5, R() * 0.9); }
+    const gf = o.gf || 1.15, fl = Math.max(0, Math.round((h - gf - 0.1) / 0.85));
+    for (let f = 0; f < fl; f++) for (let i = 0, n = Math.max(1, Math.round(w / 0.85)); i < n; i++) { const x = (i + 0.5) * w / n - 0.24, y = h - gf - (f + 1) * 0.85 + 0.2; g.fillStyle = '#3a3a48'; g.fillRect(x - 0.03, y - 0.03, 0.54, 0.52); g.fillStyle = R() < 0.55 ? '#ffd98c' : '#8fb4d0'; g.fillRect(x, y, 0.48, 0.46); g.fillStyle = 'rgba(40,36,50,0.75)'; g.fillRect(x + 0.22, y, 0.03, 0.46); g.fillRect(x, y + 0.2, 0.48, 0.025); g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(x - 0.05, y + 0.48, 0.58, 0.04); }
+    o.ground && o.ground(g, w, h, gf);
+    g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(0, 0, w, 0.06);
+  });
+}
+function twShop(lv) {   // 自己的分店：粉白遮雨棚、玻璃門、招牌
+  return (g, w, h, gf) => {
+    const y = h - gf; g.fillStyle = '#4a3040'; g.fillRect(0.08, y + 0.3, w - 0.16, gf - 0.3);
+    const gr = g.createLinearGradient(0, y, 0, h); gr.addColorStop(0, '#fff0c8'); gr.addColorStop(1, '#ffc890'); g.fillStyle = gr; g.fillRect(0.14, y + 0.34, w - 0.28, gf - 0.36);
+    const cs = ['#e8394d', '#ff9fcb', '#ffd23a', '#ffffff', '#a88ae8', '#ff8a5a']; for (let i = 0; i < w * 9 * lv; i++) { const R = Math.sin(i * 91.7) * 0.5 + 0.5, Q = Math.sin(i * 47.3 + 2) * 0.5 + 0.5; const x = 0.2 + R * (w - 0.4); if (Math.abs(x - w / 2) < 0.24) continue; g.fillStyle = '#4a9a5a'; g.beginPath(); g.arc(x, h - 0.12 - Q * 0.4, 0.06, 0, 7); g.fill(); g.fillStyle = cs[i % 6]; g.beginPath(); g.arc(x, h - 0.18 - Q * 0.42, 0.055, 0, 7); g.fill(); }
+    g.fillStyle = '#7a4a34'; g.fillRect(w / 2 - 0.22, y + 0.38, 0.44, gf - 0.38); g.fillStyle = '#bfe4f0'; g.fillRect(w / 2 - 0.16, y + 0.45, 0.32, 0.4);
+  };
+}
+function twAwning(m, x0, x1, y, z, c1, c2) { const t = twCv(x1 - x0, 0.6, (g, w, h) => { const n = Math.round(w / 0.2); for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? c1 : c2; g.fillRect(i * w / n, 0, w / n + 0.01, h); } g.fillStyle = 'rgba(0,0,0,0.14)'; g.fillRect(0, h - 0.07, w, 0.07); }); m.quad(t, [x0, y, z], [x1, y, z], [x1, y - 0.26, z + 0.52], [x0, y - 0.26, z + 0.52]); }
+function twBox(m, x0, z0, x1, z1, h, o) {
+  const f = twFacade(x1 - x0, h, o), s = twFacade(z1 - z0, h, { wall: o.wall, brick: o.brick, seed: (o.seed || 1) + 5 }), rf = paintFlat(o.roof || '#b0705c', { seed: o.seed || 1 });
+  m.box(x0, 0, z0, x1, h, z1, { front: { img: f }, left: { img: s }, right: { img: s }, back: { img: s }, top: { img: rf } });
+  const c = { img: TEX.cap }; for (const b of [[x0 - 0.04, z1 - 0.1, x1 + 0.04, z1 + 0.05], [x0 - 0.04, z0, x1 + 0.04, z0 + 0.1], [x0 - 0.04, z0 + 0.1, x0 + 0.1, z1 - 0.1], [x1 - 0.1, z0 + 0.1, x1 + 0.04, z1 - 0.1]]) m.box(b[0], h - 0.02, b[1], b[2], h + 0.16, b[3], { top: c, front: c, left: c, right: c, back: c });
+}
+function twSign(m, txt, x, y, z, w, h, bg, fg, st) { const t = twCv(w, h, g => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 0.035; g.strokeRect(0.06, 0.06, w - 0.12, h - 0.12); twText(g, txt, w / 2, h / 2 + 0.01, Math.min(h * 0.62, (w - 0.24) / txt.length), fg, { st }); }); const c = { img: paintFlat(bg) }; m.box(x - w / 2, y, z, x + w / 2, y + h, z + 0.09, { front: { img: t }, top: c, left: c, right: c }); }
+function buildTownStage() {
+  makeSharedTextures();
+  const st = { kind: 'town', blocks: [], statics: [], glassMeshes: [], bushes: [], br: {}, lamps: [] };
+  // 地面
+  const W = 15, D = 28, gc = makeCanvas(1024, 1920), g = gc.getContext('2d'); g.scale(1024 / W, 1920 / D);
+  g.fillStyle = '#7fae62'; g.fillRect(0, 0, W, D); const R = rng(8); for (let i = 0; i < 1600; i++) { g.fillStyle = ['rgba(60,110,50,0.25)', 'rgba(190,220,120,0.25)', 'rgba(90,140,70,0.3)'][i % 3]; g.beginPath(); g.ellipse(R() * W, R() * D, 0.05 + R() * 0.16, 0.03 + R() * 0.08, 0, 0, 7); g.fill(); }
+  const road = (x, z, w, d) => { g.fillStyle = '#cfc4b2'; g.fillRect(x - 0.32, z - 0.32, w + 0.64, d + 0.64); }, road2 = (x, z, w, d) => { g.fillStyle = '#6a6878'; g.fillRect(x, z, w, d); };
+  const RD = [[6.7, 6.3, 1.6, 22], [-1, 18.4, 17, 1.4], [-1, 12.2, 17, 1.4], [-1, 6.3, 17, 1.3]]; RD.forEach(r => road(...r)); RD.forEach(r => road2(...r));
+  g.strokeStyle = '#f2ead0'; g.lineWidth = 0.07; g.setLineDash([0.4, 0.35]); for (const [x, z, w, d] of RD) { g.beginPath(); if (w > d) { g.moveTo(x, z + d / 2); g.lineTo(x + w, z + d / 2); } else { g.moveTo(x + w / 2, z); g.lineTo(x + w / 2, z + d); } g.stroke(); } g.setLineDash([]);
+  g.fillStyle = '#f4efe0'; for (const z of [18.05, 11.85, 5.95, 19.85, 13.65]) for (let i = 0; i < 5; i++) g.fillRect(6.78 + i * 0.31, z, 0.18, 0.3);
+  // 花博公園的圓形花圃
+  for (const [r, c] of [[2.45, '#d8ccb0'], [2.2, '#8ec86a'], [1.95, '#ff9fc4'], [1.75, '#ffd86a'], [1.55, '#fff4fa'], [1.35, '#d8ccb0']]) { g.fillStyle = c; g.beginPath(); g.ellipse(3.2, 3.6, r, r * 0.86, 0, 0, 7); g.fill(); }
+  // 鐵軌
+  g.fillStyle = '#8a7e74'; g.fillRect(0, 24.7, W, 1.1); g.fillStyle = '#5a463a'; for (let x = 0; x < W; x += 0.36) g.fillRect(x, 24.82, 0.16, 0.86); g.fillStyle = '#d8dce4'; g.fillRect(0, 24.98, W, 0.08); g.fillRect(0, 25.44, W, 0.08);
+  const gm = new MeshBuilder(); gm.quad(gc, [0, 0, 0], [W, 0, 0], [W, 0, D], [0, 0, D], [0, 1, 0]); const far = paintFlat('#6d9a58'); gm.quad(far, [-40, -0.03, -40], [W + 40, -0.03, -40], [W + 40, -0.03, D + 20], [-40, -0.03, D + 20], [0, 1, 0]); st.ground = gm.build();
+  const add = (id, fn) => { const m = new MeshBuilder(); fn(m); const o = { id, meshes: m.build(), box: [0, 0, 0, 0, 0, 0], fade: 1 }; return o; };
+  // 街屋
+  const cols = ['#e8d8c0', '#d8b8a0', '#c8d4d8', '#e8c8b0', '#d0d8b8', '#e0d0dc', '#c0b0a0'], roofs = ['#b0705c', '#7a8a9a', '#8a6a5a', '#5a8a86', '#a88a6a'];
+  st.blocks.push(add('fill', m => { [[4.9, 15.6, 6.2, 17.7, 2.6], [8.9, 15.4, 10.3, 17.6, 3.3], [13.6, 15.2, 14.9, 17.6, 2.5], [4.7, 9.0, 6.2, 11.4, 3.1], [8.9, 9.0, 10.3, 11.4, 2.5], [13.7, 8.8, 14.9, 11.4, 3.2], [0.1, 20.4, 1.7, 22.6, 2.7], [2.0, 20.3, 3.5, 22.6, 3.4], [3.8, 20.5, 5.3, 22.7, 2.5], [9.7, 20.4, 11.2, 22.6, 3.1], [11.5, 20.5, 13.0, 22.6, 2.5], [13.3, 20.3, 14.9, 22.6, 3.3], [0.1, 15.2, 1.2, 17.6, 3.0], [0.1, 8.8, 1.1, 11.4, 2.4]].forEach(([a, b, c, d, h], i) => { twBox(m, a, b, c, d, h, { wall: cols[i % 7], roof: roofs[i % 5], brick: i % 3 === 0, seed: i + 2, ground: (g, w, hh, gf) => { g.fillStyle = '#6a6470'; g.fillRect(0.12, hh - gf + 0.3, w - 0.24, gf - 0.3); g.fillStyle = 'rgba(255,255,255,0.13)'; for (let y = hh - gf + 0.36; y < hh; y += 0.1) g.fillRect(0.12, y, w - 0.24, 0.04); } }); if (i % 2 === 0) addWaterTower(m, (a + c) / 2, h, (b + d) / 2 - 0.3); else m.box(a + 0.15, h, b + 0.2, a + 0.85, h + 0.55, b + 0.9, { front: { img: TEX.tin }, top: { img: TEX.tinBlue }, left: { img: TEX.tin }, right: { img: TEX.tin } }); }); }));
+  // 地標
+  st.blocks.push(add('marks', m => {
+    // 車站：鐘樓、月台
+    twBox(m, 5.2, 23.4, 9.8, 24.4, 1.5, { wall: '#d8a078', roof: '#7a4a3a', brick: true, seed: 31, gf: 1.5, ground: (g, w, h) => { for (let i = 0; i < 6; i++) { g.fillStyle = '#5a3a30'; g.beginPath(); g.arc(0.45 + i * 0.74, h - 0.55, 0.25, Math.PI, 0); g.rect(0.2 + i * 0.74, h - 0.55, 0.5, 0.55); g.fill(); } } });
+    // 夜市：一排攤子
+    ['#e85a4a', '#f0b83a', '#4aa0c8'].forEach((c, i) => { const x = 9.4 + i * 1.6; const W2 = { img: TEX.wood }; m.box(x, 0, 13.9, x + 1.1, 0.5, 14.4, { front: W2, top: W2, left: W2, right: W2 }); twAwning(m, x - 0.08, x + 1.18, 1.18, 13.95, c, '#fff4e0'); for (const dx of [0.02, 1.02]) m.box(x + dx, 0, 14.36, x + dx + 0.05, 0.95, 14.41, { front: W2, left: W2, right: W2 }); });
+    // 花博：大花雕塑的台座
+    m.cyl(paintFlat('#e8e0d0'), 3.2, 0, 3.6, 1.05, 0.4, 24, [0, 0, 1, 1], { img: paintFlat('#f4eee0') });
+    m.cyl(paintFlat('#6ab07a'), 3.2, 0.4, 3.6, 0.13, 2.1, 10, [0, 0, 1, 1]);
+    // 別墅的圍牆
+    const c = { img: TEX.cap }; m.box(8.6, 0, 5.2, 14.4, 0.42, 5.35, { front: c, top: c, left: c, right: c });
+  }));
+  // 花博玻璃館
+  for (const p of buildGreenhouse(0.5, 5.9, 0.6, 2.2, [], 0, 1.25)) st.glassMeshes.push(p);
+  // 老店
+  const home = own => add('home', m => { twBox(m, 5.6 + 0.5, 20.3, 8.9, 22.5, 2.7, { wall: own ? '#ffe2ec' : '#e0c8c0', roof: own ? '#e08aa0' : '#a0705c', seed: 77, gf: 1.2, ground: twShop(own ? 3 : 1) }); twAwning(m, 6.05, 8.95, 1.72, 22.5, '#ff8fb4', '#fff6f8'); twSign(m, '美玲花坊', 7.5, 1.78, 22.52, 2.2, 0.5, own ? '#fff0c8' : '#f4e4d0', '#c83a62'); });
+  st.home = [home(false), home(true)];
+  // 五家分店：空店面、一～三級
+  for (const B of TBR) {
+    const [x, z] = B.pos; st.br[B.id] = [0, 1, 2, 3].map(lv => add(B.id, m => {
+      const w = lv >= 3 ? 1.55 : 1.25, h = [1.9, 1.9, 2.75, 3.6][lv], zf = z + 1.0;
+      if (!lv) { twBox(m, x - w, z - 1, x + w, zf, h, { wall: '#a8a49c', roof: '#7a7670', seed: 50 + x, gf: 1.2, ground: (g, ww, hh, gf) => { g.fillStyle = '#7a7e88'; g.fillRect(0.12, hh - gf + 0.26, ww - 0.24, gf - 0.26); g.fillStyle = 'rgba(0,0,0,0.18)'; for (let y = hh - gf + 0.32; y < hh; y += 0.1) g.fillRect(0.12, y, ww - 0.24, 0.035); g.fillStyle = '#fff4d0'; g.fillRect(ww / 2 - 0.5, hh - 0.86, 1.0, 0.52); twText(g, '招租', ww / 2, hh - 0.6, 0.38, '#c83a2a'); } }); return; }
+      twBox(m, x - w, z - 1, x + w, zf, h, { wall: ['', '#ffe8dc', '#ffe0ea', '#fff0dc'][lv], roof: '#e08aa0', seed: 60 + x, gf: 1.2, ground: twShop(lv) });
+      twAwning(m, x - w - 0.05, x + w + 0.05, 1.18, zf, '#ff8fb4', '#fff6f8'); twSign(m, B.name, x, h > 2.2 ? 1.25 : 1.22, zf + 0.02, w * 1.7, 0.48, '#fff6e8', '#c83a62');
+      if (lv >= 2) { const t = { img: TEX.woodDark }; m.box(x - w + 0.2, h, z - 0.7, x + w - 0.2, h + 0.18, z + 0.6, { front: t, top: { img: paintFlat('#6aa85a') }, left: t, right: t }); }
+      if (lv >= 3) { twSign(m, '花', x, h + 0.5, z + 0.7, 0.9, 0.9, '#e8396a', '#ffffff'); m.box(x - 0.05, h, z + 0.7, x + 0.05, h + 0.5, z + 0.78, { front: { img: TEX.lampHead } }); }
+    }));
+  }
+  // 樹
+  const tr = rng(12); for (let i = 0; i < 46; i++) { const x = tr() * 15.6 - 0.3, z = tr() * 5.6 + 0.2; if (Math.hypot(x - 3.2, z - 3.6) < 2.9 || (Math.abs(x - 11.3) < 2.1 && z > 2.2)) continue; st.bushes.push({ x, z: z - (i % 3 ? 0 : 0.4), k: i % 3, s: 0.8 + tr() * 0.7, flip: i % 2 }); }
+  for (const [x, z] of [[6.35, 9.4], [8.65, 9.6], [6.35, 15.2], [8.65, 14.4], [6.3, 20.0], [5.9, 23], [9.3, 23], [1.6, 13.95], [4.4, 14.0], [1.9, 7.95], [4.6, 7.95], [10.2, 7.9], [13.6, 7.9], [0.5, 13.9], [14.5, 14.0]]) st.bushes.push({ x, z, k: Math.round(x) % 3, s: 0.75, flip: x > 7 });
+  for (const [x, z] of [[6.3, 13.9], [8.75, 7.9], [6.3, 7.9], [8.75, 20.2], [2.2, 20.0], [12.6, 20.0]]) st.lamps.push({ x, z });
+  return st;
+}
+TownScene.prototype.render3D = function () {
+  if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; }
+  const st = R3.stages.town || (R3.stages.town = buildTownStage()), F = R3.newFrame(), run = this.run, T = townOf(run), t = this.t;
+  R3.pitch = 0.72; const B = TBR.find(b => b.id === this.sel), P = B ? B.pos : this.sel === 'home' ? TOWN_HOME : null;
+  const asp = GL3.cssW / GL3.cssH, wide = asp > 0.9;
+  R3.cam.tzoom = this.finale ? 1.04 : P ? 0.62 : 1;
+  R3.follow(P ? P[0] : 7.5, P ? P[1] + 2.6 : wide ? 13 : 15.8, R3.dt, !R3.cam.ready, { w: wide ? 26 : 15.4, zmin: 5, zmax: 24 }, { w: 15 });
+  const list = st.blocks.concat([st.home[T.own ? 1 : 0]], TBR.map(b => st.br[b.id][(T.b[b.id] || { lv: 0 }).lv]));
+  const L = [];
+  for (const q of this.taps || []) q.t += R3.dt;
+  for (const b of TBR) if (T.b[b.id]) { L.push({ x: b.pos[0], y: 0.8, z: b.pos[1] + 1.7, r: 2.6, c: [1.0, 0.6, 0.4], pri: 1 }); glowQuad(F.glow, b.pos[0], 0.7, b.pos[1] + 1.2, 1.1, [1, 0.7, 0.5, 0.25]); }
+  L.push({ x: TOWN_HOME[0], y: 0.9, z: 23.4, r: 2.8, c: [1.1, 0.6, 0.55], pri: 2 });
+  for (const b of st.bushes) { const a = ART.bush(b.k); F.bushes.push(billboard(a.img, b.x, b.z, a.w * b.s * 0.8, a.h * b.s * 0.8, { flip: b.flip, lift: a.lift * b.s })); }
+  // 路人、送貨車、火車
+  const RT = [[[0, 18.2], [15, 18.2]], [[0, 12.05], [15, 12.05]], [[6.5, 24], [6.5, 6]], [[8.5, 24], [8.5, 6]], [[0, 7.75], [15, 7.75]]];
+  const big = 0.62; for (const w of this.walkers) { w.k = (w.k + w.s * R3.dt / 12 + 1) % 1; const [a, b] = RT[w.r], x = lerp(a[0], b[0], w.k), z = lerp(a[1], b[1], w.k) + w.off, dx = (b[0] - a[0]) * w.s, dz = (b[1] - a[1]) * w.s, A = ART.human({ key: w.key, dir: Math.abs(dx) > 1 ? (dx > 0 ? 'right' : 'left') : dz > 0 ? 'down' : 'up', moving: true, t: t + w.off * 9 }); pushSprite(F.sprites, Object.assign({}, A, { w: A.w * big, h: A.h * big, lift: A.lift * big }), x * TS, z * TS, { minLight: [0.5, 0.46, 0.44] }); }
+  if (brN(run)) { const k = (t * 0.045) % 1, x = lerp(-1, 16, k), A = ART.delivery(); pushSprite(F.sprites, Object.assign({}, A, { w: A.w * 0.8, h: A.h * 0.8, lift: A.lift * 0.8 }), x * TS, 13.0 * TS, { flip: true, minLight: [0.5, 0.46, 0.44] }); }
+  { if (!st.train) { const m = new MeshBuilder(); for (let i = 0; i < 4; i++) twBox(m, i * 2.3, -0.42, i * 2.3 + 2.2, 0.42, 0.85, { wall: i ? '#e8ecf0' : '#4a90c8', roof: '#c8ccd4', seed: 9 + i, gf: 0.2 }); st.train = m.build(); } const k = (t % 26) / 9; if (k < 1) { const x = lerp(17, -12, k); if (!st.trM) st.trM = st.train.map(p => ({ img: p.img, src: p.mesh.data.slice(), mesh: p.mesh })); for (const p of st.trM) { for (let i = 0; i < p.src.length; i += 8) { p.mesh.data[i] = p.src[i] + x; p.mesh.data[i + 2] = p.src[i + 2] + 25.25; } p.mesh.gen = 0; p.mesh.buf && GL3.gl.deleteBuffer(p.mesh.buf); F.lit.push({ mesh: p.mesh, img: p.img, o: { alphaTest: 0.5 } }); } } }
+  folkRender(this, F);
+  // 花博的大花、開幕的花浪
+  { const a = ART.icon('sunflower'), s = 3.4 + Math.sin(t) * 0.05; pushSprite(F.sprites, Object.assign({}, a, { w: a.w * s, h: a.h * s, lift: 0 }), 3.2 * TS, 3.62 * TS, { lift: 1.2, minLight: [0.6, 0.55, 0.4] }); }
+  if (T.b.station) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + t * 0.4; glowQuad(F.glow, 3.2 + Math.cos(a) * 1.9, 0.4, 3.6 + Math.sin(a) * 1.6, 0.14, [1, 0.85, 0.5, 0.8]); }
+  if (this.pop) { const p = this.pop; p.t += R3.dt; if (p.t < 1.4) { const k = p.t / 1.4; ringVerts(F.decalAdd, p.x, p.z + 0.8, k * 6, 0.6, [1, 0.75, 0.88, 1 - k]); for (let i = 0; i < 60; i++) { const a = i * 2.4, r = k * (1.5 + (i % 7) * 0.5); groundQuad(F.flat, p.x + Math.cos(a) * r, p.z + 0.8 + Math.sin(a) * r * 0.8, 0.16, 0.1, a + t * 4, [1, 0.6 + (i % 3) * 0.13, 0.78, 1 - k], 0.3 + Math.sin(k * 3.14) * (1.5 + (i % 5) * 0.4)); } } else this.pop = null; }
+  if (T.own) for (let i = 0; i < 70; i++) { const s = i * 7.77, x = (s * 1.7 + t * 0.5) % 16 - 0.5, z = (s * 2.9 + t * 0.25) % 26, h = 4 - ((s * 0.61 + t * 0.35) % 1) * 4; groundQuad(F.flat, x, z, 0.15, 0.09, s + t * 2, [1, 0.72, 0.84, 0.95], h); }
+  for (const l of st.lamps) glowQuad(F.glow, l.x, 1.2, l.z, 0.35, [1, 0.85, 0.55, 0.5]);
+  const env = { clear: [0.62, 0.42, 0.42], amb: [0.36, 0.35, 0.42], sky: [0.12, 0.1, 0.14], sunDir: [0.62, 0.62, 0.42], sunCol: [0.86, 0.66, 0.42], toon: 0.15, fogCol: [0.8, 0.72, 0.8], fog: [62, 150], shadow: 17, ao: 0.6, cloud: 0.25, rim: [1, 0.72, 0.45, 0.8], mist: [0, 0, 0, 0], points: R3.pickLights(L, NPL), spots: [] };
+  R3.render(Object.assign({}, st, { blocks: list }), F, env, { bloom: 0.4, thresh: 0.85, tilt: [0.1, 0.9], vig: 0.35, grade: [1, 1, 0.99], sat: 1.22, film: 1, exp: 0.92 });
+  townUI.place(); const g = R3.ovBegin(); if (!g) return; const W = R3.W, H = R3.H;
+  fireworks2D(this, g, W, H);
+  for (const c of this.coins) { const [x, y] = GL3.project(c.x, 2.4, c.z), k = Math.min(1, c.t / 0.2), a = Math.min(1, (2.2 - c.t) / 0.4); CM.text(g, x, y - 74 - c.t * 16, '+' + Math.round(c.v).toLocaleString('en-US'), '#ffe27a', 13 + 8 * k, a); if (c.hit) CM.text(g, x, y - 54 - c.t * 16, `有缺的花！×${[1, 1.5, 2][Math.min(2, c.hit)]}`, '#ff9fcb', 13, a); }
+  if (this.finale) { this.finale += R3.dt; const k = Math.min(1, this.finale / 0.6); CM.text(g, W / 2, H * 0.62, '全鎮的花，都是妳的', '#fff0f6', 18 + 14 * k, Math.min(1, Math.max(0, 8.6 - this.finale))); }
+};
+TownScene.prototype.render = function (ctx) { ctx.fillStyle = '#7fae62'; ctx.fillRect(0, 0, View.w, View.h); };
+// 煙火（小鎮用）
+function fireworks2D(o, g, W, H) {
+  for (const w of o.works) {
+    w.t += R3.dt; if (w.t < 0) continue; if (!w.snd) { w.snd = true; SFX.noise(0.5, { vol: 0.1, freq: 500 }); }
+    const k = Math.min(1, w.t / 1.5), e = 1 - Math.pow(1 - k, 3); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = w.c;
+    for (let r = 0; r < 2; r++) for (let i = 0; i < w.n; i++) { const a = i / w.n * 6.283 + r * 0.1, d = e * w.r * (r ? 0.6 : 1); g.globalAlpha = (1 - k) * 0.95; g.beginPath(); g.arc(w.x * W + Math.cos(a) * d, w.y * H + Math.sin(a) * d + k * k * 26, 2.8 * (1 - k) + 0.6, 0, 7); g.fill(); } g.restore();
+  }
+  o.works = o.works.filter(w => w.t < 1.5);
+}
+
+// ================= 花博夜館：假裝成展品 =================
+// 三個展館由南往北。保全每隔一陣子「叮咚～巡館」，一整排探照燈從頭掃到尾：
+//   燈掃過來時要在空的展台上擺姿勢（按「裝雕塑」），就會被當成作品，還會拿到評語（花價加成）。
+//   偷走一盆花，那個展台就空了＝多一個躲的地方；但少越多盆，巡館越頻繁、燈越快。
+// 沒技能的攻略：先數空展台、規劃路線。有技能的捷徑：紙箱＝隨地變裝置藝術、夜視＝早一點看到燈、肉球＝保全聽不到、橘貓＝在館外弄出聲音把保全引開。
+const EXH = { W: 13, D: 44, halls: [[30, 44, '蘭花館'], [15, 30, '旋轉花海'], [0, 15, '花龍主題館']], tc: [6.5, 22.5], tr: 4.6, start: [6.5, 42.8], cart: [[10.6, 42.4], [1.7, 28.9], [1.7, 13.9]] };
+const EXPO_POTS = [
+  // 蘭花館
+  [2.2, 39.5, 'orchid'], [5.0, 38.0, null], [8.0, 39.0, 'lisianthus'], [10.8, 37.6, 'orchid'], [2.4, 35.4, 'camellia'], [6.4, 34.6, 'orchid'], [10.4, 33.6, null], [3.6, 32.0, 'hydrangea'], [8.4, 31.6, 'orchid'],
+  // 旋轉花海（t＝在轉盤上：角度、半徑）
+  { a: 0, r: 3.4, t: 'peony' }, { a: 1.05, r: 3.4, t: null }, { a: 2.1, r: 3.4, t: 'orchid' }, { a: 3.14, r: 3.4, t: 'peony' }, { a: 4.2, r: 3.4, t: 'camellia' }, { a: 5.25, r: 3.4, t: 'orchid' }, { a: 0.5, r: 1.5, t: 'ghostorchid' }, [1.2, 17.2, null], [11.8, 17.4, 'peony'], [11.8, 27.8, 'hydrangea'],
+  // 花龍主題館
+  [2.0, 11.6, 'peony'], [11.0, 11.4, 'orchid'], [2.2, 7.4, null], [10.8, 7.2, 'ghostorchid'], [4.4, 3.4, 'peony'], [8.6, 3.4, 'peony'], [6.5, 1.9, 'crown'],
+];
+const ART_NAMES = ['《虎斑・一號》', '《沉默的喵》', '《花與罐頭之間》', '《為什麼看我》', '《尾巴的重量》', '《午夜的肉球》', '《房租》', '《未完成的哈欠》', '《美玲》', '《我不是貓》'];
+const ART_NOTES = ['評審：「眼神太真實了。」', '評審：「這個毛的質感……」', '評審：「好像會呼吸。」', '評審：「給它第一名。」', '保全：「這尊昨天有嗎？」', '評審：「看得出生活的疲憊。」'];
+class Expo {
+  constructor(sc) {
+    this.id = 'expo'; this.sc = sc; this.t = 0; this.cx = EXH.start[0]; this.cy = EXH.start[1]; this.ring = 0; this.taken = 0; this.praise = 0; this.life = 3; this.pops = []; this.dep = 0; this.streak = 0;
+    this.ex = EXPO_POTS.map((p, i) => Array.isArray(p) ? { i, x: p[0], y: p[1], t: p[2], full: !!p[2] } : { i, a: p.a, r: p.r, t: p.t, full: !!p.t, x: 0, y: 0 });
+    this.g = [{ x: 1.2, y: 26, p: [[1.2, 27.5], [1.2, 18.6]], k: 0 }, { x: 6.5, y: 9, p: [[4.0, 9.4], [9.2, 9.4], [9.2, 5.2], [4.0, 5.2]], k: 0 }].map(o => Object.assign(o, { ang: 1.57, s: 0, dir: 'down', moving: true, look: 0, lure: 0 }));
+    this.sw = { st: 'calm', t: 13, y: 0, h: 0 }; this.pose = null; this.lz = 0; this.orange = sc.oranges || 0;
+  }
+  hall(y) { return y >= 30 ? 0 : y >= 15 ? 1 : 2; }
+  say(x, y, s, c = '#fff', h = 1.6) { this.pops.push({ x, y, s, c, h, t: 0 }); }
+  gap() { return Math.max(5.5, 13 - this.taken * 0.7); }
+  solid(x, y) {
+    if (x < 0.45 || x > EXH.W - 0.45 || y < 0.7 || y > EXH.D - 0.5) return true;
+    for (const w of [30, 15]) if (Math.abs(y - w) < 0.42 && Math.abs(x - 6.5) > 1.15) return true;
+    if (y < 15 && Math.hypot((x - 6.5) / 1.5, (y - 7.3) / 1.2) < 1) return true;   // 花龍的水池
+    return this.ex.some(e => Math.hypot(e.x - x, (e.y - y) * 1.15) < 0.55);
+  }
+  update(dt) {
+    dt = Math.min(dt, 0.05); this.t += dt; const sc = this.sc, c = sc.cat; c.t += dt; if (c.inv > 0) c.inv -= dt;
+    const w = 0.3, [tx, ty] = EXH.tc; this.ring += w * dt;
+    for (const e of this.ex) if (e.r) { e.x = tx + Math.cos(e.a + this.ring) * e.r; e.y = ty + Math.sin(e.a + this.ring) * e.r; }
+    const V = Input.vector(); c.running = false;
+    if (this.pose) {
+      const e = this.pose.e; if (e) { this.cx = e.x; this.cy = e.y; } c.moving = false; this.pose.t += dt;
+      if (this.pose.t > 0.35 && V.mag > 0.35) this.unpose(V);
+    } else {
+      // 站在轉盤上會跟著轉
+      const dx = this.cx - tx, dy = this.cy - ty; if (Math.hypot(dx, dy) < EXH.tr) { const a = w * dt, nx = tx + dx * Math.cos(a) - dy * Math.sin(a), ny = ty + dx * Math.sin(a) + dy * Math.cos(a); if (!this.solid(nx, ny)) { this.cx = nx; this.cy = ny; } }
+      c.moving = V.mag > 0.15;
+      if (c.moving) { c.running = V.mag > 0.72; const sp = (c.running ? 5.0 : 2.5) * dt; if (Math.abs(V.x) > Math.abs(V.y) * 0.9) c.dir = V.x > 0 ? 'right' : 'left'; else c.dir = V.y > 0 ? 'down' : 'up';
+        const nx = this.cx + V.x * sp, ny = this.cy + V.y * sp; if (!this.solid(nx, this.cy)) this.cx = nx; if (!this.solid(this.cx, ny)) this.cy = ny; }
+      let k = 0; while (this.solid(this.cx, this.cy) && k++ < 24) { this.cy += k % 2 ? 0.08 * k : -0.08 * k; }
+    }
+    if (c.running) { this.stepT = (this.stepT || 0) - dt; if (this.stepT <= 0) { this.stepT = 0.4; SFX.play('step'); const r = 3.6 * [1, 0.5, 0][sc.run.upg.paws || 0]; for (const g of this.g) if (r && Math.hypot(g.x - this.cx, g.y - this.cy) < r) { g.look = 1.6; g.la = Math.atan2(this.cy - g.y, this.cx - g.x); } } }
+    this.sweep(dt); this.guards(dt); this.findTarget();
+    for (const p of this.pops) p.t += dt; this.pops = this.pops.filter(p => p.t < 2.2);
+    c.x = this.cx * TS; c.y = this.cy * TS; c.h = this.pose && this.pose.e ? 0.52 : 0; c.hidden = false; c.top = false;
+  }
+  unpose(V) { const e = this.pose.e; this.pose = null; this.sc.cat.pose = null; if (e) { const a = Math.atan2(V.y, V.x); for (let k = 0; k < 16; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.4, x = e.x + Math.cos(b) * 0.72, y = e.y + Math.sin(b) * 0.72; if (!this.solid(x, y)) { this.cx = x; this.cy = y; break; } } } SFX.play('jump'); }
+  // 巡館：廣播 → 燈掃過這一館
+  sweep(dt) {
+    const S = this.sw, H = EXH.halls[S.h]; S.t -= dt;
+    if (S.st === 'calm') { if (S.t <= 0) this.warn(2.6 + (this.sc.run.upg.nightvis || 0) * 0.5); }
+    else if (S.st === 'warn') { if (S.t <= 0) { S.st = 'go'; S.y = H[0] + 0.3; S.t = 9; S.hit = false; } }
+    else {
+      const v = 3.4 + this.taken * 0.12, y0 = S.y; S.y += v * dt;
+      if (this.hall(this.cy) === S.h && !S.hit && this.cy >= y0 - 0.35 && this.cy <= S.y + 0.35) {
+        S.hit = true;
+        if (this.pose) {
+          this.streak++; this.praise = Math.min(10, this.praise + 1); for (const f of this.sc.cat.carry) f.fresh += 0.15; SFX.play('heart'); SFX.tone(1047, 0.2, { vol: 0.1, type: 'triangle' });
+          this.say(this.cx, this.cy, this.pose.box ? '《箱》' : pick(ART_NAMES), '#ffe9a8', 2.3); this.say(this.cx, this.cy, pick(ART_NOTES) + `　花價 +${this.praise * 15}%`, '#ffffff', 1.75);
+          if (!this.sc.tips.expoOk) { this.sc.tips.expoOk = 1; UI.toast('混過去了！每被當成作品一次，花博的花就再貴 15%', 3200); }
+        } else if (!(this.sc.cat.inv > 0)) this.caught('探照燈照到一隻……貓？！');
+      }
+      if (S.y > H[1]) { S.st = 'calm'; S.t = this.gap(); }
+    }
+  }
+  warn(t) { const S = this.sw; S.st = 'warn'; S.t = t; S.h = this.hall(this.cy); [784, 622].forEach((f, i) => SFX.tone(f, 0.45, { delay: i * 0.3, vol: 0.16, type: 'sine' })); if (!this.sc.tips.expoW) { this.sc.tips.expoW = 1; UI.toast('叮咚～巡館時間！燈要掃過來了，快到空的展台旁邊按「裝雕塑」', 4200); } }
+  guards(dt) {
+    for (const g of this.g) {
+      if (this.hall(g.y) !== this.hall(this.cy)) g.s = Math.max(0, g.s - dt);
+      if (g.lure > 0) { g.lure -= dt; const ty = this.hall(g.y) === 1 ? 28.8 : 13.6, d = Math.abs(ty - g.y); g.moving = d > 0.1; if (g.moving) { g.y += Math.sign(ty - g.y) * 2.6 * dt; g.dir = ty > g.y ? 'down' : 'up'; g.ang = ty > g.y ? 1.57 : -1.57; } continue; }
+      if (g.look > 0) { g.look -= dt; g.moving = false; g.ang = lerpAng(g.ang, g.la, Math.min(1, dt * 5)); }
+      else { const [px, py] = g.p[g.k], dx = px - g.x, dy = py - g.y, d = Math.hypot(dx, dy); g.moving = true; if (d < 0.1) { g.k = (g.k + 1) % g.p.length; g.look = 1.1; g.la = g.ang + (Math.random() < 0.5 ? 0.7 : -0.7); } else { g.x += dx / d * 1.35 * dt; g.y += dy / d * 1.35 * dt; g.ang = lerpAng(g.ang, Math.atan2(dy, dx), Math.min(1, dt * 5)); } }
+      const a = normAng(g.ang); g.dir = Math.abs(Math.cos(a)) > 0.72 ? (Math.cos(a) > 0 ? 'right' : 'left') : Math.sin(a) > 0 ? 'down' : 'up';
+      const dx = this.cx - g.x, dy = this.cy - g.y, d = Math.hypot(dx, dy), see = !this.pose && !(this.sc.cat.inv > 0) && this.hall(g.y) === this.hall(this.cy) && d < 4.4 && Math.abs(normAng(Math.atan2(dy, dx) - g.ang)) < 0.52;
+      const was = g.s; g.s = clamp(g.s + (see ? dt * (1.7 - d * 0.2) : -dt * 0.6), 0, 1); if (was < 0.4 && g.s >= 0.4 && see) { SFX.play('q'); this.say(g.x, g.y, '嗯？', '#ffd25a', 2.2); }
+      if (g.s >= 1) { g.s = 0; this.caught('保全：「欸！那隻貓！」'); return; }
+    }
+  }
+  caught(txt) {
+    const sc = this.sc, c = sc.cat, n = c.carry.length; c.carry = []; this.life--; this.praise = Math.floor(this.praise / 2); this.streak = 0; SFX.play('fail'); vibrate([60, 40, 60]); sc.stats.caught++; this.pose = null; c.pose = null; Input.release();
+    for (const g of this.g) g.s = 0; if (this.life <= 0) { UI.toast(`${txt} 花博今晚禁止貓咪入場……`, 3600); this.leave(); return; }
+    const h = this.hall(this.cy); this.cx = 6.5; this.cy = EXH.halls[h][1] - 1.3; c.inv = 2.5; this.sw.st = 'calm'; this.sw.t = this.gap(); sc.snapCam = true;
+    UI.toast(`${txt}${n ? '嘴上的花掉了。' : ''}還能再混進來 ${this.life} 次`, 3200);
+  }
+  findTarget() {
+    const c = this.sc.cat, cap = this.sc.capacity(); let b = null, bd = 1.15;
+    if (this.pose) { this.target = null; UI.setAction(null); UI.setWait(false, false); this.skills(); return; }
+    for (const e of this.ex) { const d = Math.hypot(e.x - this.cx, e.y - this.cy); if (d < bd) { bd = d; b = { kind: e.full ? 'pot' : 'stand', e }; } }
+    if (!b && c.carry.length) for (const [x, y] of EXH.cart) if (Math.hypot(x - this.cx, y - this.cy) < 1.3) b = { kind: 'cart', x, y };
+    if (!b && Math.hypot(this.cx - EXH.start[0], this.cy - EXH.start[1] - 0.4) < 1.0) b = { kind: 'exit' };
+    this.target = b; UI.setAction(!b ? null : b.kind === 'pot' ? (c.carry.length >= cap ? '嘴巴滿了' : '叼') : b.kind === 'stand' ? '裝雕塑' : b.kind === 'cart' ? '放上花車' : '離開'); UI.setWait(false, false); this.skills();
+  }
+  skills() { const sc = this.sc, sk = []; if (sc.boxes > 0) sk.push({ id: 'box', label: '變展品', n: sc.boxes, off: !!this.pose }); if (sc.orange && this.orange > 0) sk.push({ id: 'orange', label: '橘貓引開', n: this.orange, off: !this.g.some(g => this.hall(g.y) === this.hall(this.cy)) }); UI.setSkills(sk); }
+  skill(id) {
+    const sc = this.sc; if (id === 'box' && sc.boxes > 0 && !this.pose) { sc.boxes--; this.pose = { e: null, box: true, t: 0 }; SFX.play('door'); this.say(this.cx, this.cy, '（變成裝置藝術）', '#e8c08a'); }
+    if (id === 'orange' && this.orange > 0) { const g = this.g.find(g => this.hall(g.y) === this.hall(this.cy)); if (!g) { SFX.play('nope'); return; } this.orange--; sc.oranges = this.orange; g.lure = 9; g.s = 0; SFX.play('meow'); this.say(g.x, g.y, '外面有貓叫？', '#ffd25a', 2.2); }
+  }
+  action() {
+    const b = this.target, sc = this.sc, c = sc.cat; if (!b) return;
+    if (b.kind === 'stand') { this.pose = { e: b.e, t: 0 }; c.pose = pick(['loaf', 'meow', 'belly']); c.dir = 'down'; c.running = false; SFX.play('jump'); this.say(b.e.x, b.e.y, '（不要動……）', '#c8d8ff'); if (!sc.tips.expoP) { sc.tips.expoP = 1; UI.toast('擺好姿勢了！推搖桿就會跳下來', 2600); } return; }
+    if (b.kind === 'pot') {
+      if (c.carry.length >= sc.capacity()) { SFX.play('nope'); UI.toast('嘴巴滿了，放到每一館門口的花車上', 2200); return; }
+      const e = b.e, crown = e.t === 'crown', t = crown ? 'ghostorchid' : e.t; e.full = false; this.taken++;
+      c.carry.push({ t, fresh: (crown ? 5 : 1) + this.praise * 0.15, pot: { owner: 'gift', zone: 'expo' } }); SFX.play('pick'); this.say(e.x, e.y, crown ? '花博冠軍花！！' : FLOWERS[t].name, crown ? '#ffd45a' : '#ffe2ea');
+      if (crown) { vibrate([80, 40, 80]); UI.banner('重量感應器！'); UI.toast('展台變輕，警報響了！燈馬上就來，快跳上這個空展台！', 3600); this.warn(2.0); townOf(sc.run).crown = (townOf(sc.run).crown || 0) + 1; }
+      else if (this.taken % 4 === 0) UI.toast('保全：「怎麼少了好幾盆……」巡館變頻繁了', 2400);
+      return;
+    }
+    if (b.kind === 'cart') { this.dep += c.carry.length; sc.depositAll(); this.say(b.x, b.y, '送回店裡！', '#ffe9a8'); return; }
+    UI.confirm('要離開花博嗎？', c.carry.length ? '嘴上的花也會一起帶回去。' : `今晚拿了 ${this.dep} 朵。`, '離開', '再逛一下', ok => { if (ok) { if (c.carry.length) sc.depositAll(); this.leave(); } });
+  }
+  leave() { const sc = this.sc; if (this.left) return; this.left = true; townOf(sc.run).venue.expo = (sc.run.nightIdx || 0) + 3; sc.zone = null; sc.mode = 'play'; sc.marketDone = true; sc.cat.h = 0; sc.cat.pose = null; sc.cat.x = 7.5 * TS; sc.cat.y = 5.9 * TS; sc.cat.home = true; const T = townOf(sc.run); T.expoBest = Math.max(T.expoBest || 0, this.dep); sc.finish(false); }
+  // 2D 備用畫面
+  render(g, W, H) { const s = W / 13, oy = clamp(this.cy * s - H / 2, 0, EXH.D * s - H); g.fillStyle = '#2a2440'; g.fillRect(0, 0, W, H); for (const e of this.ex) { g.fillStyle = e.full ? '#ff9fcb' : '#cfc8e0'; g.beginPath(); g.arc(e.x * s, e.y * s - oy, s * 0.4, 0, 7); g.fill(); } if (this.sw.st === 'go') { g.fillStyle = 'rgba(255,250,200,0.6)'; g.fillRect(0, this.sw.y * s - oy, W, s * 0.4); } g.fillStyle = '#e8913a'; g.beginPath(); g.arc(this.cx * s, this.cy * s - oy, s * 0.35, 0, 7); g.fill(); }
+}
+// ---------- 展館 3D ----------
+function buildExpoStage() {
+  makeSharedTextures(); const st = { kind: 'expo', blocks: [], statics: [], glassMeshes: [], bushes: [] }, W = EXH.W, D = EXH.D, gm = new MeshBuilder();
+  const cols = [['#e8dcf4', '#d4c4ea', '#b8a0dc'], ['#dff0ea', '#c8e4dc', '#90c8b8'], ['#f4dcd8', '#eac8c4', '#dc9a98']];
+  EXH.halls.forEach(([z0, z1], h) => {
+    const c = makeCanvas(1024, 1152), g = c.getContext('2d'), sx = 1024 / W, sy = 1152 / (z1 - z0); g.scale(sx, sy);
+    for (let y = 0; y < z1 - z0; y++) for (let x = 0; x < W; x++) { g.fillStyle = cols[h][(x + y) % 2]; g.fillRect(x, y, 1.01, 1.01); } g.fillStyle = 'rgba(255,255,255,0.35)'; for (let y = 0; y < z1 - z0; y++) for (let x = 0; x < W; x++) g.fillRect(x + 0.05, y + 0.05, 0.9, 0.03);
+    // 參觀動線
+    g.strokeStyle = cols[h][2]; g.lineWidth = 1.7; g.globalAlpha = 0.55; g.beginPath(); g.moveTo(6.5, z1 - z0); g.lineTo(6.5, 0); g.stroke(); g.globalAlpha = 1;
+    if (h === 2) { g.fillStyle = '#4a9ac0'; g.beginPath(); g.ellipse(6.5, 7.3, 1.75, 1.45, 0, 0, 7); g.fill(); g.strokeStyle = '#fff4e8'; g.lineWidth = 0.2; g.stroke(); }
+    gm.quad(c, [0, 0, z0], [W, 0, z0], [W, 0, z1], [0, 0, z1], [0, 1, 0]);
+  }); const dark = paintFlat('#1c1830'); gm.quad(dark, [-40, -0.03, -40], [W + 40, -0.03, -40], [W + 40, -0.03, D + 40], [-40, -0.03, D + 40], [0, 1, 0]); st.ground = gm.build();
+  const wall = (w, h, col, txt) => twCv(w, h, g => { const G = g.createLinearGradient(0, 0, 0, h); G.addColorStop(0, col); G.addColorStop(1, '#f8f4fa'); g.fillStyle = G; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(80,60,110,0.35)'; g.fillRect(0, h - 0.14, w, 0.14); if (txt) twText(g, txt, w / 2, h * 0.36, 0.62, '#ffffff', { st: '#6a4a9a' }); });
+  const m = new MeshBuilder(), cap = { img: paintFlat('#efe8f4') }; const H = 2.4;
+  m.quad(wall(W, H, '#c86a88', '花龍主題館'), [0, H, 0.5], [W, H, 0.5], [W, 0, 0.5], [0, 0, 0.5], [0, 0, 1]);
+  const s1 = wall(D, H, '#a898d0'); m.quad(s1, [0.3, H, 0], [0.3, H, D], [0.3, 0, D], [0.3, 0, 0], [1, 0, 0]); m.quad(s1, [W - 0.3, H, D], [W - 0.3, H, 0], [W - 0.3, 0, 0], [W - 0.3, 0, D], [-1, 0, 0]);
+  m.box(-0.2, H, 0, 0.3, H + 0.08, D, { top: cap, right: cap }); m.box(W - 0.3, H, 0, W + 0.2, H + 0.08, D, { top: cap, left: cap }); m.box(0, H, 0, W, H + 0.08, 0.5, { top: cap, front: cap });
+  st.blocks.push({ id: 'walls', meshes: m.build(), box: [0, 0, 0, W, H, 0.5], fade: 1, noFade: true });
+  for (const [z, name, col] of [[30, '蘭花館 → 旋轉花海', '#6ab8a4'], [15, '旋轉花海 → 花龍主題館', '#d07a90']]) for (const [a, b] of [[0.3, 5.35], [7.65, W - 0.3]]) { const q = new MeshBuilder(), t = { img: wall(b - a, 1.7, col, a < 1 ? name.split(' → ')[1] : null) }; q.box(a, 0, z - 0.2, b, 1.7, z + 0.2, { front: t, back: t, left: cap, right: cap, top: cap }); st.blocks.push({ id: 'd' + z + a, meshes: q.build(), box: [a, 0, z - 0.2, b, 1.7, z + 0.2], fade: 1 }); }
+  // 展台（共用一個網格，畫的時候移動）
+  st.ped = st.ped || {}; const pd = new MeshBuilder(), pw = paintFlat('#fbf8ff'), pt = paintFlat('#ffffff'); pd.cyl(pw, 0, 0, 0, 0.42, 0.42, 20, [0, 0, 1, 1], { img: pt }); pd.cyl(paintFlat('#d8c890'), 0, 0.42, 0, 0.46, 0.06, 20, [0, 0, 1, 1], { img: pt }); st.pedM = pd.build();
+  // 轉盤
+  const tb = makeCanvas(1024, 1024), g = tb.getContext('2d'); g.translate(512, 512); const pal = ['#ffb3cf', '#fff0b8', '#bfe8c8', '#cfd8ff']; for (let i = 0; i < 16; i++) { g.fillStyle = pal[i % 4]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 508, i / 16 * 6.283, (i + 1) / 16 * 6.283 + 0.01); g.fill(); } g.lineWidth = 16; g.strokeStyle = '#fffaf0'; for (const r of [500, 250, 60]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); } const pr = rng(4); for (let i = 0; i < 260; i++) { const a = pr() * 6.283, r = 80 + pr() * 400; g.fillStyle = ['#ff6fa8', '#ffc63a', '#ffffff', '#9a7ae0'][i % 4]; g.beginPath(); g.ellipse(Math.cos(a) * r, Math.sin(a) * r, 9, 5, a, 0, 7); g.fill(); } st.tabTex = tb;
+  // 花車
+  const cm = new MeshBuilder(), wd = { img: TEX.wood }; for (const [x, z] of EXH.cart) { cm.box(x - 0.55, 0.22, z - 0.34, x + 0.55, 0.55, z + 0.34, { front: wd, left: wd, right: wd, top: { img: paintFlat('#7a4a2a') } }); for (const dx of [-0.36, 0.36]) cm.cyl(TEX.lampHead, x + dx, 0, z + 0.3, 0.13, 0.24, 10); twAwning(cm, x - 0.62, x + 0.62, 1.5, z - 0.1, '#ff8fb4', '#fff6f8'); for (const dx of [-0.52, 0.48]) cm.box(x + dx, 0.5, z - 0.12, x + dx + 0.05, 1.5, z - 0.07, { front: wd, left: wd, right: wd }); } st.statics.push(...cm.build());
+  return st;
+}
+Expo.prototype.render3D = function () {
+  if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; }
+  const st = R3.stages.expo || (R3.stages.expo = buildExpoStage()), F = R3.newFrame(), sc = this.sc, c = sc.cat, t = this.t, S = this.sw, h = this.hall(this.cy);
+  R3.pitch = 0.7; R3.cam.tzoom = 1; R3.follow(this.cx, this.cy - 0.6, R3.dt, !!sc.snapCam || !R3.cam.ready, { w: 8.6, zmin: 5.4, zmax: 40.5 }, { w: EXH.W }); sc.snapCam = false; R3.updateFades(st, this.cx, this.cy, 0.5);
+  const L = [], B = F.beams || (F.beams = []);
+  // 轉盤（地板貼圖跟著轉）
+  { const m = new MeshBuilder(), [x, z] = EXH.tc, r = EXH.tr, a = this.ring; if (!st.tab) { m.quad(st.tabTex, [-r, 0, -r], [r, 0, -r], [r, 0, r], [-r, 0, r], [0, 1, 0]); st.tab = m.build()[0].mesh; st.tabSrc = st.tab.data.slice(); }
+    const q = st.tab; for (let i = 0; i < q.data.length; i += 8) { const px = st.tabSrc[i], pz = st.tabSrc[i + 2]; q.data[i] = x + px * Math.cos(a) - pz * Math.sin(a); q.data[i + 1] = 0.02; q.data[i + 2] = z + px * Math.sin(a) + pz * Math.cos(a); } if (q.buf) GL3.gl.deleteBuffer(q.buf); q.gen = 0; F.lit.push({ mesh: q, img: st.tabTex, o: { alphaTest: 0.5 } }); }
+  // 展台：共用網格，每格重新組一次位置
+  const near = this.ex.filter(e => Math.abs(e.y - this.cy) < 13); const cp = Math.cos(R3.pitch);
+  if (!st.pedD) { st.pedD = st.pedM.map(p => ({ img: p.img, src: p.mesh.data, mesh: GL3.mesh(new Array(p.mesh.data.length * 14).fill(0)) })); }
+  for (const p of st.pedD) { let n = 0; for (const e of near.slice(0, 14)) { for (let i = 0; i < p.src.length; i += 8) { const o = n + i; for (let k = 0; k < 8; k++) p.mesh.data[o + k] = p.src[i + k]; p.mesh.data[o] += e.x; p.mesh.data[o + 2] += e.y; } n += p.src.length; } p.mesh.n = n / 8; if (p.mesh.buf) GL3.gl.deleteBuffer(p.mesh.buf); p.mesh.buf = null; p.mesh.gen = 0; }
+  st.blocks = st.blocks.filter(b => b.id !== 'ped').concat([{ id: 'ped', meshes: st.pedD, box: [0, 0, 0, 0, 0, 0], fade: 1, noFade: true }]);
+  for (const e of near) {
+    if (e.full) { const crown = e.t === 'crown'; pushSprite(F.sprites, ART.pot({ t: crown ? 'ghostorchid' : e.t, avail: true }, { tanhuaState: () => 'tanhua' }), e.x * TS, e.y * TS + 1.5, { lift: 0.5 * cp, minLight: [0.5, 0.46, 0.5] }); if (crown) { glowQuad(F.glow, e.x, 1.2, e.y, 1.0, [1, 0.85, 0.35, 0.6]); for (let i = 0; i < 5; i++) { const a = t * 1.4 + i * 1.257; glowQuad(F.glow, e.x + Math.cos(a) * 0.6, 1.1 + Math.sin(a * 2) * 0.2, e.y + Math.sin(a) * 0.4, 0.1, [1, 0.95, 0.6, 0.9]); } } }
+    else { const p = 0.5 + 0.5 * Math.sin(t * 4), hot = S.st !== 'calm' && this.hall(e.y) === S.h; ringVerts(F.decalAdd, e.x, e.y, 0.62 + p * 0.1, 0.09, hot ? [1, 0.85, 0.3, 0.9] : [0.5, 0.75, 1, 0.45]); }
+    // 展台上的投射燈
+    const al = e.full ? 0.1 : 0.05; B.push(e.x - 0.12, 3.4, e.y - 0.9, 1, 0.93, 0.8, al, 0, 0, e.x - 0.55, 0.45, e.y, 1, 0.93, 0.8, 0, 0, 0, e.x + 0.55, 0.45, e.y, 1, 0.93, 0.8, 0, 0, 0, e.x - 0.12, 3.4, e.y - 0.9, 1, 0.93, 0.8, al, 0, 0, e.x + 0.55, 0.45, e.y, 1, 0.93, 0.8, 0, 0, 0, e.x + 0.12, 3.4, e.y - 0.9, 1, 0.93, 0.8, al, 0, 0);
+    groundQuad(F.decalGlow, e.x, e.y, 2.3, 1.9, 0, [1, 0.88, 0.7, 0.2], 0.03);
+  }
+  near.sort((a, b) => Math.hypot(a.x - this.cx, a.y - this.cy) - Math.hypot(b.x - this.cx, b.y - this.cy)).slice(0, 5).forEach(e => L.push({ x: e.x, y: 1.5, z: e.y + 0.3, r: 2.6, c: [0.62, 0.52, 0.42] }));
+  // 花龍
+  if (this.cy < 24) { const ks = ['peony', 'rose', 'sunflower', 'hydrangea', 'carnation']; for (let i = 17; i >= 0; i--) { const u = i / 17, a = t * 0.35 + i * 0.33, r = 1.35 + 0.4 * Math.sin(i * 0.6 + t), x = 6.5 + Math.cos(a) * r, z = 7.3 + Math.sin(a) * r * 0.75, y = 0.5 + (1 - u) * 2.0 + Math.sin(t * 1.4 + i * 0.5) * 0.16, a2 = ART.icon(ks[i % 5]), s = (i ? 2.7 - u * 1.3 : 4.2); pushSprite(F.sprites, Object.assign({}, a2, { w: a2.w * s, h: a2.h * s, lift: 0 }), x * TS, z * TS, { lift: y * cp, minLight: [0.6, 0.52, 0.55] }); if (!i) for (const d of [-0.13, 0.13]) glowQuad(F.glow, x + d, y + 0.95, z + 0.3, 0.11, [1, 0.95, 0.4, 1]); } L.push({ x: 6.5, y: 2, z: 8.4, r: 4.4, c: [0.8, 0.45, 0.55], pri: 1 }); }
+  // 牆邊的植栽、地燈
+  for (let z = Math.ceil(this.cy - 9); z < this.cy + 8; z++) { if (z < 1.5 || z > EXH.D - 1 || Math.abs(z - 30) < 1 || Math.abs(z - 15) < 1) continue; for (const [x, fl] of [[0.62, 0], [EXH.W - 0.62, 1]]) { if (z % 2) { const a = ART.bush((z >> 1) % 3); const q = pushSprite(F.sprites, Object.assign({}, a, { w: a.w * 0.8, h: a.h * 0.95, lift: a.lift }), x * TS, z * TS, { flip: !!fl }); if (q) q.sway = 0.03; } else { glowQuad(F.glow, x, 0.25, z, 0.5, h === 2 ? [1, 0.5, 0.6, 0.5] : h === 1 ? [0.5, 1, 0.8, 0.45] : [0.8, 0.6, 1, 0.5]); groundQuad(F.decalGlow, x + (fl ? -0.5 : 0.5), z, 1.8, 1.4, 0, h === 2 ? [1, 0.4, 0.5, 0.3] : h === 1 ? [0.3, 0.9, 0.7, 0.28] : [0.7, 0.45, 1, 0.3], 0.03); } } }
+  // 保全
+  for (const g of this.g) { if (Math.abs(g.y - this.cy) > 13) continue; const A = ART.human({ key: 'patrol', dir: g.dir, moving: g.moving, t }); pushSprite(F.sprites, A, g.x * TS, g.y * TS, { minLight: [0.36, 0.33, 0.4] }); if (g.lure <= 0) { const pts = [[g.x * TS, g.y * TS]]; for (let i = 0; i <= 10; i++) { const a = g.ang - 0.52 + 1.04 * i / 10; pts.push([(g.x + Math.cos(a) * 4.4) * TS, (g.y + Math.sin(a) * 4.4) * TS]); } coneVerts(F.decalCone, pts, g.s > 0.3 ? [1, 0.45, 0.3, 0.5] : [1, 0.9, 0.55, 0.4], [1, 0.9, 0.6, 0.6]); } }
+  // 探照燈
+  if (S.st === 'warn') { const H = EXH.halls[S.h], p = 0.5 + 0.5 * Math.sin(t * 14); F.decalAdd.push(...[[0.3, H[0] + 0.5], [0.3, H[0] + 0.95], [12.7, H[0] + 0.95], [0.3, H[0] + 0.5], [12.7, H[0] + 0.95], [12.7, H[0] + 0.5]].flatMap(([x, z]) => [x, 0.04, z, 1, 0.4, 0.3, 0.75 * p, 0, 0])); L.push({ x: 6.5, y: 2.5, z: H[0] + 2, r: 9, c: [0.7 * p, 0.15 * p, 0.15 * p], pri: 6 }); }
+  if (S.st === 'go') { const y = S.y; for (const [w, a] of [[0.35, 0.85], [0.95, 0.3]]) for (const q of [[[0.3, y - w], [0.3, y + w], [12.7, y + w]], [[0.3, y - w], [12.7, y + w], [12.7, y - w]]]) for (const [x, z] of q) F.decalAdd.push(x, 0.045, z, 1, 0.96, 0.75, a, 0, 0); for (const x of [2.4, 6.5, 10.6]) { L.push({ x, y: 1.6, z: y, r: 4.2, c: [1.5, 1.4, 1.0], pri: 9 }); B.push(x - 0.3, 5, y - 2, 1, 0.97, 0.8, 0.4, 0, 0, x - 2.2, 0.05, y, 1, 0.97, 0.8, 0.1, 0, 0, x + 2.2, 0.05, y, 1, 0.97, 0.8, 0.1, 0, 0, x - 0.3, 5, y - 2, 1, 0.97, 0.8, 0.4, 0, 0, x + 2.2, 0.05, y, 1, 0.97, 0.8, 0.1, 0, 0, x + 0.3, 5, y - 2, 1, 0.97, 0.8, 0.4, 0, 0); } }
+  // 花喵
+  const oldBox = c.box; if (this.pose && this.pose.box) c.box = { t: 0 }; catSprites(F, c, { minLight: this.pose ? [0.85, 0.8, 0.8] : [0.5, 0.46, 0.52] }); c.box = oldBox;
+  L.push({ x: this.cx, y: 1, z: this.cy + 0.4, r: 2.2, c: [0.35, 0.3, 0.38], pri: 5 }); { const [x, z] = [6.5, 43.5]; glowQuad(F.glow, x, 0.8, z, 0.8, [0.5, 1, 0.7, 0.4]); }
+  const env = { clear: [0.06, 0.05, 0.12], amb: [0.1, 0.085, 0.16], sky: [0.03, 0.03, 0.05], sunDir: [0.5, 0.75, 0.42], sunCol: [0.17, 0.17, 0.32], toon: 0.2, shadow: 13, ao: 0.6, cloud: 0, rim: [0.8, 0.75, 1, 0.9], wet: 0.35, mist: [0.4, 0.3, 0.55, 0.14], points: R3.pickLights(L, NPL), spots: [] };
+  R3.render(st, F, env, { bloom: 0.62, thresh: 0.76, tilt: [0.12, 0.93], vig: 0.5, grade: [1, 1, 1], sat: 1.15, film: 1, exp: 1.0 });
+  const g = R3.ovBegin(); if (!g) return; const W = R3.W, H = R3.H;
+  for (const p of this.pops) { const [x, y] = GL3.project(p.x, p.h, p.y); CM.text(g, clamp(x, 90, W - 90), y - p.t * 12, p.s, p.c, 14, Math.min(1, (2.2 - p.t) / 0.5)); }
+  for (const q of this.g) if (q.s > 0.05 && Math.abs(q.y - this.cy) < 10) { const [x, y] = GL3.project(q.x, 2.3, q.y); g.lineWidth = 4; g.strokeStyle = 'rgba(20,16,40,0.7)'; g.beginPath(); g.arc(x, y, 10, 0, 7); g.stroke(); g.strokeStyle = q.s > 0.6 ? '#ff6a4a' : '#ffd25a'; g.beginPath(); g.arc(x, y, 10, -1.57, -1.57 + q.s * 6.283); g.stroke(); }
+  if (S.st === 'warn') CM.text(g, W / 2, H * 0.24, this.pose ? '不要動……' : '叮咚～巡館時間', '#ffb0a0', 24, 1); else if (S.st === 'calm' && S.t < 3.2) CM.text(g, W / 2, H * 0.24, '（廣播沙沙聲……）', '#c8c0e8', 14, 0.9);
+  CM.text(g, W / 2, 118, `${EXH.halls[h][2]}　${'♥'.repeat(this.life)}${this.praise ? `　評價 +${this.praise * 15}%` : ''}`, '#f4e8ff', 14, 0.95);
+};
+(function () {
+  const P = NightScene.prototype;
+  const _u = P.update; P.update = function (dt) {
+    if (!this.venueIn) { this.venueIn = true; const v = this.run.venue; this.run.venue = null; if (v === 'expo') { this.jhInited = this.jhShopInited = true; this.jh = this.jhShop = null; if (!this.mn) moonInit(this); this.zone = new Expo(this); this.mode = 'zone'; this.snapCam = true; UI.banner('花博夜館'); setTimeout(() => { if (G.scene === this) UI.toast('閉館了，只剩保全。廣播一響燈就會掃過來：在空展台上「裝雕塑」就沒事。偷走花的展台，也會變成空的', 6500); }, 1800); } }
+    return _u.call(this, dt);
+  };
+  const _s = P.onSkill; P.onSkill = function (id) { if (this.mode === 'zone' && this.zone && this.zone.skill) { this.zone.skill(id); return; } return _s.call(this, id); };
+  const _r = P.render3D; P.render3D = function () { if (this.zone && this.zone.id === 'expo' && this.mode === 'zone') { this.zone.render3D(); return; } return _r.call(this); };
+})();
+
+// ================= 統治全世界花店 =================
+// 買下老店以後，小鎮上方多一顆地球：一個城市一個城市插旗，最後連月球都開分店。
+// 全球分店每天一起入帳；昨晚偷得越多，全世界越想買「那隻貓挑的花」（每朵 +2%，最多 +60%）。
+const CITIES = [
+  { id: 'taipei', name: '台北', ll: [25, 121.5], cost: 1500000, w: 8, line: '電梯小姐每天在最高的那層樓擺一束花。「這是貓挑的喔。」' },
+  { id: 'tokyo', name: '東京', ll: [36, 139.7], cost: 3000000, w: 9, line: '花道大師盯著花喵看了十分鐘，鞠躬說：「您才是老師。」' },
+  { id: 'ams', name: '阿姆斯特丹', ll: [52.4, 4.9], cost: 6000000, w: 10, line: '鬱金香之國宣布投降，把最大的拍賣場改名「喵喵廳」。' },
+  { id: 'paris', name: '巴黎', ll: [47, -1], cost: 10000000, w: 11, line: '時裝週整場都是花喵的花。壓軸走秀的，是花喵本人。' },
+  { id: 'ny', name: '紐約', ll: [40.7, -74], cost: 18000000, w: 12, line: '時代廣場的大螢幕播了一整天：一隻虎斑貓在睡覺。' },
+  { id: 'dubai', name: '杜拜', ll: [25, 55], cost: 30000000, w: 13, line: '沙漠裡蓋了全世界最大的室內花園，入口是貓門。' },
+  { id: 'south', name: '南極', ll: [-72, 20], cost: 50000000, w: 12, line: '第一位客人是企鵝。牠用一條魚換了一朵玫瑰。花喵覺得很划算。' },
+  { id: 'moon', name: '月球', ll: null, cost: 100000000, w: 10, line: '「這是貓的一小步……」花喵把太空人的旗子撥倒，插上了一朵花。' },
+];
+function worldOf(run) { const T = townOf(run); return T.w || (T.w = {}); }
+function worldPct(run) { const T = townOf(run); return brN(run) * 2 + (T.own ? 5 : 0) + CITIES.reduce((a, c) => a + (worldOf(run)[c.id] ? c.w : 0), 0); }
+function worldIncome(run) { const n = (townOf(run).lastN || 0); return Math.round(CITIES.reduce((a, c) => a + (worldOf(run)[c.id] ? c.cost * 0.1 : 0), 0) * (1 + Math.min(0.6, n * 0.02)) / 100) * 100; }
+{
+  const _g = townGoal; townGoal = function (run) { const g = _g(run); if (g) return g; const c = CITIES.find(c => !worldOf(run)[c.id]); return c ? { t: `征服${c.name}`, cost: c.cost, id: 'world' } : null; };
+  const _n = Flow.nightDone; Flow.nightDone = function (res) { if (G.run.town) G.run.town.lastN = res.deposited.length; return _n.call(this, res); };
+}
+const LAND = [ // [經度, 緯度] 粗略輪廓
+  [[-168, 66], [-140, 70], [-95, 72], [-80, 73], [-62, 58], [-55, 50], [-66, 44], [-75, 36], [-81, 26], [-90, 30], [-97, 26], [-96, 18], [-84, 10], [-78, 8], [-92, 15], [-106, 22], [-116, 32], [-124, 41], [-126, 50], [-150, 60]],
+  [[-78, 8], [-62, 10], [-50, 0], [-35, -7], [-40, -22], [-56, -36], [-66, -46], [-70, -55], [-74, -48], [-71, -28], [-76, -14], [-81, -4]],
+  [[-10, 36], [-9, 43], [0, 47], [-4, 49], [4, 52], [9, 56], [6, 62], [18, 70], [40, 67], [68, 72], [100, 77], [140, 73], [178, 68], [162, 58], [142, 54], [134, 44], [127, 38], [121, 32], [118, 24], [108, 20], [106, 10], [100, 4], [97, 16], [88, 22], [80, 9], [73, 20], [62, 25], [56, 26], [50, 30], [45, 13], [58, 20], [40, 36], [27, 37], [18, 41], [12, 44], [3, 43], [-2, 37]],
+  [[-17, 15], [-10, 30], [-5, 36], [10, 37], [30, 31], [36, 22], [43, 11], [51, 11], [40, -4], [40, -18], [32, -28], [19, -35], [13, -18], [9, 2], [-5, 5]],
+  [[114, -22], [122, -18], [131, -12], [142, -11], [153, -27], [147, -38], [130, -32], [116, -35]], [[-55, 60], [-22, 70], [-20, 80], [-55, 82], [-70, 77]], [[95, 5], [106, -6], [115, -8], [118, 5], [108, 2]], [[130, 32], [136, 35], [141, 41], [145, 44], [140, 35]], [[120, 22], [121.8, 25], [120.4, 24.4]], [[-6, 50], [1, 51], [-2, 58], [-6, 57]], [[44, -25], [50, -15], [47, -25]], [[118, 6], [126, 7], [122, 18], [119, 14]], [[167, -46], [178, -38], [173, -42]],
+];
+class WorldScene {
+  constructor(town) { this.kind = 'world'; this.town = town; this.run = town.run; this.t = 0; this.fx = new FX(); this.cat = { x: 0, y: 0 }; this.works = []; this.sel = null; this.lon = 121; this.lat = 20; this.pop = null; this.zoom = 0; }
+  update(dt) { this.t += dt; if (!this.uiOn) { this.uiOn = 1; this.ui(); } }
+  ui() { worldUI.draw(this); } onAction() { }
+  buy(c) {
+    const run = this.run, W = worldOf(run); if (run.money < c.cost || W[c.id]) { SFX.play('nope'); return; } run.money -= c.cost; W[c.id] = 1; if (R3.stages.world) R3.stages.world.dirty = true; checkAchievements(run); vibrate([40, 30, 80]);
+    [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => SFX.tone(f, 0.4, { delay: i * 0.1, vol: 0.12, type: 'triangle' })); for (let i = 0; i < (c.id === 'moon' ? 40 : 9); i++) this.works.push({ t: -i * 0.3, x: rnd(0.1, 0.9), y: rnd(0.1, 0.5), c: pick(['#ff8ab8', '#ffd45a', '#7fe0ff', '#b8ff9a', '#ffffff']), n: 30, r: rnd(60, 120), snd: false });
+    UI.banner(c.id === 'moon' ? '全宇宙第一花店！' : `${c.name}　攻下！`); this.ui(); setTimeout(() => { if (G.scene === this) UI.modal(`<p class="eyebrow">花店統治率 ${worldPct(run)}%</p><h2>${c.name}分店開幕</h2><p class="lead">${c.line}</p>${c.id === 'moon' ? '<p class="lead">從一條小巷子，到全世界、到月亮上。每一束花，都是那隻虎斑貓挑的。</p><p class="lead">美玲抬頭看月亮：「花喵……我們當初不是只想繳房租嗎？」</p>' : ''}`, [{ label: c.id === 'moon' ? '喵。' : '下一個！', primary: true }], { pause: true, cls: 'small' }); }, c.id === 'moon' ? 6000 : 1700);
+  }
+  back() { worldUI.hide(); UI.fade(() => { const s = this.town; setScene(s, 'none'); s.sel = null; s.ui(); }); }
+}
+const worldUI = {
+  el: null, hide() { if (this.el) this.el.hidden = true; },
+  draw(S) {
+    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'world'; document.getElementById('btn-act').closest('#safe').appendChild(this.el); }
+    const el = this.el, run = S.run, W = worldOf(run), f = n => Math.round(n).toLocaleString('en-US'); el.hidden = G.scene !== S; const pct = worldPct(run), c = CITIES.find(x => x.id === S.sel), nx = CITIES.find(x => !W[x.id]);
+    el.innerHTML = `<div class="tw-top"><div class="tw-goal"><span>花店統治率　<b class="px">${pct}%</b></span><div class="tw-bar"><i style="width:${pct}%"></i></div><small class="px">現金 ${f(run.money)}</small></div><div class="tw-side"><small>全球每天</small><small class="px">+${f(worldIncome(run))}</small></div></div>`
+      + CITIES.map(x => `<button type="button" class="tw-pin ${W[x.id] ? 'own' : ''} ${!W[x.id] && run.money >= x.cost ? 'can' : ''} ${S.sel === x.id ? 'on' : ''}" data-c="${x.id}">${x.name}</button>`).join('')
+      + `<div class="tw-card">${c ? `<div class="tw-h"><b>${c.name}</b><button type="button" class="tw-x" data-x="1" aria-label="關閉">✕</button></div><p>${W[c.id] ? c.line : `每天會多賺 ${money(c.cost * 0.1)}`}</p>${W[c.id] ? '' : `<button type="button" class="tw-buy" data-buy="1" ${run.money >= c.cost ? '' : 'disabled'}>${run.money >= c.cost ? `攻下${c.name}　${money(c.cost)}` : `還差 ${money(c.cost - run.money)}`}</button>`}` : `<div class="tw-h"><b>${nx ? `下一個目標：${nx.name}` : '全世界都是美玲花坊'}</b></div><p class="tw-dim">昨晚偷的花越多，全世界賣得越好（每朵 +2%）。</p><button type="button" class="tw-buy alt" data-back="1">回小鎮</button>`}</div>`;
+    const on = (q, fn) => el.querySelectorAll(q).forEach(b => { b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', () => { SFX.init(); SFX.resume(); SFX.play('ui'); fn(b); }); });
+    on('.tw-pin', b => { S.sel = S.sel === b.dataset.c ? null : b.dataset.c; S.ui(); }); on('[data-x]', () => { S.sel = null; S.ui(); }); on('[data-buy]', () => S.buy(c)); on('[data-back]', () => S.back());
+  },
+};
+{ const _h = UI.hud; UI.hud = function (m) { worldUI.hide(); return _h.call(this, m); }; }
+function globeTex(run) {
+  const c = makeCanvas(2048, 1024), g = c.getContext('2d'), X = l => (l + 180) / 360 * 2048, Y = l => (90 - l) / 180 * 1024; const s = g.createLinearGradient(0, 0, 0, 1024); s.addColorStop(0, '#8fd0f0'); s.addColorStop(0.5, '#3a8ad8'); s.addColorStop(1, '#8fd0f0'); g.fillStyle = s; g.fillRect(0, 0, 2048, 1024);
+  const shape = p => { g.beginPath(); p.forEach(([a, b], i) => { const [q, r] = p[(i + 1) % p.length]; const mx = X((a + q) / 2), my = Y((b + r) / 2); i ? g.quadraticCurveTo(X(a), Y(b), mx, my) : g.moveTo(mx, my); }); const [a, b] = p[0], [q, r] = p[1]; g.quadraticCurveTo(X(a), Y(b), X((a + q) / 2), Y((b + r) / 2)); g.closePath(); };
+  for (const p of LAND) { shape(p); g.lineWidth = 16; g.lineJoin = 'round'; g.strokeStyle = 'rgba(220,250,255,0.5)'; g.stroke(); g.fillStyle = '#7ac05a'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#2a5a3a'; g.stroke(); }
+  g.fillStyle = '#f4faff'; g.fillRect(0, Y(-70), 2048, 400); g.fillRect(0, 0, 2048, Y(80)); const R = rng(5), W = worldOf(run);
+  for (const q of CITIES) if (W[q.id] && q.ll) { const k = 230; for (let i = 0; i < k; i++) { const a = R() * 6.283, d = Math.pow(R(), 0.7) * 235, x = X(q.ll[1]) + Math.cos(a) * d, y = Y(q.ll[0]) + Math.sin(a) * d * 0.75, r = 5 + R() * 8, col = ['#ff7ab0', '#ffb0d0', '#ffd45a', '#ffffff', '#c890f0'][i % 5]; for (let j = 0; j < 5; j++) { g.fillStyle = col; g.beginPath(); g.arc(((x + Math.cos(j * 1.257) * r * 0.6) + 2048) % 2048, y + Math.sin(j * 1.257) * r * 0.6, r * 0.5, 0, 7); g.fill(); } g.fillStyle = '#ffe27a'; g.beginPath(); g.arc((x + 2048) % 2048, y, r * 0.3, 0, 7); g.fill(); } }
+  return c;
+}
+function sphereMesh(n = 40, m = 24) { const v = [], P = (i, j) => { const a = (i / n) * 2 * Math.PI - Math.PI, b = Math.PI / 2 - j / m * Math.PI; return [Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a), i / n, j / m]; }; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) for (const [p, q] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const [x, y, z, u, w] = P(i + p, j + q); v.push(x, y, z, x, y, z, u, w); } return new Float32Array(v); }
+function spinMesh(o, src, r, lon, lat, cx, cy, cz) { const a = -lon * Math.PI / 180, b = lat * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), d = o.data; for (let i = 0; i < src.length; i += 8) { const x = src[i] * ca + src[i + 2] * sa, z0 = -src[i] * sa + src[i + 2] * ca, y = src[i + 1] * cb - z0 * sb, z = src[i + 1] * sb + z0 * cb; d[i] = cx + x * r; d[i + 1] = cy + y * r; d[i + 2] = cz + z * r; d[i + 3] = x; d[i + 4] = y; d[i + 5] = z; d[i + 6] = src[i + 6]; d[i + 7] = src[i + 7]; } if (o.buf) GL3.gl.deleteBuffer(o.buf); o.buf = null; o.gen = 0; }
+WorldScene.prototype.render3D = function () {
+  if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; }
+  makeSharedTextures(); const run = this.run, st = R3.stages.world || (R3.stages.world = { ground: [], blocks: [], statics: [], bushes: [], src: sphereMesh(), dirty: true });
+  if (st.dirty || st.run !== run) { st.dirty = false; st.run = run; st.tex = globeTex(run); st.g = GL3.mesh(st.src); st.g.data = st.src.slice(); st.m = GL3.mesh(st.src); st.m.data = st.src.slice(); const mc = makeCanvas(256, 128), g = mc.getContext('2d'), R = rng(3); g.fillStyle = '#f2ead0'; g.fillRect(0, 0, 256, 128); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(150,140,120,${0.15 + R() * 0.25})`; g.beginPath(); g.arc(R() * 256, R() * 128, 2 + R() * 9, 0, 7); g.fill(); } if (worldOf(run).moon) for (let i = 0; i < 90; i++) { g.fillStyle = ['#ff7ab0', '#ffd45a', '#ffffff'][i % 3]; g.beginPath(); g.arc(R() * 256, R() * 128, 3, 0, 7); g.fill(); } st.mt = mc; }
+  const F = R3.newFrame(), c = CITIES.find(x => x.id === this.sel), t = this.t, dt = R3.dt; if (c && c.ll) { let d = ((c.ll[1] - this.lon + 540) % 360) - 180; this.lon += d * Math.min(1, dt * 4); this.lat += (clamp(c.ll[0], -50, 50) * 0.7 - this.lat) * Math.min(1, dt * 4); } else { this.lon -= dt * 7; this.lat += (14 - this.lat) * Math.min(1, dt); }
+  const asp = GL3.cssW / GL3.cssH, dist0 = 8.4 / (Math.tan(R3.fov / 2) * Math.min(asp, 0.9)) * 0.5; R3.pitch = 0.12; GL3.camera(0, -1.1, 0, dist0, 0.12, R3.fov);
+  const mp = [2.35, 3.55, -1.2]; spinMesh(st.g, st.src, 2.7, this.lon, this.lat, 0, 0, 0); spinMesh(st.m, st.src, 0.62, t * 9, 10, ...mp); F.lit.push({ mesh: st.g, img: st.tex, o: { alphaTest: 0 } }, { mesh: st.m, img: st.mt, o: { alphaTest: 0, minLight: [0.4, 0.4, 0.42] } });
+  for (let i = 0; i < 120; i++) { const s = i * 91.17, x = (Math.sin(s) * 43758.5 % 1) * 12, y = (Math.sin(s * 1.7) * 23421.6 % 1) * 13, tw = 0.45 + 0.4 * Math.sin(t * 2 + i); glowQuad(F.glow, x, y, -6, 0.05 + (i % 4) * 0.02, [0.9, 0.92, 1, tw]); }
+  F.soft.length = 0; glowQuad(F.decalGlow, 0, 0, -3, 4.3, [0.35, 0.6, 1, 0.55]); glowQuad(F.glow, mp[0], mp[1], mp[2] - 0.7, 1.3, [1, 0.95, 0.75, 0.4]);
+  const pos = q => { if (!q.ll) return [mp[0], mp[1] + 0.62, mp[2] + 0.3, true]; const la = q.ll[0] * Math.PI / 180, lo = (q.ll[1] - this.lon) * Math.PI / 180, b = this.lat * Math.PI / 180, x = Math.cos(la) * Math.sin(lo), y0 = Math.sin(la), z0 = Math.cos(la) * Math.cos(lo), y = y0 * Math.cos(b) - z0 * Math.sin(b), z = y0 * Math.sin(b) + z0 * Math.cos(b); return [x * 2.78, y * 2.78, z * 2.78, z > 0.12]; };
+  const PP = CITIES.map(q => [q, pos(q)]); for (const [q, p] of PP) if (p[3] && worldOf(run)[q.id]) { glowQuad(F.glow, p[0], p[1], p[2] + 0.1, 0.4, [1, 0.7, 0.85, 0.8]); }
+  const own = PP.filter(([q]) => worldOf(run)[q.id] && q.ll); for (let i = 1; i < own.length; i++) { const a = own[i - 1][1], b = own[i][1]; for (let k = 0; k <= 26; k++) { const u = k / 26, l = 1 + 0.28 * Math.sin(u * Math.PI), v = [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)], n = Math.hypot(...v) || 1, m = 2.8 * l / n; if (v[2] * m < 0.2) continue; const hot = Math.abs(((t * 0.35) % 1) - u) < 0.05; glowQuad(F.glow, v[0] * m, v[1] * m, v[2] * m, hot ? 0.16 : 0.055, [1, 0.8, 0.9, hot ? 1 : 0.55]); } }
+  const env = { clear: [0.035, 0.03, 0.09], amb: [0.3, 0.3, 0.42], sky: [0.06, 0.06, 0.1], sunDir: [0.5, 0.45, 0.74], sunCol: [0.95, 0.88, 0.75], toon: 0, points: [], spots: [] };
+  R3.render(st, F, env, { bloom: 0.55, thresh: 0.85, tilt: [-0.3, 1.4], vig: 0.35, grade: [1, 1, 1], sat: 1.15, film: 1, exp: 1.0 });
+  const g = R3.ovBegin(); if (!g) return; fireworks2D(this, g, R3.W, R3.H);
+  if (worldUI.el && !worldUI.el.hidden) for (const [q, p] of PP) { const b = worldUI.el.querySelector(`[data-c="${q.id}"]`); if (!b) continue; const [sx, sy] = GL3.project(p[0], p[1] + 0.12, p[2]); b.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; b.style.opacity = p[3] ? 1 : 0; b.style.pointerEvents = p[3] ? 'auto' : 'none'; }
+};
+WorldScene.prototype.render = function (ctx) { ctx.fillStyle = '#0a0a20'; ctx.fillRect(0, 0, View.w, View.h); };
+
+// ================= 街坊故事：小鎮居民的支線 =================
+// 每個人四段。頭上有光點就是有話想說；有的人想要一種花，昨晚偷到了，今天傍晚就能拿給他。
+// 不趕時間、不會錯過，想聽再聽。聽完會留下一點真的改變。
+const FOLK = [
+  { id: 'zhou', name: '老周', job: '退休站長', skin: 'bo', pos: [8.7, 24.75], m: 2, want: ['sunflower', null, 'jasmine'], gift: '車站前店的生意永遠多兩成', ch: [
+    { t: ['「這位……貓乘客，末班車六點就開走了喔。」', '老周退休七年了，還是每天傍晚來月台站著，帽子戴得端端正正。', '「我在等人。她說，等向日葵開了就回來。」他看了看空空的手，「可是我不會種花。」'], ask: '他想要一朵向日葵' },
+    { t: ['老周把向日葵別在站長帽上，對著月台的玻璃照了好久。', '「她叫阿滿，在福利社賣便當。每天幫我留一顆滷蛋。」', '「有一天她搭上往北的車，說想去看看別的地方。我是站長，我幫她吹的哨子。」'], opt: [['「你有叫她留下來嗎？」', '「沒有。我說，祝您旅途愉快。」他笑了一下，「站長都這樣說的。」'], ['蹭蹭他的褲管', '他蹲下來摸摸花喵的頭：「你倒是比我會挽留人。」']] },
+    { t: ['今天老周拿著一封信，信封都黃了，沒有拆。', '「三十年前寄來的。我怕裡面寫的是她不回來了。」', '花喵用爪子把信封勾開。裡面只有一張便當的收據，背面寫：「滷蛋還欠你一顆。茉莉開的時候，月台見。」', '沒有寫是哪一年。'], ask: '他想要一朵茉莉' },
+    { t: ['六點零二分，最後一班車進站。老周舉起茉莉，手一直抖。', '下車的是一位三十幾歲的小姐，提著便當盒。', '「請問……您是周站長嗎？我媽說，欠您一顆滷蛋，一定要我親手拿來。」', '「她說她每年茉莉開的時候，都有想起這個月台。」', '老周吹了一聲哨子，很長很長。那天之後，他還是每天來。不過，是來教小朋友認火車了。'] } ] },
+  { id: 'yu', name: '小雨', job: '攝影社的大學生', skin: 'shopA', pos: [7.9, 15.7], m: 2, want: ['periwinkle', 'hydrangea', null], gift: '口碑大幅上升，她每晚都會幫忙拍照宣傳', ch: [
+    { t: ['「不要動！對，就是這個不屑的表情……好了！」', '小雨蹲在斑馬線旁邊，鏡頭快貼到花喵鼻子上。', '「社團成發要拍『小鎮上沒有人注意的東西』。你知道路邊那種粉紅色小花叫什麼嗎？我想拍它。」'], ask: '她想要一朵日日春' },
+    { t: ['「日日春……原來它有名字。天天開花，所以沒有人看它。」', '她拍了四十張，每一張都有點糊。', '「其實我想拍一個人。他每天坐圖書館靠窗的位子，窗台上有一盆藍色的繡球花，花謝了他都沒發現。」'], ask: '她想要一朵繡球花' },
+    { t: ['窗台換上了新的繡球花。小雨躲在樹後面，相機舉了又放下。', '「他發現了！他在找是誰放的……花喵，我要不要過去？」'], opt: [['推她一把', '花喵用頭頂了她一下。她踉蹌跌出樹叢，手裡還抓著相機。他看著她說：「妳就是一直在拍貓的那個人。我也在拍妳。」'], ['先陪她坐著', '他們隔著一扇窗坐了一下午，誰都沒說話。天黑的時候，他在玻璃上貼了一張紙條：「明天也會來嗎？」']] },
+    { t: ['攝影展開幕了，叫《沒有人注意的東西》。', '入口第一張是日日春，第二張是窗台的繡球花，最後一張，是一隻虎斑貓叼著花、回頭看鏡頭。', '「這張拍到你做壞事了喔。」小雨小聲說，「可是我覺得，這是整個展覽最溫柔的一張。」', '展覽的留言本第一頁寫著：「請問這隻貓的花店在哪裡？」'] } ] },
+  { id: 'hua', name: '無名', job: '在花博外面畫畫的人', skin: 'shopD', pos: [6.2, 5.2], m: 2, want: ['lisianthus', 'rose', 'peony'], gift: '花喵的畫像掛進店裡，每筆生意多 3%', ch: [
+    { t: ['「我畫不出來了。」畫布上什麼都沒有，只有一枚貓腳印。', '「啊，是你踩的。……嗯，這是我這半年畫得最好的東西。」', '「我想要一種紫色。不是顏料的紫，是那種，花自己決定要紫的紫。」'], ask: '他想要一朵桔梗' },
+    { t: ['他盯著桔梗看到天黑，畫了一塊歪歪的紫色。', '「以前我的畫賣很好。有人教我，紅色要多一點，客廳才喜歡。」', '「後來我每一張都很紅，紅到我自己都不想看。……你可以帶紅玫瑰來嗎？我想跟紅色和好。」'], ask: '他想要一朵紅玫瑰' },
+    { t: ['紅玫瑰畫好了，不大，就在桔梗旁邊，靠著。', '「原來紅色可以不用那麼大聲。」', '「最後一個。我想畫一種很滿的東西，滿到不好意思的那種。」'], ask: '他想要一朵牡丹' },
+    { t: ['畫完成了。紫色、紅色、滿到畫布外面的牡丹，中間坐著一隻貓。', '「有人出很高的價錢要買。」他把畫包好，塞給花喵，「我說，這是模特兒的薪水。」', '「我決定去旅行，去畫別的貓。你不要吃醋。」', '右下角終於有了簽名。不是名字，是一枚很小很小的腳印。'] } ] },
+  { id: 'fen', name: '阿芬', job: '大夜班護理師', skin: 'cust2', pos: [5.0, 13.7], m: 3, want: ['babys', null, 'carnation'], gift: '每天傍晚，醫院的窗台會留 4 個罐罐給你', ch: [
+    { t: ['「欸，醫院不能帶……算了，你坐那邊就好，不要說是我准的。」', '阿芬剛下大夜班，一邊吃冷掉的飯糰一邊打瞌睡。', '「三樓有個小朋友叫小豆，每天趴在窗戶看你走過去。他說你是夜行俠。」', '「他想要星星，可是他出不來。有沒有哪一種花，長得像星星？」'], ask: '她想要滿天星' },
+    { t: ['小豆把滿天星一小朵一小朵貼在天花板上，關燈躺著看。', '「他說有一顆是你。」阿芬指指最歪的那一顆。', '「他下禮拜要動手術。他問我會不會痛。我說會，可是夜行俠會在外面站崗。」'], opt: [['在窗下坐一整夜', '那天晚上花喵沒有出去偷花。三樓的燈亮到四點，窗簾後面有一隻小小的手在揮。'], ['叼一條小魚放窗台', '隔天早上，窗台上的小魚不見了，多了一張畫：一隻披披風的貓，標題是「我的朋友」。']] },
+    { t: ['手術很順利。阿芬坐在樓梯間哭，哭完把妝補好，再上樓。', '「不可以在病房哭，會被學姊唸。」她擤擤鼻子。', '「小豆說想送他媽媽一朵花，因為媽媽睡在折疊椅上睡了四十天。」'], ask: '她想要一朵康乃馨' },
+    { t: ['小豆出院了。他站在醫院門口，比花喵想像的還要小一點。', '「夜行俠。」他很認真地敬禮，然後把一個罐頭放在地上，「這是保護費。」', '他媽媽手上拿著那朵康乃馨，花瓣都捏皺了，還是沒有放開。', '後來三樓的窗台，每天都會有人放罐頭。阿芬說不是她。那個窗台下面排了好幾雙小小的拖鞋。'] } ] },
+  { id: 'shui', name: '阿水伯', job: '湯圓攤老闆', skin: 'teacher', pos: [10.6, 14.75], m: 4, want: ['osmanthus', null, 'osmanthus'], gift: '宵夜暖暖的，每晚多 10 分鐘可以偷花', ch: [
+    { t: ['「賣完了。……沒有，其實是沒人買。」', '阿水伯的湯圓攤擺了四十年，招牌只剩一個「圓」字會亮。', '「以前有一味桂花湯圓，要排隊排到橋頭。是我太太煮的。她走了以後，我怎麼煮都不對。」'], ask: '他想要桂花' },
+    { t: ['第一鍋太甜，第二鍋太香，第三鍋他自己不敢吃。', '「她都說，桂花要最後放。我都有最後放啊。」', '花喵聞了聞鍋子，打了一個噴嚏，把蓋子撥了下來。'], opt: [['把蓋子蓋回去', '悶了三分鐘再打開，整個攤子的燈都像亮了一點。「……是悶的。她不是忘了講，她以為我知道。」'], ['跳上她以前坐的椅子', '椅子底下黏著一張紙條：「放花，蓋鍋，數到一百八。數快一點你會燙到。」阿水伯看了很久，數到了三百。']] },
+    { t: ['「差一點點。就差一點點。」', '阿水伯嚐了一口，眼睛紅紅的，「味道對了，可是還沒對。花不夠。她每次都多放一把，說這樣才不會有人覺得沒有吃到。」'], ask: '他想要再多一點桂花' },
+    { t: ['那天晚上，「圓」字旁邊的「湯」也亮了。', '第一碗，阿水伯端到對面的空椅子前面放好。第二碗給花喵，雖然貓不能吃。', '第三碗給了一個路過的國中生。他吃了一口，說：「好像我阿嬤煮的。」', '隔天，隊伍排到了橋頭。'] } ] },
+  { id: 'yan', name: '小嚴', job: '大宅的小少爺', skin: 'cust1', pos: [9.6, 5.75], m: 5, want: ['camellia', 'orchid', null], gift: '大宅的花你可以光明正大拿：花喵得到「朋友證」，大宅的警戒每晚降低', ch: [
+    { t: ['「你就是一直偷我們家花的貓。」', '圍牆後面探出一顆頭，西裝領結，手上有鋼琴課的講義。', '「不用跑，我沒有按鈴。……我按了也沒有人會來。他們都在忙。」', '「你可以幫我偷一朵外面的花嗎？我只看過我們家的。」'], ask: '他想要一朵山茶花（隔壁巷才有）' },
+    { t: ['他把山茶花藏在鋼琴裡。後來每次彈琴，都會掉一點點花粉出來。', '「老師說我彈錯了。可是我覺得錯的那個音比較好聽。」', '「我想送我媽媽一朵我們家的蘭花。不是買的，是『拿』的。你教我。」'], ask: '帶他一起偷一朵蝴蝶蘭' },
+    { t: ['行動代號：晚安曲。小嚴穿著襪子，花喵走前面。', '管家的手電筒掃過來，兩個影子同時不動。', '「剛剛……那個，」回到圍牆邊，他喘著氣，眼睛亮得嚇人，「是我今年最好玩的一天。」'], opt: [['跟他擊掌', '小小的手掌碰上小小的肉球。他說他一個禮拜都不要洗手。'], ['把蘭花推回給他', '「對，這是要給媽媽的。」他把領結拆下來，綁在花梗上。']] },
+    { t: ['隔天，大宅夫人胸口別著一朵綁著領結的蘭花，去開了一整天的會。', '晚上，她沒有去應酬。鋼琴聲傳出來，彈的是那首「錯的」曲子，四隻手一起錯。', '圍牆上多了一個小洞，剛好是一隻貓的大小。旁邊有一塊手寫的牌子：', '「貓用門。請進。　——嚴」'] } ] },
+];
+function folkOf(run) { const T = townOf(run); return T.folk || (T.folk = {}); }
+function folkStep(run, p) { return folkOf(run)[p.id] || 0; }
+function folkDone(run, id) { return ((((run || {}).town || {}).folk || {})[id] || 0) >= 4; }
+// 這個人現在有沒有話要說
+function folkState(run, p) {
+  if ((run.month || 1) < p.m) return 'no'; const s = folkStep(run, p), T = townOf(run); if (s >= 4) return 'end';
+  const need = s ? p.want[s - 1] : null; if (T.folkDay && T.folkDay[p.id] === dayKey(run)) return 'wait';
+  if (need && !(T.lastTypes || []).includes(need)) return 'want'; return 'talk';
+}
+function folkFace(cv, p) { try { const a = ART.human({ key: p.skin, dir: 'down', moving: false, t: 0 }), g = cv.getContext('2d'), k = 1.75 * Math.min(cv.width / a.img.width, cv.height / a.img.height); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(a.img, (cv.width - a.img.width * k) / 2, 6, a.img.width * k, a.img.height * k); } catch (e) { } }
+function folkTalk(S, p) {
+  const run = S.run, st = folkState(run, p), i = folkStep(run, p), T = townOf(run); if (st === 'no') return;
+  const head = `<div class="fk-h"><canvas width="132" height="132" class="fk-c"></canvas><div><b>${p.name}</b><small>${p.job}</small><span>${'●'.repeat(Math.min(4, i))}${'○'.repeat(4 - Math.min(4, i))}</span></div></div>`;
+  const show = (body, btns) => { UI.modal(head + body, btns, { pause: true, cls: 'folk' }); const c = UI.cardEl.querySelector('.fk-c'); if (c) folkFace(c, p); };
+  if (st === 'want') { show(`<p class="fk-p">「不急，等你。」</p><p class="tw-want">${p.ch[i - 1].ask}：<span><img src="${G.icons[p.want[i - 1]]}" alt="">${FLOWERS[p.want[i - 1]].name}</span></p><p class="hint">晚上偷到帶回店裡，明天傍晚再來找${p.name}。（${FLOWERS[p.want[i - 1]].where || ''}）</p>`, [{ label: '知道了', primary: true }]); return; }
+  if (st === 'wait') { show(`<p class="fk-p">${p.name}向花喵揮揮手。明天再來聊吧。</p>`, [{ label: '喵', primary: true }]); return; }
+  if (st === 'end') { show(`<p class="fk-p">${p.ch[3].t[p.ch[3].t.length - 1]}</p><p class="hint">${p.gift}</p>`, [{ label: '喵', primary: true }]); return; }
+  const C = p.ch[i]; let k = 0; const need = i ? p.want[i - 1] : null;
+  const finish = () => {
+    folkOf(run)[p.id] = i + 1; (T.folkDay || (T.folkDay = {}))[p.id] = dayKey(run); SFX.play('heart'); if (i === 3) { SFX.tone(784, 0.8, { vol: 0.1, type: 'sine' }); SFX.tone(1175, 1.2, { delay: 0.25, vol: 0.08, type: 'sine' }); if (p.id === 'yu') repOf(run).xp += 40; UI.banner(`${p.name}的故事`); setTimeout(() => UI.toast(p.gift, 4600), 1500); run.cans += 20; checkAchievements(run); }
+    else if (C.ask) UI.toast(C.ask, 3200); S.ui();
+  };
+  const step = () => {
+    const last = k >= C.t.length - 1, tx = (k === 0 && need ? `<p class="fk-g"><img src="${G.icons[need]}" alt="">給了${p.name}一朵${FLOWERS[need].name}</p>` : '') + C.t.slice(0, k + 1).map((s, j) => `<p class="fk-p ${j === k ? 'new' : 'old'}">${s}</p>`).join('');
+    if (!last) show(tx, [{ label: '繼續聽', primary: true, keep: true, onClick: () => { k++; step(); } }]);
+    else if (C.opt) show(tx, C.opt.map(o => ({ label: o[0], keep: true, onClick: () => { show(`<p class="fk-p new">${o[1]}</p>`, [{ label: '喵', primary: true, onClick: finish }]); } })));
+    else show(tx, [{ label: '喵', primary: true, onClick: finish }]); UI.cardEl.scrollTop = 9999;
+  };
+  step();
+}
+// ---------- 小鎮見聞：到處點點看 ----------
+const FINDS = [
+  { p: [3.2, 3.6, 2.6], n: '大向日葵', t: ['花博的大向日葵會慢慢轉頭。它不是在找太陽，是在找那隻一直偷花的貓。', '它又轉過來了。假裝沒看到。'] }, { p: [3.2, 1.4, 1.5], n: '玻璃溫室', t: ['玻璃上有十七個貓腳印。其中十二個不是你的。', '第十八個了。'] },
+  { p: [7.5, 25.2, 0.3], n: '鐵軌', t: ['耳朵貼在鐵軌上，可以聽見下一班車在唱歌。', '這班車唱得有點走音。'] }, { p: [7.5, 23.9, 1.4], n: '車站屋頂', t: ['屋頂上有一把沒人認領的傘，在這裡住了三年，曬得很黑。', '傘今天開著。可能在晾心事。'] },
+  { p: [9.95, 14.1, 1.0], n: '紅色攤子', t: ['烤魷魚攤。老闆每次都說「最後一串」，說了十年。', '「真的最後一串。」他眨眨眼。'] }, { p: [13.1, 14.1, 1.0], n: '藍色攤子', t: ['撈金魚攤。金魚們記得每一隻貓，正在開會。', '會議結論：繼續裝作只有七秒記憶。'] }, { p: [11.5, 14.1, 1.0], n: '黃色攤子', t: ['射氣球攤。最大獎是一隻布偶貓，牠看起來比你還不屑。', '布偶貓好像對你點了一下頭。'] },
+  { p: [5.5, 10.2, 3.3], n: '水塔', t: ['水塔裡住了一個回音。你說喵，它說「喵……喵……咪？」', '回音學會說「早安」了。現在是傍晚。'] }, { p: [9.6, 16.5, 3.4], n: '高高的屋頂', t: ['有人在屋頂偷偷種番茄。旁邊立了牌子：「貓：請勿。謝謝。」', '番茄紅了一顆。牌子換成：「貓：好啦，一顆。」'] },
+  { p: [7.5, 11.4, 0.2], n: '十字路口', t: ['這個路口的紅綠燈壞過一次。大家互相讓來讓去，讓了一整個早上，沒有人生氣。', '現在燈修好了。大家有點懷念。'] }, { p: [7.5, 8.0, 0.2], n: '斑馬線', t: ['只踩白色的地方，就會有好事發生。你踩了，好事是：你做到了。', '這次倒著走。難度加倍。'] },
+  { p: [6.3, 13.9, 1.2], n: '路燈', t: ['這盞燈每天比別人早亮三十秒。它不是壞掉，是比較愛這條路。', '它對你閃了兩下。在街燈的語言裡，這是「你好」。'] }, { p: [11.5, 5.3, 0.4], n: '別墅圍牆', t: ['圍牆上的貓抓痕，排起來剛好是一個笑臉。', '有人幫笑臉加了鬍鬚。'] },
+  { p: [1.0, 6.6, 0.8], n: '樹叢', t: ['樹叢裡有一座迷你小屋，門牌寫：「麻雀公寓・客滿」。', '門牌改了：「麻雀公寓・頂樓有一間」。'] }, { p: [14.2, 21.5, 3.3], n: '晾衣服的屋頂', t: ['有一雙襪子，永遠只晾一隻。另一隻，在老貓那裡當枕頭。', '老貓說他會還。他說了四年。'] }, { p: [2.7, 21.5, 3.4], n: '彈吉他的窗', t: ['三樓有人在練吉他，永遠卡在同一小節。整條街都會唱那一小節了。', '今天他過了那一小節！整條街安靜了一秒，然後有人鼓掌。'] },
+];
+function townTap(S, sx, sy) {
+  const run = S.run, T = townOf(run); let b = null, bd = 40;
+  for (const p of FOLK) if (folkState(run, p) !== 'no') { const [x, y] = GL3.project(p.pos[0], 0.7, p.pos[1]), d = Math.hypot(x - sx, y - sy); if (d < bd + 6) { bd = d; b = { folk: p }; } }
+  if (!b) for (let i = 0; i < FINDS.length; i++) { const f = FINDS[i], [x, y] = GL3.project(f.p[0], f.p[2] * 0.8, f.p[1]), d = Math.hypot(x - sx, y - sy); if (d < bd) { bd = d; b = { i, f }; } }
+  if (!b) { S.taps = S.taps || []; S.taps.push({ x: sx, y: sy, t: 0 }); SFX.tone(500 + Math.random() * 500, 0.06, { vol: 0.04, type: 'sine' }); return; }
+  if (b.folk) { SFX.play('ui'); folkTalk(S, b.folk); return; }
+  const F = T.finds || (T.finds = {}), n = F[b.i] = (F[b.i] || 0) + 1, c = Object.keys(F).length; S.found = { i: b.i, t: 0 }; SFX.tone(1175, 0.15, { vol: 0.09, type: 'triangle' }); SFX.tone(1568, 0.2, { delay: 0.08, vol: 0.07, type: 'triangle' });
+  UI.toast(`${b.f.n}：${b.f.t[n > 1 ? 1 : 0]}${n === 1 ? `（小鎮見聞 ${c}/${FINDS.length}，罐罐 +2）` : ''}`, 5200); if (n === 1) { run.cans += 2; if (c === FINDS.length) setTimeout(() => { run.cans += 40; UI.toast('整個小鎮都被你摸透了！罐罐 +40', 4000); checkAchievements(run); }, 5400); }
+}
+document.addEventListener('click', e => { const s = G.scene; if (!s || s.kind !== 'town' || s.phase !== 'idle' || UI.modalOpen || s.finale || !R3.on || (e.target.closest && e.target.closest('button, .tw-card, .tw-top, #modal'))) return; const r = GL3.cv.getBoundingClientRect(); townTap(s, e.clientX - r.left, e.clientY - r.top); });
+// 小鎮畫面：居民、光點、發現
+function folkRender(S, F) {
+  const run = S.run, t = S.t; for (const p of FOLK) { const s = folkState(run, p); if (s === 'no') continue; const A = ART.human({ key: p.skin, dir: 'down', moving: false, t }), k = 0.78; pushSprite(F.sprites, Object.assign({}, A, { w: A.w * k, h: A.h * k, lift: A.lift * k }), p.pos[0] * TS, p.pos[1] * TS, { minLight: [0.62, 0.58, 0.56] }); if (s === 'talk' || s === 'want') { if (s === 'talk') ringVerts(F.decalAdd, p.pos[0], p.pos[1], 0.5 + (t % 1.2) * 0.4, 0.07, [1, 0.85, 0.4, 0.8 * (1 - (t % 1.2) / 1.2)]); } }
+  const D = townOf(run).finds || {}; FINDS.forEach((f, i) => { if (!D[i] && ((t * 0.7 + i * 1.3) % 6) < 0.8) glowQuad(F.glow, f.p[0], f.p[2] + 0.2, f.p[1], 0.2, [1, 1, 0.85, 0.75 * Math.sin(((t * 0.7 + i * 1.3) % 6) / 0.8 * 3.14)]); });
+  if (S.found) { const q = S.found, f = FINDS[q.i]; q.t += R3.dt; if (q.t > 1) S.found = null; else for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; glowQuad(F.glow, f.p[0] + Math.cos(a) * q.t * 1.3, f.p[2] + 0.2 + Math.sin(a) * q.t * 1.1, f.p[1], 0.13, [1, 0.9, 0.5, 1 - q.t]); } }
+}
+// ---------- 故事留下的改變 ----------
+{
+  const _b = brIncome; brIncome = function (run, B, o) { const v = _b(run, B, o); return B.id === 'station' && folkDone(run, 'zhou') ? Math.round(v * 0.12) * 10 : v; };
+  const _s = DayScene.prototype.sell; DayScene.prototype.sell = function (v, pot, w) { return _s.call(this, v > 0 && folkDone(this.run, 'hua') ? v * 1.03 : v, pot, w); };
+  const _n = Flow.nightDone; Flow.nightDone = function (res) { const run = G.run; if (run.town) run.town.lastTypes = [...new Set(res.deposited.map(f => f.t))]; if (folkDone(run, 'fen')) run.cans += 4; if (folkDone(run, 'yu')) repOf(run).xp += 2; if (folkDone(run, 'yan')) heatAdd(run, 'mansion', -12); return _n.call(this, res); };
+  const _u = NightScene.prototype.update; NightScene.prototype.update = function (dt) { if (!this.shuiIn) { this.shuiIn = 1; if (folkDone(this.run, 'shui')) this.end += 10; } return _u.call(this, dt); };
+}
+// 花喵畫像：掛在店裡牆上
+function toonPortrait() { return toonFrameInfo(toonFrame('folkpic', 26, 26, () => { O.blobO([[-12, -25], [12, -25], [12, -1], [-12, -1]], '#c8963a'); O.blobO([[-10, -23], [10, -23], [10, -3], [-10, -3]], '#e8dcf4'); O.e(-6, -18, 3.4, 3, '#9a6ad0'); O.e(6.4, -18.5, 3.2, 3, '#e8394d'); O.e(0, -7, 9.5, 4, '#ff9fc2'); O.eo(0, -12, 4.6, 4, '#d8924a'); O.p([[-4.4, -14], [-3.4, -19], [-0.8, -15.6]], '#d8924a'); O.p([[4.4, -14], [3.4, -19], [0.8, -15.6]], '#d8924a'); O.dot(-1.7, -12.4, 0.7, '#2a1a14'); O.dot(1.7, -12.4, 0.7, '#2a1a14'); O.dot(0, -10.8, 0.5, '#ff8a9a'); }), false, 0.5, 0.62); }
+
+// 防誤觸：視窗剛跳出來的 0.35 秒內，不接受點擊（免得點街景時按到花錢的選項）
+(() => { let was = false, at = 0; const chk = () => { if (UI.modalOpen && !was) at = performance.now(); was = UI.modalOpen; requestAnimationFrame(chk); }; chk();
+  document.addEventListener('click', e => { const s = G.scene; if (s && s.kind === 'town' && UI.modalOpen && e.isTrusted && performance.now() - at < 350 && e.target.closest && e.target.closest('#modal')) { e.stopPropagation(); e.preventDefault(); } }, true); })();
+
+// ================= 配樂：現場生成，不會重複 =================
+// 每個場景一種和弦、速度、音色；旋律照著一小段動機變化，所以每晚都不太一樣。
+const MUSIC = {
+  on: true, mode: null, beat: 0, next: 0, mot: [], timer: null, gain: null,
+  M: {
+    night: { bpm: 66, ch: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 60, 64], [55, 59, 62, 65]], sc: [69, 72, 74, 76, 79, 81], d: 0.42, w: 'sine', v: 0.05, pad: 0.026 },
+    day: { bpm: 96, ch: [[48, 55, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]], sc: [72, 74, 76, 79, 81, 84], d: 0.55, w: 'triangle', v: 0.036, pad: 0.016, waltz: true },
+    town: { bpm: 84, ch: [[53, 57, 60, 64], [55, 59, 62, 65], [52, 55, 59, 62], [57, 60, 64, 67]], sc: [72, 74, 76, 77, 79, 81, 84], d: 0.6, w: 'triangle', v: 0.044, pad: 0.022 },
+    expo: { bpm: 74, ch: [[50, 57, 60, 65], [49, 56, 59, 64], [50, 57, 60, 65], [46, 53, 57, 62]], sc: [74, 77, 79, 80, 84, 86], d: 0.34, w: 'sine', v: 0.05, pad: 0.024, tick: true },
+    world: { bpm: 90, ch: [[48, 55, 60, 64, 71], [45, 52, 57, 64, 67], [53, 60, 65, 69, 72], [55, 62, 67, 71, 74]], sc: [76, 79, 81, 83, 86, 88], d: 0.7, w: 'sine', v: 0.045, pad: 0.026 },
+    rush: { bpm: 132, ch: [[53, 60, 65, 69], [55, 62, 67, 71], [57, 64, 69, 72], [60, 67, 72, 76]], sc: [77, 79, 81, 84, 86, 88, 91], d: 0.9, w: 'triangle', v: 0.05, pad: 0.03 },
+  },
+  want() { const s = G.scene; if (!s) return null; if (s.kind === 'town') return 'town'; if (s.kind === 'world') return 'world'; if (s.kind === 'day') return 'day'; if (s.kind === 'title') return 'night'; if (s.mn && s.mn.rush) return 'rush'; if (s.zone && s.zone.id === 'expo') return 'expo'; return 'night'; },
+  start() { if (this.timer) return; try { this.on = localStorage.getItem('thm-music') !== '0'; } catch (e) { } this.timer = setInterval(() => { try { this.tick(); } catch (e) { } }, 180); },
+  note(m, t, d, type, v, soft) { const x = SFX.ctx, o = x.createOscillator(), g = x.createGain(), f = x.createBiquadFilter(); o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12); f.type = 'lowpass'; f.frequency.value = soft ? 900 : 2600; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (soft ? d * 0.35 : 0.012)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(f); f.connect(g); g.connect(this.gain); o.start(t); o.stop(t + d + 0.05); },
+  tick() {
+    const x = SFX.ctx; if (!x || x.state !== 'running' || !this.on || SFX.muted || document.hidden) { this.next = 0; return; }
+    if (!this.gain) { this.gain = x.createGain(); this.gain.gain.value = 1; const d = x.createDelay(1), fb = x.createGain(), w = x.createGain(); d.delayTime.value = 0.36; fb.gain.value = 0.34; w.gain.value = 0.3; this.gain.connect(SFX.master); this.gain.connect(d); d.connect(fb); fb.connect(d); d.connect(w); w.connect(SFX.master); }
+    const m = this.want(); if (m !== this.mode) { this.mode = m; this.beat = 0; this.next = 0; this.mot = []; } const S = this.M[m]; if (!S) return; if (this.next < x.currentTime) this.next = x.currentTime + 0.08;
+    const st = 60 / S.bpm / 2, bar = S.waltz ? 6 : 8;
+    while (this.next < x.currentTime + 0.45) {
+      const b = this.beat, i = b % bar, c = S.ch[Math.floor(b / bar) % S.ch.length], t = this.next + (i % 2 ? st * 0.12 : 0);
+      if (i === 0) { c.forEach(n => this.note(n, t, st * bar * 1.15, 'sine', S.pad * 3, true)); this.note(c[0] - 12, t, st * bar * 0.8, 'triangle', S.pad * 3.2, true); if (Math.floor(b / bar) % 4 === 0 || !this.mot.length) this.mot = Array.from({ length: bar }, (_, k) => Math.random() < S.d * (k % 2 ? 0.55 : 1) ? Math.floor(Math.random() * S.sc.length) : -1); }
+      if (S.waltz && (i === 2 || i === 4)) c.slice(1).forEach(n => this.note(n + 12, t, st * 0.9, 'triangle', S.v * 0.45));
+      if (m === 'world' || m === 'rush') this.note(c[i % c.length] + 12, t, st * 1.6, 'sine', S.v * 0.6);
+      if (S.tick && i % 2 === 0) this.note(i % 4 ? 96 : 91, t, 0.05, 'square', 0.006);
+      let k = this.mot[i]; if (k >= 0) { if (Math.random() < 0.22) k = clamp(k + pick([-1, 1, 2]), 0, S.sc.length - 1); this.note(S.sc[k], t, st * (2.2 + Math.random() * 2), S.w, S.v * (i % 4 === 0 ? 1.5 : 1.15) * 1.6); }
+      this.beat++; this.next += st;
+    }
+  },
+};
+MUSIC.start();
+
 // ================= 啟動 =================
 const G = { S: null, maps: {}, bg: {}, run: null, scene: null, icons: {}, paused: false };
 
@@ -22802,7 +23576,7 @@ function boot(data) {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  window.__TH = { loadSave, clearSave, G, Flow, UI, Input, Cam, View, R3, GL3, DayScene, NightScene, setScene, newRun, CuteGame, CharmCut, OrangeCat, ART, RP: { repOf, repLv, repDayEnd }, JH: { JH, jhOf, jhHas, jhInit, jhAction },MN: { MOONS, moonStart, moonRush, moonDraw, moonOf }, DU: { MASTERS, duelOf, duelHas, masterPower, playerPower, masterSpec, duelBookHTML },HS: { heistEnter, HE }, ST: { setBranch, mLv, hasCombo, hasLegend, MASTERY }, FV: (r, t, f) => flowerValue(r, t, f), BE: (r, s) => bouquetEval(r, s), BC: (s, k) => bouquetCanvas(s, k), RENT: rentFor, EX: { startExped, expOf, EXPEDS }, RV: { rivalOf, chainOf, initRival, startDuel, chainDayEnd }, BR: { startBreed, breedTick, breedOf, HYBRIDS, HYBRID_ORDER, royaltyOf }, ZN: { zoneEnter, zonesOf, LOST_ITEMS, ZONES }, OUT: { pullGacha, equipOutfit, exchangeOutfit, hasSet, activeSets, wardrobe, OUTFITS }, GEAR: { drawMeowArt2, drawBellyArt2, drawRubArt2, VXR, orangeCloseup, cuteHead, withGear, catGearFor, catRefArt, toonOrangePal: ORANGE_PAL, TAB } };
+  window.__TH = { loadSave, clearSave, G, Flow, UI, Input, Cam, View, R3, GL3, DayScene, NightScene, setScene, newRun, CuteGame, CharmCut, OrangeCat, ART, RP: { repOf, repLv, repDayEnd }, JH: { JH, jhOf, jhHas, jhInit, jhAction },PP: { FOLK, FINDS, folkTalk, folkState, townTap, MUSIC }, TW: { townOf, BRANCHES: TBR, TownScene, WorldScene, CITIES, worldOf, Expo, brIncome, townGoal, moonInit }, MN: { MOONS, moonStart, moonRush, moonDraw, moonOf }, DU: { MASTERS, duelOf, duelHas, masterPower, playerPower, masterSpec, duelBookHTML },HS: { heistEnter, HE }, ST: { setBranch, mLv, hasCombo, hasLegend, MASTERY }, FV: (r, t, f) => flowerValue(r, t, f), BE: (r, s) => bouquetEval(r, s), BC: (s, k) => bouquetCanvas(s, k), RENT: rentFor, EX: { startExped, expOf, EXPEDS }, RV: { rivalOf, chainOf, initRival, startDuel, chainDayEnd }, BR: { startBreed, breedTick, breedOf, HYBRIDS, HYBRID_ORDER, royaltyOf }, ZN: { zoneEnter, zonesOf, LOST_ITEMS, ZONES }, OUT: { pullGacha, equipOutfit, exchangeOutfit, hasSet, activeSets, wardrobe, OUTFITS }, GEAR: { drawMeowArt2, drawBellyArt2, drawRubArt2, VXR, orangeCloseup, cuteHead, withGear, catGearFor, catRefArt, toonOrangePal: ORANGE_PAL, TAB } };
 }
 
 (function start() {

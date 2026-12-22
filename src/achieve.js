@@ -34,6 +34,18 @@ function accumNightStats(run, st) {
 
 // ---------- 成就 ----------
 const ACH = [
+  // 街坊故事、見聞
+  { id: 'fk1', name: '好聽眾', desc: '聽完第一位居民的故事', c: r => Object.values((r.town || {}).folk || {}).some(n => n >= 4), cans: 20 },
+  { id: 'fk6', name: '小鎮的朋友', desc: '六位居民的故事都聽完', c: r => Object.values((r.town || {}).folk || {}).filter(n => n >= 4).length >= 6, cans: 120, title: '大家的貓' },
+  { id: 'fnd', name: '好奇心', desc: '找到全部的小鎮見聞', c: r => Object.keys((r.town || {}).finds || {}).length >= 16, cans: 50 },
+  // 小鎮、花博、全世界
+  { id: 'br1', name: '第一家分店', desc: '開了第一家分店', c: r => Object.keys((r.town || {}).b || {}).length >= 1, cans: 15 },
+  { id: 'br5', name: '花滿小鎮', desc: '五個街區都有美玲花坊', c: r => Object.keys((r.town || {}).b || {}).length >= 5, cans: 80 },
+  { id: 'brown', name: '再也沒有房東', desc: '買下老店面', c: r => !!(r.town || {}).own, cans: 100, title: '老闆貓' },
+  { id: 'expo8', name: '當代藝術', desc: '一晚從花博夜館帶回 8 朵花', c: r => ((r.town || {}).expoBest || 0) >= 8, cans: 30 },
+  { id: 'expoC', name: '花博冠軍花', desc: '偷到花博正中央那一盆', c: r => ((r.town || {}).crown || 0) >= 1, cans: 40, title: '展品本人' },
+  { id: 'wd4', name: '跨國企業', desc: '在 4 個城市開分店', c: r => Object.keys((r.town || {}).w || {}).length >= 4, cans: 100 },
+  { id: 'wdall', name: '統治全世界花店', desc: '連月球都開了分店', c: r => Object.keys((r.town || {}).w || {}).length >= 8, cans: 300, title: '世界花店之王' },
   // 月光之夜
   { id: 'mn1', name: '月下花開', desc: '第一次發動「月下花開」', c: r => ((r.moon || {}).rushes || 0) >= 1, cans: 5 },
   { id: 'mn8', name: '一口氣', desc: '盛開連擊 8 朵', c: r => ((r.moon || {}).best || 0) >= 8, cans: 15 },

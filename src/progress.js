@@ -91,7 +91,7 @@ function settleNight(run, deposited, sc) {
   for (const f of deposited) {
     if (!f.owner) continue;
     taken[f.owner] = (taken[f.owner] || 0) + 1;
-    if (!f.raid) { const was = isMastered(run, f.owner); F[f.owner] = (F[f.owner] || 0) + 1; if (!was && isMastered(run, f.owner)) newMaster.push(f.owner); }
+    if (!f.raid && OWNERS[f.owner]) { const was = isMastered(run, f.owner); F[f.owner] = (F[f.owner] || 0) + 1; if (!was && isMastered(run, f.owner)) newMaster.push(f.owner); }
   }
   for (const o of HEAT_OWNERS) {
     if (taken[o]) heatAdd(run, o, taken[o] * (o === 'mansion' ? HEAT.mansion : HEAT.flower));

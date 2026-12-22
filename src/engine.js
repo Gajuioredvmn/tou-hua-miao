@@ -93,10 +93,11 @@ const Input = {
       SFX.init(); SFX.resume();
       this.stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, cx: e.clientX, cy: e.clientY, x: 0, y: 0 };
       try { zone.setPointerCapture(e.pointerId); } catch (er) { }
-      this.showStick(true);
+      if (!(G.scene && (G.scene.kind === 'town' || G.scene.kind === 'world'))) this.showStick(true);
       e.preventDefault();
     });
     const move = e => {
+      if (G.scene && (G.scene.kind === 'town' || G.scene.kind === 'world')) return;
       if (this.game) { this.game('move', e); return; }
       if (!this.stick || e.pointerId !== this.stick.id) return;
       this.stick.cx = e.clientX; this.stick.cy = e.clientY;

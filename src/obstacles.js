@@ -21,7 +21,13 @@ const OBSTACLES = [
   { m: 12, id: 'spike', name: '防貓刺墊', where: '所有柵欄上面', skill: 'padguard', sname: '肉球護墊', cost: 210, color: '#c8c8d8',
     odesc: '年底大家聯合起來，所有柵欄都鋪了防貓刺墊，爬不上去了', sdesc: '肉球套上護墊：刺墊照爬，而且爬上爬下更快（掛上星星吊飾）' },
 ];
-for (const o of OBSTACLES) UPGRADES.push({ id: o.skill, name: o.sname, group: '破解', max: 1, cost: [o.cost], mon: [o.m], lv: [o.sdesc], base: `${o.name}：${o.odesc}`, obst: o.id });
+// 沒學技能也過得去：每個障礙都有破綻，看懂就能偷（技能只是比較輕鬆）
+const OB_TIPS = {
+  ir: '躲進紙箱推過去，紅外線只認得會動的貓，不認得箱子', bigdog: '在院子門口丟罐罐，趁牠吃的時候進去偷', laser: '雷射掃一陣子會熄滅充電兩秒，看準時間衝過去',
+  spray: '頂著紙箱走，水只會噴到箱子', drone: '燈照過來前躲進草叢，或在紙箱裡不動', parrot: '牠會打瞌睡，聽到打呼再走', motion: '燈亮過一次會休息五秒，故意讓它亮，等它滅了馬上過', spike: '在柵欄邊套上紙箱再按「爬」，把箱子當墊腳石',
+};
+const laserLive = t => (t % 6.5) < 4.5;
+for (const o of OBSTACLES) UPGRADES.push({ id: o.skill, name: o.sname, group: '破解', max: 1, cost: [o.cost], mon: [o.m], lv: [o.sdesc], base: `${o.name}：${o.odesc}。沒學的話：${OB_TIPS[o.id]}`, obst: o.id });
 function obOn(run, id) { const o = OBSTACLES.find(x => x.id === id); return !!o && (run.month || 1) >= o.m; }
 function obSkill(run, id) { const o = OBSTACLES.find(x => x.id === id); return !!o && !!(run.upg && run.upg[o.skill]); }
 // 物價：越晚買越貴（開放之後每個月漲一成）
@@ -113,7 +119,8 @@ function obUpdate(sc, dt) {
     for (const g of IR_GATES) {
       const bx = (g.x + 0.5) * TS, ty = Math.floor((c.y - 2) / TS);
       if (ty === g.y && ((O.prevX < bx && c.x >= bx) || (O.prevX > bx && c.x <= bx))) {
-        if (obSkill(run, 'ir') && !c.running) { sc.fx.text(c.x, c.y - 14, '（從紅外線下面鑽過去）', '#ffb0b8', 1.2); }
+        if (c.box) sc.fx.text(c.x, c.y - 16, '（只是一個箱子……）', '#ffd8a0', 1.2);
+        else if (obSkill(run, 'ir') && !c.running) { sc.fx.text(c.x, c.y - 14, '（從紅外線下面鑽過去）', '#ffb0b8', 1.2); }
         else obAlarm(sc, g.o, bx, (g.y + 0.5) * TS, '嗶嗶嗶！紅外線警報！', 'ir' + g.o);
       }
     }
@@ -125,7 +132,8 @@ function obUpdate(sc, dt) {
     D.t += dt; if (D.barkT > 0) D.barkT -= dt;
     const [x0, y0, x1, y1] = DOG_YARD;
     const inYard = !c.top && c.x > x0 * TS && c.x < x1 * TS && c.y > y0 * TS && c.y < (y1 + 0.3) * TS;
-    if (!D.friend && inYard && !inv) {
+    if (D.eat > 0) { D.eat -= dt; const dx = D.ex - D.x, dy = D.ey - D.y, d = Math.hypot(dx, dy); D.moving = d > 3; if (d > 3) { D.x += dx / d * 60 * dt; D.y += dy / d * 60 * dt; D.dir = dx > 0 ? 'right' : 'left'; } if (D.eat < 2 && !D.warn) { D.warn = 1; sc.fx.text(D.x, D.y - 18, '（快吃完了！）', '#ffd25a'); } }
+    else if (!D.friend && inYard && !inv) {
       const dx = c.x - D.x, dy = c.y - D.y, d = Math.hypot(dx, dy) || 1;
       const sp = 50 * dt;
       D.x = clamp(D.x + dx / d * sp, x0 * TS, x1 * TS); D.y = clamp(D.y + dy / d * sp, y0 * TS, y1 * TS); D.moving = true; D.dir = dx > 0 ? 'right' : 'left';
@@ -144,7 +152,7 @@ function obUpdate(sc, dt) {
     } else D.moving = false;
   }
   // 雷射網
-  if (obOn(run, 'laser') && !c.top && c.y > 43 * TS && !inv) {
+  if (obOn(run, 'laser') && laserLive(O.t) && !c.top && c.y > 43 * TS && !inv) {
     for (let i = 0; i < 2; i++) {
       const by = laserY(O.t, i) * TS;
       if (Math.abs(c.y - by) < 3 && c.x > 1.2 * TS && c.x < 13.8 * TS) {
@@ -159,7 +167,8 @@ function obUpdate(sc, dt) {
       if (s.on > 0) s.on -= dt; if (s.cd > 0) s.cd -= dt;
       if (s.cd <= 0 && !c.top && !inv && dist(c.x, c.y, s.x * TS, s.y * TS) < 1.6 * TS) {
         s.on = 2.2; s.cd = 7; SFX.tone(300, 0.4, { to: 700, vol: 0.05, type: 'sawtooth' });
-        if (obSkill(run, 'spray')) sc.fx.text(c.x, c.y - 14, '（毛會撥水，不怕！）', '#9ad8ff');
+        if (c.box) sc.fx.text(c.x, c.y - 16, '（噴到箱子了）', '#9ad8ff');
+        else if (obSkill(run, 'spray')) sc.fx.text(c.x, c.y - 14, '（毛會撥水，不怕！）', '#9ad8ff');
         else {
           O.wet = 4; for (const f of c.carry) f.fresh = Math.max(0.35, f.fresh - 0.25);
           sc.noise(s.x * TS, s.y * TS, 3.5 * TS, 'obj'); sc.fx.text(c.x, c.y - 14, '噗哧——濕答答！', '#9ad0ff');
@@ -194,8 +203,8 @@ function obUpdate(sc, dt) {
   if (O.lights) {
     const slow = obSkill(run, 'motion') && Input.vector().mag < 0.6 && !c.running;
     for (const l of O.lights) {
-      if (l.on > 0) l.on -= dt;
-      if (!c.top && !inv && c.moving && !slow && dist(c.x, c.y, l.x * TS, l.y * TS) < 1.5 * TS) {
+      if (l.on > 0) { l.on -= dt; if (l.on <= 0) l.cd = 5; } if (l.cd > 0) l.cd -= dt;
+      if (!c.top && !inv && c.moving && !slow && !(l.cd > 0) && dist(c.x, c.y, l.x * TS, l.y * TS) < 1.5 * TS) {
         if (l.on <= 0) { SFX.tone(1800, 0.05, { vol: 0.04, type: 'square' }); sc.fx.text(l.x * TS, l.y * TS - 18, '喀！', '#fff6c8'); if (l.o === 'wang' && sc.wang && sc.wang.wake) sc.wang.wake(); if (!sc.tips.mlight) { sc.tips.mlight = 1; UI.toast('感應燈亮了！燈下大家看得很遠。老貓攤的「超慢步」輕輕推慢慢走就不會亮', 3800); } }
         l.on = 7;
       }
@@ -240,7 +249,7 @@ function obRender3D(sc, F, L) {
     const a = obSkill(run, 'ir') ? 0.55 : 0.07;
     for (const g of IR_GATES) for (let k = 0; k <= 6; k++) glowQuad(F.glow, g.x + 0.5, 0.25 + (k % 2) * 0.2, g.y + k / 6, 0.07, [1, 0.2, 0.25, a]);
   }
-  if (obOn(run, 'laser')) for (let i = 0; i < 2; i++) { const y = laserY(t, i); for (let x = 1.2; x <= 13.8; x += 0.35) glowQuad(F.glow, x, 0.35, y, 0.09, [1, 0.25, 0.6, 0.7]); }
+  if (obOn(run, 'laser') && (laserLive(t) || (t * 10 | 0) % 5 === 0)) for (let i = 0; i < 2; i++) { const y = laserY(t, i); for (let x = 1.2; x <= 13.8; x += 0.35) glowQuad(F.glow, x, 0.35, y, 0.09, [1, 0.25, 0.6, 0.7]); }
   if (O.dog) { const D = O.dog, a = ART.dog({ dir: D.dir, state: D.friend ? 'sleep' : 'stand', barkT: D.barkT, moving: D.moving, t: t }); if (a) pushSprite(F.sprites, Object.assign({}, a, { w: a.w * 1.45, h: a.h * 1.45 }), D.x, D.y, { tint: D.friend ? undefined : [0.55, 0.48, 0.45, 1] }); shadowAt(F, D.x, D.y, 1.0, 0.36); }
   if (O.spray) for (const s of O.spray) { pushSprite(F.sprites, ART.fix(toonSprayer(s.on > 0)), s.x * TS, s.y * TS); if (s.on > 0) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + t * 3, r = ((t * 2 + i * 0.1) % 1) * 1.6; glowQuad(F.glow, s.x + Math.cos(a) * r, 0.2 + Math.sin(r / 1.6 * Math.PI) * 0.7, s.y + Math.sin(a) * r * 0.7, 0.07, [0.7, 0.85, 1, 0.8]); } }
   if (O.drone) { const D = O.drone; pushSprite(F.sprites, ART.fix(toonDrone()), D.x, D.y, { lift: 3.0 * cp + Math.sin(t * 3) * 0.05, unlit: true }); if (D.jam <= 0) { groundQuad(F.decalGlow, D.x / TS, D.y / TS, 1.5, 1.5, 0, D.meter > 0.2 ? [1, 0.4, 0.3, 0.45] : [0.8, 0.85, 1, 0.32], 0.02); L.push({ x: D.x / TS, y: 2.6, z: D.y / TS, r: 2.2, c: [0.6, 0.65, 0.8], pri: 1.2 }); } }
@@ -268,7 +277,7 @@ function obRender3D(sc, F, L) {
   // 防貓刺墊：柵欄爬不上去
   const _cl = P.climbable;
   P.climbable = function (tx, ty) {
-    if (obOn(this.run, 'spike') && !obSkill(this.run, 'spike') && this.map.at(tx, ty) === 'f') return false;
+    if (obOn(this.run, 'spike') && !obSkill(this.run, 'spike') && !this.cat.box && this.map.at(tx, ty) === 'f') return false;
     return _cl.call(this, tx, ty);
   };
   // 互動：狗語、餵鸚鵡
@@ -277,6 +286,7 @@ function obRender3D(sc, F, L) {
     _ft.call(this);
     const O = this.ob, c = this.cat; if (!O || this.mode !== 'play' || c.top || c.jump) return;
     if (O.dog && !O.dog.friend && obSkill(this.run, 'bigdog') && dist(c.x, c.y, O.dog.x, O.dog.y) < 2.2 * TS) { this.target = { kind: 'doglang', ref: { x: O.dog.x, y: O.dog.y } }; UI.setAction('狗語'); return; }
+    if (O.dog && !O.dog.friend && !(O.dog.eat > 0) && !obSkill(this.run, 'bigdog') && this.run.cans >= 3 && c.x > DOG_YARD[0] * TS - 20 && c.x < DOG_YARD[2] * TS + 34 && c.y > DOG_YARD[1] * TS - 30 && c.y < DOG_YARD[3] * TS + 34) { this.target = { kind: 'dogcan', ref: { x: c.x, y: c.y - 6 } }; UI.setAction('丟罐罐 3'); return; }
     if (O.parrot && !O.parrot.friend && obSkill(this.run, 'parrot') && c.carry.some(f => f.t === 'sunflower') && dist(c.x, c.y, PARROT.x * TS, (PARROT.y + 0.8) * TS) < 2.4 * TS) { this.target = { kind: 'parrot', ref: { x: PARROT.x * TS, y: PARROT.y * TS } }; UI.setAction('餵葵花子'); }
   };
   const _oa = P.onAction;
@@ -287,6 +297,7 @@ function obRender3D(sc, F, L) {
       if (this.dog) this.dog.friendT = 999; this.stats.dogTalk = (this.stats.dogTalk || 0) + 1;
       UI.toast('狗語：大狼狗今晚是你的朋友了（小柴今晚也不會叫）', 3000); return;
     }
+    if (this.mode === 'play' && tg && tg.kind === 'dogcan' && O && O.dog) { const D = O.dog; this.run.cans -= 3; D.eat = 10; D.warn = 0; D.ex = (DOG_YARD[0] + 0.7) * TS; D.ey = (DOG_YARD[1] + 0.8) * TS; SFX.play('knock'); this.fx.text(D.ex, D.ey - 12, '罐罐！', '#ffd25a'); UI.toast('大狼狗跑去角落吃罐罐了，你有 10 秒！', 2600); return; }
     if (this.mode === 'play' && tg && tg.kind === 'parrot' && O && O.parrot) {
       const i = c.carry.findIndex(f => f.t === 'sunflower'); if (i < 0) return;
       c.carry.splice(i, 1); O.parrot.friend = true; this.run.flags.parrotFriend = 1;
@@ -367,7 +378,7 @@ function* obstStoryScript(S) {
     const h = S.customer(who); yield S.walkIn(h);
     yield* S.talk(h, name, [line]);
     yield S.walkOut(h);
-    UI.toast(`新的防貓設施：${o.name}（${o.where}）。老貓攤進貨了專門破解它的「${o.sname}」`, 5000);
+    UI.toast(`新的防貓設施：${o.name}（${o.where}）。老貓攤的「${o.sname}」可以破解；不學也行：${OB_TIPS[o.id]}`, 7000);
     S.shopOn = wasOn;
     return true;
   }

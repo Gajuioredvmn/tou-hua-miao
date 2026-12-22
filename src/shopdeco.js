@@ -620,6 +620,7 @@ function shopDecor3D(sc, F, st, store) {
   repDecor3D(sc, F);
   equipDecor3D(sc, F);
   duelDecor3D(sc, F);
+  if (folkDone(sc.run, 'hua')) pushSprite(F.sprites, ART.fix(toonPortrait()), 3.2 * TS, 3.05 * TS, { lift: 1.45 * Math.cos(R3.pitch), minLight: [0.75, 0.7, 0.66] });
   floraDecor3D(sc, F);
   gangDay3D(sc, F);
   winDay3D(sc, F);

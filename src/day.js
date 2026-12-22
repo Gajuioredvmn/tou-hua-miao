@@ -1034,7 +1034,7 @@ function* newMonthScript(S) {
   const th = themeOf(run);
   UI.banner(`第${cn(run.month)}個月`);
   yield wait(1.2);
-  yield S.say(`這個月的房租是 ${money(rentDue(run))}${run.debt ? '（含上個月欠的）' : ''}……房東又漲價了。`);
+  if (run.town && run.town.own) yield S.say('房租……啊，不用付了！這間店是我們的。'); else yield S.say(`這個月的房租是 ${money(rentDue(run))}${run.debt ? '（含上個月欠的）' : ''}……房東又漲價了。`);
   if (th) yield S.say(th.line);
   if (run.month === 2) setTimeout(() => UI.toast('偷熟的人家可以「熟門熟路」一鍵帶回；但偷太兇，鄰居會起疑、上門盤問、裝防貓設施', 5200), 400);
   UI.hideDialog();
