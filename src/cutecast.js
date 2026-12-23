@@ -63,7 +63,7 @@ function eyeBand(c, x, y, w, h, key, o = {}) {
     const G2 = cposeQ('rub', { cx: 7.6 + r * push, px: -8.8 + r * push * 0.7, hr: 0.42 + r * 0.3, ny: 0.1 + r * 0.32, hp: -0.12 + r * 0.14, ax: 7.9 + Math.max(0, r) * 1.6, bx: 7.9 + Math.max(0, -r) * 1.2, dx: -9.6 + Math.max(0, -r) * 1.4, ty: r * 0.6, flick: 1 });
     if (fail) Object.assign(G2, cposeQ('crouch', { np: 0.1, hp: -0.35, ax: 13, dx: -12, ez: -5, dz: 5 })); const f = cuteFace(s, {}); if (fail) Object.assign(G2, f); else { G2.eo = 0.02; G2.arc = 0.42; G2.smile = 1; }
     const sc = 1.18 * Z, X = 75 - (v === 2 ? 25.5 : 27) * sc + r * (v === 2 ? 4.5 : 1.8); cuteCat(g, 'rb', t, G2, v === 2 && !fail ? 0.2 + r * 0.25 : 0.12, X, 61.4, sc);
-    if (v === 1 && r > 0.6 && !fail) { g.strokeStyle = TAB.out; g.lineWidth = 1.4; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = -2.3 + i * 0.55; g.beginPath(); g.moveTo(67 + Math.cos(a) * 3, 34 + Math.sin(a) * 3); g.lineTo(67 + Math.cos(a) * 7.4, 34 + Math.sin(a) * 7.4); g.stroke(); } }
+    if (v === 1 && r > 0.6 && !fail) { g.strokeStyle = CUTE_DIRECT ? '#fff8e0' : TAB.out; g.lineWidth = CUTE_DIRECT ? 1.1 : 1.4; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = -2.3 + i * 0.55; g.beginPath(); g.moveTo(67 + Math.cos(a) * 3, 34 + Math.sin(a) * 3); g.lineTo(67 + Math.cos(a) * 7.4, 34 + Math.sin(a) * 7.4); g.stroke(); } }
     if (fail) cuteDrop(g, X + 14, 27, 1.0); return cv;
   };
 }

@@ -75,7 +75,7 @@ function* gangIntroScript(S) {
   yield S.say('花喵……門口怎麼聚了這麼多貓？');
   yield S.say('三花、小黑、還有那隻獨眼的大橘……牠們全部都看著你耶。');
   yield S.say((run.strays || 0) > 0 ? '是你之前分罐罐的那些朋友嗎？牠們好像想跟著你。' : '牠們好像……想跟著你？');
-  S.cat.pose = 'loaf'; S.fx.hearts(S.cat.x, S.cat.y - 10, 5); SFX.play('meow');
+  S.cat.pose = 'loaf'; S.fx.hearts(S.cat.x, S.cat.y - 10, 5); SFX.play('meowG');
   yield wait(1.0); S.cat.pose = null;
   yield S.say('好吧，花喵老大。以後牠們就是你的小弟了！');
   UI.hideDialog();

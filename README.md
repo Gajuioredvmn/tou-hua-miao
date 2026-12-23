@@ -8,14 +8,17 @@
 
 ## 玩法一覽
 
-- **晚上偷花**：躲視線、爬屋頂、過屋頂走廊、鑽貓道、偷聽窗邊的秘密、跑酷連跳；被發現就賣萌（十幾種小遊戲）。
+- **晚上偷花**：躲視線、爬屋頂、過屋頂走廊、鑽貓道、偷聽窗邊的秘密、跑酷連跳；被發現就賣萌。
+- **賣萌大舞台**：被抓到的時候，整個畫面變成花喵的小劇場。先被手電筒照住、抽一張牌，再上台玩一局：屋頂演唱會、花布大床、九重葛花徑、大頭貼機、財神供桌、布袋戲台，一共 21 種小遊戲，開始前黑板會先示範一次。鄰居和觀眾都會跟著你的表現變臉。
+- **被拎走的漫畫**：賣萌失敗，或是在公園、隔壁巷、防火巷、花博被人抓到，會翻一頁會動的漫畫：抓到、拎著走、丟回下水道（或是抱回花店，美玲鞠躬道歉）。點一下看下一格。
+- **真的貓叫聲**：花喵、橘貓、對手和路過的貓都是真貓錄音，每隻有自己的嗓子；被摸的時候會呼嚕。
 - **月光之夜**：每晚出門前三選一抽「月籤」，午夜再抽一張，規則整晚跟著變；連著偷花會累積「盛開連擊」，月光滿了就能發動「月下花開」。
 - **白天賣花**：包花束、接訂單和大型委託、熟客變 VIP、櫥窗佈置、貓咪店長區。
 - **升級**：每學一招，花喵身上就多一樣配件；花店、頂樓花園、夜市花攤也會一級一級變樣。
 - **服裝扭蛋**：帽子、眼鏡、披風，穿齊一套有套裝效果。
 - **新區域**：下水道、公園、隔壁巷、清晨市場，各有新的花、新的對手和朋友。
 - **配種新品種**：在頂樓配出藍玫瑰、月光蘭、銀河玫瑰……沒配對也會留下線索；每月有社區花展。
-- **競爭對手**：隔壁巷的黑貓「煤炭」會來搶花（對決贏了牠就加入花喵幫）；第四個月對面開了連鎖花店，要比市佔率。
+- **競爭對手**：隔壁巷的黑貓「煤炭」會來搶花（在屋脊上瞪眼對決，贏了牠就加入花喵幫）；第四個月對面開了連鎖花店，要比市佔率。
 - **四季**：每季的花、晚上的規則、季節任務和限定衣服都不一樣。
 - **花喵幫遠征**：派貓去河堤、夜市後巷、大學校園、花市、山上苗圃、花博公園，帶回花、插枝、紀念品和遠征日記。
 - **花界風雲榜**：十大花藝高手每個月上門「花藝論劍」（三招兩勝，每招有題目、有的限時），打敗他就學到獨門秘笈；全部打敗後是天下第一的擂台。
@@ -32,9 +35,25 @@
 - **背景音樂**：每個場景即時演奏，暫停選單可以關掉。
 - **每晚評價、成就、稀有的夜晚、圖鑑**。
 
+## 貓叫聲的出處
+
+全部是 CC0（公眾領域）的真貓錄音，剪短、調整音量後放進遊戲。謝謝這些錄音的人和他們的貓：
+
+- Luke100000：[freesound 476918](https://freesound.org/people/Luke100000/sounds/476918/)
+- steffcaffrey：[479272](https://freesound.org/people/steffcaffrey/sounds/479272/)、[262311](https://freesound.org/people/steffcaffrey/sounds/262311/)、[262309](https://freesound.org/people/steffcaffrey/sounds/262309/)、[262307](https://freesound.org/people/steffcaffrey/sounds/262307/)
+- nathan-osman：[686775](https://freesound.org/people/nathan-osman/sounds/686775/)
+- megrez7274：[508686](https://freesound.org/people/megrez7274/sounds/508686/)
+- sokworks：[866529](https://freesound.org/people/sokworks/sounds/866529/)、[866530](https://freesound.org/people/sokworks/sounds/866530/)、[866531](https://freesound.org/people/sokworks/sounds/866531/)
+- Countrygirls13：[763906](https://freesound.org/people/Countrygirls13/sounds/763906/)
+- Lukey1028：[732520](https://freesound.org/people/Lukey1028/sounds/732520/)
+- Zabuhailo：[146962](https://freesound.org/people/Zabuhailo/sounds/146962/)、[146964](https://freesound.org/people/Zabuhailo/sounds/146964/)
+- peridactyloptrix：freesound 214759
+- Joseph Sardin（BigSoundBank）：[貓吼](https://bigsoundbank.com/cat-roar-1-s1881.html)、[呼嚕](https://bigsoundbank.com/cat-purr-s0436.html)
+
 ## 檔案
 
 - `tools/conv.py`：把 Meshy 產生的 GLB 模型減面、壓縮成 `src/modeldata.js`
+- `tools/mkvoice.py`：把貓的錄音剪成 `src/catsound.js`
 - `index.html`：可以直接玩的完整遊戲（單一檔案）
 - `src/`：原始碼
 - `build.py`：把 `src/` 組合成遊戲檔，執行 `python3 build.py` 後輸出在 `dist/`

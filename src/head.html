@@ -182,6 +182,25 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
 .cute-btn .ch.unk { color: var(--paper-dim); }
 .cute-btn kbd { position: absolute; top: 4px; right: 7px; font-family: var(--font-px); font-size: 9px; color: var(--paper-dim); }
 .cute-btn .how { font-size: 11.5px; color: var(--paper-dim); }
+/* 被抓到：一手正在演的牌 */
+.cuteon #hud, .cuteon #hud-orders, .cuteon #controls, .cuteon #skills, .cuteon #meter, .cuteon #stick, .cuteon #banner, .cuteon #dialog, .cuteon #btn-moon { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.15s; } .cuteon #hud *, .cuteon #controls *, .cuteon #skills * { pointer-events: none !important; } .cuteon #toast { opacity: 0 !important; }
+#sheet.cc-sheet { left: -8px; right: -8px; top: calc(50% + 34px); bottom: 4px; display: flex; flex-direction: column; justify-content: center; padding: 0; background: none; border: 0; box-shadow: none; transition: opacity 0.16s, transform 0.16s; } #sheet.cc-sheet.gone { opacity: 0; transform: translateY(26px); pointer-events: none; }
+.cc-lead { margin: 0 0 13px; text-align: center; color: #e8e2ff; font-size: 13.5px; text-shadow: 0 2px 0 #1d1526, 0 0 8px #1d1526; animation: ccl 0.3s 0.25s both; } .cc-lead b { display: block; margin-bottom: 3px; color: #ffe08a; font-size: 21px; font-weight: 900; letter-spacing: 1px; }
+.cc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 13px 9px; max-width: 480px; margin: 0 auto; }
+.cc { position: relative; box-sizing: border-box; width: calc((100% - 18px) / 3); max-width: 142px; padding: 6px 6px 8px; border: 3px solid #1d1526; border-radius: 13px; background: #fff8e8; color: #3a2430; text-align: center; box-shadow: 0 6px 0 #1d1526, 0 12px 18px rgba(8, 4, 24, 0.45); transform: rotate(var(--r)); cursor: pointer; touch-action: none; animation: ccin 0.42s cubic-bezier(0.2, 1.35, 0.4, 1) var(--d) both; -webkit-tap-highlight-color: transparent; font-family: inherit; }
+.cc canvas { display: block; width: 100%; height: auto; border: 2.5px solid #1d1526; border-radius: 8px; box-sizing: border-box; background: var(--c); }
+.cc b { display: block; margin-top: 6px; font-size: 18px; line-height: 1.15; font-weight: 900; color: #4a1f38; } .cc small { display: block; margin-top: 3px; color: #8a7078; font-size: 11px; line-height: 1.3; } .cc kbd { display: none; }
+.cc-h { display: flex; justify-content: center; gap: 2px; height: 15px; margin-top: 3px; } .cc-h i { width: 14px; height: 14px; background: #e6d8d4; clip-path: path('M7 12.6 C-2.6 6.4 1.4 -0.4 7 3.6 C12.6 -0.4 16.6 6.4 7 12.6 Z'); } .cc-h i.on { background: #ff4f86; } .cc-h u { color: #a08a92; font-size: 14px; line-height: 15px; text-decoration: none; }
+.cc em { position: absolute; top: -13px; right: -7px; padding: 3px 9px 4px; border: 2.5px solid #1d1526; border-radius: 12px; background: #ff5f92; color: #fff; font-size: 11.5px; font-style: normal; font-weight: 900; transform: rotate(5deg); animation: ccb 1.1s ease-in-out infinite; } .cc.best { background: #fff0c4; }
+.cc:active, .cc.go { transform: rotate(0deg) translateY(4px) scale(1.04); box-shadow: 0 2px 0 #1d1526; } .cc:focus-visible { outline: 3px solid #ff86a8; outline-offset: 3px; }
+.cc-row.n5 .cc b, .cc-row.n6 .cc b, .cc-row.n7 .cc b { font-size: 15.5px; margin-top: 4px; } .cc-row.n5 .cc small, .cc-row.n6 .cc small, .cc-row.n7 .cc small { display: none; } .cc-row.n7 .cc { width: calc((100% - 27px) / 4); } .cc-row.n4 .cc { width: calc((100% - 34px) / 2); max-width: 178px; padding-bottom: 6px; } .cc-row.n4 .cc b { display: inline-block; margin: 5px 6px 0 0; font-size: 17px; vertical-align: middle; } .cc-row.n4 .cc-h { display: inline-flex; vertical-align: middle; margin-top: 6px; } .cc-row.n4 .cc small { margin-top: 1px; }
+.cc-note { margin: 15px 0 0; text-align: center; color: #cfc8ee; font-size: 12px; text-shadow: 0 1px 0 #1d1526; } .cc-note span { display: inline-block; margin-left: 6px; color: #ffcf8a; }
+@keyframes ccin { 0% { opacity: 0; transform: translateY(130px) rotate(calc(var(--r) * 6)) scale(0.8); } 100% { opacity: 1; transform: rotate(var(--r)); } } @keyframes ccl { 0% { opacity: 0; } 100% { opacity: 1; } } @keyframes ccb { 50% { transform: rotate(5deg) scale(1.09); } }
+@media (hover: hover) { .cc kbd { display: block; position: absolute; left: 11px; top: 11px; width: 18px; height: 18px; border-radius: 6px; background: rgba(29, 21, 38, 0.75); color: #fff; font: 700 11px/18px sans-serif; } .cc:hover { filter: brightness(1.04); } }
+@media (max-height: 760px) and (orientation: portrait) { .cc small { display: none; } .cc-row.n4 .cc { width: 38%; } }
+@media (max-height: 700px) and (orientation: portrait) { .cc-lead { margin-bottom: 9px; } .cc-lead b { display: inline; margin: 0 7px 0 0; font-size: 16.5px; } .cc-row.n4 .cc { width: 36%; } }
+@media (max-height: 640px) and (orientation: portrait) { .cc-row.n4 .cc { width: 31%; } .cc { padding: 4px 4px 6px; } .cc-lead { margin-bottom: 9px; } .cc-lead b { font-size: 17px; } .cc-row { gap: 11px 8px; } .cc-row.n5 .cc, .cc-row.n6 .cc { width: 27%; } }
+@media (orientation: landscape) and (max-height: 560px) { #sheet.cc-sheet { left: 54.5%; right: 0; top: 34px; bottom: 4px; } .cc-row.n4 .cc { width: 42%; max-width: 132px; } .cc small { display: none; } .cc-row { gap: 10px 8px; } .cc { max-width: 116px; padding: 4px 4px 6px; } .cc b { font-size: 15px; margin-top: 4px; } .cc-lead { margin-bottom: 9px; } }
 .sheet-note { margin: 10px 2px 0; font-size: 12.5px; color: var(--ink-dim); line-height: 1.5; }
 .oc-note { font-weight: 400; color: #ffcf8a; }
 .oc-e { font-style: normal; color: #ffb36b; letter-spacing: 2px; }
@@ -212,8 +231,9 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
 .newab.partner .tagnew { background: #ec9440; }
 
 /* 卡片 */
+/* 視窗一定要在小電影（6）和它的按鈕（7）上面，不然劇情講到一半跳出來的視窗會點不到 */
 #modal {
-  position: absolute; inset: 0; display: grid; place-items: center; box-sizing: border-box; background: rgba(8, 9, 22, 0.6);
+  position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; box-sizing: border-box; background: rgba(8, 9, 22, 0.6);
   padding-block: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }

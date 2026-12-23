@@ -126,7 +126,8 @@ class CatRig {
     for (const k of CAT_KEYS) {
       if (o.direct && o.direct[k]) { const a = 1 - Math.exp(-dt * o.direct[k]); v[k] = 0; q[k] += (G[k] - q[k]) * a; continue; }
       const S = CSPR[k] || [13, 0.92], w = S[0] * (k === 'eo' || k === 'mo' ? 1 : K), z = S[1];
-      for (let i = 0; i < n; i++) { v[k] += (w * w * (G[k] - q[k]) - 2 * z * w * v[k]) * h; q[k] += v[k] * h; }
+      const m = Math.max(n, Math.ceil(dt * w * 1.7)), hh = dt / m; // 彈簧很快的（眼睛、耳朵）要切細一點算，不然會彈飛
+      for (let i = 0; i < m; i++) { v[k] += (w * w * (G[k] - q[k]) - 2 * z * w * v[k]) * hh; q[k] += v[k] * hh; }
     }
     q.long = this.long ? 1 : 0;
     // 換位置的時候腳會抬起來一下，不會在地上滑

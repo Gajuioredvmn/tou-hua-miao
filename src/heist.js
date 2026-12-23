@@ -211,7 +211,7 @@ class Heist {
     this.cy = L.y; this.vy = 0; this.ground = true; this.on = L; this.jumps = 0; this.dropping = 0;
     if (L.k === 'ac') { this.noise(this.cx, this.cy, 2.6); SFX.play('knock'); this.pop(this.cx, this.cy - 0.6, '鏗', '#e8e8f0'); }
     if (L.k === 'iron' && fall > 1.5) { this.noise(this.cx, this.cy, 4.2); SFX.tone(200, 0.08, { vol: 0.06, type: 'square' }); this.pop(this.cx, this.cy - 0.6, '空！', '#c8c8d8'); }
-    if (fall > 6.5) { this.stun = 0.8; this.noise(this.cx, this.cy, 3.5); this.pop(this.cx, this.cy - 1, '喵嗚！（摔得好痛）', '#ff9a8a'); vibrate(40); }
+    if (fall > 6.5) { this.stun = 0.8; this.noise(this.cx, this.cy, 3.5); this.pop(this.cx, this.cy - 1, '喵嗚！（摔得好痛）', '#ff9a8a'); SFX.play('sad'); vibrate(40); }
     this.fallFrom = undefined;
   }
   jump() {

@@ -74,7 +74,7 @@ function rivalUpdate(sc, dt) {
   // 碰到花喵：沒叼花就哈氣走開
   const d = dist(c.x, c.y, rv.x, rv.y);
   if (d < 1.6 * TS && !c.top && rv.state !== 'flee') {
-    if (!rv.met) { rv.met = true; rivalOf(sc.run).met = 1; sc.fx.text(rv.x, rv.y - 18, '嘶——！', '#ffd25a'); SFX.tone(400, 0.25, { to: 260, vol: 0.06, type: 'sawtooth' }); }
+    if (!rv.met) { rv.met = true; rivalOf(sc.run).met = 1; sc.fx.text(rv.x, rv.y - 18, '嘶——！', '#ffd25a'); SFX.play('hiss'); }
     if (!rv.carry.length && rv.hiss <= 0 && !rv.final) { rv.hiss = 3; sc.fx.text(rv.x, rv.y - 18, '哼。', '#c8b8ff'); }
   }
 }
@@ -86,13 +86,14 @@ class RivalDuel {
     this.speeds = [1.3 + k * 0.8, 1.6 + k * 0.9, 1.9 + k * 1.0];
     this.zones = [[0.36, 0.64], [0.4, 0.6], [0.43, 0.57]];
     if (hasSet(sc.run, 'thief')) this.zones = this.zones.map(([a, b]) => [a - 0.03, b + 0.03]);
+    SFX.play('yowl'); setTimeout(() => SFX.play('growl'), 950);
   }
   input(type) {
     if (type !== 'down' && type !== 'key') return true;
     if (this.phase === 'play') {
       const z = this.zones[this.round], ok = this.pos >= z[0] && this.pos <= z[1];
-      this.score[ok ? 0 : 1]++; this.phase = 'result'; this.t = 0; this.msg = ok ? pick(['瞪回去了！', '氣勢贏了！', '煤炭退了一步！']) : pick(['被瞪輸了……', '眨眼了！', '耳朵往後縮了……']);
-      SFX.play(ok ? 'heart' : 'fail'); vibrate(ok ? 30 : 60);
+      this.score[ok ? 0 : 1]++; this.phase = 'result'; this.t = 0; this.msg = ok ? pick(['瞪回去了！', '氣勢贏了！', '對方退了一步！']) : pick(['被瞪輸了……', '眨眼了！', '耳朵往後縮了……']);
+      SFX.play(ok ? 'heart' : 'fail'); SFX.play(ok ? 'hiss' : 'sad'); vibrate(ok ? 30 : 60);
     } else if (this.phase === 'intro' && this.t > 0.6) { this.phase = 'play'; this.t = 0; }
     return true;
   }
@@ -104,7 +105,7 @@ class RivalDuel {
       this.pos += this.dir * sp * dt; if (this.pos > 1) { this.pos = 1; this.dir = -1; } if (this.pos < 0) { this.pos = 0; this.dir = 1; }
       if (this.t > 4) { this.score[1]++; this.phase = 'result'; this.t = 0; this.msg = '發呆太久了……'; SFX.play('fail'); }
     } else if (this.phase === 'result' && this.t > 0.9) {
-      if (this.score[0] >= 2 || this.score[1] >= 2) { this.phase = 'end'; this.t = 0; this.win = this.score[0] >= 2; }
+      if (this.score[0] >= 2 || this.score[1] >= 2) { this.phase = 'end'; this.t = 0; this.win = this.score[0] >= 2; SFX.play(this.win ? (this.o.art ? 'meow' : 'meowR') : 'growl'); }
       else { this.round++; this.phase = 'play'; this.t = 0; this.pos = Math.random(); }
     } else if (this.phase === 'end' && this.t > 1.2) { this.done = true; }
   }
@@ -266,7 +267,7 @@ function* rivalStoryScript(S) {
     yield S.say('花喵……你後面那隻是……煤炭？！');
     yield S.say('牠跟著你回來了耶。在貓窩旁邊趴下來，好像打算住下來了。');
     yield S.say('好吧！歡迎加入花喵幫，煤炭。');
-    UI.hideDialog(); SFX.play('meow'); UI.toast('煤炭加入花喵幫！晚上出門前可以派牠去偷花，牠每次還會多叼一朵新區域的花', 4400);
+    UI.hideDialog(); SFX.play('meowR'); UI.toast('煤炭加入花喵幫！晚上出門前可以派牠去偷花，牠每次還會多叼一朵新區域的花', 4400);
     return true;
   }
   return false;

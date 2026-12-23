@@ -10,7 +10,7 @@ function* opGo(S, x, z, sp, run) {
 }
 function opPose(S, n, o, k, psi) { S.cat.play = { n, o, k, psi }; }
 function* opClip(S, clip) { const p = S.cat.play = { clip }; while (!p.done) yield 0; }
-function opSay(S, t, dur = 1.1) { S.cap = { t, k: 0, dur }; }
+function opSay(S, t, dur = 1.1) { S.cap = { t, k: 0, dur }; if (/^喵/.test(t)) CATV.say('hua', { vol: 0.55 }); }
 function* opShow(S) {
   const c = S.cat, P = OPSET; let n = 0;
   for (;;) {

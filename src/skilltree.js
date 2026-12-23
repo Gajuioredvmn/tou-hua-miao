@@ -192,7 +192,7 @@ function skillInitNight(sc) {
         if (hasCombo(run, 'ventri')) for (const w of this.viewers) if (w && w.susp) w.susp = Math.max(0, w.susp - 0.35);
         if (hasBr(run, 'call', 'A') && !this._echo) {
           this._echo = true; const c = this.cat, ex = c.x - (x - c.x), ey = c.y - (y - c.y);
-          setTimeout(() => { if (this.mode === 'play' && !this.map.solidPx(ex, ey)) { _no.call(this, ex, ey, r * 0.85, 'obj'); this.fx.text(ex, ey - 10, '喵～（回音）', '#ffd25a', 1.4); } this._echo = false; }, 420);
+          setTimeout(() => { if (this.mode === 'play' && !this.map.solidPx(ex, ey)) { _no.call(this, ex, ey, r * 0.85, 'obj'); this.fx.text(ex, ey - 10, '喵～（回音）', '#ffd25a', 1.4); CATV.say('long', { vol: 0.4, far: 1100, ch: 'echo' }); } this._echo = false; }, 420);
         }
       } else if (hasBr(run, 'paws', 'B')) r *= 1.6;
     }

@@ -187,7 +187,7 @@ class OrangeCat {
     }
   }
   endBeh(scene, woke) {
-    if (this.beh === 'sleep' && woke) { this.setEmote('ex', 0.7); this.hop(0.3); this.say(scene, '喵！？', 0.8); }
+    if (this.beh === 'sleep' && woke) { this.setEmote('ex', 0.7); this.hop(0.3); SFX.play('mewO'); this.say(scene, '喵！？', 0.8); }
     this.beh = null; this.pose = null; this.act = null; this.bug = null; this.jump = null;
   }
   bugUpdate(dt, scene) {
@@ -369,7 +369,7 @@ NightScene.prototype.orangeDo = function (o) {
   oc.endBeh(this, false); oc.ws = null; oc.warn = null;
   this.oranges--;
   oc.path = (o.path || []).slice(); oc.repath = 0.6; oc.seenT = 0;
-  SFX.play('meow');
+  SFX.play('meowO');
   if (o.id === 'charm') { oc.state = 'go'; oc.target = o.tgt.v; oc.say(this, pick(['喵～交給我！', '看我的！', '撒嬌我最會！'])); }
   else if (o.id === 'fetch') {
     oc.state = 'fetch'; oc.pot = o.tgt.p; oc.say(this, pick(['我去叼！', '那盆交給我！', '分頭行動！']));
@@ -449,7 +449,7 @@ NightScene.prototype.orangeLookout = function (dt) {
     oc.warn = { v, t: 1.8 };
     oc.setEmote('ex', 1.1); oc.hop(0.25);
     oc.dir = Math.abs(ex - oc.x) > Math.abs(ey - oc.y) ? (ex < oc.x ? 'left' : 'right') : (ey < oc.y ? 'up' : 'down');
-    SFX.tone(860, 0.12, { to: 640, vol: 0.12, type: 'sawtooth', vib: 6 });
+    SFX.play('mewO');
     oc.say(this, '喵！', 1);
     if (!this.tips.lookout) { this.tips.lookout = 1; UI.toast('橘貓豎起耳朵：有人要往這邊看了！', 2800); }
     break;
@@ -471,7 +471,7 @@ function orangeCloseup(routine, t, who, v, pen, k) {
       case 'rub': return drawRubArt2({ t, v: 0, r: Math.sin(t * 6.5), mood: 'play' }, lw, pen, k);
       case 'headbutt': return drawRubArt2({ t, v: 1, r: Math.max(-0.2, Math.sin(t * 9)), mood: 'play' }, lw, pen, k);
       case 'maneki': return drawMeowArt2({ t, v: 1, open: Math.max(0, Math.sin(t * 5)) * 0.6, mood: 'play' }, pen, k);
-      case 'gift': return drawMeowArt2({ t, v: 2, open: 0, mood: 'play' }, pen, k);
+      case 'gift': return drawMeowArt2({ t, v: 1, wave: -0.75 + Math.sin(t * 3) * 0.1, open: 0, mood: 'play' }, pen, k);
       default: return drawMeowArt2({ t, v: 0, open: 0.5, mood: 'happy' }, pen, k);
     }
   } finally { Object.assign(TAB, save); CAT_GEAR = oldG; }
@@ -499,11 +499,8 @@ class CharmCut {
     g.fillStyle = CM.ink; g.fillRect(L - 4, T - 4, pw + 8, ph + 8);
     g.fillStyle = '#fff6e8'; g.fillRect(L - 1.5, T - 1.5, pw + 3, ph + 3);
     g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
-    g.fillStyle = '#ffe9c8'; g.fillRect(L, T, pw, ph);
-    g.save(); g.translate(-pw * 0.12, ph * 0.05); g.fillStyle = '#ffd4a0';
-    for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + t * 0.5, a2 = a + 0.08; g.beginPath(); g.moveTo(Math.cos(a) * pw * 0.12, Math.sin(a) * pw * 0.12); g.lineTo(Math.cos(a) * pw, Math.sin(a) * pw); g.lineTo(Math.cos(a2) * pw, Math.sin(a2) * pw); g.closePath(); g.fill(); }
-    g.restore();
-    g.fillStyle = this.routine === 'rub' || this.routine === 'headbutt' ? '#d29a5f' : '#f7f1e6'; g.fillRect(L, T + ph * 0.84, pw, ph * 0.16);
+    g.save(); g.translate(L, T); g.lineJoin = g.lineCap = 'round'; ctCardBg(g, { roll: 'belly', rub: 'rub', headbutt: 'rub', maneki: 'maneki', gift: 'gift', chase: 'tilt' }[this.routine] || 'meow', pw, ph, t, pw / 150); g.restore();
+    g.fillStyle = this.routine === 'rub' || this.routine === 'headbutt' ? '#e8d2b4' : '#fff4e6'; g.beginPath(); g.ellipse(0, T + ph * 1.02, pw * 0.72, ph * 0.22, 0, 0, TAU); g.fill();
     this.castDraw(g, L, T, pw, ph);
     // 橘貓
     if (this.routine === 'chase') {
@@ -515,7 +512,7 @@ class CharmCut {
     } else {
       const kk = Math.max(2, Math.min(3, s * (R3.dpr || 2)));
       if (!this.art || t - this.artT >= 1 / 24) {
-        RUB_CAST = this.nearK(); const a = orangeCloseup(this.routine, t, this.key, this.v, VXR, kk); RUB_CAST = 0;
+        RUB_CAST = this.nearK(); const a = orangeCloseup(this.routine, t, this.key, this.v, VXR, kk); RUB_CAST = 0; { const A = CUTE_AT, q = A && A.J.hj(0, -3.3, 7.4); this.mu = q ? [A.x + q[0] * A.s, A.y + q[1] * A.s] : [44, 41]; }
         if (!this.art || this.art.width !== a.width || this.art.height !== a.height) this.art = makeCanvas(a.width, a.height);
         const ag = this.art.getContext('2d'); ag.clearRect(0, 0, a.width, a.height); ag.drawImage(a, 0, 0);
         this.artT = t; this.artK = kk;
@@ -526,7 +523,7 @@ class CharmCut {
       // 送花：嘴邊叼一朵小花
       if (this.routine === 'gift' && this.gift) {
         const ic = ART.icon(this.gift), iw = ic.w * TU * s * 1.35, ih = ic.h * TU * s * 1.35;
-        g.save(); g.translate(ox + 44 * sx, oy + 41 * sx); g.rotate(0.9 + Math.sin(t * 4) * 0.08);
+        g.save(); g.translate(ox + this.mu[0] * sx, oy + this.mu[1] * sx); g.rotate(0.9 + Math.sin(t * 4) * 0.08);
         g.drawImage(ic.img, -iw / 2, -ih * 0.75, iw, ih); g.restore();
       }
     }

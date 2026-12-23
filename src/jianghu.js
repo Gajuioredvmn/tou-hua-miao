@@ -101,13 +101,20 @@ function jhWalk(n, dt, sp) {
   return false;
 }
 function jhSeen(sc, n, r) { const c = sc.cat; return !c.top && !c.hidden && !c.box && dist(c.x, c.y, n.x, n.y) < r * TS; }
+// 被捕貓大叔的網子罩住：嘴上的花全掉光
+function jhNetCatch(sc, n) {
+  const c = sc.cat, lost = c.carry.splice(0); c.inv = 2;
+  sc.fx.text(c.x, c.y - 20, '被網子罩住了！', '#ff9a7a'); SFX.play('fail'); vibrate(80);
+  UI.toast(lost.length ? `被捕貓大叔的網子罩住了！嘴上的${lost.map(f => FLOWERS[f.t].name).join('、')}全掉了……` : '被網子罩住了！還好嘴上沒叼花，掙脫跑掉了', 3200);
+  n.state = 'flee'; jhGo(sc, n, (n.from || [7.5, 41.4])[0] * TS, (n.from || [7.5, 41.4])[1] * TS);
+}
 function jhUpdate(sc, dt, n) {
   n = n || sc.jh; if (!n || n.state === 'gone') return;
   const j = n.j, c = sc.cat, run = sc.run, d = dist(c.x, c.y, n.x, n.y);
   n.t += dt; if (n.cool > 0) n.cool -= dt; if (n.tapT > 0) { n.tapT -= dt; if (n.tapT <= 0) n.taps = 0; }
   if (d < 4 * TS && !n.said) { n.said = 1; sc.fx.text(n.x, n.y - 20, j.name, '#ffd25a'); }
   if (j.beh === 'block') {
-    if (d < 1.2 * TS && !c.top && n.cool <= 0 && j.id !== 'fat' && j.id !== 'snow') { n.cool = 2.5; sc.fx.text(n.x, n.y - 18, j.final ? '……滾。' : '嘶——！', '#ff9a7a'); }
+    if (d < 1.2 * TS && !c.top && n.cool <= 0 && j.id !== 'fat' && j.id !== 'snow') { n.cool = 2.5; sc.fx.text(n.x, n.y - 18, j.final ? '……滾。' : '嘶——！', '#ff9a7a'); SFX.play(j.final ? 'growl' : 'hiss'); }
     if (j.id === 'fat' && n.t % 2.2 < dt) sc.fx.text(n.x + 4, n.y - 16, 'Zzz', '#c8d8ff');
   } else if (j.beh === 'flash') {
     n.flashT -= dt;
@@ -172,10 +179,7 @@ function jhUpdate(sc, dt, n) {
       else {
         n.fooled = 0; n.path = [[c.x, c.y]]; jhWalk(n, dt, n.speed);
         if (d < 0.8 * TS && !c.box && c.inv <= 0) {
-          const lost = c.carry.splice(0); c.inv = 2;
-          sc.fx.text(c.x, c.y - 20, '被網子罩住了！', '#ff9a7a'); SFX.play('fail'); vibrate(80);
-          UI.toast(lost.length ? `被捕貓大叔的網子罩住了！嘴上的${lost.map(f => FLOWERS[f.t].name).join('、')}全掉了……` : '被網子罩住了！還好嘴上沒叼花，掙脫跑掉了', 3200);
-          n.state = 'flee'; jhGo(sc, n, (n.from || [7.5, 41.4])[0] * TS, (n.from || [7.5, 41.4])[1] * TS);
+          jhNetCatch(sc, n);
         }
       }
     } else if (n.state === 'flee') { if (jhWalk(n, dt, n.speed)) n.state = 'gone'; }
@@ -186,7 +190,7 @@ function jhSolve(sc, n) {
   const run = sc.run, j = n.j, J = jhOf(run);
   if (j.shop) {   // 店貓：搶回花、趕跑牠（下次牠主人來論劍時還會再來）
     const got = []; while (n.carry.length && sc.cat.carry.length < sc.capacity()) { const t = n.carry.pop(); sc.cat.carry.push({ t, fresh: 0.9, pot: { owner: null } }); got.push(t); }
-    n.carry = []; SFX.play('heart'); sc.fx.text(n.x, n.y - 24, '喵嗚……', '#c8d8ff');
+    n.carry = []; SFX.play('heart'); SFX.play('meowR'); sc.fx.text(n.x, n.y - 24, '喵嗚……', '#c8d8ff');
     UI.toast(`趕跑了${j.name}！${got.length ? '搶回' + got.map(t => FLOWERS[t].name).join('、') : ''}`, 3000);
     J.shopWins = (J.shopWins || 0) + 1;
     n.state = 'flee'; jhGo(sc, n, n.from[0] * TS, n.from[1] * TS); checkAchievements(run); return;
@@ -207,7 +211,7 @@ function jhAction(sc, n0) {
   const n = n0 || sc.jh, j = n.j, c = sc.cat, run = sc.run;
   if (n.cool > 0 && j.solve !== 'shake') { SFX.play('nope'); return; }
   if (j.solve === 'stare') {
-    sc.jhDuel = new RivalDuel(sc, { rv: { skill: j.skill, final: !!j.final }, name: j.name, title: j.final ? '單挑！' : '比氣勢！',
+    sc.jhDuel = new RivalDuel(sc, { rv: { skill: j.skill, final: !!j.final }, name: j.name, title: j.final ? '單挑！' : '比氣勢！', pal: j.pal,
       art: (t, play) => jhCatArt(Object.assign(new Cat(0, 0), { j, slot: 'duel', dir: 'left', moving: false, t, play })),
       winText: `${j.name}低下頭了……`, loseText: `輸了……${j.name}瞪得你耳朵都縮起來了` });
     sc.jhDuelN = n; sc.mode = 'jhduel'; Input.release(); c.moving = false;
@@ -230,7 +234,7 @@ function jhAction(sc, n0) {
     if (J.prog.thief >= j.need) { jhSolve(sc, n); n.state = 'flee'; jhGo(sc, n, n.from[0] * TS, n.from[1] * TS); }
     else { UI.toast(`偷花賊嚇得跑掉了！${got.length ? '搶回' + got.map(t => FLOWERS[t].name).join('、') : ''}（${J.prog.thief}/${j.need}）`, 3000); n.state = 'flee'; jhGo(sc, n, n.from[0] * TS, n.from[1] * TS); }
   } else if (j.solve === 'shake') {
-    n.taps++; n.tapT = 1.6; SFX.tone(300 + n.taps * 80, 0.06, { vol: 0.05 }); sc.fx.text(n.x, n.y - 16 - n.taps * 2, n.taps >= j.taps ? '喵嗚？' : '搖～', '#fff3c8');
+    n.taps++; n.tapT = 1.6; SFX.tone(300 + n.taps * 80, 0.06, { vol: 0.05 }); if (n.taps >= j.taps) SFX.play('meowG'); sc.fx.text(n.x, n.y - 16 - n.taps * 2, n.taps >= j.taps ? '喵嗚？' : '搖～', '#fff3c8');
     if (n.taps >= j.taps) { n.pose = null; jhSolve(sc, n); }
   } else if (j.solve === 'white') {
     const i = c.carry.findIndex(f => FLOWERS[f.t].white);

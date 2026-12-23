@@ -123,7 +123,7 @@ function* evStray(S) {
   if (c.v && run.cans >= 3) {
     run.cans -= 3; run.strays = (run.strays || 0) + 1;
     run.strayNames = run.strayNames || []; if (!run.strayNames.includes(who)) run.strayNames.push(who);
-    SFX.play('meow'); S.fx.hearts(S.cat.x, S.cat.y - 10, 4);
+    SFX.play('meowG'); S.fx.hearts(S.cat.x, S.cat.y - 10, 4);
     yield S.say(`${who}吃得好開心，蹭了花喵一下才走。`);
     UI.toast(`巷子裡的流浪貓對花喵的好感 +1（已經 ${run.strays}）`, 3000);
   } else {

@@ -953,7 +953,7 @@ const ZONE_UPD = {
     }
     if (z.blackcat && z.blackcat.state === 'sit' && Math.hypot(z.blackcat.x - z.cx, z.blackcat.y - z.cy) < 2.4) {
       z.blackcat.state = 'leave'; z.blackcat.t = 0; z.run.flags.blackCatSeen = (z.run.flags.blackCatSeen || 0) + 1;
-      SFX.tone(400, 0.25, { to: 260, vol: 0.06, type: 'sawtooth' });
+      SFX.play('hiss');
       z.pop(z.blackcat.x, z.blackcat.y - 1.2, '嘶——', '#ffd25a');
       UI.toast(z.run.flags.blackCatSeen > 1 ? '又是那隻黑貓……牠嘴上叼著一朵花。' : '一隻黑貓瞪了你一眼，嘴上好像叼著什麼，轉身跳上牆走了。這一帶是牠的地盤？', 4200);
     }

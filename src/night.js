@@ -592,7 +592,7 @@ class NightScene {
   // 橘貓撒嬌：把人（或狗）引開
   // 每次演出不一樣（不會連續重複），左上角跳出漫畫特寫
   charm(T, oc) {
-    SFX.play('meow'); setTimeout(() => SFX.play('purr'), 300);
+    SFX.play('meowO'); setTimeout(() => SFX.play('purr'), 420);
     this.fx.hearts(T.x, T.y - 18, 5);
     const dog = T === this.dog;
     const pool = ORANGE_ROUTINES.filter(r => r !== ORANGE_LAST && !(dog && (r === 'rub' || r === 'headbutt')));
@@ -779,7 +779,7 @@ class NightScene {
       if (c.carry.length >= this.capacity()) { SFX.play('nope'); UI.toast('嘴巴滿了，先帶回花店（老貓攤可以升級「大嘴巴」）'); return; }
       p.avail = false;
       c.carry.push({ t: p.t, fresh: 1, pot: p });
-      SFX.play('pick');
+      SFX.play('pick'); if (Math.random() < 0.3) CATV.say('trill', { vol: 0.45, delay: 0.14 });
       const f = FLOWERS[p.t];
       this.fx.text(p.x, p.y - 16, f.name, '#ffe2ea', 1.4, p.top ? 0.75 + this.topH(p.x, p.y - 2) * Math.cos(0.64) : undefined);
       if (!this.tips.carry) { this.tips.carry = 1; UI.toast('叼到了！帶回花店門口的貓門才算數'); }
@@ -848,7 +848,7 @@ class NightScene {
     const names = all.map(f => FLOWERS[f.t].name).join('、') + (theirs.length ? '（橘貓叼了' + theirs.map(f => FLOWERS[f.t].name).join('、') + '）' : '');
     const types = all.map(f => f.t);
     c.carry = []; if (theirs.length) { oc.carry = []; oc.setEmote('heart', 1.2); }
-    SFX.play('drop');
+    SFX.play('drop'); CATV.say('trill', { vol: 0.7, delay: 0.28 });
     this.fx.text(c.x, c.y - 16, '+' + money(v), '#ffd25a');
     this.checkOrders(types);
     if (!this.tips.home) { this.tips.home = 1; UI.toast('放進店裡：' + names + '。可以再出門，或按「收工」結束今晚', 3600); }
@@ -967,7 +967,7 @@ class NightScene {
       }
     }
     if (game && game.done) this.endCute();
-    else if (!game && cu.t > (cu.gift ? 2.4 : 6)) this.endCute();
+    else if (!game && cu.t > (cu.gift ? (R3.on ? 3.2 : 2.4) : 6)) this.endCute();
   }
   endCute() {
     const cu = this.cute, c = this.cat, v = cu.v, a = cu.actor;
@@ -1011,7 +1011,7 @@ class NightScene {
       }
       this.time += 20;
       Cam.follow(c.x, c.y, this.map, 0, true); this.snapCam = true;
-      UI.toast('被抱回花店了……叼著的花也被拿回去（時間 −20 分）', 3200);
+      UI.toast('被拎回花店了……叼著的花也被拿回去（時間 −20 分）', 3200);
     }
     if (v.type === 'party' && cu.ok) { v.x = v.seat[0]; v.y = v.seat[1]; }
     if (this.orange && this.orange.state === 'follow') { this.orange.pose = null; this.orange.stillT = 0; if (cu.ok) this.orange.setEmote('heart', 1.2); }

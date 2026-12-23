@@ -123,7 +123,7 @@ const Film = {
     const miss = keys.filter(k => !this.run.intel[k[3]]);
     if (miss.length) { const P = (s, nm, text, o) => this.line(s, nm, text, Object.assign({ plain: true, listener: s === me ? who : me }, o)); yield P(who, name, '我剛剛是說啊——', { dur: 1.4 }); for (const [s, nm, text, intel] of miss) yield P(s, nm, text, { intel }); UI.hideDialog(); }
   };
-  const _s = setScene; setScene = function (...a) { Film.keep = false; Film.zf = null; if (Film.on) Film.end(); Film.k = 0; Film.bubbles.length = 0; document.body.classList.remove('folkon'); if (Film.el) Film.el.querySelectorAll('.fopt, .fpaper, .fflash').forEach(x => x.remove()); return _s.apply(this, a); };
+  const _s = setScene; setScene = function (...a) { Film.keep = false; Film.zf = null; if (Film.on) Film.end(); Film.k = 0; Film.bubbles.length = 0; document.body.classList.remove('folkon', 'cuteon', 'cuteplay'); if (Film.el) Film.el.querySelectorAll('.fopt, .fpaper, .fflash').forEach(x => x.remove()); return _s.apply(this, a); };
 }
 // 字幕條：遊戲中的短句（不用演的那種）也不放大頭照了
 UI.say = function (name, text, o = {}) { this.dialogEl.hidden = false; this.setText(this.dNameEl, 'dname', name); this.setText(this.dTextEl, 'dtext', text); this.dialogEl.classList.toggle('dim', !!o.dim); this.dialogEl.classList.toggle('intel', !!o.intel && !o.dim); clearTimeout(this.dialogTimer); if (o.auto) this.dialogTimer = setTimeout(() => this.hideDialog(), o.auto * 1000); };

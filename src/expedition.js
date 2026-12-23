@@ -164,7 +164,7 @@ function bindExped(card, run, keep) {
   }));
   card.querySelectorAll('[data-expgo]').forEach(b => b.addEventListener('click', () => {
     if (!EXSEL) return; const d = EXPEDS.find(x => x.id === EXSEL.id);
-    if (startExped(run, EXSEL.id, EXSEL.ids)) { SFX.play('meow'); UI.toast(`${EXSEL.ids.map(id => GANG.find(m => m.id === id).name).join('、')}出發去${d.name}了！${d.nights} 晚後回來`, 3000); }
+    if (startExped(run, EXSEL.id, EXSEL.ids)) { SFX.play('meowG'); UI.toast(`${EXSEL.ids.map(id => GANG.find(m => m.id === id).name).join('、')}出發去${d.name}了！${d.nights} 晚後回來`, 3000); }
     EXSEL = null; keep();
   }));
 }

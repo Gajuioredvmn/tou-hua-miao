@@ -178,7 +178,7 @@ const UI = {
   },
   pause() {
     if (this.modalOpen || !G.scene || G.scene.kind === 'title') return;
-    if (G.scene.cute) return;
+    if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
     const html = `<h2>暫停</h2>
       <div class="howto">
         <div><b>移動</b>按住畫面任何地方拖曳。輕推潛行，推到底奔跑（有腳步聲、會掉花瓣）</div>
@@ -189,7 +189,8 @@ const UI = {
         <div><b>熟門熟路</b>同一家偷熟了（帶回 6 朵），第二個月起在花店貓門按「熟門」，花喵自己去帶回來</div>
         <div><b>警戒</b>偷太多、被抓到，那一家就會起疑：一顆星上門盤問、兩顆星裝防貓設施、三顆星里長約談。送花賠罪、幾晚不去就會降</div>
         <div><b>鍵盤</b>方向鍵移動、Shift 奔跑、空白鍵互動、Q 母雞蹲、F 紙箱、R 橘貓</div>
-      </div>${(() => { let L = []; try { L = JSON.parse(localStorage.getItem('thm-err') || '[]'); } catch (e) { } return L.length ? `<details class="old errlog" open><summary>最近的錯誤紀錄（截圖給我）</summary><pre style="white-space:pre-wrap;font-size:11px;line-height:1.4;margin:6px 0 0;user-select:text">${esc(L.map(e => `[${e.t}] ${e.w} ${e.c}\n${e.m}\n${(e.f || []).join('\n')}`).join('\n\n'))}</pre></details>` : ''; })()}`;
+      </div>
+      <details class="old"><summary>貓叫聲都是真貓的錄音</summary><p style="margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-dim)">謝謝 Luke100000、steffcaffrey、peridactyloptrix、nathan-osman、megrez7274、sokworks、Countrygirls13、Lukey1028、Zabuhailo、Joseph Sardin 和他們的貓（公眾領域 CC0）</p></details>${(() => { let L = []; try { L = JSON.parse(localStorage.getItem('thm-err') || '[]'); } catch (e) { } return L.length ? `<details class="old errlog" open><summary>最近的錯誤紀錄（截圖給我）</summary><pre style="white-space:pre-wrap;font-size:11px;line-height:1.4;margin:6px 0 0;user-select:text">${esc(L.map(e => `[${e.t}] ${e.w} ${e.c}\n${e.m}\n${(e.f || []).join('\n')}`).join('\n\n'))}</pre></details>` : ''; })()}`;
     this.modal(html, [
       { label: SFX.muted ? '打開音效' : '關掉音效', onClick: () => { SFX.muted = !SFX.muted; try { localStorage.setItem('thm-mute', SFX.muted ? '1' : '0'); } catch (e) { } this.pause(); } },
       ...(R3.on ? [{ label: '畫質：' + { auto: '自動', high: '精緻', low: '流暢' }[R3.qMode], onClick: () => { R3.setQ({ auto: 'high', high: 'low', low: 'auto' }[R3.qMode]); this.pause(); } }] : []),
@@ -409,7 +410,7 @@ const UI = {
       this.cardEl.querySelectorAll('[data-star]').forEach(b => b.addEventListener('click', () => { nmOf(run).star = b.dataset.star; SFX.play('ui'); keep(); }));
       this.cardEl.querySelectorAll('[data-gang]').forEach(b => b.addEventListener('click', () => {
         const m = GANG.find(x => x.id === b.dataset.gang);
-        if (recruitGang(run, b.dataset.gang)) { SFX.play('meow'); this.toast(`${m.name}加入花喵幫了！晚上出門前可以派牠出去`, 2800); }
+        if (recruitGang(run, b.dataset.gang)) { SFX.play('meowG'); this.toast(`${m.name}加入花喵幫了！晚上出門前可以派牠出去`, 2800); }
         keep();
       }));
       this.cardEl.querySelectorAll('[data-garden="up"]').forEach(b => b.addEventListener('click', () => {

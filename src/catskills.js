@@ -19,7 +19,7 @@ NightScene.prototype.doCall = function () {
   let tx = c.x, ty = c.y;
   for (let k = TS; k <= far; k += TS / 2) { const x = c.x + d[0] * k, y = c.y + d[1] * k; if (this.map.solidPx(x, y) && !this.map.solidPx(x, y + TS)) break; tx = x; ty = y; }
   this.calls--;
-  SFX.play('meow');
+  SFX.play('meowL');
   this.fx.text(c.x, c.y - 16, '喵——', '#ffe2ea');
   setTimeout(() => {
     if (this.mode !== 'play') return;
