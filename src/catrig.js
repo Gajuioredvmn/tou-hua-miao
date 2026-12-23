@@ -36,6 +36,12 @@ const CAT_REST = {
   pf: 0, ph: 0, th: 0.35, oa: 0, ob: 0,
   // 裝死／暈倒的叉叉眼
   xx: 0,
+  // 每隻腳捲多少（弧度）：0 平貼地面、正＝腳跟離地、腳趾往後捲（抬腳的時候），負＝腳尖翹起來（要落地之前）
+  wa: 0, wb: 0, wd: 0, we: 0,
+  // 骨盆、胸口往右轉多少（身體扭成 S 形）；kp 屁股往下收多少；sl 肩胛骨聳多高（潛行的時候最明顯）
+  yp: 0, yc: 0, kp: 0, sl: 0,
+  // la、ld：只有右前腳／右後腳伸出去（舔手、洗臉、抓癢）
+  la: 0, ld: 0,
 };
 const CAT_KEYS = Object.keys(CAT_REST);
 
@@ -61,15 +67,16 @@ function catSolve(q, psi, th) {
   const back = V3.mul(F, -1); let up0 = V3.add(V3.mul(Y, 1), T, -V3.dot(Y, T)); if (V3.len(up0) < 0.25) up0 = V3.add(up0, V3.add(back, T, -V3.dot(back, T)), 1); up0 = V3.norm(up0);
   const lat = V3.cross(T, up0);
   const fr = r => [V3.add(V3.mul(up0, Math.cos(r)), lat, Math.sin(r)), V3.add(V3.mul(lat, Math.cos(r)), up0, -Math.sin(r))];
-  const [Dp, Sp] = fr(q.rp), [Dc, Sc] = fr(q.rc), [Dm] = fr((q.rp + q.rc) / 2);
+  const [Dp0, Sp0] = fr(q.rp), [Dc, Sc0] = fr(q.rc), [Dm] = fr((q.rp + q.rc) / 2), tw = (S0, a) => [V3.add(V3.mul(T, Math.cos(a)), S0, Math.sin(a)), V3.add(V3.mul(S0, Math.cos(a)), T, -Math.sin(a))];
+  const [Tp0, Sp] = tw(Sp0, q.yp || 0), [Tc, Sc] = tw(Sc0, q.yc || 0), kp = q.kp || 0, Tp = V3.add(V3.mul(Tp0, Math.cos(kp)), Dp0, Math.sin(kp)), Dp = V3.add(V3.mul(Dp0, Math.cos(kp)), Tp0, -Math.sin(kp));   // 骨盆和胸口可以各轉各的
   const nd = V3.norm([F[0] * Math.cos(q.ny) * Math.cos(q.np) + R[0] * Math.sin(q.ny) * Math.cos(q.np), Math.sin(q.np), F[2] * Math.cos(q.ny) * Math.cos(q.np) + R[2] * Math.sin(q.ny) * Math.cos(q.np)]);
-  const N = V3.add(V3.add(C, T, 1.6), Dc, 0.8), H = V3.add(N, nd, q.nl);
+  const N = V3.add(V3.add(C, Tc, 1.6), Dc, 0.8), H = V3.add(N, nd, q.nl);
   J.T = T; J.Dp = Dp; J.Sp = Sp; J.Dc = Dc; J.Sc = Sc;
   // 脊椎控制點（位置、半徑、上面、右邊）
   const M = V3.add(V3.mix(P, C, 0.48), Dm, q.arch), ft = q.fat, pf = q.puff;
   const ctl = [
-    [V3.add(V3.add(P, T, -3.4), Dp, 0.1), 3.7 * ft + pf, Dp, Sp],
-    [V3.add(P, T, -0.4), 5.1 * ft + pf, Dp, Sp],
+    [V3.add(V3.add(P, Tp, -3.4), Dp, 0.1), 3.7 * ft + pf, Dp, Sp],
+    [V3.add(P, Tp, -0.4), 5.1 * ft + pf, Dp, Sp],
     [V3.add(M, Dm, -0.35 * q.belly), (5.25 * q.belly + br) * ft + pf, Dm, V3.norm(V3.cross(T, Dm))],
     [C, (4.95 + br) * ft + pf * 0.8, Dc, Sc],
     [V3.add(V3.mix(N, H, 0.34), Dc, -0.1), 4.0 + pf * 0.6, Dc, Sc],
@@ -87,26 +94,30 @@ function catSolve(q, psi, th) {
     }
   }
     // 腳
-  const leg = (front, sd, tx, ty, tz) => {
-    const Do = front ? Dc : Dp, S = front ? Sc : Sp, paw = W(tx, ty + 0.9, tz);
+  const leg = (front, sd, tx, ty, tz, w = 0) => {
+    const Do = front ? Dc : Dp, S = front ? Sc : Sp, Tg = front ? Tc : Tp, paw = W(tx, ty + 0.9, tz), lm = clamp((front ? q.pf : q.ph) + (sd > 0 ? (front ? q.la : q.ld) || 0 : 0), 0, 1), act = 1 - lm, cw = Math.cos(w), sw = Math.sin(w), pit = w > 0.25 ? (w - 0.25) * 1.08 : w < 0 ? w : 0, Fw = V3.add(V3.mul(F, Math.cos(pit)), Y, -Math.sin(pit));
+    // 有踩在地上、撐著體重的那一邊肩膀（屁股）比較高，伸出去的那一邊往前滑、往下掉——貓走路肩胛骨一上一下就是這樣來的
+    const load = clamp(1 - ty / 1.6, 0, 1), sl = q.sl || 0;
     if (front) {
-      const sh = V3.add(V3.add(V3.add(C, S, sd * 2.75), Do, -1.5), T, 0.5), pole = V3.add(V3.mul(T, -1), Do, -0.35);
-      const lm = q.pf, dl = V3.norm(V3.sub(paw, sh)), wrist = V3.mix(V3.add(V3.add(paw, F, -0.75), Y, 1.5), V3.add(paw, dl, -1.9), lm), fd = V3.norm(V3.mix(F, V3.norm(V3.sub(paw, wrist)), lm)), el = ikJoint(sh, wrist, 5.7, 5.6, pole);
-      return { front, sd, root: sh, pts: [[sh, 3.1], [el, 2.05], [wrist, 1.4], [paw, 1.5]], paw, fd, lm, near: V3.dot(V3.add(V3.add(V3.mul(S, sd * 2.75), T, 1.5), Do, -2.2 * lm), J.V) };
+      const s0 = V3.add(V3.add(V3.add(C, S, sd * 2.75), Do, -1.5), Tg, 0.5), ex = V3.dot(V3.sub(paw, s0), F), sh = V3.add(V3.add(s0, Tg, clamp(ex * 0.17, -1.8, 1.8) * act), Do, act * (sl * load * 0.9 - (1 - load) * (0.9 + sl * 0.5) - Math.min(1, Math.abs(ex) / 10) * 0.3 * load)), pole = V3.add(V3.mul(T, -1), Do, -0.35);
+      const dl = V3.norm(V3.sub(paw, sh)), wrist = V3.mix(V3.add(V3.add(paw, F, -0.75 * cw + 1.5 * sw), Y, 0.75 * sw + 1.5 * cw), V3.add(paw, dl, -1.9), lm), fd = V3.norm(V3.mix(Fw, V3.norm(V3.sub(paw, wrist)), lm)), el = ikJoint(sh, wrist, 5.7, 5.6, pole);
+      return { front, sd, scap: [clamp(ex * 0.17, -1.8, 1.8) * act, act * (load * (0.35 + sl * 1.5) - (1 - load) * (0.25 + sl * 0.5))], root: sh, pts: [[sh, 3.1], [el, 2.05], [wrist, 1.4], [paw, 1.5]], paw, fd, lm, near: V3.dot(V3.add(V3.add(V3.mul(S, sd * 2.75), T, 1.5), Do, -2.2 * lm), J.V) };
     }
-    const hip = V3.add(V3.add(V3.add(P, S, sd * 2.6), Do, -0.7), T, -0.5);
-    const lm = q.ph, dl = V3.norm(V3.sub(paw, hip)), pole = V3.add(V3.add(V3.mul(T, 1), Do, -0.2), S, sd * 0.35), hock = V3.mix(V3.add(V3.add(paw, F, -3.7 + q.hf * 0.7), Y, 0.35 + q.hf * 3.7), V3.add(V3.add(paw, dl, -3.6), pole, -0.9), lm), fd = V3.norm(V3.mix(F, V3.norm(V3.sub(paw, hock)), lm)), kn = ikJoint(hip, hock, 6.3, 6.3, pole);
+    const h0 = V3.add(V3.add(V3.add(P, S, sd * 2.6), Do, -0.7), Tg, -0.5), ex = V3.dot(V3.sub(paw, h0), F), hip = V3.add(V3.add(h0, Tg, clamp(ex * 0.06, -0.7, 0.7) * act), Do, -act * (1 - load) * 0.5), hx = -3.7 + q.hf * 0.7, hy = 0.35 + q.hf * 3.7;
+    const dl = V3.norm(V3.sub(paw, hip)), bk = Math.min(0, V3.dot(dl, T)) * clamp((hip[1] - 7) / 4, 0, 1), pole = V3.mix(V3.add(V3.add(V3.mul(T, 1), Do, bk * 1.2 - 0.1), S, sd * 0.35), V3.add(V3.add(V3.mul(S, sd * 1.0), Y, 0.75), T, 0.15), sd > 0 ? q.ld || 0 : 0), hock = V3.mix(V3.add(V3.add(paw, F, hx * cw + hy * sw), Y, -hx * sw + hy * cw), V3.add(V3.add(paw, dl, -3.6), pole, -0.9), lm), fd = V3.norm(V3.mix(Fw, V3.norm(V3.sub(paw, hock)), lm)), kn = ikJoint(hip, hock, 6.3, 6.3, pole);
     return { front, sd, root: hip, pts: [[hip, 4.1], [kn, 2.75], [hock, 1.3], [paw, 1.45]], paw, fd, lm, near: V3.dot(V3.add(V3.add(V3.mul(S, sd * 2.6), T, -1.5), Do, -2.2 * lm), J.V) };
   };
-  J.legs = [leg(true, 1, q.ax, q.ay, q.az), leg(true, -1, q.bx, q.by, q.bz), leg(false, 1, q.dx, q.dy, q.dz), leg(false, -1, q.ex, q.ey, q.ez)];
+  J.legs = [leg(true, 1, q.ax, q.ay, q.az, q.wa), leg(true, -1, q.bx, q.by, q.bz, q.wb), leg(false, 1, q.dx, q.dy, q.dz, q.wd), leg(false, -1, q.ex, q.ey, q.ez, q.we)];
   // 尾巴：從骨盆後面長出來；麒麟尾只有短短一截，尾端折一個角
-  const rump = V3.add(V3.add(P, T, -4.4), Dp, 1.6), bk = V3.mul(T, -1);
+  const rump = V3.add(V3.add(P, Tp, -4.4), Dp, 1.6), bk = V3.mul(Tp, -1), TB = i => (q.tU ? q.tU[i] : q.tb), TY = i => (q.tL ? q.tL[i] : q.ty);   // tU、tL：每一節各自的角度（越尾端越慢跟上，像鞭子）
   const td = (a, y) => V3.norm(V3.add(V3.add(V3.mul(bk, Math.cos(a) * Math.cos(y)), Dp, Math.sin(a)), Sp, Math.cos(a) * Math.sin(y)));
+  // 尾巴碰到地板就躺在地板上，不會穿下去（被拎在半空中的時候除外）
+  const flat = q.dy > -1 && q.ey > -1, lay = (a, d, l, r) => { const p = V3.add(a, d, l); if (!flat || p[1] >= r) return p; const y = Math.max(-l * 0.96, Math.min(l * 0.96, r - a[1])), h = Math.hypot(d[0], d[2]), k = Math.sqrt(l * l - y * y) / Math.max(1e-3, h); return h < 0.05 ? [a[0] + bk[0] * l * 0.7, r, a[2] + bk[2] * l * 0.7] : [a[0] + d[0] * k, a[1] + y, a[2] + d[2] * k]; };
   if (q.long) {
-    const L = 3.1, t = [rump]; let a = q.tb - 0.35, y = q.ty * 0.3; for (let i = 0; i < 7; i++) { t.push(V3.add(t[i], td(a, y), L)); a += q.tk * 0.32; y += q.ty * 0.34; }
+    const L = 3.1, t = [rump]; for (let i = 0; i < 7; i++) t.push(lay(t[i], td(TB(i) - 0.35 + q.tk * 0.32 * i, TY(i) * (0.3 + 0.34 * i)), L, 1.7));
     J.tail = t.map((p, i) => [p, i < 1 ? 1.9 : 1.85 - i * 0.05]);
   } else {
-    const d0 = td(q.tb, q.ty * 0.6), d1 = td(q.tb + 0.22, q.ty), d2 = td(q.tb + q.tk, q.ty * 1.5 + 0.25), p1 = V3.add(rump, d0, 3.0), p2 = V3.add(p1, d1, 2.9), p3 = V3.add(p2, d2, 2.1), p4 = V3.add(p3, d2, 1.2);
+    const d0 = td(TB(0), TY(0) * 0.6), d1 = td(TB(1) + 0.22, TY(1)), d2 = td(TB(2) + q.tk, TY(2) * 1.5 + 0.25), p1 = lay(rump, d0, 3.0, 2.0), p2 = lay(p1, d1, 2.9, 1.9), p3 = lay(p2, d2, 2.1, 1.6), p4 = lay(p3, d2, 1.2, 1.3);
     J.tail = [[rump, 2.5], [p1, 2.35 + pf * 0.6], [p2, 2.15 + pf * 0.8], [p3, 1.65 + pf * 0.6], [p4, 1.35 + pf * 0.4]];
   }
   // 身體整個放大一點（大人貓的比例：頭小、身體長）

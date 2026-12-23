@@ -8,7 +8,7 @@ function coatNow() {
   const sw = TAB.fur !== TAB0.fur || TAB.stripe !== TAB0.stripe, key = [TAB.fur, TAB.stripe, TAB.cream, TAB.eye, TAB.furD, TAB.out].join();
   let c = COATS.get(key); if (c) return c;
   const P = {}; for (const k in TAB) if (!sw || TAB[k] !== TAB0[k] || !['belly', 'bellyL', 'chest', 'spine', 'sole', 'tailC', 'tip', 'earB', 'inner', 'paw', 'rim', 'brow', 'bob'].includes(k)) P[k] = TAB[k];
-  c = catCoat(P); c.key = key; COATS.set(key, c); return c;
+  c = catCoat(P); c.key = key; c.main = !sw; COATS.set(key, c); return c;
 }
 function catRigOf(c, coat) {
   let r = c.rig; if (r) return r;
@@ -23,11 +23,12 @@ function catIdleNext(r, c) {
   if (c.bed) r.down = 0;
   if (r.down > 0) { r.down--; return r.play(r.down === 0 ? 'look' : Math.random() < 0.3 ? 'roll' : 'sideLook'); }
   if (!c.bed && ((home && n > 2 && Math.random() < 0.34) || (!home && n === 5) || (n > 6 && Math.random() < 0.3))) { r.down = 2 + Math.floor(Math.random() * 2); return r.play('flop'); }
-  if (c.bed) return r.play(['loafLook', 'nap', 'loafLook', 'groom', 'yawn', 'look'][Math.floor(Math.random() * 6)]);
-  const L = ['look', 'look2', 'sniff', 'look', 'groom', 'yawn', 'look2', 'sniff']; return r.play(n === 1 ? 'look' : L[Math.floor(Math.random() * L.length)]);
+  if (c.bed) return r.play(['loafLook', 'nap', 'curlNap', 'loafLook', 'groom', 'yawn', 'curlNap', 'look'][Math.floor(Math.random() * 8)]);
+  const L = ['look', 'look2', 'sniff', 'groom', 'look', 'scratch', 'yawn', 'look2', 'stretch', 'groom', 'sniff', 'wiggle']; return r.play(n === 1 ? 'look' : L[Math.floor(Math.random() * L.length)]);
 }
-const ACT_CLIP = { sleep: ['sleep', { breathe: 1 }], lick: ['groom', { lick: 1 }], groom: ['groom', { lick: 1 }], yawn: ['loaf', { mo: 1.2, eo: 0.02, arc: -0.4, hp: 0.34, er: 0.6, el: 0.6, tg: 0.3 }], meow: ['sit', Object.assign({ cam: 0.85 }, BIGMEOW)], lookL: ['loaf', { look: -0.9 }], lookR: ['loaf', { look: 0.9 }], stretch: ['bow', {}] };
-const GAIT_FEET = ['ax', 'ay', 'bx', 'by', 'dx', 'dy', 'ex', 'ey'], GAIT_BODY = ['py', 'cy', 'px', 'cx', 'arch', 'pz', 'cz', 'rp', 'rc'];
+const ACT_CLIP = { sleep: ['sleep', { breathe: 1 }], curl: ['curl', { breathe: 1 }], lick: ['groom', { lick: 1 }], groom: ['groom', { lick: 1 }], yawn: ['loaf', { mo: 1.9, eo: 0.02, arc: -0.4, hp: 0.42, np: 1.05, er: 0.8, el: 0.8, ef: 0.1 }], meow: ['sit', Object.assign({ cam: 0.85 }, BIGMEOW)], lookL: ['loaf', { look: -0.9 }], lookR: ['loaf', { look: 0.9 }], stretch: ['bow', {}] };
+const GAIT_FEET = ['ax', 'ay', 'bx', 'by', 'dx', 'dy', 'ex', 'ey', 'az', 'bz', 'dz', 'ez', 'wa', 'wb', 'wd', 'we'], GAIT_BODY = ['py', 'cy', 'px', 'cx', 'arch', 'pz', 'cz', 'rp', 'rc', 'yp', 'yc', 'kp', 'np', 'ny'];
+const UPX = CF.sc / TU * TS;   // 骨架的一個單位在地圖上是幾個像素
 CatRig.prototype.drive = function (c) {
   const now = performance.now() / 1000; let dt = c.live ? Math.min(0.1, now - (this.wall === undefined ? now : this.wall)) : c.t - (this.lastCT === undefined ? c.t : this.lastCT);
   const fresh = this.lastCT === undefined || Math.abs(dt) > 1.2 || (this.owner && c.keep && this.owner !== c.keep); this.wall = now; this.lastCT = c.t; if (dt < 0 || dt > 1.2) dt = 0; dt = Math.min(dt, 0.12);
@@ -49,31 +50,36 @@ CatRig.prototype.drive = function (c) {
     const j = c.jump, k = j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
     goal = gaitJump(k); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; psi = show(head); this.clip = null; this.idleN = 0; this.down = 0;
   } else if (c.pose === 'belly') {
-    const t = this.t; goal = cposeQ('belly', { rp: -2.5 + Math.sin(t * 5.2) * 0.22, rc: -2.4 + Math.sin(t * 5.2 + 0.5) * 0.24, hr: -2.3 + Math.sin(t * 5.2 + 0.9) * 0.16, ay: 11 + Math.sin(t * 9) * 1.2, by: 8.8 - Math.sin(t * 9) * 1.2, dy: 11.2 + Math.sin(t * 7) * 1.1, ey: 7 - Math.sin(t * 7) * 1.1, flick: 1 }); psi = S > 0 ? 0.35 : Math.PI - 0.35; opt.k = 1.25; this.clip = null;
+    const t = this.t; goal = cposeQ('belly', { rp: -2.5 + Math.sin(t * 5.2) * 0.22, rc: -2.4 + Math.sin(t * 5.2 + 0.5) * 0.24, yp: Math.sin(t * 5.2) * 0.2, yc: -Math.sin(t * 5.2) * 0.22, hr: -2.3 + Math.sin(t * 5.2 + 0.9) * 0.16, ay: 11 + Math.sin(t * 9) * 1.2, by: 8.8 - Math.sin(t * 9) * 1.2, dy: 11.2 + Math.sin(t * 7) * 1.1, ey: 7 - Math.sin(t * 7) * 1.1, flick: 1 }); psi = S > 0 ? 0.35 : Math.PI - 0.35; opt.k = 1.25; this.clip = null;
   } else if (c.pose === 'meow') {
     const f = this.t % 1.05; goal = cposeQ('sit', Object.assign({ cam: 0.9 }, f < 0.62 ? BIGMEOW : WIDE)); psi = rest; opt.k = 1.3; this.clip = null;
   } else if (c.pose === 'rub') {
-    const w = Math.sin(this.t * 4.2); goal = cposeQ('rub', { cx: 7.6 + w * 1.5, px: -8.8 + w * 1.0, hr: 0.42 + w * 0.22, ny: w * 0.3, hp: -0.12 + w * 0.12, pz: w * 0.6, ax: 7.9 + Math.max(0, w) * 1.4, flick: 1 }); psi = S > 0 ? 0.25 : Math.PI - 0.25; this.clip = null;
+    // 蹭：臉頰先貼上去往前推，肩膀、身體跟著扭過去，尾巴翹高還會抖
+    const w = Math.sin(this.t * 3.6), w2 = Math.sin(this.t * 3.6 - 0.9); goal = cposeQ('rub', { cx: 7.6 + w * 1.9, px: -8.8 + w2 * 1.3, cz: w * 1.1, pz: w2 * 0.9, yc: w * 0.3, yp: -w * 0.18, rc: w * 0.12, rp: w2 * 0.1, hr: 0.4 + w * 0.3, ny: w * 0.4, hp: -0.06 + w * 0.18, py: 14.5 + Math.abs(w2) * 0.4, tb: 1.42 + Math.sin(this.t * 31) * 0.035 }); psi = S > 0 ? 0.25 : Math.PI - 0.25; this.clip = null;
   } else if (c.moving) {
     const run = c.running ? 1 : 0; this.runK = (this.runK || 0) + (run - (this.runK || 0)) * Math.min(1, dt * 9); const R = this.runK, v = this.sp;
-    this.ph += dt * lerp(2.75 * Math.pow(Math.max(0.15, v / 30), 0.75), 2.95 * Math.pow(Math.max(0.3, v / 62), 0.8), R);
-    const amp = clamp(v / 24, 0.35, 1.05), W = gaitWalk(this.ph, amp), Q = R > 0.02 ? gaitRun(this.ph, 1) : null; goal = {}; for (const k of CAT_KEYS) { const a = W[k] === undefined ? CAT_REST[k] : W[k]; goal[k] = Q ? lerp(a, Q[k] === undefined ? CAT_REST[k] : Q[k], R) : a; }
-    // 附近有人：身體壓低、尾巴放下，躡手躡腳
-    const sn = this.sneak = (this.sneak || 0) + ((this.danger && !run ? 1 : 0) - (this.sneak || 0)) * Math.min(1, dt * 4); if (sn > 0.01) { goal.py -= 2.0 * sn; goal.cy -= 2.8 * sn; goal.np -= 0.34 * sn; goal.tb -= 0.5 * sn; goal.lid = lerp(goal.lid || 0.2, 0.1, sn); goal.pu = lerp(goal.pu, 0.95, sn); goal.arch += 0.5 * sn; }
+    // 走多遠就踩幾步：腳不會在地上打滑。走得慢步子小、走得快變小跑
+    const vu = v / UPX, sn = this.sneak = (this.sneak || 0) + ((this.danger && !run ? 1 : 0) - (this.sneak || 0)) * Math.min(1, dt * 4), tr = this.trot = (this.trot || 0) + ((vu > 86 && !run ? 1 : 0) - (this.trot || 0)) * Math.min(1, dt * 6), Lw = lerp(clamp(15 + vu * 0.24, 12, 33), clamp(20 + vu * 0.2, 30, 46), tr) * (1 - sn * 0.14), Lr = clamp(RUN_L * (0.72 + 0.28 * vu / 138), 40, 78), L = lerp(Lw, Lr, R);
+    this.ph += dt * clamp(vu / L, 0.25, 4.2);
+    const W = gaitWalk(this.ph, 1, {}, { L: Lw, tr, sn }), Q = R > 0.02 ? gaitRun(this.ph, Lr / RUN_L) : null; goal = {}; for (const k of CAT_KEYS) { const a = W[k] === undefined ? CAT_REST[k] : W[k]; goal[k] = Q ? lerp(a, Q[k] === undefined ? CAT_REST[k] : Q[k], R) : a; }
+    // 附近有人：身體壓低、肩胛骨聳起來、頭放低往前伸、尾巴放下，躡手躡腳
+    if (sn > 0.01) { goal.py -= 3.0 * sn; goal.cy -= 3.6 * sn; goal.sl = sn; goal.np -= 0.42 * sn; goal.nl += 0.7 * sn; goal.tb -= 1.0 * sn; goal.tk -= 0.5 * sn; goal.lid = lerp(goal.lid || 0.2, 0.1, sn); goal.pu = lerp(goal.pu, 0.95, sn); goal.arch += 0.3 * sn; goal.er = goal.el = -0.1 * sn; }
     if (c.carry && c.carry.length) { goal.np += 0.12; goal.hp += 0.06; }
     this.mv = (this.mv || 0) + (1 - (this.mv || 0)) * Math.min(1, dt * 9); const rate = lerp(16, 70, this.mv); opt.moving = true; opt.direct = {}; for (const f of GAIT_FEET) opt.direct[f] = rate; for (const f of GAIT_BODY) opt.direct[f] = lerp(14, 40, this.mv);
     psi = show(head); opt.turn = 13; this.clip = null; this.idleN = 0; this.down = 0; this.idleT = 0;
   } else {
-    this.idleT = (this.idleT || 0) + dt; const act = c.act && ACT_CLIP[c.act];
-    if (act && (c.act !== 'meow' || c.pose === 'loaf') && (this.main !== true)) { goal = cposeQ(act[0], act[1]); this.clip = null; psi = rest; }
+    this.idleT = (this.idleT || 0) + dt; const act = c.act && ACT_CLIP[c.act === 'sleep' && (this.curler === undefined ? this.curler = Math.random() < 0.6 : this.curler) ? 'curl' : c.act];
+    if (act && (c.act !== 'meow' || c.pose === 'loaf') && (this.main !== true)) { goal = cposeQ(act[0], act[1]); this.clip = null; psi = act[0] === 'curl' ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; }
     else if (this.idleT < 0.45 && c.pose !== 'loaf') { goal = cposeQ('stand', { np: 0.9 }); psi = c.dir === 'up' ? show(D) : show(head); }
-    else { const a = this.acting(dt, r => catIdleNext(r, c)); goal = cposeQ(a.name, a.over); opt.k = a.k; psi = c.dir === 'up' && this.idleT < 1.6 ? show(D) : a.name === 'stretchSide' || a.name === 'roll' || a.name === 'side' || a.name === 'belly' ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; }
+    else { const a = this.acting(dt, r => catIdleNext(r, c)); goal = cposeQ(a.name, a.over); opt.k = a.k; psi = c.dir === 'up' && this.idleT < 1.6 ? show(D) : a.name === 'stretchSide' || a.name === 'roll' || a.name === 'side' || a.name === 'belly' || a.name === 'curl' ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; }
     this.runK = 0;
   }
+  // 落地：前腳先頂住、胸口往下沉一下再彈回來
+  if (c.jump) this.air = 1; else if (this.air) { this.air = 0; this.landT = 0.3; } if (this.landT > 0) { const u = 1 - this.landT / 0.3, k = Math.sin(Math.min(1, u * 1.6 + 0.12) * Math.PI) * (1 - u * 0.4); this.landT -= dt; if (k > 0) { goal.cy = (goal.cy === undefined ? 14 : goal.cy) - 3.4 * k; goal.py = (goal.py === undefined ? 14 : goal.py) - 1.4 * Math.max(0, k - 0.2); goal.arch = (goal.arch || 0.75) + 1.5 * k; goal.np = (goal.np === undefined ? 0.8 : goal.np) + 0.16 * k; } }
   if (!c.moving) this.mv = Math.max(0, (this.mv || 0) - dt * 6);
-  if (c.spin !== undefined) { psi = undefined; opt.psi = undefined; this.psi = wrapA(c.spin); this.vpsi = 0; this.turnRate = 9; }
+  if (c.spin !== undefined) { psi = undefined; opt.psi = undefined; this.psi = wrapA(c.spin); this.vpsi = 0; this.turnRate = 0; this.sph = (this.sph || 0) + dt * 3.4; goal = gaitSpin(this.sph); opt.moving = true; opt.direct = opt.direct || {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 40; }
   // 往左躺的時候整個身體要反過來翻（肚子一直朝著鏡頭）
-  if (psi !== undefined && Math.cos(psi) < 0) for (const k of ['rp', 'rc', 'hr', 'ny', 'hy', 'ty']) if (goal[k]) goal[k] = -goal[k];
+  if (psi !== undefined && Math.cos(psi) < 0) for (const k of ['rp', 'rc', 'hr', 'ny', 'hy', 'ty', 'yp', 'yc']) if (goal[k]) goal[k] = -goal[k];
   if (psi !== undefined && Math.cos(psi) < 0 && (goal.th || 0.35) > 0.45) mirrorLegs(goal);
   if (fresh) { this.snap(goal, psi); this.owner = c.keep; }
   else if (dt > 0) this.step(dt, goal, Object.assign(opt, { psi }));

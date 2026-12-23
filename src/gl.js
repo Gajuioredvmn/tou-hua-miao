@@ -176,9 +176,9 @@ const GL3 = {
   q: 1, qPr: 1, ok: false, gl: null, cv: null, gen: 1, aa: false, maxTex: 2048, cssW: 1, cssH: 1, pr: 1, pitch: 0.9,
   init(canvas) {
     try {
-      const gl = canvas.getContext('webgl', { antialias: true, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' })
-        || canvas.getContext('experimental-webgl', { antialias: true, alpha: false });
-      if (!gl) return false;
+      const at = { antialias: true, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' }, g2 = canvas.getContext('webgl2', at);
+      const gl = g2 || canvas.getContext('webgl', at) || canvas.getContext('experimental-webgl', { antialias: true, alpha: false });
+      if (!gl) return false; this.gl2 = !!g2;   // 新版的 WebGL：立體角色可以直接畫在同一張顯示卡裡
       this.gl = gl; this.cv = canvas;
       canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; }, false);
       canvas.addEventListener('webglcontextrestored', () => { this.setup(); }, false);

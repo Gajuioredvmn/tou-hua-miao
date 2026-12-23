@@ -101,7 +101,7 @@ const UI = {
   },
   toast(msg, ms = 2600) {
     const el = this.toastEl;
-    el.textContent = msg; el.hidden = false;
+    el.textContent = msg; el.hidden = false; const z = G.scene && G.scene.zone; el.classList.toggle('low', !!(z && z.cs && z.camY !== undefined && (z.cy - z.camY) * z.cs < 230));   // 貓就在畫面最上面的時候，提示放低一點，不要蓋住牠
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => { el.hidden = true; }, ms);

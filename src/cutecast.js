@@ -59,8 +59,8 @@ function eyeBand(c, x, y, w, h, key, o = {}) {
 // ---------- 蹭腳的貓：不用再畫兩條大腿 ----------
 {
   const _r = drawRubArt2; drawRubArt2 = function (s, who, pen, k = 4) {
-    if (!s.cast && RUB_CAST) s = Object.assign({}, s, { cast: RUB_CAST }); if (!s.cast) return _r(s, who, pen, k); const [cv, g] = cuteCanvas(k), t = s.t, v = s.v || 0, fail = s.mood === 'fail', r = fail ? 0 : (s.r || 0), Z = s.cast, push = v === 1 ? 1.9 : 1.1;
-    const G2 = cposeQ('rub', { cx: 7.6 + r * push, px: -8.8 + r * push * 0.7, hr: 0.42 + r * 0.3, ny: 0.1 + r * 0.32, hp: -0.12 + r * 0.14, ax: 7.9 + Math.max(0, r) * 1.6, bx: 7.9 + Math.max(0, -r) * 1.2, dx: -9.6 + Math.max(0, -r) * 1.4, ty: r * 0.6, flick: 1 });
+    if (!s.cast && RUB_CAST) s = Object.assign({}, s, { cast: RUB_CAST }); if (!s.cast) return _r(s, who, pen, k); const [cv, g] = cuteCanvas(k), t = s.t, v = s.v || 0, fail = s.mood === 'fail', r = fail ? 0 : (s.r || 0), Z = s.cast;
+    const G2 = rubGoal(t, r, v, fail);
     if (fail) Object.assign(G2, cposeQ('crouch', { np: 0.1, hp: -0.35, ax: 13, dx: -12, ez: -5, dz: 5 })); const f = cuteFace(s, {}); if (fail) Object.assign(G2, f); else { G2.eo = 0.02; G2.arc = 0.42; G2.smile = 1; }
     const sc = 1.18 * Z, X = 75 - (v === 2 ? 25.5 : 27) * sc + r * (v === 2 ? 4.5 : 1.8); cuteCat(g, 'rb', t, G2, v === 2 && !fail ? 0.2 + r * 0.25 : 0.12, X, 61.4, sc);
     if (v === 1 && r > 0.6 && !fail) { g.strokeStyle = CUTE_DIRECT ? '#fff8e0' : TAB.out; g.lineWidth = CUTE_DIRECT ? 1.1 : 1.4; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = -2.3 + i * 0.55; g.beginPath(); g.moveTo(67 + Math.cos(a) * 3, 34 + Math.sin(a) * 3); g.lineTo(67 + Math.cos(a) * 7.4, 34 + Math.sin(a) * 7.4); g.stroke(); } }
@@ -82,12 +82,12 @@ CharmCut.prototype.catDraw = function (g, L, T, pw, ph) {
   if (rt === 'chase') { // 追自己的尾巴：真的在轉圈
     const a = this.chaseImg(), S = K * CAT_K * TU * 1.02 / CF.sc; sh(cx, 11); g.drawImage(a.img, cx - a.w * S / 2, fy + K * 0.6 - (a.h - a.foot) * S, a.w * S, a.h * S); g.strokeStyle = 'rgba(160,80,20,0.55)'; g.lineWidth = 2.4; for (let i = 0; i < 3; i++) { const r = K * (15 + i * 3), a0 = t * 9 + i * 2; g.beginPath(); g.ellipse(cx, fy - K * 7, r, r * 0.5, 0, a0, a0 + 1.2); g.stroke(); } CM.text(g, cx, T + ph * 0.17, '轉轉轉～', '#fff', Math.round(pw * 0.075), 1, { stroke: '#c46a2a', rot: -0.08 }); return;
   }
-  const put = (ax, ay, s, x, y, fn) => { g.save(); CUTE_DIRECT = g; CUTE_PRE = 'or'; CUTE_AT = null; try { g.translate(x, y); g.scale(s, s); g.translate(-ax, -ay); fn(); const A = CUTE_AT; if (rt === 'gift' && this.gift && A) { const m = A.J.hj(0, -3.3, 7.6); CT.flower(g, this.gift, A.x + m[0] * A.s + 3, A.y + m[1] * A.s - 1, 21, 0.95 + Math.sin(t * 4) * 0.08); } } finally { CUTE_DIRECT = null; CUTE_PRE = ''; g.restore(); } };
+  const put = (ax, ay, s, x, y, fn) => { g.save(); CUTE_DIRECT = g; CUTE_PRE = 'or'; CUTE_AT = null; CUTE_SHADE = 0.34; try { g.translate(x, y); g.scale(s, s); g.translate(-ax, -ay); fn(); const A = CUTE_AT; if (rt === 'gift' && this.gift && A) { const m = A.J.hj(0, -3.3, 7.6); CT.flower(g, this.gift, A.x + m[0] * A.s + 3, A.y + m[1] * A.s - 1, 21, 0.95 + Math.sin(t * 4) * 0.08); } } finally { CUTE_DIRECT = null; CUTE_PRE = ''; CUTE_SHADE = 0; g.restore(); } };
   withCat(ORANGE_PAL, orangeGearFor(G.run), () => {
     const lw = LEGS[this.key] ? this.key : 'lin', z = K * CAT_K;
-    if (nk) { const rs = z / 1.2; sh(q - 26 * rs, 10); put(0, 0, rs, q - 75 * rs, fy + K * 0.4 - 61.4 * rs, () => drawRubArt2({ t, v: rt === 'headbutt' ? 1 : 0, r: rt === 'headbutt' ? Math.max(-0.2, Math.sin(t * 9)) : Math.sin(t * 6.5), mood: 'play', cast: 0.95 }, lw, VXR, 4)); }
-    else if (rt === 'roll') { sh(cx, 13); put(44, 45, z * 1.06 / 1.72, cx, fy - K * 1.4, () => drawBellyArt2({ t, v: this.v === 1 ? 1 : 0, p: 1, mood: 'play', wigAmp: 1.2, open: 0.2 }, VXR, 4)); }
-    else { sh(cx, 8); put(47, 61.5, z * 1.06 / 1.72, cx, fy + K * 0.4, () => drawMeowArt2(rt === 'gift' ? { t, v: 1, wave: -0.75 + Math.sin(t * 3) * 0.1, open: 0, mood: 'play' } : { t, v: rt === 'maneki' ? 1 : 0, open: Math.max(0, Math.sin(t * 5)) * 0.6, mood: 'play' }, VXR, 4)); }
+    if (nk) { const rs = z / 1.2; put(0, 0, rs, q - 75 * rs, fy + K * 0.4 - 61.4 * rs, () => drawRubArt2({ t, v: rt === 'headbutt' ? 1 : 0, r: rt === 'headbutt' ? Math.max(-0.2, Math.sin(t * 9)) : Math.sin(t * 6.5), mood: 'play', cast: 0.95 }, lw, VXR, 4)); }
+    else if (rt === 'roll') { put(44, 45, z * 1.06 / 1.72, cx, fy - K * 1.4, () => drawBellyArt2({ t, v: this.v === 1 ? 1 : 0, p: 1, mood: 'play', wigAmp: 1.2, open: 0.2 }, VXR, 4)); }
+    else { put(47, 61.5, z * 1.06 / 1.72, cx, fy + K * 0.4, () => drawMeowArt2(rt === 'gift' ? { t, v: 1, wave: -0.75 + Math.sin(t * 3) * 0.1, open: 0, mood: 'play' } : { t, v: rt === 'maneki' ? 1 : 0, open: Math.max(0, Math.sin(t * 5)) * 0.6, mood: 'play' }, VXR, 4)); }
   }); this.castOver(g);
 };
 CharmCut.prototype.castOver = function (g) { const c = this.castM; if (!c || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.solve(), [X, Y, K] = this.nx; g.save(); g.translate(X, Y); g.scale(K, K); drawMan(g, J, q, r.S, { det: 1, ink: 0.9, only: 'L' }); g.restore(); };

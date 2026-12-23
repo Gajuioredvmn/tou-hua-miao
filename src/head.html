@@ -107,7 +107,7 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
 }
 #toast { z-index: 3; }
 #toast.show { animation: pop 0.25s ease-out; }
-#meter:not([hidden]) ~ #toast { top: 140px; }
+#meter:not([hidden]) ~ #toast { top: 140px; } #toast.low, #meter:not([hidden]) ~ #toast.low { top: 250px; }
 #banner { position: absolute; top: 32%; left: 0; right: 0; text-align: center; font-size: 30px; letter-spacing: 3px; color: var(--ink); text-shadow: 0 3px 0 var(--edge), 0 0 20px rgba(255, 210, 90, 0.4); }
 #banner.show { animation: banner 2.2s ease forwards; }
 
