@@ -45,12 +45,13 @@ void main() {
   int a = int(aB.x + 0.5) + uO, b = int(aB.y + 0.5) + uO; float w = aB.z; vec3 rp = aP, rn = aN.xyz;
   if (uPart == 6.0) for (int i = 0; i < 2; i++) { vec3 d = aP - uBmp[i].xyz; float e = uBmp[i].w * exp(-dot(d, d) * 0.085); rp += aN.xyz * e; rn += (d - aN.xyz * dot(d, aN.xyz)) * e * 0.17; }   // 肩胛骨在皮膚底下拱起來
   vec4 p = vec4(rp, 1.0), n = vec4(rn, 0.0); vec3 P = bone(a, p) * (1.0 - w) + bone(b, p) * w, N = bone(a, n) * (1.0 - w) + bone(b, n) * w; float nl = length(N); N /= max(nl, 1e-5); if (uPart == 7.0) P += N * 1.8 * clamp(1.0 - nl, 0.0, 0.5);   // 尾巴彎的地方不會變細
+  if (uPart == 9.0 && P.y < 0.3) P.y = 0.3;   // 躺著的時候鬍鬚貼著地板，不會穿下去
   // 看出去的座標：x 往右、y 往上、z 朝鏡頭
   vec3 V = vec3(P.x, P.y * uPit.x - P.z * uPit.y, P.y * uPit.y + P.z * uPit.x), Nv = vec3(N.x, N.y * uPit.x - N.z * uPit.y, N.y * uPit.y + N.z * uPit.x);
   vN = Nv; vR = aP; vRN = aN.xyz; vA = aN.w; vT = aT; vU = aU;
   vec4 sp = uSM * vec4(P + N * 0.16, 1.0); vS = sp.xyz * 0.5 + 0.5;
   vec2 s = V.xy * uV.z + uV.xy; float z = -V.z * uV.w;
-  if (uLine > 0.0) { float l = length(Nv.xy); vec2 d = l > 1e-4 ? Nv.xy / l : vec2(0.0); float cr = uPart == 2.0 || uPart == 3.0 ? 1.0 - smoothstep(-0.1, 0.35, uPart > 2.5 ? -aN.x : aN.x) * (1.0 - smoothstep(0.7, 1.3, abs(aB.x + aB.z - 2.0))) : 1.0; s += d * uLine * min(1.0, l * 3.0) * aB.w * cr; z += 0.0016 + 0.07 * (1.0 - cr); }   // 膝蓋後面摺起來的地方不要勾線
+  if (uLine > 0.0) { float l = length(Nv.xy); vec2 d = l > 1e-4 ? Nv.xy / l : vec2(0.0); float cr = uPart == 2.0 || uPart == 3.0 ? 1.0 - smoothstep(-0.1, 0.35, uPart > 2.5 ? -aN.x : aN.x) * (1.0 - smoothstep(0.7, 1.3, abs(aB.x + aB.z - 2.0))) : 1.0; if (uPart == 6.0) cr *= mix(0.15, 1.0, smoothstep(0.80, 0.985, nl)); s += d * uLine * min(1.0, l * 3.0) * aB.w * cr; z += 0.0016 + 0.07 * (1.0 - cr); }   // 膝蓋後面摺起來的地方不要勾線
   gl_Position = vec4(s * uW.xy + uW.zw, z, 1.0);
 }`;
 const CG_FS = `#version 300 es

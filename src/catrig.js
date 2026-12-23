@@ -39,7 +39,7 @@ const CAT_REST = {
   // 每隻腳捲多少（弧度）：0 平貼地面、正＝腳跟離地、腳趾往後捲（抬腳的時候），負＝腳尖翹起來（要落地之前）
   wa: 0, wb: 0, wd: 0, we: 0,
   // 骨盆、胸口往右轉多少（身體扭成 S 形）；kp 屁股往下收多少；sl 肩胛骨聳多高（潛行的時候最明顯）
-  yp: 0, yc: 0, kp: 0, sl: 0,
+  yp: 0, yc: 0, kp: 0, kc: 0, sl: 0,   // kc 胸口往肚子的方向彎多少（負的＝縮起來，蜷著睡用的）
   // la、ld：只有右前腳／右後腳伸出去（舔手、洗臉、抓癢）
   la: 0, ld: 0,
 };
@@ -67,8 +67,8 @@ function catSolve(q, psi, th) {
   const back = V3.mul(F, -1); let up0 = V3.add(V3.mul(Y, 1), T, -V3.dot(Y, T)); if (V3.len(up0) < 0.25) up0 = V3.add(up0, V3.add(back, T, -V3.dot(back, T)), 1); up0 = V3.norm(up0);
   const lat = V3.cross(T, up0);
   const fr = r => [V3.add(V3.mul(up0, Math.cos(r)), lat, Math.sin(r)), V3.add(V3.mul(lat, Math.cos(r)), up0, -Math.sin(r))];
-  const [Dp0, Sp0] = fr(q.rp), [Dc, Sc0] = fr(q.rc), [Dm] = fr((q.rp + q.rc) / 2), tw = (S0, a) => [V3.add(V3.mul(T, Math.cos(a)), S0, Math.sin(a)), V3.add(V3.mul(S0, Math.cos(a)), T, -Math.sin(a))];
-  const [Tp0, Sp] = tw(Sp0, q.yp || 0), [Tc, Sc] = tw(Sc0, q.yc || 0), kp = q.kp || 0, Tp = V3.add(V3.mul(Tp0, Math.cos(kp)), Dp0, Math.sin(kp)), Dp = V3.add(V3.mul(Dp0, Math.cos(kp)), Tp0, -Math.sin(kp));   // 骨盆和胸口可以各轉各的
+  const [Dp0, Sp0] = fr(q.rp), [Dc0, Sc0] = fr(q.rc), [Dm] = fr((q.rp + q.rc) / 2), tw = (S0, a) => [V3.add(V3.mul(T, Math.cos(a)), S0, Math.sin(a)), V3.add(V3.mul(S0, Math.cos(a)), T, -Math.sin(a))];
+  const [Tp0, Sp] = tw(Sp0, q.yp || 0), [Tc0, Sc] = tw(Sc0, q.yc || 0), kc = q.kc || 0, Tc = kc ? V3.add(V3.mul(Tc0, Math.cos(kc)), Dc0, Math.sin(kc)) : Tc0, Dc = kc ? V3.add(V3.mul(Dc0, Math.cos(kc)), Tc0, -Math.sin(kc)) : Dc0, kp = q.kp || 0, Tp = V3.add(V3.mul(Tp0, Math.cos(kp)), Dp0, Math.sin(kp)), Dp = V3.add(V3.mul(Dp0, Math.cos(kp)), Tp0, -Math.sin(kp));   // 骨盆和胸口可以各轉各的
   const nd = V3.norm([F[0] * Math.cos(q.ny) * Math.cos(q.np) + R[0] * Math.sin(q.ny) * Math.cos(q.np), Math.sin(q.np), F[2] * Math.cos(q.ny) * Math.cos(q.np) + R[2] * Math.sin(q.ny) * Math.cos(q.np)]);
   const N = V3.add(V3.add(C, Tc, 1.6), Dc, 0.8), H = V3.add(N, nd, q.nl);
   J.T = T; J.Dp = Dp; J.Sp = Sp; J.Dc = Dc; J.Sc = Sc;
@@ -384,8 +384,10 @@ function drawEye(g, J, q, P, s, det) {
     g.restore();
   } else {
     // 閉眼：瞇起來（往鼻子斜下）或笑彎
-    const k = q.arc; g.strokeStyle = P.rim; g.lineWidth = 0.78; g.lineCap = 'round'; g.beginPath(); g.moveTo(-W * 1.05, -0.75); g.quadraticCurveTo(0, -0.25 - k * 2.6, W * 1.15, 0.45); g.stroke();
-    g.lineWidth = 0.5; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(-W * 1.05, -0.75); g.quadraticCurveTo(-W * 1.35, -1.2, -W * 1.2, -1.9); g.stroke(); g.globalAlpha = 1;
+    const k = q.arc, my = -0.25 - k * 2.6;
+    if (det > 1) { g.fillStyle = P.rim; g.beginPath(); g.moveTo(-W * 1.08, -0.62); g.quadraticCurveTo(0, my + 0.3, W * 1.2, 0.52); g.quadraticCurveTo(0, my - 0.62, -W * 1.08, -0.9); g.closePath(); g.fill(); g.strokeStyle = P.rim; g.lineWidth = 0.32; g.globalAlpha = 0.6; }   // 眼皮的線：中間粗一點、往眼尾收細
+    else { g.strokeStyle = P.rim; g.lineWidth = 0.78; g.lineCap = 'round'; g.beginPath(); g.moveTo(-W * 1.05, -0.75); g.quadraticCurveTo(0, my, W * 1.15, 0.45); g.stroke(); g.lineWidth = 0.5; g.globalAlpha = 0.5; }
+    g.beginPath(); g.moveTo(-W * 1.05, -0.75); g.quadraticCurveTo(-W * 1.35, -1.2, -W * 1.2, -1.9); g.stroke(); g.globalAlpha = 1;
   }
   g.restore();
 }

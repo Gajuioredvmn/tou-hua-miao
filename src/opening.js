@@ -1,6 +1,6 @@
 // ================= 片頭：像動畫電影的開場 =================
 // 鏡頭放低，停在美玲花坊門口。花喵翹著短尾巴走進來，在花盆旁邊坐下，左看右看、瞇眼喵一聲，
-// 站起來聞花、叼走、跟你對到眼、愣住……然後一溜煙跑掉。再慢慢晃回來，撲通躺下伸懶腰、打滾、抬頭看你。
+// 站起來聞花、叼走、跟你對到眼、愣住……然後一溜煙跑掉。再慢慢晃回來，撲通躺下伸懶腰、打滾、抬頭看你，滾累了就蜷成一圈睡。
 const OPSET = { cx: 6.35, cz: 7.55, px: 8.2, pz: 7.42 };
 const OP_FLOWERS = ['rose', 'hydrangea', 'sunflower', 'lisianthus', 'tulip'];
 function* opGo(S, x, z, sp, run) {
@@ -37,7 +37,8 @@ function* opShow(S) {
     n++; c.x = 2.4 * TS; c.y = 8.5 * TS; yield* opGo(S, 6.5, 7.95, 25); c.dir = 'right';
     S.pot = { t: OP_FLOWERS[n % OP_FLOWERS.length], avail: true, x: P.px * TS, y: P.pz * TS, pop: 0.0001 };
     yield* opClip(S, 'flop'); yield* opClip(S, 'roll'); yield* opClip(S, 'sideLook');
-    yield* opClip(S, 'stretch');
+    // 滾累了，繞成一圈睡著，醒來打呵欠、伸懶腰
+    yield* opClip(S, 'curlDown'); yield* opClip(S, 'stretch');
     c.x = c.x; n = n; S.loop = true;
   }
 }

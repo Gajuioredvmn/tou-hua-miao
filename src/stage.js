@@ -515,7 +515,11 @@ function buildShopStage(map) {
     const inner = paintFlat('#8a6038', { seed: 2 });
     const B = { img: box };
     const x0 = 12.0, x1 = 13.05, z0 = 12.4, z1 = 13.25, h = 0.42;
-    sm.box(x0, 0, z1 - 0.04, x1, h, z1, { front: B, top: B });
+    // 前面剪了一個缺口：貓好進出，睡著的時候也看得到臉
+    const I = { img: inner }, xa = x0 + 0.15, xb = x1 - 0.15, lo = 0.15;
+    sm.box(x0, 0, z1 - 0.04, xa, h, z1, { front: B, top: B, right: B, back: I });
+    sm.box(xb, 0, z1 - 0.04, x1, h, z1, { front: B, top: B, left: B, back: I });
+    sm.box(xa, 0, z1 - 0.04, xb, lo, z1, { front: B, top: B, back: I });
     sm.box(x0, 0, z0, x1, h, z0 + 0.04, { top: B, front: { img: inner } });
     sm.box(x0, 0, z0, x0 + 0.04, h, z1, { left: B, top: B, right: { img: inner } });
     sm.box(x1 - 0.04, 0, z0, x1, h, z1, { right: B, top: B, left: { img: inner } });

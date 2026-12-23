@@ -86,7 +86,7 @@ CharmCut.prototype.catDraw = function (g, L, T, pw, ph) {
   withCat(ORANGE_PAL, orangeGearFor(G.run), () => {
     const lw = LEGS[this.key] ? this.key : 'lin', z = K * CAT_K;
     if (nk) { const rs = z / 1.2; put(0, 0, rs, q - 75 * rs, fy + K * 0.4 - 61.4 * rs, () => drawRubArt2({ t, v: rt === 'headbutt' ? 1 : 0, r: rt === 'headbutt' ? Math.max(-0.2, Math.sin(t * 9)) : Math.sin(t * 6.5), mood: 'play', cast: 0.95 }, lw, VXR, 4)); }
-    else if (rt === 'roll') { put(44, 45, z * 1.06 / 1.72, cx, fy - K * 1.4, () => drawBellyArt2({ t, v: this.v === 1 ? 1 : 0, p: 1, mood: 'play', wigAmp: 1.2, open: 0.2 }, VXR, 4)); }
+    else if (rt === 'roll') { put(44, 45, z * 1.06 / 1.72, cx - K * 1, fy - K * 4.6, () => drawBellyArt2({ t, v: this.v === 1 ? 1 : 0, p: 1, mood: 'play', wigAmp: 1.2, open: 0.2 }, VXR, 4)); }
     else { put(47, 61.5, z * 1.06 / 1.72, cx, fy + K * 0.4, () => drawMeowArt2(rt === 'gift' ? { t, v: 1, wave: -0.75 + Math.sin(t * 3) * 0.1, open: 0, mood: 'play' } : { t, v: rt === 'maneki' ? 1 : 0, open: Math.max(0, Math.sin(t * 5)) * 0.6, mood: 'play' }, VXR, 4)); }
   }); this.castOver(g);
 };
