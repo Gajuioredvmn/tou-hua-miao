@@ -183,7 +183,7 @@ NightScene.prototype.render3D = function () {
   }
   if (this.temps) for (const k in this.temps) { const h = this.temps[k]; if (!h.hidden) { pushSprite(F.sprites, ART.human(h), h.x, h.y + 0.5); shadowAt(F, h.x, h.y + 0.5, 0.7, 0.28); } }
   const d = this.dog;
-  { const jump = d.barkT > 0 ? Math.abs(Math.sin(d.t * 18)) * 0.12 : 0; pushSprite(F.sprites, ART.dog(d), d.x, d.y + 0.5, { lift: jump, minLight: [0.24, 0.22, 0.28], alpha: pawAlpha(this, d) }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28); }
+  if (d.state !== 'gone') { const jump = d.barkT > 0 ? Math.abs(Math.sin(d.t * 18)) * 0.12 : 0; pushSprite(F.sprites, ART.dog(d), d.x, d.y + 0.5, { lift: jump, minLight: [0.24, 0.22, 0.28], alpha: pawAlpha(this, d) }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28); }
   // 橘貓
   if (this.orange) {
     const oc = this.orange, hop = oc.hopZ || 0, lift0 = (oc.h || 0) * cp + hop;

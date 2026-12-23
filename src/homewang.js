@@ -3,7 +3,7 @@
 //   ・茶几底下有遙控器：踩一下就轉台
 //   ・沙發上有一排娃娃：混在裡面「裝娃娃」
 // 餐廳：桌上還擺著兩副碗筷；臥室：先生的照片、小芸的娃娃角。十二點以後她在床上睡覺，三不五時翻身
-PEEKER.wang = { sp: 0.55, rec: 1.0, again: 0.3, a: ['咦？底下有什麼？', '是不是老鼠啊……'], no: ['沒有啊，嚇我一跳。', '眼睛花了吧……'], yes: '哎呀！是花喵！', oc: '是橘貓啊。', shoe: '毛茸茸的紅拖鞋……是王太太' };
+PEEKER.wang = { sp: 0.55, rec: 1.0, again: 0.3, a: ['咦？底下有什麼？', '是不是老鼠啊……'], no: ['沒有啊，嚇我一跳。', '眼睛花了吧……'], yes: '哎呀！是花喵！', oc: '是橘貓啊。', shoe: '毛茸茸的紅拖鞋……是王太太', shoeH: '粉紅色的室內拖……是王太太' };
 LOOT.wang = { id: 'fish', name: '一包小魚乾', use: '圍裙口袋裡放著小魚乾，原來她常常餵貓。罐罐 +3', q: '咦？我的小魚乾呢？', f: sc => { sc.run.cans += 3; } };
 LOOT_DRAW.fish = g => { g.save(); g.translate(32, 33); g.rotate(-0.35); g.fillStyle = '#f0d9a8'; CM.rr(g, -21, -16, 42, 34, 5); g.fill(); g.stroke(); g.fillStyle = '#e8564a'; g.fillRect(-19, -14, 38, 8); g.fillStyle = '#8fb0c8'; for (const [x, y, r] of [[-3, 1, 0.2], [2, 9, -0.15]]) { g.save(); g.translate(x, y); g.rotate(r); g.beginPath(); g.ellipse(0, 0, 11, 4, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(9, 0); g.lineTo(16, -5); g.lineTo(16, 5); g.closePath(); g.fill(); g.restore(); } g.restore(); };
 Object.assign(GEST, {
@@ -62,7 +62,7 @@ class WangAtHome extends HomeFolk {
       const dt = yield; this.seatStep(dt); this.gaze(tv.k, dt); if (hm.time >= hm.bedAt && tv.k !== 'cry') { this.lookAng = undefined; yield* this.rise(); return; }
       if (tv.lost && tv.k !== 'wrestle') { tv.lost = 0; yield* this.remote(hm); return; }
       if (n !== tv.n && tv.k === 'ad' && !tv.stay) { n = tv.n; yield* this.wait(1.1, d => { this.gaze('ad', d); }); if (this.glT > 0) continue; hm.trip = (hm.trip || 0) + 1; if (hm.trip === 1 || Math.random() < 0.68) { this.lookAng = undefined; yield* this.rise(); yield* this.errand(hm); yield* this.back(hm); return; } }
-      n = tv.n; { const h = hm.cat.und; this.under = h && h.k === 'sofa' ? (this.under || 0) + dt * (hm.cat.moving ? 1.6 : 1) : 0; if (this.under > 5 && tv.k !== 'peak' && tv.k !== 'cry' && (!hm.hideW || hm.hideW.cool <= 0)) { this.under = 0; yield* this.hang(hm, h, 3.75); if (this.state !== 'live') return; } }
+      n = tv.n; { const h = hm.cat.und; this.under = h && h.k === 'sofa' ? (this.under || 0) + dt * (hm.cat.moving ? 1.6 : 1) : 0; if (this.under > 5 && tv.k !== 'peak' && tv.k !== 'cry' && (!hm.hideW || hm.hideW.cool <= 0)) { this.under = 0; yield* this.hang(hm, h, hm.seat.x); if (this.state !== 'live') return; } }
     }
   }
   // 廣告時間：開冰箱、跟先生的照片說話
@@ -76,10 +76,6 @@ class WangAtHome extends HomeFolk {
   // 遙控器不見了：到茶几旁邊找
   *remote(hm) { this.talk('奇怪，怎麼自己轉台了？', 2); this.lookAng = undefined; yield* this.rise(); const c = hm.cat, t = hm.hides.find(h => h.k === 'tea'); if (c.und === t && Math.random() < 0.75) { hm.hideW = hm.hideW || { cool: 0, t: 0, n: 0, far: 0 }; startPeek(hm, this, t, true); this.script = null; yield; return; } yield* this.turn(Math.PI / 2); yield* this.wait(2.4, () => this.feel('doubt', 'look')); this.talk('算了，先看再說。', 1.6); hm.tv.go('show', 9); }
   // 發現花瓶空了：在附近找一圈
-  *missing(hm, f) { yield* this.go(f.sx === undefined ? f.x : f.sx, f.sz === undefined ? f.z + 0.9 : f.sz); this.face(f.x * TS, f.z * TS); this.talk('咦？我的花呢？', 2); this.setEmote('q', 1.4); SFX.play('q'); yield* this.wait(1.4, () => this.feel('shock', 'hips')); const a = this.ang; yield* this.wait(4.4, (d, t) => { this.feel('doubt', 'look'); this.ang = a + Math.sin((4.4 - t) * 1.5) * 2.2; this.turning = 0.16; this.dir = angToDir(this.ang); }); this.talk(pick(['是我記錯了嗎……', '算了，明天再換一把。']), 1.8); }
-  *tidy(hm, f) {
-    this.talk(f.o.say || '哎唷，怎麼掉下來了？', 2); yield* this.go(clamp(f.x + (f.x > hm.W / 2 ? -0.5 : 0.5), 0.5, hm.W - 0.5), f.z + 0.15, 1.2); this.face(f.x * TS, f.z * TS); const g0 = this.range; yield* this.wait(3.0, () => { this.feel('worry', 'kneel'); this.half = 0.5; this.range = 1.3 * TS; }); f.clean = true; hm.falls = hm.falls.filter(q => q !== f); this.range = g0; this.half = this.half0; const a = this.ang; yield* this.wait(1.6, (d, t) => { this.feel('doubt', 'look'); this.ang = a + Math.sin((1.6 - t) * 3) * 0.9; this.dir = angToDir(this.ang); this.turning = 0.16; });
-  }
   *turnOff(hm) { this.talk('好晚了，該睡了……', 2); yield* this.go(3.65, 14.95); yield* this.turn(Math.PI / 2); yield* this.wait(0.7, () => this.feel('sleepy', 'raise')); hm.tv.on = false; hm.tv.k = 'off'; SFX.play('light'); yield* this.wait(0.8); }
   // 睡覺前把沙發上的「娃娃」抱回房間：你會被當成布偶一路抱到床上
   *tuck(hm) {
@@ -88,31 +84,7 @@ class WangAtHome extends HomeFolk {
   }
   putDown(hm) { const c = hm.cat, x = 6.3, z = 1.92; hm.held = null; Object.assign(c, { x: x * TS, y: z * TS, h: 0.8, top: true, jump: null, dir: 'down', moving: false }); hm.doll = { s: { x, z, h: 0.8 }, t: 0, said: 1, done: 1 }; hm.snapCam = false; }
   *toBed(hm) { yield* this.go(hm.bed.fx, hm.bed.fz); hm.lampOn = 1; SFX.play('light'); yield* this.turn(-Math.PI / 2); yield* this.wait(0.7, () => this.feel('sleepy', 'stretch')); }
-  *sleep(hm) {
-    this.at = hm.bed; this.wantSit = true; hm.sleeping = true; while (!this.seatStep(yield)) this.feel('sleepy', 'bedup'); yield* this.wait(1.6, () => this.feel('sleepy', 'bedup')); hm.lampOn = 0; SFX.play('light'); let next = 9 + Math.random() * 5;
-    for (;;) {
-      this.blind = true; const dt = yield; this.seatStep(dt); this.feel('sleepy', 'sleep'); hm.turn = 0; next -= dt; if (this.wakeUp) { yield* this.woke(hm); next = 10; continue; }
-      if (next < 0) { this.talk(pick(['嗯……', '再五分鐘……', '（翻身）']), 1.3); yield* this.wait(1.2, (d, t) => { this.feel('sleepy', 'sleep'); hm.turn = Math.sin((1.2 - t) / 1.2 * Math.PI); }); this.blind = false; this.ang = Math.PI / 2; this.range = 3.1 * TS; this.half = 0.8; yield* this.wait(1.7, () => { this.feel('doubt', 'sleep'); }); this.range = this.range0; this.half = this.half0; next = 11 + Math.random() * 7; }
-    }
-  }
   // 倒掛下來看床底下、沙發底下
-  *hang(hm, h, x) {
-    const c = hm.cat, x0 = this.x, y0 = this.y, P = this.peek = { h, x: x * TS, y: (h.z1 + 0.4) * TS, ph: 'stand', t: 0, hang: 1, hand: (c.x / TS < x ? -1 : 1) * 0.47, k: 0, ex: 0, lit: 0, stick: 0, a: 0, dir: 1, seen: false, saw: true, turns: 0, lim: 1.15, P: PEEKER.wang }, next = p => { P.ph = p; P.t = 0; }, done = () => { this.peek = null; this.x = x0; this.y = y0; if (hm.hideW) hm.hideW.cool = 8; }; this.talk(h.k === 'bed' ? pick(['床底下……有聲音？', '是老鼠嗎？']) : pick(['沙發底下有東西在動？', '欸？底下是誰？']), 1.7); SFX.play('q');
-    for (;;) {
-      const dt = yield; P.t += dt; const here = c.und === h && hm.mode === 'play'; this.seatStep(dt); this.feel(P.ph === 'found' ? 'shock' : 'doubt', h.k === 'bed' ? (P.ph === 'stand' ? 'bedup' : 'sleep') : P.ph === 'stand' ? 'sofa' : 'sofalean');
-      if (P.ph === 'stand') { if (P.t > 1.25) { next('kneel'); this.x = P.x; SFX.tone(150, 0.3, { type: 'sine', vol: 0.12, to: 70 }); if (hm.cview) hm.cview.sh = Math.max(hm.cview.sh, 0.025); } }
-      else if (P.ph === 'kneel') { P.k = Math.min(1, P.k + dt / 0.55); if (P.t > 0.85) { next('scan'); P.a = beamTo(P, c.x / TS) > 0 ? -P.lim : P.lim; P.dir = -Math.sign(P.a); SFX.tone(1900, 0.03, { vol: 0.12, type: 'square' }); if (!hm.tips.hang) { hm.tips.hang = 1; UI.toast(h.k === 'bed' ? '她倒過來看床底下！從另一邊溜出去，或躲到光照不到的地方' : '她彎下來看了！往旁邊溜出去', 3600); } } }
-      else if (P.ph === 'scan') {
-        const lit = here ? beamLit(hm, P) : 0; P.lit += (lit - P.lit) * Math.min(1, dt * 14); if (lit > 0.3) { P.stick = 0.55; P.ex = Math.min(1, P.ex + dt / P.P.rec * (0.45 + 0.55 * lit)); if (!P.seen) { P.seen = true; SFX.tone(990, 0.08, { vol: 0.12 }); } } else { P.stick = Math.max(0, P.stick - dt); P.ex = Math.max(0, P.ex - dt * 0.55); if (P.ex <= 0) P.seen = false; }
-        if (P.stick > 0 && here) P.a += clamp(beamTo(P, c.x / TS) - P.a, -0.7 * dt, 0.7 * dt); else { P.a += P.dir * P.P.sp * 1.15 * dt; if (Math.abs(P.a) > P.lim && Math.sign(P.a) === P.dir) { P.a = P.lim * P.dir; P.hold = (P.hold || 0) + dt; if (P.hold > 0.35) { P.hold = 0; P.dir = -P.dir; P.turns++; } } }
-        P.hb = (P.hb || 0) - dt; if (here && P.hb <= 0) { P.hb = lerp(0.95, 0.42, P.ex); [0, 0.13].forEach((d, i) => SFX.tone(58 - i * 6, 0.1, { type: 'sine', vol: 0.16 + 0.12 * P.ex, delay: d, to: 40 })); }
-        if (P.ex >= 1) { next('found'); this.talk(P.P.yes, 2.2); SFX.play('ex'); vibrate([60, 40, 60]); } else if ((P.turns >= 2 && P.stick <= 0) || P.t > 9 || (!here && P.t > 1.6)) { next('up'); this.talk(pick(P.P.no), 1.9); if (here) hideWin(hm, this, P); }
-      }
-      else if (P.ph === 'found') { if (here) c.moving = false; if (P.t > 1.0) { if (here) { this.sitK = 0; this.wantSit = false; this.at = null; this.y = P.y; hm.sleeping = false; hidePull(hm, this); return; } done(); return; } }
-      else if (P.ph === 'up') { P.k = Math.max(0, P.k - dt / 0.4); if (P.t > 0.5) { done(); return; } }
-    }
-  }
-  *woke(hm) { const w = this.wakeUp; this.wakeUp = null; this.setEmote('q', 1.2); SFX.play('q'); yield* this.wait(0.7, () => this.feel('doubt', 'bedup')); hm.lampOn = 1; SFX.play('light'); this.blind = false; { const h = hm.cat.und; if (h && h.k === 'bed') { yield* this.hang(hm, h, 6.55); if (this.state !== 'live') return; yield* this.wait(0.8, () => this.feel('sleepy', 'bedup')); hm.lampOn = 0; SFX.play('light'); return; } } this.talk(pick(['……誰啊？', '小芸？是妳嗎？', '外面有聲音……']), 1.8); this.ang = Math.atan2(w[1] - this.y, w[0] - this.x); const a = clamp(wrapA(this.ang - Math.PI / 2), -1, 1) + Math.PI / 2; yield* this.wait(4.2, (d, t) => { this.feel('doubt', 'bedup'); this.ang = a + Math.sin((4.2 - t) * 1.6) * 0.9; this.lookAng = this.ang; }); this.lookAng = undefined; if (this.wakeUp) { return; } this.talk('是作夢喔……', 1.6); yield* this.wait(1.2, () => this.feel('sleepy', 'bedup')); hm.lampOn = 0; SFX.play('light'); }
   hearHome(x, y, r, src, hm) {
     if (this.y > (hm.L - 0.3) * TS) return; if (!this.active() || this.state === 'alert') return; if (this.peek) { this.hear(x, y, hm); return; }
     if (hm.sleeping && this.sitK > 0.4) { if (src === 'obj' || r >= 2.6) this.wakeUp = [x, y]; return; }
@@ -182,7 +154,7 @@ HOMES.wang = {
     if (hm.doll && !hm.doll.said && hm.doll.s.x > 2 && w.at === hm.seat && w.sitK > 0.5 && !w.blind && hm.doll.t > 1.4 && hm.tv.k === 'ad') { hm.doll.said = 1; w.talk('小芸的娃娃……怎麼多一隻？', 2.4); }
   },
   bumps: hm => [[2.98, 8.72, 3.46, 9.08, 0.98], [4.02, 8.72, 4.5, 9.08, 0.98], [2.2, 0.35, 2.55, 0.62, 1.0], [6.95, 0.46, 7.4, 0.76, 0.72], [4.5, 11.95, 4.84, 12.3, 0.68]].concat(hm.wang.at === hm.bed && hm.wang.sitK > 0.3 ? [[4.75, 2.42, 7.2, 3.3, 0.8]] : []).concat(hm.wang.at === hm.seat && hm.wang.sitK > 0.3 ? [[2.82, 11.9, 3.58, 12.7, 0.68]] : []),
-  spots: hm => { const L = [{ kind: 'doll', label: '裝娃娃', x: 4.3, z: 12.35, h: 0.68, reach: 0.75, r: 0.8 }, { kind: 'doll', label: '裝娃娃', x: 0.5, z: 3.1, h: 0.34, reach: 0.6, r: 0.75 }, { kind: 'rose', label: '聞一聞', x: 2.12, z: 0.52, h: 1.0, reach: 0.4, r: 0.45 }]; if (hm.run.flags.wangDoor && hm.S.dish !== (hm.run.nightIdx || 0)) L.push({ kind: 'dish', label: '吃小魚', x: 0.72, z: 16.5, h: 0, r: 0.7 }); if (hm.tv.on && hm.cat.und && hm.cat.und.k === 'tea') L.push({ kind: 'remote', label: '踩遙控器', x: 3.65, z: 13.95, h: 0, r: 0.55, low: 1 }); if (hm.mems.every(m => hm.S.mem[m.id]) && !hm.S.gift && hm.cat.carry.length) L.push({ kind: 'offer', label: '放一朵花', x: 2.5, z: 0.6, h: 1.0, reach: 0.4, r: 1.1 }); return L; },
+  spots: hm => { const L = [{ kind: 'doll', label: '裝娃娃', x: 4.2, z: 12.35, h: 0.68, reach: 0.75, r: 0.8 }, { kind: 'doll', label: '裝娃娃', x: 0.5, z: 3.1, h: 0.34, reach: 0.6, r: 0.75 }, { kind: 'rose', label: '聞一聞', x: 2.12, z: 0.52, h: 1.0, reach: 0.4, r: 0.45 }]; if (hm.run.flags.wangDoor && hm.S.dish !== (hm.run.nightIdx || 0)) L.push({ kind: 'dish', label: '吃小魚', x: 0.72, z: 16.5, h: 0, r: 0.7 }); if (hm.tv.on && hm.cat.und && hm.cat.und.k === 'tea') L.push({ kind: 'remote', label: '踩遙控器', x: 3.65, z: 13.95, h: 0, r: 0.55, low: 1 }); if (hm.mems.every(m => hm.S.mem[m.id]) && !hm.S.gift && hm.cat.carry.length) L.push({ kind: 'offer', label: '放一朵花', x: 2.5, z: 0.6, h: 1.0, reach: 0.4, r: 1.1 }); return L; },
   use(hm, k, o) {
     const c = hm.cat; if (k === 'doll') { hm.playDoll(o); return; } if (k === 'rose') { SFX.play('chime'); UI.toast('是先生種的玫瑰。……這朵不能拿。', 2400); c.play = { n: 'sniff', k: 1 }; return; }
     if (k === 'dish') { hm.S.dish = hm.run.nightIdx || 0; hm.run.cans += 2; c.pose = null; c.play = { n: 'sniff', k: 1 }; hm.pawT = 0.9; SFX.play('pick'); CATV.purrOnce(0.6, 1.2); UI.toast('王太太留給你的小魚。罐罐 +2', 2200); return; }
@@ -201,6 +173,7 @@ HOMES.wang = {
   draw(hm, st, F, L, vis) {
     const put = (k, x, y, z, r = 0, o = {}) => { if (!MDL.has(k)) return; const a = o.on && hm.fd[o.on] < 0.97 ? Math.max(0.3, hm.fd[o.on]) : 1; if (a > 0.97) F.lit.push({ mesh: hideMesh(k, PROP_S[k], r), img: MDL.img[k], sh: true, o: { off: [x, y, z], fat: 0.01, scl: o.scl } }); else F.blend.push({ mesh: hideMesh(k, PROP_S[k], r), img: MDL.img[k], pre: true, rim: 0.7, o: { off: [x, y, z], alpha: a } }); };
     if (vis(3.4)) { const k = hm.wang.at === hm.bed ? smooth(hm.wang.sitK) : 0, b = this.stuffBed || (this.stuffBed = hm.fur.bed), c = hm.cat, al = hm.fd && hm.fd.bed < 0.97 ? hm.fd.bed : undefined, br = k > 0.5 ? 1 + 0.022 * Math.sin(hm.t * 1.5) : 1; const q = k > 0.5 ? 'quiltb' : 'quilt'; if (al === undefined) put(q, 5.85, k > 0.5 ? 0 : 0, 2.4, 0, { scl: [1, br, 1] }); else if (MDL.has(q)) F.blend.push({ mesh: hideMesh(q, PROP_S[q], 0), img: MDL.img[q], pre: true, o: { off: [5.85, 0, 2.4], alpha: al } }); }
+    hmClock(hm, st, F, 'ana', 0.95, HM_WALL - 0.92, 11.1, 0.44);
     if (hm.run.flags.wangDoor && vis(16.5)) pushSprite(F.sprites, homeToy(hm.S.dish === (hm.run.nightIdx || 0) ? 'dish0' : 'dish'), 0.72 * TS, 16.5 * TS, { minLight: [0.4, 0.36, 0.4] });
     if (hm.openK > 0.05 && vis(6.4)) {   // 冰箱打開：裡面亮亮的，門往外開
       if (!st.frIn) { const c = hmCv(1.0, 1.36, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#fdffff'); l.addColorStop(1, '#cfe6ea'); g.fillStyle = l; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(90,130,140,0.5)'; for (const y of [0.42, 0.8]) g.fillRect(0, y, w, 0.025); const J = (x, y, ww, hh, c1, c2) => { g.fillStyle = c1; CM.rr(g, x, y - hh, ww, hh, 0.025); g.fill(); g.fillStyle = c2; g.fillRect(x, y - hh * 0.62, ww, hh * 0.3); }; J(0.08, 0.42, 0.13, 0.27, '#fff', '#5a9ad0'); J(0.26, 0.42, 0.13, 0.22, '#e8864a', '#fff2d8'); J(0.46, 0.42, 0.2, 0.16, '#6a4a3a', '#8a6a52'); J(0.74, 0.42, 0.16, 0.25, '#7ab87a', '#f4f8e8'); J(0.1, 0.8, 0.3, 0.17, '#d8584a', '#f4d0c0'); J(0.5, 0.8, 0.13, 0.26, '#f0d060', '#fff'); g.fillStyle = '#e8a24a'; for (const x of [0.72, 0.84]) { g.beginPath(); g.arc(x, 0.72, 0.07, 0, 7); g.fill(); } g.fillStyle = 'rgba(160,200,170,0.8)'; CM.rr(g, 0.06, 0.92, w - 0.12, 0.36, 0.04); g.fill(); }, 130), a = new MeshBuilder(), d = new MeshBuilder(), o = { img: paintFlat('#cdeadf') }, i = { img: paintFlat('#eef6f4') }; a.quad(c, [5.46, 1.5, 6.4], [6.46, 1.5, 6.4], [6.46, 0.14, 6.4], [5.46, 0.14, 6.4], [0, 0, 1]); d.box(0, 0.13, 0, 0.12, 1.48, 1.04, { front: o, back: o, left: i, right: o, top: o }); st.frIn = a.build()[0]; st.frDoor = d.build(); }
@@ -210,5 +183,7 @@ HOMES.wang = {
   },
 };
 // 裝娃娃：混在布偶裡面，不動就沒有人會發現
-Home.prototype.playDoll = function (s) { const c = this.cat, saw = this.folk.some(n => this.seen(n) > 0); if (saw) { SFX.play('nope'); UI.toast('她正在看你！現在裝娃娃來不及了', 2000); return; } this.doll = { s, t: -0.45, said: 0 }; this.hopTo(s.x, s.z, s.h, { quiet: 1 }); if (!this.tips.doll) { this.tips.doll = 1; UI.toast('一動也不動……你是一隻布偶。推搖桿就會跳下來', 3000); } };
-Home.prototype.undoll = function () { this.doll = null; this.cat.pose = null; this.cat.dir = 'down'; };
+Home.prototype.playDoll = function (s) { const c = this.cat, saw = this.folk.some(n => this.seen(n) > 0); if (saw) { SFX.play('nope'); UI.toast(`${heOf(this.folk[0].key)}正在看你！現在裝娃娃來不及了`, 2000); return; } this.doll = { s, t: -0.45, said: 0 }; this.hopTo(s.x, s.z, s.h, { quiet: 1 }); if (!this.tips.doll) { this.tips.doll = 1; UI.toast('一動也不動……你是一隻布偶。推搖桿就會跳下來', 3000); } };
+Home.prototype.undoll = function () { const c = this.cat, s = this.doll && this.doll.s; this.doll = null; c.pose = null; c.play = null; c.dir = 'down'; if (s && s.box) { const V = Input.vector(), p = this.dropSpot(V.x, V.y) || this.dropSpot(0, 1) || this.dropSpot(1, 0); if (p) this.hopTo(p[0], p[1], p[2]); } };
+// 趴下來：跟小柴擠在一起睡、鑽進紙箱
+Home.prototype.lieDown = function (s, how) { if (this.folk.some(n => !n.hidden && this.seen(n) > 0)) { SFX.play('nope'); UI.toast(`${heOf(this.folk[0].key)}正在看這邊！`, 1800); this.nap = null; return; } this.doll = { s, t: -0.45, said: 1, how }; this.hopTo(s.x, s.z, s.h || 0, { quiet: 1 }); if (how === 'box' && !this.tips.hbox) { this.tips.hbox = 1; UI.toast('在紙箱裡不動就沒有人會發現。推搖桿跳出來', 2800); } };
