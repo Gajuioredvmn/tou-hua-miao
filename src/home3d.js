@@ -109,7 +109,7 @@ Home.prototype.render3D = function () {
   for (const o of this.toys) if (!o.gone && vis(o.z) && dy(o.on) < 2) { pushSprite(F.sprites, homeToy(o.art), o.x * TS, o.z * TS, { lift: (o.h - dy(o.on)) * cp, minLight: [0.4, 0.36, 0.4], alpha: fa(o) }); shadowAt(F, o.x * TS, o.z * TS, 0.24, 0.12, 0.8, o.h); }
   for (const q of this.falls) if (vis(q.z)) { const b = pushSprite(F.sprites, homeToy(q.o.art), q.x * TS, q.z * TS, { lift: q.y * cp, minLight: [0.4, 0.36, 0.4] }); if (b && !q.done) hmSpin(b, q.r); if (q.y < 0.3) shadowAt(F, q.x * TS, q.z * TS, 0.26, 0.13, 0.8); }
   for (const p of this.puff) { if (p.y > 0.02) p.y = Math.max(0.02, p.y - dt * 0.5); groundQuad(F.flat, p.x, p.z, 0.1, 0.07, p.x * 7, hexRGBA(p.col, 0.95), p.y); }
-  if (D.draw) D.draw(this, st, F, L, vis);
+  if (D.draw) D.draw(this, st, F, L, vis); if (!q) hmOutside(this, F, L);
   // 大門（有人進出的時候會打開）、門底下的貓門
   if (!q) { const g = D.gate, w = 0.62, dk = this.doorK = (this.doorK || 0) + ((this.doorT || 0) - (this.doorK || 0)) * Math.min(1, dt * 7), a = dk * 1.75, ca = Math.cos(a), sa = Math.sin(a), hx = g.x - w, hz = D.L, sw = this.flap > 0 ? Math.sin(this.flap * 11) * this.flap * 1.1 : 0, turn = (q, src, f) => { const d = q.mesh.data; for (let i = 0; i < d.length; i += 8) { const [x, y, z, nx, ny, nz] = f(src, i), u = x - hx, v = z - hz; d[i] = hx + u * ca + v * sa; d[i + 1] = y; d[i + 2] = hz - u * sa + v * ca; d[i + 3] = nx * ca + nz * sa; d[i + 4] = ny; d[i + 5] = -nx * sa + nz * ca; } if (q.mesh.buf) GL3.gl.deleteBuffer(q.mesh.buf); q.mesh.buf = null; q.mesh.gen = 0; };
     if (!st.gateSrc) { st.gateSrc = st.gate.map(p => p.mesh.data.slice()); st.flapSrc = st.flap[0].mesh.data.slice(); st.gateA = -1; }
@@ -170,7 +170,7 @@ Home.prototype.overlay = function () {
     if (this.target && this.target.o && !this.card) { const o = this.target.o, h = (o.h || 0) + (this.target.kind === 'flower' ? 1.05 : this.target.kind === 'gate' ? 0.8 : 0.55), [sx, sy] = GL3.project(o.x, h, o.z); if (!loV || o.low) CM.marker(g, sx, sy, this.t); }
     if (this.js && !this.card && !c.jump) { const j = this.js, [sx, sy] = GL3.project(j.x, j.h + 0.02, j.z), p = 0.5 + 0.5 * Math.sin(this.t * 5); g.strokeStyle = `rgba(255,255,255,${0.35 + p * 0.35})`; g.lineWidth = 2.5; g.setLineDash([5, 5]); g.lineDashOffset = -this.t * 14; g.beginPath(); g.ellipse(sx, sy, 17 * s, 9 * s, 0, 0, 7); g.stroke(); g.setLineDash([]); }
   }
-  this.fx.draw3D(g); if (sc.mode === 'zone') { this.ears(g, W, H); catEars(this, g, W, H); } if (this.D.overlay) this.D.overlay(this, g, W, H); if (this.card) this.drawCard(g, W, H); if (sc.cutin) sc.cutin.render3D(g, W, H);
+  this.fx.draw3D(g); if (sc.mode === 'zone') { this.ears(g, W, H); catEars(this, g, W, H); } hmRainOver(this, g, W, H); if (this.D.overlay) this.D.overlay(this, g, W, H); if (this.card) this.drawCard(g, W, H); if (sc.cutin) sc.cutin.render3D(g, W, H);
 };
 Home.prototype.headAt = function (n) { const a = n.at, k = a ? smooth(n.sitK) : 0; if (a && a.lie && k > 0.5) return a.hx !== undefined ? GL3.project(a.x + a.hx, a.hy / Math.cos(R3.pitch), a.z) : GL3.project(n.mood && n.mood.p === 'bedup' ? a.x + 0.2 : a.x + 1.0, n.mood && n.mood.p === 'bedup' ? 2.2 : 1.55, a.z); const x = a ? lerp(n.x / TS, a.x, k) : n.x / TS, z = a ? lerp(n.y / TS, a.z, k) : n.y / TS; return GL3.project(x, (1.78 + k * 0.32 + (n.umbUp ? 0.74 : 0)) / Math.cos(R3.pitch), z); };
 // 隔壁房間的腳步聲：從門口傳過來

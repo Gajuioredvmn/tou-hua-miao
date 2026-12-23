@@ -28,7 +28,7 @@ function gradeHTML(G2) {
 // 晚上的小統計累加到整局
 function accumNightStats(run, st) {
   const S = run.stats;
-  for (const k of ['bridges', 'calls', 'tunnels', 'knocks']) S[k] = (S[k] || 0) + (st[k] || 0);
+  for (const k of ['bridges', 'calls', 'tunnels', 'knocks', 'tucked', 'rides', 'dognap', 'tiger']) S[k] = (S[k] || 0) + (st[k] || 0);
   S.maxCombo = Math.max(S.maxCombo || 0, st.maxCombo || 0);
 }
 
@@ -46,6 +46,14 @@ const ACH = [
   { id: 'expoC', name: '花博冠軍花', desc: '偷到花博正中央那一盆', c: r => ((r.town || {}).crown || 0) >= 1, cans: 40, title: '展品本人' },
   { id: 'wd4', name: '跨國企業', desc: '在 4 個城市開分店', c: r => Object.keys((r.town || {}).w || {}).length >= 4, cans: 100 },
   { id: 'wdall', name: '統治全世界花店', desc: '連月球都開了分店', c: r => Object.keys((r.town || {}).w || {}).length >= 8, cans: 300, title: '世界花店之王' },
+  // 鑽進巨人的家
+  { id: 'hm1', name: '從貓門進來', desc: '第一次鑽進鄰居的家', c: r => Object.values(r.homes || {}).some(h => h.n > 0), cans: 5 },
+  { id: 'hm3', name: '每一家都熟', desc: '三位鄰居的家都鑽進去過', c: r => ['wang', 'lin', 'bo'].every(k => ((r.homes || {})[k] || {}).n > 0), cans: 15 },
+  { id: 'hmtuck', name: '我是布偶', desc: '被王太太抱去睡覺', c: r => (r.stats.tucked || 0) >= 1, cans: 20 },
+  { id: 'hmride', name: '專屬司機', desc: '坐上林先生家的掃地機器人', c: r => (r.stats.rides || 0) >= 1, cans: 10 },
+  { id: 'hmdog', name: '借躺一下', desc: '在小柴的窩裡跟牠一起睡', c: r => (r.stats.dognap || 0) >= 1, cans: 15 },
+  { id: 'hmtiger', name: '阿虎的位子', desc: '在阿伯的藤椅上睡著，他沒有吵你', c: r => (r.stats.tiger || 0) >= 1, cans: 20 },
+  { id: 'hmgift', name: '留一朵花', desc: '找齊三個家的回憶，每一家都留過一朵花', c: r => ['wang', 'lin', 'bo'].every(k => ((r.homes || {})[k] || {}).gift > 0), cans: 80, title: '送花的貓' },
   // 月光之夜
   { id: 'mn1', name: '月下花開', desc: '第一次發動「月下花開」', c: r => ((r.moon || {}).rushes || 0) >= 1, cans: 5 },
   { id: 'mn8', name: '一口氣', desc: '盛開連擊 8 朵', c: r => ((r.moon || {}).best || 0) >= 8, cans: 15 },
@@ -147,7 +155,7 @@ const ACH = [
   { id: 'wd1', name: '第一件新衣', desc: '扭蛋扭到第一件衣服', c: r => Object.keys((r.wardrobe || {}).own || {}).length >= 1, cans: 5 },
   { id: 'wdset', name: '整套穿上', desc: '穿齊一整套套裝', c: r => r.wardrobe && activeSets(r).length >= 1, cans: 20 },
   { id: 'wdssr', name: '傳說降臨', desc: '扭到傳說等級的衣服', c: r => OUTFITS.some(o => o.r === 'SSR' && ((r.wardrobe || {}).own || {})[o.id]), cans: 20 },
-  { id: 'wdall', name: '時尚大貓', desc: '衣櫃裡每一件都收集到', c: r => OUTFITS.every(o => ((r.wardrobe || {}).own || {})[o.id]), cans: 80, title: '時尚大貓' },
+  { id: 'wrall', name: '時尚大貓', desc: '衣櫃裡每一件都收集到', c: r => OUTFITS.every(o => ((r.wardrobe || {}).own || {})[o.id]), cans: 80, title: '時尚大貓' },
   { id: 'gear', name: '全副武裝', desc: '老貓攤的本事全部學到滿級', c: r => UPGRADES.every(u => (r.upg[u.id] || 0) >= u.max || (u.need && !r.intel[u.need])), cans: 50 },
 ];
 function checkAchievements(run) {

@@ -38,6 +38,7 @@ class Home {
     // 會擋住視線的方盒：牆、家具
     this.vis = []; for (const w of D.walls) { this.vis.push([-0.3, 0, w.z - 0.09, w.d0, HM_WALL, w.z + 0.09], [w.d1, 0, w.z - 0.09, D.W + 0.3, HM_WALL, w.z + 0.09], [w.d0, HM_DOOR, w.z - 0.09, w.d1, HM_WALL, w.z + 0.09]); }
     for (const b of this.F) for (const q of b.vis || [[b.x0, b.y0, b.z0, b.x1, b.y1, b.z1]]) this.vis.push(q);
+    { const W = this.W, L = this.L; this.vis.push([-0.4, 0, -0.4, W + 0.4, HM_WALL, -0.02], [-0.4, 0, -0.4, -0.02, HM_WALL, L + 0.02], [W + 0.02, 0, -0.4, W + 0.4, HM_WALL, L + 0.02]); if (!D.openFront) this.vis.push([-0.4, 0, L + 0.02, W + 0.4, HM_WALL, L + 0.4]); }   // 四面外牆：視線、燈光不會跑到屋子外面
     // 花、可以推的東西、回憶
     const N = sc.run.nightIdx || 0; this.flowers = D.flowers(this).map(f => Object.assign({ avail: !(this.S.got[f.id] > N - 2), owner: D.owner, zone: 'home' }, f)); this.toys = (D.toys ? D.toys(this) : []).map(o => Object.assign({}, o)); this.mems = D.mems(this);
     this.folk = []; this.pets = []; this.eyes = []; this.ride = null; if (D.init) D.init(this);

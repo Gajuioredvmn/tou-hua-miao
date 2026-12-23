@@ -166,7 +166,7 @@ HOMES.lin = {
     if (hm.mems.every(m => hm.S.mem[m.id]) && !hm.S.gift && c.carry.length) L.push({ kind: 'offer', label: '放一朵花', x: 4.72, z: 0.75, h: 0.5, reach: 0.65, r: 0.9 }); return L;
   },
   use(hm, k, o) {
-    const c = hm.cat, d = hm.dogN; if (k === 'ride') { hm.rideOn(hm.robo); return; } if (k === 'speak') { hm.voice.meow(); return; } if (k === 'bop') { d.bop(hm); return; } if (k === 'squeak') { hmStepToy(hm, o.o, 1); return; }
+    const c = hm.cat, d = hm.dogN; if (k === 'ride') { hm.rideOn(hm.robo); hm.stats.rides = (hm.stats.rides || 0) + 1; return; } if (k === 'speak') { hm.voice.meow(); return; } if (k === 'bop') { d.bop(hm); return; } if (k === 'squeak') { hmStepToy(hm, o.o, 1); return; }
     if (k === 'cam') { hm.cam.turned = true; hm.cam.on = false; c.play = { n: 'reach', o: { ay: 9, cam: 0 }, k: 1.7, psi: 0.3 }; hm.pawT = 0.4; SFX.tone(420, 0.12, { to: 300, vol: 0.12, type: 'triangle' }); UI.toast('把攝影機轉去看牆壁了', 2200); hm.stats.camTurn = (hm.stats.camTurn || 0) + 1; return; }
     if (k === 'keys') { hm.typed = 1; hm.typeT = 3.4; c.play = { n: 'knead', k: 2 }; hm.pawT = 1.4; for (let i = 0; i < 9; i++) SFX.tone(1900 + Math.random() * 700, 0.02, { delay: i * 0.13, vol: 0.05, type: 'square' }); hm.msg = 1; UI.toast('傳出去了：「ㄇㄧㄠㄇㄧㄠㄇㄧㄠㄇㄧㄠ」', 2800); return; }
     if (k === 'nap') { const s = { x: d.x / TS - 0.6, z: d.y / TS + 0.36, h: 0 }; hm.nap = { t: 0 }; hm.lieDown(s, 'sleep'); return; }
