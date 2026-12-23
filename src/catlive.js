@@ -77,7 +77,7 @@ CatRig.prototype.drive = function (c) {
   } else {
     this.idleT = (this.idleT || 0) + dt; const act = c.act && ACT_CLIP[c.act === 'sleep' && (this.curler === undefined ? this.curler = Math.random() < 0.6 : this.curler) ? 'curl' : c.act];
     if (act && (c.act !== 'meow' || c.pose === 'loaf') && (this.main !== true)) { goal = cposeQ(act[0], act[1]); this.clip = null; psi = act[0] === 'curl' ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; }
-    else if (this.idleT < 0.45 && c.pose !== 'loaf') { goal = cposeQ('stand', { np: 0.9 }); psi = c.dir === 'up' ? show(D) : show(head); }
+    else if (this.idleT < 0.45 && c.pose !== 'loaf') { goal = c.und ? cposeQ('crouch') : cposeQ('stand', { np: 0.9 }); psi = c.dir === 'up' ? show(D) : show(head); }
     else { const a = this.acting(dt, r => catIdleNext(r, c)); goal = cposeQ(a.name, a.over); opt.k = a.k; psi = c.dir === 'up' && this.idleT < 1.6 ? show(D) : LIE.has(a.name) ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; if (a.name === 'lay') opt.direct = LAY_RATE; }
     this.runK = 0;
   }
@@ -97,6 +97,7 @@ CatRig.prototype.drive = function (c) {
   if (psi !== undefined && Math.cos(psi) < 0) for (const k of ['rp', 'rc', 'hr', 'ny', 'hy', 'ty', 'yp', 'yc', 'pz', 'cz']) if (goal[k]) goal[k] = -goal[k];
   if (psi !== undefined && Math.cos(psi) < 0 && (goal.th || 0.35) > 0.45) mirrorLegs(goal);
   if ((goal.th || 0) > 0.45 && R3.on && GL3.pitch) goal.th = clamp(GL3.pitch + 0.1, 0.26, 0.62);   // 躺著的時候，看下去的角度要跟場景的鏡頭一樣，身體才貼得住地板
+  if (this.thO !== undefined && (goal.th === undefined ? 0.35 : goal.th) < 0.45) goal.th = this.thO;   // 鏡頭降到地上的時候，貓也要用平平的角度畫
   if (fresh) { this.snap(goal, psi); this.owner = c.keep; }
   else if (dt > 0) this.step(dt, goal, Object.assign(opt, { psi }));
   this.dt = dt; return this;
@@ -153,7 +154,7 @@ function catDanger(c) {
 catSprites = function (F, c, o = {}) {
   const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = c.inv > 0 ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1, bd = c.bed && !c.box ? 0.13 : 0, hw = (c.h || 0) + bd, lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0), cy = c.y + 0.6 - bd * 11;   // 在自己的窩裡：墊著毯子、往裡面靠一點
   if (!c.box) { const r = catRigOf(c, coatNow()); r.danger = catDanger(c); }
-  const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5];
+  const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.mlO || (c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5]);
   const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });
   if (b && !c.home) F.sil.push(b);
   shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.78 * BOXK : clamp(r.wide * 0.98, 0.5 * CZ, 1.1)) * (1 - hop * 0.35), (c.box ? 0.27 : 0.3 * CZ) * (1 - hop * 0.35), 1 - hop * 0.4, hw);

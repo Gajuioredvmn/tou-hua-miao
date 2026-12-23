@@ -33,13 +33,13 @@ precision mediump float;
 #endif
 `;
 const NPL = 10, NSL = 3;
-const ZERO3 = [0, 0, 0];
+const ZERO3 = [0, 0, 0], ONE3 = [1, 1, 1];
 const LIT_VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
-uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uOff; uniform float uFat;
+uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
 void main() {
-  vec3 q = aPos + uOff + aNor * uFat;
+  vec3 q = aPos * uScl + uOff + aNor * uFat;
   // 風：花草的上半截輕輕搖
   if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
   vPos = q; vNor = aNor; vUV = aUV; gl_Position = uVP * vec4(q, 1.0);
@@ -187,7 +187,7 @@ const GL3 = {
   },
   setup() {
     const gl = this.gl;
-    this.gen++;
+    this.gen++; this.anis = undefined;
     this.texMap = new WeakMap();
     this.lit = this.program(LIT_VS, LIT_FS, ['aPos', 'aNor', 'aUV']);
     this.col = this.program(COL_VS, COL_FS, ['aPos', 'aCol', 'aUV']);
@@ -239,6 +239,7 @@ const GL3 = {
     const wrap = canvas.__repeat && pow2 ? gl.REPEAT : gl.CLAMP_TO_EDGE;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    if (canvas.__aniso) { const x = this.anis === undefined ? (this.anis = gl.getExtension('EXT_texture_filter_anisotropic')) : this.anis; if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(x.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); }   // 貼著地面看也清楚
     canvas.__dirty = false;
     return e;
   },
@@ -255,17 +256,17 @@ const GL3 = {
     this.fbos = null;
   },
   // 相機：看著 target，從南邊上方往下看
-  camera(tx, ty, tz, dist, pitch, fov) {
+  camera(tx, ty, tz, dist, pitch, fov, near) {
     const e = [tx, ty + Math.sin(pitch) * dist, tz + Math.cos(pitch) * dist];
     this.camPos = e; this.fov = fov; this.pitch = pitch; this.target = [tx, ty, tz]; this.dist = dist;
     this.V = M4.lookAt(e, [tx, ty, tz], [0, 1, 0]);
-    this.P = M4.persp(fov, this.aspect, Math.max(0.5, dist * 0.2), dist * 3 + 40);
+    this.P = M4.persp(fov, this.aspect, near || Math.max(0.5, dist * 0.2), dist * 3 + 40);
     this.VP = M4.mul(this.P, this.V);
   },
   // 世界座標 → 螢幕（CSS 像素）
   project(x, y, z) {
     const m = this.VP;
-    const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+    const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15]; if (cw < 0.03) return [-9e3, -9e3, cw];   // 在鏡頭後面：看不到
     return [(cx / cw * 0.5 + 0.5) * this.cssW, (1 - (cy / cw * 0.5 + 0.5)) * this.cssH, cw];
   },
   // 一個 frame。env = {clear, amb, sky, sunDir, sunCol, fogCol, fog, toon, points:[{x,y,z,r,c}], spots:[{x,y,z,r,dx,dy,dz,cos,c}]}
@@ -305,7 +306,7 @@ const GL3 = {
     gl.uniform3fv(L.u.uMinLight, o.minLight || [0, 0, 0]);
     gl.uniform1f(L.u.uAlpha, o.alpha === undefined ? 1 : o.alpha);
     const sp = o.sprite, sd = this.env && this.env.sunDir;
-    gl.uniform3fv(L.u.uOff, o.off || ZERO3); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uSway, 0); gl.uniform4fv(L.u.uRim, sp && this.env.rim ? this.env.rim : [0, 0, 0, 0]);
+    gl.uniform3fv(L.u.uOff, o.off || ZERO3); gl.uniform3fv(L.u.uScl, o.scl || ONE3); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uSway, 0); gl.uniform4fv(L.u.uRim, sp && this.env.rim ? this.env.rim : [0, 0, 0, 0]);
     gl.uniform3fv(L.u.uShOff, sp && sd ? [sd[0] * 0.55, sd[1] * 0.55, sd[2] * 0.55] : [0, 0, 0]);
   },
   blend(mode) {
@@ -341,7 +342,7 @@ const GL3 = {
     // 立體模型：跟其他角色一樣有深色描邊，晚上稍微亮一點才看得清楚
     if (canvas && canvas.__mdl) {
       const L = this.lit;
-      if (!o.blend && this.q !== 0) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.uniform1f(L.u.uFat, 0.015); gl.uniform1f(L.u.uUnlit, 1); gl.uniform4f(L.u.uTint, 0.05, 0.05, 0.12, 1); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uUnlit, 0); }
+      if (!o.blend && this.q !== 0) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.uniform1f(L.u.uFat, o.fat === undefined ? 0.015 : o.fat); gl.uniform1f(L.u.uUnlit, 1); gl.uniform4f(L.u.uTint, 0.05, 0.05, 0.12, 1); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uUnlit, 0); }
       const k = canvas.__gain || (this.env.rim ? 1.45 : 1.12), t = o.tint || [1, 1, 1, 1]; gl.uniform4f(L.u.uTint, t[0] * k, t[1] * k, t[2] * k, t[3]);
     }
     gl.drawArrays(gl.TRIANGLES, 0, m.n);
@@ -349,6 +350,8 @@ const GL3 = {
     if (o.cull) gl.disable(gl.CULL_FACE);
     if (o.blend) this.blend(null);
   },
+  // 只寫深度、不上色：半透明的模型先畫這一次，才不會看到自己裡面的面
+  depthOnly(m, canvas, o = {}) { const gl = this.gl; if (!m || !m.n) return; this.upload(m); this.useLit({ off: o.off, scl: o.scl, alphaTest: 0.5 }); this.bindLitAttribs(m.buf); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex(canvas || this.white)); gl.colorMask(false, false, false, false); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.colorMask(true, true, true, true); },
   // 立牌：list = [{img, v(48 floats), tint, minLight, unlit, alpha}]
   drawSprites(list, o = {}) {
     if (!list.length) return;

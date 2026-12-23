@@ -192,6 +192,7 @@ function moonBtn(sc) {
   }
   const M = sc && sc.mn, show = !!M && sc === G.scene && sc.kind === 'night' && sc.mode === 'play' && !sc.zone;
   if (b.hidden === show) b.hidden = !show; if (!show) return;
+  const up = !UI.actBtn.hidden && !UI.waitBtn.hidden; if (b.__up !== up) { b.__up = up; b.classList.toggle('up', up); }   // 下面兩個按鈕都在的時候，月亮往上讓，不要疊在一起
   const k = M.rush ? Math.max(0, M.rush.t / RUSH_T) : M.gauge / M.need, key = Math.round(k * 60) + (M.rush ? 'r' : '');
   if (b.__k === key) return; b.__k = key;
   b.style.setProperty('--k', k.toFixed(3)); b.classList.toggle('full', k >= 1 && !M.rush); b.classList.toggle('rush', !!M.rush); b.lastChild.textContent = k >= 1 && !M.rush ? '月下花開' : '';

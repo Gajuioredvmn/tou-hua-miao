@@ -66,13 +66,13 @@ NightScene.prototype.render3D = function () {
   const F = R3.newFrame(), c = this.cat, vt = c.t;
   const ev = this.event, rain = ev === 'rain', outage = ev === 'outage', bbq = ev === 'bbq';
   R3.pitch = 0.53;   // 貓的視角：鏡頭壓低，人和房子才會高高大大
-  const cp = Math.cos(R3.pitch), ch = c.h || 0, V = catView(this, R3.dt);
+  const ch = c.h || 0, V = catView(this, R3.dt);
   let fx = c.x + V.x * TS, fz = c.y + (0.95 + V.y) * TS - ch * TS / Math.tan(R3.pitch);
   if (this.cute) { const a = this.cute.actor; fx = (c.x + a.x) / 2; fz = (c.y + a.y) / 2 + 0.25 * TS; R3.cam.tzoom = 0.7; } else R3.cam.tzoom = V.zoom;
   R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 4.45, zmin: 5.5, zmax: 46 }, this.map); catShake(this);
   this.snapCam = false;
-  R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.3, c.top);
-  const roofH = p => this.topH(p.x, p.y - 2);
+  R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.3, c.top); lowCam(this);   // 躲在車底、桌下：鏡頭降到貓的眼睛高度
+  const cp = Math.cos(R3.pitch), roofH = p => this.topH(p.x, p.y - 2);
   // ---- 光 ----
   const L = [], S = [];
   const lampOn = l => !outage || l.ty >= 42;
@@ -122,7 +122,7 @@ NightScene.prototype.render3D = function () {
   for (const n of npcs) {
     if (n.type === 'party') continue;
     if (n === this.lin && !outage) continue;
-    if (!(n.active() || n.state === 'alert') || this.mode === 'cute') continue;
+    if (!(n.active() || n.state === 'alert') || this.mode === 'cute' || peekDown(n) || n.noTorch) continue;
     const dx = Math.cos(n.ang), dz = Math.sin(n.ang), l = Math.hypot(dx, 0.45, dz);
     S.push({ x: n.x / TS + dx * 0.25, y: 1.0, z: n.y / TS + dz * 0.25, r: 6, dx: dx / l, dy: -0.45 / l, dz: dz / l, cos: 0.86, c: n.susp > 0.35 ? [1.5, 0.75, 0.55] : [1.35, 1.2, 0.85] });
   }
@@ -149,7 +149,7 @@ NightScene.prototype.render3D = function () {
   {
     const cm = this.cam, flip = Math.cos(cm.ang) < 0;
     pushSprite(F.sprites, ART.camHead(), cm.x + (flip ? -2 : 2), cm.y + 0.6, { lift: 1.2, flip });
-    if (Math.floor(cm.t * 2) % 2 === 0) glowQuad(F.glow, cm.x / TS + (flip ? -0.25 : 0.25), 1.75, cm.y / TS + 0.1, 0.12, [1, 0.2, 0.2, 0.9]);
+    if (!cm.off && Math.floor(cm.t * 2) % 2 === 0) glowQuad(F.glow, cm.x / TS + (flip ? -0.25 : 0.25), 1.75, cm.y / TS + 0.1, 0.12, [1, 0.2, 0.2, 0.9]);
   }
   if (this.linCam) {
     const cm = this.linCam, flip = Math.cos(cm.ang) < 0;
@@ -177,17 +177,17 @@ NightScene.prototype.render3D = function () {
   for (const o of this.alert3 || []) { const sp = SIGN_SPOTS[o]; if (!sp) continue; pushSprite(F.sprites, ART.sign('偷花必究'), sp[0] * TS, sp[1] * TS); shadowAt(F, sp[0] * TS, sp[1] * TS, 0.7, 0.24); }
   // 人
   for (const n of npcs) {
-    const nb = pushSprite(F.sprites, ART.human(n), n.x, n.y + 0.5, { minLight: [0.26, 0.25, 0.32] }); if (nb) nb.npc = true;
+    const nb = pushSprite(F.sprites, ART.human(n), n.x, n.y + 0.5, { minLight: [0.26, 0.25, 0.32], alpha: folkAlpha(this, n) }); if (nb) nb.npc = true;
     shadowAt(F, n.x, n.y + 0.5, 0.7, 0.28);
     n.umbUp = !!(rain && n.umbrella); if (n.umbUp) { const p = n.mrig && n.mrig.umbP || [10, -26, 0], u = MF.sc / TU; pushSprite(F.sprites, ART.umbrella(n.key), n.x + p[0] * u * TS, n.y + 0.5, { lift: -p[1] * u - UMB_LOW / TU, dz: p[2] > 0 ? 0.05 : -0.04, minLight: [0.3, 0.3, 0.36] }); }
   }
   if (this.temps) for (const k in this.temps) { const h = this.temps[k]; if (!h.hidden) { pushSprite(F.sprites, ART.human(h), h.x, h.y + 0.5); shadowAt(F, h.x, h.y + 0.5, 0.7, 0.28); } }
   const d = this.dog;
-  { const jump = d.barkT > 0 ? Math.abs(Math.sin(d.t * 18)) * 0.12 : 0; pushSprite(F.sprites, ART.dog(d), d.x, d.y + 0.5, { lift: jump, minLight: [0.24, 0.22, 0.28] }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28); }
+  { const jump = d.barkT > 0 ? Math.abs(Math.sin(d.t * 18)) * 0.12 : 0; pushSprite(F.sprites, ART.dog(d), d.x, d.y + 0.5, { lift: jump, minLight: [0.24, 0.22, 0.28], alpha: pawAlpha(this, d) }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28); }
   // 橘貓
   if (this.orange) {
     const oc = this.orange, hop = oc.hopZ || 0, lift0 = (oc.h || 0) * cp + hop;
-    const ob = pushSprite(F.sprites, ART.orange(oc), oc.x, oc.y + 0.55, { lift: lift0, minLight: [0.42, 0.36, 0.34] });
+    const ob = pushSprite(F.sprites, ART.orange(oc), oc.x, oc.y + 0.55, { lift: lift0, minLight: [0.42, 0.36, 0.34], alpha: pawAlpha(this, oc) });
     if (ob) F.sil.push(ob);
     shadowAt(F, oc.x, oc.y + 0.55, 0.72 * (1 - hop * 0.4), 0.28 * (1 - hop * 0.4), 1 - hop * 0.5, oc.h || 0);
     // 橘貓叼著的花（偷來的、要送人的）
@@ -220,17 +220,17 @@ NightScene.prototype.render3D = function () {
   // ---- 地上：光錐、聲波、花瓣、水窪 ----
   if (this.mode !== 'cute') {
     for (const n of npcs) {
-      if (!(n.active() || n.state === 'alert')) continue;
+      if (!(n.active() || n.state === 'alert') || peekDown(n)) continue;
       const [ex, ey] = n.eye();
       const al = n.susp > 0.35;
       const range = n.range * this.visMult;
-      coneVerts(F.decalCone, conePoly(this.map, ex, ey, n.ang, n.half, range, this.occ), al ? [1, 0.38, 0.28, 0.42] : [1, 0.85, 0.45, 0.3], al ? [1, 0.5, 0.4, 0.8] : [1, 0.92, 0.65, 0.55]);
+      coneVerts(F.decalCone, conePoly(this.map, ex, ey, n.ang, n.half, range, this.occ, 16, this.folkShade(n)), al ? [1, 0.38, 0.28, 0.42] : [1, 0.85, 0.45, 0.3], al ? [1, 0.5, 0.4, 0.8] : [1, 0.92, 0.65, 0.55]);
     }
-    if (this.wang.state === 'look') { const [ex, ey] = this.wang.eye(); coneVerts(F.decalCone, conePoly(this.map, ex, ey, this.wang.ang, this.wang.half, this.wang.range * this.visMult, this.occ), this.wang.susp > 0.35 ? [1, 0.4, 0.3, 0.4] : [1, 0.85, 0.5, 0.28], [1, 0.9, 0.65, 0.5]); }
+    if (this.wang.state === 'look') { const [ex, ey] = this.wang.eye(); coneVerts(F.decalCone, conePoly(this.map, ex, ey, this.wang.ang, this.wang.half, this.wang.range * this.visMult, this.occ, 16, this.folkShade({ x: ex, y: ey })), this.wang.susp > 0.35 ? [1, 0.4, 0.3, 0.4] : [1, 0.85, 0.5, 0.28], [1, 0.9, 0.65, 0.5]); }
     for (const cm of [this.cam, this.linCam]) {
-      if (!cm) continue;
+      if (!cm || cm.off) continue;
       const [ex, ey] = cm.eye();
-      if (R3.visible(ex, ey, 300)) coneVerts(F.decalCone, conePoly(this.map, ex, ey, cm.ang, cm.half, cm.range, this.occ), cm.susp > 0.3 ? [1, 0.25, 0.25, 0.42] : [1, 0.3, 0.3, 0.2], [1, 0.4, 0.4, 0.55]);
+      if (R3.visible(ex, ey, 300)) coneVerts(F.decalCone, conePoly(this.map, ex, ey, cm.ang, cm.half, cm.range, this.occ, 16, this.folkShade(cm)), cm.susp > 0.3 ? [1, 0.25, 0.25, 0.42] : [1, 0.3, 0.3, 0.2], [1, 0.4, 0.4, 0.55]);
     }
   }
   this.fx.rings3D(F);
@@ -298,14 +298,14 @@ NightScene.prototype.render3D = function () {
     glowQuad(F.glow, b.x + Math.sin(ph) * 0.55, 0.45 + Math.cos(ph * 1.3) * 0.25, b.z - 0.2 + Math.cos(ph) * 0.3, 0.13, [0.8, 1, 0.45, (gl - 0.25) / 0.75]);
   }
   const env = Object.assign({}, NIGHT_ENV, ENV_BY_EVENT[ev] || {}, { points: R3.pickLights(L, NPL), spots: R3.pickLights(S, NSL) });
-  R3.render(st, F, moonEnv(this, env), moonPost(this, Object.assign({}, NIGHT_POST, POST_BY_EVENT[ev] || {})));
+  R3.render(st, F, moonEnv(this, env), lowDress(this, F, st, env, moonPost(this, Object.assign({}, NIGHT_POST, POST_BY_EVENT[ev] || {}))));
   // ---- 疊加層 ----
   const g = R3.ovBegin(); if (!g) return;
   listenOverlay(this, g);
   rareOverlay(this, g);
   moonOverlay(this, g);
   const sc = (R3.ppu || 40) / 44;
-  if (bbq) {
+  if (bbq && lowK(this) < 0.7) {
     // 中秋的大月亮
     const mx = R3.W - 54, my = 132, r = 30;
     const gr = g.createRadialGradient(mx, my, r * 0.6, mx, my, r * 2.6); gr.addColorStop(0, 'rgba(255,240,190,0.35)'); gr.addColorStop(1, 'rgba(255,240,190,0)');
@@ -317,19 +317,20 @@ NightScene.prototype.render3D = function () {
     if (v.susp >= 0.35) CM.emote(g, sx, sy - 4, v.susp >= 0.98 ? 'ex' : 'q', sc * 1.1);
     if (v.susp > 0.02 && v.susp < 1) CM.bar(g, sx, sy + 2, v.susp, v.susp >= 0.35);
   };
-  if (this.lin && this.dog.state === 'walk' && !this.lin.hidden) {
+  if (this.lin && this.dog.state === 'walk' && !this.lin.hidden && lowK(this) < 0.3) {
     const Ln = this.lin, side = Ln.dir === 'left' ? -1 : 1;
     const [hx, hy] = R3.at(Ln.x + side * 4, Ln.y + 0.5, 0.72), [dx, dy] = R3.at(d.x + (d.dir === 'left' ? -3 : 3), d.y + 0.5, 0.5);
     g.strokeStyle = '#e94a5a'; g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo((hx + dx) / 2, Math.max(hy, dy) + 10, dx, dy); g.stroke();
   }
-  for (const n of npcs) { const [sx, sy] = R3.at(n.x, n.y + 0.5, rain && n.umbrella ? 2.52 : 1.72); alert(n, sx, sy); if (n.emote && n.susp < 0.35) CM.emote(g, sx, sy - 2, n.emote, sc); }
+  const loV = lowK(this) > 0.5;   // 鏡頭在地上的時候，頭上的符號都看不到
+  if (!loV) for (const n of npcs) { const [sx, sy] = R3.at(n.x, n.y + 0.5, rain && n.umbrella ? 2.52 : 1.72); alert(n, sx, sy); if (n.emote && n.susp < 0.35) CM.emote(g, sx, sy - 2, n.emote, sc); }
   if (this.temps) for (const k in this.temps) { const h = this.temps[k]; if (!h.hidden && h.emote) { const [sx, sy] = R3.at(h.x, h.y + 0.5, 1.72); CM.emote(g, sx, sy, h.emote, sc * 1.1); } }
   if (this.wang.susp > 0.02 || this.wang.state === 'pre') { const tx = this.wang.wins[this.wang.wi][0]; const [sx, sy] = GL3.project(tx + 0.5, 1.9, 22.05); alert(this.wang, sx, sy); if (this.wang.state === 'pre') CM.emote(g, sx, sy - 4, 'dots', sc); }
   if (this.cam.susp > 0.02) { const [sx, sy] = R3.at(this.cam.x, this.cam.y, 1.9); alert(this.cam, sx, sy); }
   if (this.linCam && this.linCam.susp > 0.02) { const [sx, sy] = R3.at(this.linCam.x, this.linCam.y, 2.1); alert(this.linCam, sx, sy); }
-  if (d.emote) { const [sx, sy] = R3.at(d.x, d.y + 0.5, 1.0); CM.emote(g, sx, sy, d.emote, sc); }
+  if (d.emote && !loV) { const [sx, sy] = R3.at(d.x, d.y + 0.5, 1.0); CM.emote(g, sx, sy, d.emote, sc); }
   if (d.charmT > 0 && Math.floor(vt * 3) % 2 === 0) { const [sx, sy] = R3.at(d.x, d.y + 0.5, 1.0); CM.emote(g, sx, sy, 'heart', sc * 0.9); }
-  if (d.state === 'sleep' && Math.floor(d.t * 1.2) % 2 === 0) { const [sx, sy] = R3.at(d.x + 6, d.y, 0.85); CM.emote(g, sx, sy, 'z', sc); }
+  if (d.state === 'sleep' && !loV && Math.floor(d.t * 1.2) % 2 === 0) { const [sx, sy] = R3.at(d.x + 6, d.y, 0.85); CM.emote(g, sx, sy, 'z', sc); }
   nightPlusOverlay(this, g, R3.W, R3.H, sc); catEars(this, g, R3.W, R3.H);
   if (this.orange) {
     const oc = this.orange, [sx, sy] = R3.at(oc.x, oc.y + 0.5, 0.98 * CZ + (oc.h || 0) * cp + (oc.hopZ || 0));
@@ -357,12 +358,12 @@ NightScene.prototype.render3D = function () {
     g.fillStyle = '#e94a5a'; g.fillRect(-6 * sc, -1.5 * sc, 12 * sc, 3 * sc);
     g.restore();
   }
-  if (this.mode === 'play' && this.target && this.target.kind !== 'home') {
+  if (this.mode === 'play' && this.target && this.target.kind !== 'home' && this.target.kind !== 'leave' && this.target.kind !== 'loot') {
     const tg = this.target, r = tg.ref; const tx = r.x !== undefined ? r.x : r.px, ty = r.y !== undefined ? r.y : r.py;
     const hh = tg.kind === 'pot' && r.top ? roofH(r) : (r.h || 0);
     const [sx, sy] = R3.at(tx, ty + 0.5, 1.35 + hh * cp); CM.marker(g, sx, sy, vt);
   }
-  if (c.hidden && this.mode === 'play' && Math.floor(vt * 2) % 6) {
+  if (c.hidden && !c.und && this.mode === 'play' && Math.floor(vt * 2) % 6) {
     // 躲在草叢裡：黑暗中只看得到牠的眼睛（跟著頭轉，不會浮在身體上）
     const q = c.rig, u = CF.sc / TU; g.fillStyle = '#d8ff8a'; if (q && q.eyes) { for (const [ex, ey, on] of q.eyes) if (on) { const [sx, sy] = R3.at(c.x + ex * u * TS, c.y + 0.6, (-ey + (q.low || 0)) * u + (c.hop || 0) / TS); g.beginPath(); g.ellipse(sx, sy, 1.9, 2.3, 0, 0, 7); g.fill(); } } else { const [sx, sy] = R3.at(c.x, c.y + 0.6, 0.52); for (const ox of [-4, 4]) { g.beginPath(); g.ellipse(sx + ox, sy, 2.2, 3, 0, 0, 7); g.fill(); } }
   }
@@ -382,7 +383,7 @@ NightScene.prototype.render3D = function () {
       CM.homeArrow(g, cx + Math.cos(a) * k, cy + Math.sin(a) * k, a, vt);
     }
   }
-  if (rain) {
+  if (rain && lowK(this) < 0.5) {
     // 雨絲
     if (!this.drops) { this.drops = []; for (let i = 0; i < 110; i++) this.drops.push({ x: Math.random(), y: Math.random(), s: rnd(0.7, 1.3) }); }
     g.save(); g.strokeStyle = 'rgba(200,215,255,0.32)'; g.lineWidth = 1.2; g.beginPath();

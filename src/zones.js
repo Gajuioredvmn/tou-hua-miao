@@ -689,11 +689,11 @@ function zoneCone(g, z, n, S, cs) {
   g.save();
   g.fillStyle = alarm ? 'rgba(255,110,80,0.22)' : n.state === 'pre' ? 'rgba(255,230,140,0.08)' : 'rgba(255,226,120,0.17)';
   g.beginPath(); g.moveTo(sx, sy);
-  const N = 18;
+  const FS = z.folkShade(n), N = FS.length ? 32 : 18;
   for (let i = 0; i <= N; i++) {
     const a = n.ang - n.half + (i / N) * n.half * 2;
     // 被牆擋住就短一點
-    let r = R; for (let s = 0.25; s <= R; s += 0.25) if (z.opaqueAt(ex + Math.cos(a) * s, ey + Math.sin(a) * s)) { r = s; break; }
+    let r = R; for (let s = 0.25; s <= R; s += 0.25) if (z.opaqueAt(ex + Math.cos(a) * s, ey + Math.sin(a) * s)) { r = s; break; } if (FS.length) r = rayFolk(ex, ey, Math.cos(a), Math.sin(a), r, FS);   // 被別人的身體擋住也短一點
     g.lineTo(sx + Math.cos(a) * r * cs, sy + Math.sin(a) * r * cs);
   }
   g.closePath(); g.fill();

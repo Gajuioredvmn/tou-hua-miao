@@ -298,7 +298,7 @@ function sniffTargets(sc) {
   return out.slice(0, 3).map(o => ({ p: o.p, d: o.d, order: want.has(o.p.t) }));
 }
 function drawSniffOverlay(sc, g, W, H, at, t) {
-  if (!sc.lv.sniff || sc.mode !== 'play') return;
+  if (!sc.lv.sniff || sc.mode !== 'play' || lowK(sc) > 0.35) return;   // 趴在車底的時候先收起來，不要擋住臉
   for (const s of sniffTargets(sc)) {
     const p = s.p, [sx, sy] = at(p);
     const m = 30, onScr = sx > m && sx < W - m && sy > 90 && sy < H - 120;
@@ -390,7 +390,7 @@ function nightPlus3D(sc, F) {
   }
   if (E.id === 'stray' && sc.stray && !sc.stray.hidden) {
     const d = sc.stray, jump = d.barkT > 0 ? Math.abs(Math.sin(d.t * 18)) * 0.12 : 0;
-    pushSprite(F.sprites, toonStray(d), d.x, d.y + 0.5, { lift: jump, minLight: [0.26, 0.24, 0.28] }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28);
+    pushSprite(F.sprites, ART.fix(toonStray(d)), d.x, d.y + 0.5, { lift: jump, minLight: [0.26, 0.24, 0.28] }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28);
   }
 }
 function nightPlusOverlay(sc, g, W, H, sc2) {

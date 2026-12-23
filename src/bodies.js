@@ -100,7 +100,7 @@ function bodyCat(c, L, S, dt, free, was) {
 }
 // 最靠近的那個站著的人，請他讓一步（擺攤的、廟會隊伍、正在抓你的人不讓）
 function bodyAsk(c, m, N, S, lim) {
-  let b = null, d = lim; for (const q of N) { if (q.k !== 'man' || q.o.moving || q.o.role || q.o.kind === 'static' || q.o.bodyAside || /chase|pet/.test(q.o.state || '')) continue; const s = Math.hypot((c.x - q.o.x) / ((m.w + q.w) * S), (c.y - q.o.y) / ((m.d + q.d) * S)); if (s < d) { d = s; b = q; } }
+  let b = null, d = lim; for (const q of N) { if (q.k !== 'man' || q.o.moving || q.o.role || q.o.kind === 'static' || q.o.bodyAside || /chase|pet|peek/.test(q.o.state || '')) continue; const s = Math.hypot((c.x - q.o.x) / ((m.w + q.w) * S), (c.y - q.o.y) / ((m.d + q.d) * S)); if (s < d) { d = s; b = q; } }
   if (b) b.o.bodyAside = { x: c.x, y: c.y, t: 0.5 };
 }
 // 貓被夾在中間（不管牠有沒有在走）：旁邊站著的人往後讓，不要一直疊在一起

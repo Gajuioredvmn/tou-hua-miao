@@ -83,7 +83,7 @@ class ManRig {
       const v = W.speed || 24; this.ph += dt * clamp(v / 17.5, 0.7, 3.2); Object.assign(G, manWalk(this.ph, clamp(v / 26, 0.55, 1.25)), f ? {} : {}); if (f) for (const k in f) G[k] = f[k];
       if (H.R && W.gest !== 'talk') { [G.rf, G.ru, G.rr] = H.R; G.ro = H.ro || 0; } if (H.L && W.gest !== 'talk') { [G.lf, G.lu, G.lr] = H.L; G.lo = H.lo || 0; }
     } else {
-      if (H.L) [G.lf, G.lu, G.lr] = H.L; if (H.R) [G.rf, G.ru, G.rr] = H.R; for (const k of ['ln', 'sd', 'tw', 'sh', 'hp', 'hr', 'py', 'px', 'pz', 'le', 're', 'lo', 'ro', 'gy', 'gx']) if (H[k] !== undefined) G[k] = (k === 'gy' || k === 'gx' ? 0 : G[k]) + H[k];
+      if (H.L) [G.lf, G.lu, G.lr] = H.L; if (H.R) [G.rf, G.ru, G.rr] = H.R; for (const k of ['ln', 'sd', 'tw', 'sh', 'hp', 'hr', 'py', 'px', 'pz', 'le', 're', 'lo', 'ro', 'gy', 'gx']) if (H[k] !== undefined) G[k] = (k === 'gy' || k === 'gx' ? 0 : G[k]) + H[k]; if (H.feet) Object.assign(G, H.feet);
       // 站著也會換重心、呼吸
       const s = this.seed, w = Math.sin(t * 0.42 + s) * 0.7 + Math.sin(t * 0.23 + s * 2) * 0.5; G.pz += w; G.sd -= w * 0.018; G.hr += Math.sin(t * 0.37 + s) * 0.03; G.hy += Math.sin(t * 0.31 + s * 3) * 0.05; G.py -= Math.max(0, Math.abs(w) - 0.6) * 0.25;
       if (!H.L) { G.lf += Math.sin(t * 0.7 + s) * 0.4; G.lr -= Math.abs(w) * 0.2; } if (!H.R) { G.rf += Math.sin(t * 0.6 + s) * 0.4; }
@@ -114,7 +114,7 @@ class ManRig {
     const yaw = this.psi + q.hy, dy = wrapA(yaw - (this.py0 === undefined ? yaw : this.py0)); this.py0 = yaw; const kx = clamp(dy / Math.max(dt, 0.005), -12, 12), T = [Math.cos(yaw + Math.PI / 2) * -kx * 0.55 + (W.moving ? -Math.cos(this.psi) * 2.2 : 0), Math.max(0, Math.abs(kx) - 2) * 0.25 + (W.moving ? Math.abs(Math.sin(this.ph * Math.PI * 2)) * 1.2 : 0), Math.sin(yaw + Math.PI / 2) * -kx * 0.55 + (W.moving ? -Math.sin(this.psi) * 2.2 : 0)]; ['tailx', 'taily', 'tailz'].forEach((k, j) => { for (let i = 0; i < n; i++) { v[k] += (64 * (T[j] - q[k]) - 5.2 * v[k]) * h; q[k] += v[k] * h; } });
     return this;
   }
-  solve(th) { const q = Object.assign({}, this.q); q.ly += this.lift.l || 0; q.ry += this.lift.r || 0; q.hy += clamp(this.vpsi * 0.05, -0.45, 0.45); return [manSolve(q, this.S, this.psi, th === undefined ? q.th : th), q]; }
+  solve(th) { const q = Object.assign({}, this.q); q.ly += this.lift.l || 0; q.ry += this.lift.r || 0; q.hy += clamp(this.vpsi * 0.05, -0.45, 0.45); return [manSolve(q, this.S, this.psi, th === undefined ? (this.thO === undefined ? q.th : this.thO) : th), q]; }
 }
 // ---------- 手上的東西 ----------
 const MITEM = {

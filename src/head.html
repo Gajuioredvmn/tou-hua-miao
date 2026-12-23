@@ -683,6 +683,7 @@ details.old .intel { margin-top: 6px; color: var(--ink-dim); }
   #toast.show, #banner.show, .chip.late .px { animation: none; }
   #fade.in, #fade.out { animation-duration: 0.01s; }
 }
+@media (max-width: 385px) { .chip { padding-left: 7px; padding-right: 7px; } .chip .px { font-size: 12px; } .hud-l, .hud-r { gap: 5px; } #hud { gap: 5px; } }
 @media (max-width: 360px) {
   .chip { padding: 5px 7px; gap: 4px; }
   .chip .lbl { font-size: 11px; }
@@ -730,6 +731,7 @@ details.old .intel { margin-top: 6px; color: var(--ink-dim); }
 .moon-disc svg { width: 34px; height: 34px; fill: none; stroke: #2a2450; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes moonin { from { opacity: 0; transform: translateY(26px) rotate(-5deg); } }
 #btn-moon { position: absolute; right: 16px; bottom: 114px; width: 58px; height: 58px; padding: 0; border: 3px solid var(--edge); border-radius: 50%; background: #14173a; color: #2a2450; font: inherit; cursor: pointer; pointer-events: auto; touch-action: none; }
+#btn-moon.up { bottom: 158px; }
 #btn-moon i { position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fffdf0, #f3e2a4 70%, #d9bf74); clip-path: inset(calc((1 - var(--k, 0)) * 100%) 0 0 0); opacity: 0.85; }
 #btn-moon span { position: absolute; right: 0; bottom: 64px; white-space: nowrap; font-size: 13px; color: #fff2b8; text-shadow: 0 2px 0 #14122c, 0 0 8px #14122c; }
 #btn-moon.full { box-shadow: 0 0 26px 6px rgba(255,240,170,0.75); animation: moonpulse 0.9s ease-in-out infinite alternate; }

@@ -82,10 +82,10 @@ function rareRender3D(sc, F, L) {
 }
 // 滿月的大月亮（疊在畫面上）
 function rareOverlay(sc, g) {
-  if (!g || !sc.nev || sc.nev.rare !== 'fullmoon') return;
+  if (!g || !sc.nev || sc.nev.rare !== 'fullmoon') return; const al = 1 - clamp(lowK(sc) * 1.4, 0, 1); if (al <= 0) return; g.save(); g.globalAlpha = al;   // 鑽到車底就看不到天空了
   const mx = R3.W - 58, my = 128, r = 32;
   const gr = g.createRadialGradient(mx, my, r * 0.6, mx, my, r * 3); gr.addColorStop(0, 'rgba(220,235,255,0.4)'); gr.addColorStop(1, 'rgba(220,235,255,0)');
   g.fillStyle = gr; g.beginPath(); g.arc(mx, my, r * 3, 0, 7); g.fill();
   g.fillStyle = '#f4f8ff'; g.strokeStyle = CM.ink; g.lineWidth = 2.5; g.beginPath(); g.arc(mx, my, r, 0, 7); g.fill(); g.stroke();
-  g.fillStyle = 'rgba(190,205,230,0.55)'; for (const [dx, dy, rr] of [[-10, -6, 6], [9, 5, 8], [-4, 13, 4], [12, -11, 3.5]]) { g.beginPath(); g.arc(mx + dx, my + dy, rr, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(190,205,230,0.55)'; for (const [dx, dy, rr] of [[-10, -6, 6], [9, 5, 8], [-4, 13, 4], [12, -11, 3.5]]) { g.beginPath(); g.arc(mx + dx, my + dy, rr, 0, 7); g.fill(); } g.restore();
 }

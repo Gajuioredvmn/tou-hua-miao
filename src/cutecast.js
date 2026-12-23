@@ -79,7 +79,7 @@ CharmCut.prototype.geo = function (L, T, pw, ph) { const K = ph * 0.71 / 56, nk 
 CharmCut.prototype.castDraw = function (g, L, T, pw, ph) {
   const ex = this.expr(), t = this.t, { K, nk, fy, X } = this.geo(L, T, pw, ph);
   if (this.faceKey) { const c = this.castM || (this.castM = castOf(this.faceKey)), W = { psi: Math.PI - (nk ? 0.62 : 0.84), look: Math.PI - (nk ? 0.5 : 0.6), lookY: -0.3, mood: castMood(ex === 'blush' && nk ? 'smile' : ex === 'phone' && nk ? 'heart' : ex, !!nk, t) }; this.nx = [X, fy, K]; if (nk && /petcat/.test(W.mood.p) && this.top && c.h.mrig) CAST_HAND = handTo(c.h.mrig, (this.top[0] - X) / K + 2.0, (fy - this.top[1]) / K + 1.9, -3.2); c.draw(g, X, fy, K, W); CAST_HAND = null; c.over = nk && /petcat/.test(W.mood.p); }
-  else { const d = toonDog({ dir: 'left', state: 'awake', barkT: t < 0.7 ? 1 : 0, moving: false, t }), sc = ph * 0.36 / (d.img.height / TK), w = d.img.width / TK * sc, h = d.img.height / TK * sc; g.save(); g.translate(X, 0); if (d.flip) g.scale(-1, 1); g.drawImage(d.img, -w / 2, fy - h + 2, w, h); g.restore(); }
+  else { const d = toonDog({ dir: 'left', state: 'awake', barkT: t < 0.7 ? 1 : 0, moving: false, t }), S = ph * 0.46 / 0.86, w = d.w * S, h = d.h * S; g.save(); g.translate(X, 0); if (d.flip) g.scale(-1, 1); g.drawImage(d.img, -w / 2, fy + 2 - h + (d.foot || 0) * S, w, h); g.restore(); }
   if (ex === 'shock') CM.emote(g, X + pw * 0.05, T + ph * 0.13, 'ex', pw / 280);
 };
 CharmCut.prototype.catDraw = function (g, L, T, pw, ph) {

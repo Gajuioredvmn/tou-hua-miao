@@ -18,8 +18,8 @@ function manSolve(q, S, psi, th) {
   const hunch = S.hairStyle === 'bald' ? 1 : 0, W = (x, y, z) => [F[0] * x + R[0] * z, y, F[2] * x + R[2] * z];
   const P = W(q.px, 15 + q.py, q.pz), ln = q.ln + hunch * 0.05, up = V3.norm(V3.add(V3.add([0, Math.cos(ln) * Math.cos(q.sd), 0], F, Math.sin(ln)), R, Math.sin(q.sd)));
   // 上半身的左右（可以轉腰）
-  const ta = psi + q.tw, Rt = [-Math.sin(ta), 0, Math.cos(ta)], Ft = [Math.cos(ta), 0, Math.sin(ta)];
-  J.up = up; J.P = P; J.Rt = V3.norm(V3.add(Rt, up, -V3.dot(Rt, up))); J.Ft = V3.cross(up, J.Rt); if (V3.dot(J.Ft, Ft) < 0) J.Ft = V3.mul(J.Ft, -1);
+  const ta = psi + q.tw, Rt = [-Math.sin(ta), 0, Math.cos(ta)];
+  J.up = up; J.P = P; J.Rt = V3.norm(V3.add(Rt, up, -V3.dot(Rt, up))); J.Ft = V3.cross(up, J.Rt);
   J.t = (f, u, r) => [P[0] + J.Ft[0] * f + up[0] * u + J.Rt[0] * r, P[1] + J.Ft[1] * f + up[1] * u + J.Rt[1] * r, P[2] + J.Ft[2] * f + up[2] * u + J.Rt[2] * r];   // 身體座標（從腰算起）
   J.tj = (f, u, r) => J.pj(J.t(f, u, r)); J.tn = (f, u, r) => V3.dot(V3.norm(V3.add(V3.add(V3.mul(J.Ft, f), up, u), J.Rt, r)), J.V);
   const sh = 14.3 + q.sh * 1.6 + q.br * 0.16 - hunch * 0.4;

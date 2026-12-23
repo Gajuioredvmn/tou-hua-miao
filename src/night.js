@@ -485,7 +485,7 @@ class NightScene {
       if (c.inv > 0) c.inv -= realDt;
       // 狀態
       const tile = this.map.at(Math.floor(c.x / TS), Math.floor((c.y - 2) / TS));
-      c.hidden = tile === 'b' && !c.top;
+      c.hidden = (tile === 'b' || !!c.und) && !c.top;
       c.home = tile === 'C' && !c.top;
       if (c.box) { c.box.t += realDt; if (c.box.t > (this.boxMax || 15)) { c.box = null; this.fx.text(c.x, c.y - 14, '啪！', '#e8c08a'); UI.toast('紙箱撐不住，破掉了！'); SFX.play('knock'); } }
       if (this.orange) {
@@ -495,7 +495,7 @@ class NightScene {
       }
       if (this.pcut) { this.pcut.t += realDt; if (this.pcut.done) this.pcut = null; }
       if (this.prankFx) { this.prankFx.t += realDt; if (this.prankFx.t > 1.4) this.prankFx = null; }
-      if (c.hidden && !this.tips.bush) { this.tips.bush = 1; UI.toast('躲進草叢，鄰居就看不到你。也可以「母雞蹲」快轉時間'); }
+      if (c.hidden && !c.und && !this.tips.bush) { this.tips.bush = 1; UI.toast('躲進草叢，鄰居就看不到你。也可以「母雞蹲」快轉時間'); }
       if (c.home) this.depositAll();
       this.catNoise(realDt);
       this.findTarget();
@@ -552,11 +552,11 @@ class NightScene {
     if (d.state === 'walk') {
       const L = this.lin;
       const ahead = L.moving ? 9 : 6;
-      const tx = L.x + Math.cos(L.ang) * ahead + 3, ty = L.y + Math.sin(L.ang) * ahead + 1;
+      const pk = L.peek && L.peek.ph !== 'go', tx = pk ? L.x + (L.x < 11 * TS ? 1 : -1) * 12.5 : L.x + Math.cos(L.ang) * ahead + 3, ty = pk ? L.y - 1.5 : L.y + Math.sin(L.ang) * ahead + 1;   // 主人蹲下去看的時候，狗坐在旁邊
       const dx = tx - d.x, dy = ty - d.y; const dd = Math.hypot(dx, dy);
       d.moving = dd > 1.5;
       if (dd > 0.5) { const k = Math.min(1, dt * 6); d.x += dx * k; d.y += dy * k; }
-      if (Math.abs(dx) > 0.4) d.dir = dx < 0 ? 'left' : 'right';
+      if (pk && !d.moving) d.dir = 'down'; else if (L.moving && dd > 1) d.dir = L.dir; else if (Math.abs(dx) > 0.4 && d.moving) d.dir = Math.abs(dy) > Math.abs(dx) * 1.3 ? (dy < 0 ? 'up' : 'down') : dx < 0 ? 'left' : 'right';
       if (L.hidden) { d.state = 'home'; }
     } else if (d.state === 'home' || d.state === 'awake') {
       const [hx, hy] = this.dogHome;
@@ -577,10 +577,11 @@ class NightScene {
     for (const m of this.motions) {
       if (m.on > 0) m.on -= dt;
       const [x0, y0, x1, y1] = m.rect;
-      if (!c.top && c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1 && m.on <= 0.5) {
+      if (!c.top && !c.und && c.x > x0 && c.x < x1 && c.y > y0 && c.y < y1 && m.on <= 0.5) {
         if (m.on <= 0) { this.sfxNear(m.x, m.y, 'light'); if (!this.tips.motion) { this.tips.motion = 1; UI.toast('感應燈亮了！'); } }
         m.on = 5;
-        if (m.owner === 'bo' && this.bo.active()) { this.bo.susp = Math.max(this.bo.susp, 0.4); this.bo.lastSeen = [c.x, c.y]; this.bo.state = 'alert'; }
+        if (m.owner === 'bo' && peekDown(this.bo)) this.bo.peek.light = 1;   // 他正趴著看桌子底下：過一下才會發現燈亮了
+        else if (m.owner === 'bo' && this.bo.active()) { this.bo.susp = Math.max(this.bo.susp, 0.4); this.bo.lastSeen = [c.x, c.y]; this.bo.state = 'alert'; }
         if (m.owner === 'wang') {
           const pw = this.party.find(p => p.key === 'wang');
           if (pw) pw.hear(m.x, m.y);
