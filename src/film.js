@@ -46,7 +46,7 @@ const Film = {
   // 站在櫃台後面的人：鏡頭放低會被櫃台擋住，拍戲的時候讓她站高一點
   upOf(h) { return this.sc && this.sc.kind === 'day' && h.y / TS < 7.15 && h.x / TS > 8.9 && h.x / TS < 14.1 ? 0.36 : 0; },
   aim(name) { // 鏡頭要擺哪：回傳 {x, y(看的高度), z, vh(畫面高), p(俯角)}
-    const L = this.L || this.last, asp = GL3.cssW / GL3.cssH, V = (w, h) => Math.max(w / asp, h); if (!L) return this.tgt; const A = L.who ? this.headOf(L.who) : null, B = L.ls ? this.headOf(L.ls) : null, c = this.sc.cat, cs = (this.sc.catScale || 1) * CF.sc / 0.9; const S = L.o && L.o.at3;
+    const L = this.L || this.last, asp = GL3.cssW / GL3.cssH, V = (w, h) => Math.max(w / asp, h); if (!L) return this.tgt; const A = L.who ? this.headOf(L.who) : null, B = L.ls ? this.headOf(L.ls) : null, c = this.sc.cat, cs = (this.sc.catScale || 1) * CZ; const S = L.o && L.o.at3;
     if (typeof name === 'object') { const vh = V(name.w, name.h || name.w * 0.95); return { x: name.x, y: name.y, z: name.z, vh, p: name.p === undefined ? 0.16 : name.p }; }
     if (name === 'cat' && c) { const s = cs, vh = V(1.75 * s, 1.5 * s); return { x: c.x / TS, y: 0.62 * s - 0.06 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: this.sc.kind === 'day' ? 0.3 : 0.14, fv: CAT_LENS }; }
     if (name === 'catface' && c) { const s = cs, vh = V(1.05 * s, 1.0 * s); return { x: c.x / TS + (c.rig ? c.rig.faceX * 0.15 : 0), y: 0.82 * s - 0.08 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: this.sc.kind === 'day' ? 0.26 : 0.1, fv: CAT_LENS }; }
@@ -96,13 +96,13 @@ const Film = {
     // 擋在鏡頭前面的東西（玻璃櫥窗、門口的盆栽）用近平面切掉；切到的地板剛好在字幕底下
     const h = lerp(G0[1], y1, e) + Math.sin(p) * d, tn = Math.tan(fv / 2) * (1 - this.bar * 2) , fl = h / (Math.sin(p) + Math.cos(p) * tn), fz = this.frontZ() - T.z, near = Math.max(0.5, lerp(d * 0.2, Math.min(fl * 0.985, d - Math.max(0, fz) - 0.95), e)); GL3.P = M4.persp(fv, GL3.aspect, near, d * 3 + 60); GL3.VP = M4.mul(GL3.P, GL3.V); R3.ppu = GL3.cssH / (2 * Math.tan(fv / 2) * d);
     // 人和貓的解析度跟著鏡頭走
-    const px = R3.ppu * GL3.pr / TU * 1.05; if (e > 0.3) { const cp = px * CF.sc / 0.9; CAT_PX = cp > 5.5 ? 8 : cp > 3.6 ? 5.5 : 3.6; MAN_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; }
+    const px = R3.ppu * GL3.pr / TU * 1.05; if (e > 0.3) { const cp = px * CZ; CAT_PX = cp > 5.5 ? 8 : cp > 3.6 ? 5.5 : 3.6; MAN_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; }
   },
 };
 // 演戲的時候搖桿、方向鍵都不會動到貓
 { const v0 = Input.vector; Input.vector = function () { return Film.on ? { x: 0, y: 0, mag: 0 } : v0.call(this); }; }
 {
-  const _f = R3.follow; R3.follow = function (...a) { MAN_PX = 3; const r = _f.apply(this, a); if (Film.k > 0) Film.camera(); return r; };
+  const _f = R3.follow; R3.follow = function (...a) { const r = _f.apply(this, a), mp = this.ppu * GL3.pr / TU * MF.sc; MAN_PX = mp > 4.6 ? 5.5 : mp > 3.4 ? 4.2 : 3; if (Film.k > 0) Film.camera(); return r; };
   const _v = Input.vector; Input.vector = function () { return Film.on ? { x: 0, y: 0, mag: 0 } : _v.call(this); };
   const _u = DayScene.prototype.update; DayScene.prototype.update = function (dt) { const c = this.cat; if (c) c.bed = !c.moving && Math.hypot(c.x - 12.5 * TS, c.y - 12.9 * TS) < 9; const r = _u.call(this, dt); Film.tick(dt, this); return r; };
   // 一句話

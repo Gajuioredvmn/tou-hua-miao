@@ -31,9 +31,9 @@ const CT = {
     for (const pass of [0, 1, 2]) for (const p of P) { if (p.z <= 0.02) continue; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(p.z, p.z); if (pass === 0) { g.strokeStyle = CT.ink; g.lineWidth = size * 0.36; g.strokeText(p.c, 0, size * 0.03); } else if (pass === 1) { g.strokeStyle = out; g.lineWidth = size * 0.2; g.strokeText(p.c, 0, 0); } else { g.fillStyle = CT.lg(g, 0, -size * 0.5, 0, size * 0.5, [[0, C[0]], [0.52, C[0]], [0.56, C[1]], [1, C[1]]]); g.fillText(p.c, 0, 0); } g.restore(); }
     g.restore(); return W;
   },
-  // 對話泡泡：尾巴指向 (tx, ty)
+  // 對話泡泡：尾巴指向 (tx, ty)；o.right：右邊不要超過這裡（不擋到巨人的臉和頭髮），太寬就多折一行
   bubble(g, s, x, y, size, tx, ty, o = {}) {
-    const k = o.k === undefined ? 1 : o.k; if (k <= 0.02) return; g.save(); g.font = `900 ${size}px ${BOLD_FONT}`; const L = Array.isArray(s) ? s : [s], tw = Math.max(...L.map(q => g.measureText(q).width)), w = tw + size * 1.5, h = L.length * size * 1.3 + size * 0.85; x = clamp(x, w / 2 + 6, (o.W || 9999) - w / 2 - 6);
+    const k = o.k === undefined ? 1 : o.k; if (k <= 0.02) return; g.save(); g.font = `900 ${size}px ${BOLD_FONT}`; let L = Array.isArray(s) ? s : [s]; const mw = () => Math.max(...L.map(q => g.measureText(q).width)); if (o.right && L.length < 3 && mw() + size * 1.5 + 6 > o.right) { const j = L.join(''), n = Math.max(5, Math.ceil(j.length / 3)), P = '，！？…～、。」）', R = []; let q = ''; for (let i = 0; i < j.length; i++) { q += j[i]; if (q.length >= n && !P.includes(j[i + 1])) { R.push(q); q = ''; } } if (q) R.push(q); L = R; } const tw = mw(), w = tw + size * 1.5, h = L.length * size * 1.3 + size * 0.85; if (o.right) x = Math.min(x, o.right - w / 2); x = clamp(x, w / 2 + 6, (o.W || 9999) - w / 2 - 6);
     g.translate(x, y); g.scale(k, k); g.rotate(o.rot || 0); const a = Math.atan2(ty - y, tx - x), ex = Math.cos(a) * w * 0.42, ey = Math.sin(a) * h * 0.5, n = size * 0.42, px = -Math.sin(a) * n, py = Math.cos(a) * n, d = Math.min(size * 1.25, Math.hypot(tx - x, ty - y) - h * 0.4);
     const path = () => { g.beginPath(); const N = o.spike ? 26 : 48; for (let i = 0; i <= N; i++) { const q = i / N * TAU, bump = 1 + (o.spike ? (i % 2 ? 0.17 : 0) : Math.sin(q * 5 + 1) * 0.018), e = o.spike ? 0.8 : 0.7, X = Math.sign(Math.cos(q)) * Math.pow(Math.abs(Math.cos(q)), e) * w / 2 * bump * 1.03, Y = Math.sign(Math.sin(q)) * Math.pow(Math.abs(Math.sin(q)), e) * h / 2 * bump * 1.08; g[i ? 'lineTo' : 'moveTo'](X, Y); } g.closePath(); };
     const tail = () => { g.beginPath(); g.moveTo(ex + px, ey + py); g.quadraticCurveTo(ex + Math.cos(a) * d * 0.5 + px * 0.4, ey + Math.sin(a) * d * 0.6 + py * 0.4, ex + Math.cos(a) * d, ey + Math.sin(a) * d); g.quadraticCurveTo(ex + Math.cos(a) * d * 0.4 - px * 0.6, ey + Math.sin(a) * d * 0.4 - py * 0.6, ex - px, ey - py); g.closePath(); };
@@ -135,12 +135,12 @@ let CT_GRAIN = null; function ctGrain(g, W, H, a) { if (!CT_GRAIN) { const [c, q
 
 // ---------- 版面：哪裡演戲、哪裡玩 ----------
 let CST_SAFE = null;
-// 花喵跟人的比例：跟巷子裡一模一樣（CF.sc、MF.sc），不要這裡大、那裡小
+// 花喵跟人的比例：跟巷子裡一模一樣（CF.sc、MF.sc），不要這裡大、那裡小。貓的大小適中，人是巨人：從地板一路站到舞台頂
 const CAT_K = CF.sc / MF.sc;
 function cuteLay(W, H) {
   if (!CST_SAFE || CST_SAFE.W !== W || CST_SAFE.H !== H) { let t = 0, b = 0; try { const s = getComputedStyle(document.getElementById('ui')); t = parseFloat(s.paddingTop) || 0; b = parseFloat(s.paddingBottom) || 0; } catch (e) { } CST_SAFE = { W, H, t, b }; }
   const top = CST_SAFE.t + 10, bot = H - CST_SAFE.b - 12, land = W > H * 1.05;
-  if (land) { const fy = H * 0.84, K = Math.min((fy - top - 66) / 56, W * 0.46 / 74); return { W, H, land, top, fy, hor: fy - 5 * K, K, S: K * 0.77, cx: W * 0.17, mx: W * 0.39, x0: 0, x1: W * 0.52, front: fy + 5.5 * K, P: { x: W * 0.535, y: top + 62, w: W * 0.44, h: bot - top - 62 }, help: [W * 0.755, top + 30], tail: [16, top + 6, W * 0.46], key: `${W}x${H}` }; }
-  const pw = Math.min(W - 24, 470), fy = Math.round(clamp(H * 0.5, 236, 520)), K = Math.min(Math.min(W, 560) / 68, (fy - top - 84) / 56), front = fy + 6.4 * K, py = front + 52;
-  return { W, H, land, top, fy, hor: fy - 6 * K, K, S: K * 0.77, cx: W / 2 - Math.min(W, 560) * 0.185, mx: W / 2 + Math.min(W, 560) * 0.27, x0: 0, x1: W, front, P: { x: (W - pw) / 2, y: py, w: pw, h: bot - py }, help: [W / 2, front + 22], tail: [(W - pw) / 2 + 2, top + 8, pw - 6], key: `${W}x${H}` };
+  if (land) { const fy = H * 0.84, K = Math.min((fy - top - 34) / 54, W * 0.46 / 60); return { W, H, land, top, fy, hor: fy - 5 * K, K, S: K * 0.77, cx: W * 0.17, mx: W * 0.39, x0: 0, x1: W * 0.52, front: fy + 5.5 * K, P: { x: W * 0.535, y: top + 62, w: W * 0.44, h: bot - top - 62 }, help: [W * 0.755, top + 30], tail: [16, top + 6, W * 0.46], key: `${W}x${H}` }; }
+  const pw = Math.min(W - 24, 470), fy = Math.round(clamp(H * 0.5, 236, 520)), K = Math.min(Math.min(W, 560) / 55, (fy - top - 36) / 54), front = fy + 6.4 * K, py = front + 52;
+  return { W, H, land, top, fy, hor: fy - 6 * K, K, S: K * 0.77, cx: W / 2 - Math.min(W, 560) * 0.2, mx: W / 2 + Math.min(W, 560) * 0.265, x0: 0, x1: W, front, P: { x: (W - pw) / 2, y: py, w: pw, h: bot - py }, help: [W / 2, front + 22], tail: [(W - pw) / 2 + 2, top + 8, pw - 6], key: `${W}x${H}` };
 }

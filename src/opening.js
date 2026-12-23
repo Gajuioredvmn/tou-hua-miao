@@ -24,7 +24,7 @@ function* opShow(S) {
     // 沒事沒事：瞇眼喵
     opPose(S, 'sit', { cam: 0.9 }, 1.4); yield 0.55; opPose(S, 'sit', Object.assign({ cam: 0.9 }, BIGMEOW), 1.7); opSay(S, '喵～'); yield 0.7; opPose(S, 'sit', Object.assign({ cam: 0.85 }, WIDE), 1.2); yield 0.9;
     // 前腳搭上花盆聞一聞
-    yield* opGo(S, P.px - 0.735, P.cz + 0.01, 22); opPose(S, 'reach', { np: 0.86 }, 0.9, 0.2); yield 0.75;
+    yield* opGo(S, P.px - 0.98 * CZ, P.cz + 0.01, 22); opPose(S, 'reach', { np: 0.86 }, 0.9, 0.2); yield 0.75;
     opPose(S, 'reach', { np: 0.62, hp: -0.25, nl: 9.2, sniff: 1, eo: 0.35, lid: 0.35 }, 0.9, 0.2); yield 1.5;
     // 叼走
     opPose(S, 'reach', { np: 0.55, hp: -0.3, nl: 9.8, mo: 0.8, eo: 0.6 }, 1.5, 0.2); yield 0.24; S.pot.avail = false; c.carry = [{ t: S.pot.t }]; S.burst = 0.0001; opPose(S, 'reach', { np: 1.0, hp: 0.08 }, 1.5, 0.2); yield 0.5;
@@ -53,7 +53,7 @@ function* opShow(S) {
     if (this.cap) { this.cap.k += dt; if (this.cap.k > this.cap.dur) this.cap = null; }
     if (this.pot && this.pot.pop > 0 && this.pot.pop < 1) this.pot.pop = Math.min(1, this.pot.pop + dt * 2.4);
     this.petals3 = this.petals3 || []; if (Math.random() < dt * 3.2) this.petals3.push({ x: rnd(-40, R3.W || 400), y: -10, vx: rnd(10, 30), vy: rnd(26, 50), c: Math.random() < 0.7 ? '#ff9fbb' : '#fff6f0', ph: rnd(0, 6), s: rnd(0.7, 1.35) });
-    if (this.burst) { this.burst = 0; const p = this.pot, col = (FLOWERS[p.t] || {}).col || '#ff9fbb'; for (let i = 0; i < 14; i++) this.bits.push({ x: p.x / TS + rnd(-0.2, 0.2), y: rnd(0.6, 0.92), z: p.y / TS + 0.1, vx: rnd(-1, 1), vy: rnd(0.4, 1.7), c: col, t: 0, ph: rnd(0, 6) }); }
+    if (this.burst) { this.burst = 0; const p = this.pot, col = (FLOWERS[p.t] || {}).col || '#ff9fbb'; for (let i = 0; i < 14; i++) this.bits.push({ x: p.x / TS + rnd(-0.2, 0.2), y: rnd(0.8, 1.22) * CZ, z: p.y / TS + 0.1, vx: rnd(-1, 1), vy: rnd(0.4, 1.7), c: col, t: 0, ph: rnd(0, 6) }); }
     for (const p of this.petals3) { p.ph += dt * 2.5; p.x += (p.vx + Math.sin(p.ph) * 14) * dt; p.y += p.vy * dt; } this.petals3 = this.petals3.filter(p => p.y < (R3.H || 900) + 20);
     this.bits = (this.bits || []).filter(b => { b.t += dt; b.vy -= 2.2 * dt; b.vy = Math.max(b.vy, -0.7); b.x += (b.vx * Math.exp(-b.t * 1.5) + Math.sin(b.ph + b.t * 5) * 0.15) * dt; b.y = Math.max(0.02, b.y + b.vy * dt); return b.t < 3.2; });
     Cam.follow(7.5 * TS, 8 * TS, this.map, dt, false);
@@ -63,7 +63,7 @@ TitleScene.prototype.render3D = function () {
   const st = R3.stage('night'); if (!st) { R3.blank(); R3.ovBegin(); return; }
   const F = R3.newFrame(), t = this.t, c = this.cat; this.bits = this.bits || [];
   // 鏡頭：一開始遠一點，慢慢推近；跟著貓輕輕晃
-  const asp = Math.min(1, GL3.cssW / GL3.cssH), push = smooth(clamp(t / 7, 0, 1)), W = lerp(4.9, 3.35, push), dist = (W / 2) / (Math.tan(R3.fov / 2) * asp), tx = clamp(c.x / TS, 5.6, 9.2); this.cx = this.cx === undefined ? 7.2 : this.cx + (lerp(7.1, tx, 0.4) - this.cx) * Math.min(1, R3.dt * 1.6);
+  const asp = Math.min(1, GL3.cssW / GL3.cssH), push = smooth(clamp(t / 7, 0, 1)), W = lerp(6.0, 4.1, push) * (0.27 + 0.73 * CZ), dist = (W / 2) / (Math.tan(R3.fov / 2) * asp), tx = clamp(c.x / TS, 5.6, 9.2); this.cx = this.cx === undefined ? 7.2 : this.cx + (lerp(7.1, tx, 0.4) - this.cx) * Math.min(1, R3.dt * 1.6);
   R3.pitch = 0.15; R3.follow(7.5, 8, R3.dt, true, { w: 8.6, zmin: 7.2, zmax: 45 }, G.maps.night); const vh = W / asp;
   GL3.camera(this.cx + Math.sin(t * 0.23) * 0.06, vh * 0.17 + Math.sin(t * 0.31) * 0.03, 7.6, dist, R3.pitch, R3.fov); R3.cam.x = this.cx; R3.cam.z = 9;
   CAT_PX = 8;
@@ -72,7 +72,7 @@ TitleScene.prototype.render3D = function () {
   L.push({ x: 7.5, y: 1.25, z: 5.75, r: 3.4, c: [1.1, 0.58, 0.72], pri: 0.6 }, { x: 7.4, y: 2.6, z: 10.2, r: 5.2, c: [0.85, 0.72, 0.62], pri: 3 });
   for (const p of this.pots) { if (Math.abs(p.y / TS - 7) < 5 && p.x / TS > 5.6 && p.x / TS < 9.6) continue; pushSprite(F.sprites, ART.pot(p, this.potCtx), p.x, p.y + 0.5); shadowAt(F, p.x, p.y + 0.4, 0.7, 0.28); }
   const P = this.pot;
-  if (P) { const k = P.pop > 0 && P.pop < 1 ? 1 + Math.sin(P.pop * Math.PI * 2.2) * 0.14 * (1 - P.pop) : 1, a = Object.assign({}, ART.pot({ t: P.t, avail: P.avail }, this.potCtx)); a.w *= 0.84; a.h *= 0.84 * k; a.lift *= 0.84; pushSprite(F.sprites, a, P.x, P.y, { minLight: [0.42, 0.4, 0.46] }); shadowAt(F, P.x, P.y, 0.64, 0.24); if (P.avail) glowQuad(F.glow, P.x / TS, 0.76, P.y / TS + 0.05, 0.62, [1, 0.85, 0.7, 0.14 + 0.05 * Math.sin(t * 2)]); }
+  if (P) { const k = P.pop > 0 && P.pop < 1 ? 1 + Math.sin(P.pop * Math.PI * 2.2) * 0.14 * (1 - P.pop) : 1, a = Object.assign({}, ART.pot({ t: P.t, avail: P.avail }, this.potCtx)); const pz = 1.12 * CZ; a.w *= pz; a.h *= pz * k; a.lift *= pz; pushSprite(F.sprites, a, P.x, P.y, { minLight: [0.42, 0.4, 0.46] }); shadowAt(F, P.x, P.y, 0.85 * CZ, 0.32 * CZ); if (P.avail) glowQuad(F.glow, P.x / TS, 1.0 * CZ, P.y / TS + 0.05, 0.82 * CZ, [1, 0.85, 0.7, 0.14 + 0.05 * Math.sin(t * 2)]); }
   catSprites(F, c, { minLight: [0.68, 0.64, 0.66] });
   for (const b of st.bushes) { const a = ART.bush(b.k); F.bushes.push(billboard(a.img, b.x, b.z, a.w * b.s, a.h * b.s, { flip: b.flip, lift: a.lift * b.s })); }
   for (const l of st.lamps) { glowQuad(F.glow, l.x, l.y - 0.08, l.z + 0.15, 1.1, [1, 0.75, 0.42, 0.5]); glowQuad(F.glow, l.x, l.y - 0.08, l.z + 0.16, 0.28, [1, 0.95, 0.8, 0.95]); }
@@ -83,7 +83,7 @@ TitleScene.prototype.render3D = function () {
   R3.render(st, F, Object.assign({}, NIGHT_ENV, { points: R3.pickLights(L, NPL), spots: [] }), Object.assign({}, NIGHT_POST, { vig: 0.42 }));
   const g = R3.ovBegin(); if (!g) return;
   for (const p of this.petals3 || []) { g.save(); g.translate(p.x, p.y); g.rotate(p.ph); g.scale(p.s || 1, p.s || 1); g.fillStyle = p.c; g.beginPath(); g.ellipse(0, 0, 4.5, 2.6, 0, 0, 7); g.fill(); g.restore(); }
-  if (this.cap && c.rig) { const q = this.cap, k = Math.min(1, q.k / 0.16), out = clamp((q.dur - q.k) / 0.2, 0, 1), [sx, sy] = GL3.project(c.x / TS + (c.rig.faceX > 0 ? 0.38 : -0.38), 1.22, c.y / TS); CM.text(g, sx + 10, sy - 6 - k * 8, q.t, '#fff6e8', q.t === '！' ? 46 : 30, out, { rot: 0.08, stroke: '#24160d' }); }
+  if (this.cap && c.rig) { const q = this.cap, k = Math.min(1, q.k / 0.16), out = clamp((q.dur - q.k) / 0.2, 0, 1), [sx, sy] = GL3.project(c.x / TS + (c.rig.faceX > 0 ? 0.5 : -0.5) * CZ, 1.62 * CZ, c.y / TS); CM.text(g, sx + 10, sy - 6 - k * 8, q.t, '#fff6e8', q.t === '！' ? 46 : 30, out, { rot: 0.08, stroke: '#24160d' }); }
 };
 // ---------- 標題字：手寫感的三個字，喵字長耳朵和短尾巴 ----------
 function drawLogo(cv, t) {

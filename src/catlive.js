@@ -1,8 +1,10 @@
 // ================= 遊戲裡的每一隻貓都換成活的骨架 =================
 // 花喵、橘貓、花喵幫、江湖貓、煤炭、月影分身……以前是一張一張輪流換的圖，現在每隻貓都有自己的骨架，
 // 會自己站起來、坐下、轉頭、瞇眼喵、聞地板、撲通躺下伸懶腰（動作照影片裡那隻貓），動作跟動作之間是連續的。
-const CF = { w: 68, wL: 82, h: 68, base: 43, sc: 0.675 };   // wL：長尾巴的貓要寬一點   // 畫布大小（單位）、腳底那條線、放進場景的大小
-// sc 決定貓跟人的比例（人是 MF.sc）：坐著大約到人的手肘。以前是 0.9，坐著就有人的一半以上高，太大隻了。小遊戲、漫畫、故事都跟著這個數字走
+const CF = { w: 68, wL: 82, h: 68, base: 43, sc: 0.55 };   // wL：長尾巴的貓要寬一點   // 畫布大小（單位）、腳底那條線、放進場景的大小
+// sc 決定貓跟人的比例（人是 MF.sc）。玩的時候是用貓的眼睛看世界：貓在畫面上大小適中，人是巨人，坐著的貓只到人的三分之一高。
+// 貓的大小只改這裡；CZ 是跟最早的 0.9 比起來的倍率，身體大小、影子、站的位置、鏡頭都照著它算
+const CZ = CF.sc / 0.9;
 let CAT_PX = 3;                                   // 一個單位幾個像素（鏡頭拉近時會變大）
 const CRIGS = new Map(), COATS = new Map(), TAB0 = Object.assign({}, TAB);
 function coatNow() {
@@ -120,7 +122,8 @@ toonCat = function (c, gear) {
   const g = gear !== undefined ? gear : catGearFor(G.run), coat = coatNow(), r = catRigOf(c, coat); r.long = coat.long; r.drive(c); return r.frame(g, coat);
 };
 // 紙箱：貓變小了，箱子也跟著小一號
-{ const cb = ART.catBox; ART.catBox = function (c) { const a = cb.call(this, c); return a && Object.assign({}, a, { w: a.w * 0.84, h: a.h * 0.84, lift: (a.lift || 0) * 0.84 }); }; }
+const BOXK = 0.36 + 0.64 * CZ;
+{ const cb = ART.catBox; ART.catBox = function (c) { const a = cb.call(this, c); return a && Object.assign({}, a, { w: a.w * BOXK, h: a.h * BOXK, lift: (a.lift || 0) * BOXK }); }; }
 ART.fix = function (a) { if (a) { a.lift = -(a.foot || 0); } return a; };
 // 腳的位置比中心線低的時候（躺著、前後腳分開），立牌往鏡頭移一點，才不會插進地板
 pushSprite = function (list, a, xpx, ypx, o = {}) {
@@ -153,7 +156,7 @@ catSprites = function (F, c, o = {}) {
   const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5];
   const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });
   if (b && !c.home) F.sil.push(b);
-  shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.66 : clamp(r.wide * 0.98, 0.38, 1.1)) * (1 - hop * 0.35), (c.box ? 0.3 : 0.23) * (1 - hop * 0.35), 1 - hop * 0.4, hw);
+  shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.78 * BOXK : clamp(r.wide * 0.98, 0.5 * CZ, 1.1)) * (1 - hop * 0.35), (c.box ? 0.27 : 0.3 * CZ) * (1 - hop * 0.35), 1 - hop * 0.4, hw);
   if (c.box) return b;
   if (!o.noGear) gearEyeGlow(F, c, lift0);
   if (c.carry.length) mouthFlowers(F, c, r, c.carry.map(f => f.t), hop + lift0);
@@ -165,17 +168,18 @@ catSprites = function (F, c, o = {}) {
   return b;
 };
 // 叼在嘴上的花：跟著嘴巴走，頭轉到哪花就到哪
+const FLK = 0.4 + 0.56 * CZ;
 function mouthFlowers(F, c, r, items, lift) {
   if (!r || !r.mouth) return; const u = CF.sc / TU, mx = r.mouth[0] * u, my = -r.mouth[1] * u, side = Math.abs(r.faceX) > 0.45, sg = r.faceX < 0 ? -1 : 1, front = r.mouthF > -0.15, dzc = (r.low || 0) * u / Math.max(0.35, Math.sin(GL3.pitch || 0.8));
-  items.forEach((t, i) => { const a0 = side ? ART.carry(t, sg < 0) : ART.icon(t), a = a0 && Object.assign({}, a0, { w: a0.w * 0.82, h: a0.h * 0.82, lift: (a0.lift || 0) * 0.82 }), ox = (i - (items.length - 1) / 2) * 0.16; pushSprite(F.sprites, a, c.x + (mx + ox * (side ? 0.35 : 1)) * TS, c.y + 0.6 + (dzc + (front ? 0.045 : -0.06) + i * 0.004) * TS, { lift: my + (side ? -0.025 : -0.16) + lift + (i % 2) * 0.05 + (dzc ? (r.low || 0) * u : 0), minLight: [0.45, 0.42, 0.48] }); });
+  items.forEach((t, i) => { const a0 = side ? ART.carry(t, sg < 0) : ART.icon(t), a = a0 && Object.assign({}, a0, { w: a0.w * FLK, h: a0.h * FLK, lift: (a0.lift || 0) * FLK }), ox = (i - (items.length - 1) / 2) * 0.2 * FLK; pushSprite(F.sprites, a, c.x + (mx + ox * (side ? 0.35 : 1)) * TS, c.y + 0.6 + (dzc + (front ? 0.045 : -0.06) + i * 0.004) * TS, { lift: my + (side ? -0.03 : -0.2) * FLK + lift + (i % 2) * 0.05 + (dzc ? (r.low || 0) * u : 0), minLight: [0.45, 0.42, 0.48] }); });
 }
 gearEyeGlow = function (F, c, lift0) {
   const g = gearNow(), r = c.rig; if (!g || !g.glow || !r || !r.eyes || c.box || c.pose === 'belly' || c.home || !(G.scene && G.scene.kind === 'night')) return;
   const u = CF.sc / TU, kp = 1 / Math.cos(GL3.pitch || 0.9), col = g.glow >= 2 ? [0.95, 1, 0.55] : [0.8, 1, 0.38], tw = 0.82 + 0.18 * Math.sin((c.t || 0) * 3.3), dz = (r.low || 0) * u / Math.max(0.35, Math.sin(GL3.pitch || 0.8)), hop = (c.hop || 0) / TS;
-  for (const [ex, ey, on] of r.eyes) { if (!on) continue; const h = (-ey * u + lift0 + hop + (r.low || 0) * u) * kp, z = (c.y + 0.6) / TS + dz + 0.03; glowQuad(F.glow, c.x / TS + ex * u, h, z, g.glow >= 2 ? 0.038 : 0.032, [col[0], col[1], col[2], 0.9 * tw]); glowQuad(F.glow, c.x / TS + ex * u, h, z + 0.01, g.glow >= 2 ? 0.12 : 0.09, [col[0], col[1], col[2], 0.28 * tw]); }
+  for (const [ex, ey, on] of r.eyes) { if (!on) continue; const h = (-ey * u + lift0 + hop + (r.low || 0) * u) * kp, z = (c.y + 0.6) / TS + dz + 0.03; glowQuad(F.glow, c.x / TS + ex * u, h, z, (g.glow >= 2 ? 0.05 : 0.042) * CZ, [col[0], col[1], col[2], 0.9 * tw]); glowQuad(F.glow, c.x / TS + ex * u, h, z + 0.01, (g.glow >= 2 ? 0.16 : 0.12) * CZ, [col[0], col[1], col[2], 0.28 * tw]); }
 };
 // 平面場景裡嘴巴在哪（格）
-function catMouth(c) { const r = c.rig, u = CF.sc / TU; return r && r.mouth ? [r.mouth[0] * u, -r.mouth[1] * u] : [c.dir === 'left' ? -0.24 : 0.24, 0.45]; }
+function catMouth(c) { const r = c.rig, u = CF.sc / TU; return r && r.mouth ? [r.mouth[0] * u, -r.mouth[1] * u] : [(c.dir === 'left' ? -0.32 : 0.32) * CZ, 0.6 * CZ]; }
 { const _nf = R3.newFrame; R3.newFrame = function (...a) { CAT_PX = 3; return _nf.apply(this, a); }; }
 // 閒著的小動作交給骨架演，這裡只記時間
 Cat.prototype.updateIdle = function (dt) { if (this.moving || this.jump || this.pose === 'belly' || this.pose === 'meow' || this.pose === 'rub') { this.idleT = 0; this.act = null; this.actT = 0; return; } this.idleT = (this.idleT || 0) + dt; };

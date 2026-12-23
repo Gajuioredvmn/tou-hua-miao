@@ -93,7 +93,7 @@ NightScene.prototype.pkSilent = function () { return !!this.run.upg.parkour && t
 // 偷聽時頭上的進度
 function listenOverlay(sc, g) {
   const L = sc.listening; if (!L || !g) return;
-  const c = sc.cat, [sx, sy] = R3.at(c.x, c.y, 1.35 + (c.h || 0) * Math.cos(R3.pitch));
+  const c = sc.cat, [sx, sy] = R3.at(c.x, c.y, 0.65 + 0.95 * CZ + (c.h || 0) * Math.cos(R3.pitch));
   g.fillStyle = 'rgba(20,16,40,0.7)'; g.beginPath(); g.arc(sx, sy - 18, 14, 0, TAU); g.fill();
   g.strokeStyle = '#c8b8ff'; g.lineWidth = 3; g.beginPath(); g.arc(sx, sy - 18, 11, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, L.t / (hasSet(sc.run, 'detective') ? 1.2 : 2.4) * (sc.listenMul || 1))); g.stroke();
   CM.text(g, sx, sy - 17, '聽', '#ffffff', 11, 1, { weight: 800 });

@@ -882,7 +882,7 @@ class NightScene {
       const pref = actor.hidden ? (c.x < 7.5 * TS ? 1 : -1) : (actor.x < c.x ? -1 : 1);
       const cand = [[c.x + pref * 16, c.y], [c.x - pref * 16, c.y], [c.x, c.y + 14], [c.x, c.y - 14], [c.x + pref * 10, c.y + 10]];
       let spot = cand.find(([px, py]) => !this.solid(px, py) && !this.solid(px - 3, py - 3) && !this.solid(px + 3, py - 3));
-      if (!spot) spot = [c.x + pref * 8.2, c.y];
+      if (!spot) spot = [c.x + pref * (4.2 + 5.3 * CZ), c.y];
       actor.hidden = false; actor.x = spot[0]; actor.y = spot[1];
     }
     if (actor.state !== undefined) { actor.state = 'idle'; actor.path = []; }
@@ -941,7 +941,7 @@ class NightScene {
 
     if (cu.move === 'rub' && cu.t < 2.0) {
       // 蹭過去，但不穿牆
-      const tx = a.x + (c.x < a.x ? -7.4 : 7.4), ty = a.y + 1;
+      const tx = a.x + (c.x < a.x ? -1 : 1) * (3.5 + 5.2 * CZ), ty = a.y + 1;
       const k = Math.min(1, dt * 6);
       const nx = c.x + (tx - c.x) * k, ny = c.y + (ty - c.y) * k;
       if (!c.hits(this, nx, c.y)) c.x = nx;

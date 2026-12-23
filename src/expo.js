@@ -150,7 +150,7 @@ function buildExpoStage() {
 Expo.prototype.render3D = function () {
   if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; }
   const st = R3.stages.expo || (R3.stages.expo = buildExpoStage()), F = R3.newFrame(), sc = this.sc, c = sc.cat, t = this.t, S = this.sw, h = this.hall(this.cy);
-  R3.pitch = 0.7; R3.cam.tzoom = 1; R3.follow(this.cx, this.cy - 0.6, R3.dt, !!sc.snapCam || !R3.cam.ready, { w: 7.7, zmin: 5.0, zmax: 40.9 }, { w: EXH.W }); sc.snapCam = false; R3.updateFades(st, this.cx, this.cy, 0.5);
+  R3.pitch = 0.7; R3.cam.tzoom = 1; R3.follow(this.cx, this.cy - 0.6, R3.dt, !!sc.snapCam || !R3.cam.ready, { w: 5.3, zmin: 4.3, zmax: 39.7 }, { w: EXH.W }); sc.snapCam = false; R3.updateFades(st, this.cx, this.cy, 0.5);
   const L = [], B = F.beams || (F.beams = []);
   // 轉盤（地板貼圖跟著轉）
   { const m = new MeshBuilder(), [x, z] = EXH.tc, r = EXH.tr, a = this.ring; if (!st.tab) { m.quad(st.tabTex, [-r, 0, -r], [r, 0, -r], [r, 0, r], [-r, 0, r], [0, 1, 0]); st.tab = m.build()[0].mesh; st.tabSrc = st.tab.data.slice(); }

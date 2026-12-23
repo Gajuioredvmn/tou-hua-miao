@@ -250,7 +250,7 @@ function moonOverlay(sc, g) {
     for (let r = 0; r < 2; r++) for (let i = 0; i < w.n; i++) { const a = i / w.n * 6.283 + r * 0.1, d = e * w.r * (r ? 0.6 : 1), x = w.x * W + Math.cos(a) * d, y = w.y * H + Math.sin(a) * d + k * k * 26; g.globalAlpha = (1 - k) * 0.95; g.beginPath(); g.arc(x, y, 2.6 * (1 - k) + 0.6, 0, 7); g.fill(); g.globalAlpha *= 0.4; g.beginPath(); g.arc(lerp(w.x * W, x, 0.86), lerp(w.y * H, y, 0.86), 1.6, 0, 7); g.fill(); } g.restore();
   }
   M.works = M.works.filter(w => w.t < 1.5);
-  const [sx, sy] = R3.at(c.x, c.y, (c.h || 0) + 1.12);
+  const [sx, sy] = R3.at(c.x, c.y, (c.h || 0) + 0.4 + 0.95 * CZ);
   if (M.combo >= 2 && !M.rush) {
     const full = c.carry.length >= sc.capacity() || c.home, k = Math.max(0, M.comboT / moonWindow(sc)), x = clamp(sx + 52, 40, W - 60), y = clamp(sy, 120, H - 160), hot = M.combo >= 8 ? '#ffd45a' : M.combo >= 4 ? '#ff9fcb' : '#ffffff';
     g.lineWidth = 5; g.strokeStyle = 'rgba(18,16,40,0.7)'; g.beginPath(); g.arc(x, y, 15, 0, 7); g.stroke();

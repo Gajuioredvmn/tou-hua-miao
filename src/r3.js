@@ -76,12 +76,12 @@ const R3 = {
     this.dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0.016; this.last = now;
     return { sprites: [], bushes: [], over: [], decal: [], flat: [], decalAdd: [], decalCone: [], decalGlow: [], glow: [], soft: [], sil: [], lit: [], blend: [] };
   },
-  // 哪些房子擋住主角：變半透明
-  updateFades(st, fx, fz, fy = 0.5) {
+  // 哪些房子擋住主角：變半透明（自己腳下踩著的那棟不要變透明，不然會像走在空中）
+  updateFades(st, fx, fz, fy = 0.5, top = false) {
     const o = [fx, fy, fz], c = GL3.camPos, d = [c[0] - o[0], c[1] - o[1], c[2] - o[2]];
     const k = Math.min(1, this.dt * 7);
     for (const b of st.blocks) {
-      const hit = !b.noFade && rayHitsBox(o, d, b.box);
+      const q = b.box, on = top && fx > q[0] && fx < q[3] && fz > q[2] - 0.2 && fz < q[5], hit = !b.noFade && !on && rayHitsBox(o, d, q);
       b.fade += ((hit ? 0.28 : 1) - b.fade) * k;
     }
   },

@@ -325,9 +325,9 @@ class Heist {
   }
   // ================= 畫 =================
   render(g, W, H) {
-    const cs = this.cs = Math.max(26, Math.min(W / 7.4, H / 11.8));
+    const cs = this.cs = Math.max(26, Math.min(W / 5.2, H / 8.5));
     const vw = W / cs, vh = H / cs;
-    const tx = clamp(this.cx - vw / 2, 0, Math.max(0, HE.W - vw)), ty = clamp(this.cy - vh * 0.55, -3, Math.max(-3, HE.G + 2.5 - vh));
+    const tx = clamp(this.cx - vw / 2, 0, Math.max(0, HE.W - vw)), ty = clamp(this.cy - vh * 0.55, -3, Math.max(-3, HE.G + 2.0 - vh));
     if (this.camX === undefined || this.snap) { this.camX = tx; this.camY = ty; this.snap = false; }
     const kk = Math.min(1, (R3.dt || 0.016) * 5); this.camX += (tx - this.camX) * kk; this.camY += (ty - this.camY) * kk;
     const S = (x, y) => [(x - this.camX) * cs, (y - this.camY) * cs];

@@ -538,10 +538,11 @@ function buildShopStage(map) {
       gm2.quad(TEX.glass, [x, 2.3, 16.3], [xe, 2.3, 16.3], [xe, 0.42, 16.3], [x, 0.42, 16.3], [0, 0, 1]);
     }
   }
-  const frame = { img: TEX.lampHead };
-  for (const x of [1, 7, 8, 14]) fm.box(x - 0.05, 0, 16.22, x + 0.05, 2.35, 16.38, { front: frame, left: frame, right: frame });
-  fm.box(1, 2.3, 16.18, 14, 2.42, 16.42, { front: frame, top: frame });
-  st.statics.push(...fm.build());
+  // 窗框和橫樑：貓在窗邊的時候會變淡，不然鏡頭低一點就剛好擋住牠
+  const frame = { img: TEX.lampHead }, fr = new MeshBuilder();
+  for (const x of [1, 7, 8, 14]) fr.box(x - 0.05, 0, 16.22, x + 0.05, 2.35, 16.38, { front: frame, left: frame, right: frame });
+  fr.box(1, 2.3, 16.18, 14, 2.42, 16.42, { front: frame, top: frame });
+  st.statics.push(...fm.build()); st.blocks.push({ meshes: fr.build(), box: [1, 0.3, 16.1, 14, 2.6, 16.5], fade: 1 });
   st.glassMeshes = gm2.build();
   // ---- 花店升級：買了才出現 ----
   {

@@ -116,7 +116,7 @@ CuteGame.prototype.covers = function () { return !!this.full; };
 CuteGame.prototype.render3D = function (g, W, H) {
   const L = cuteLay(W, H), t = this.t, ph = this.phase, pt = this.pt, th = this.move, D = CTDYN[th] || CTDYN.meow, S = this.S || (this.S = { fx: new CuteFx(), crowd: [], beatP: 0, shake: 0, soul: 0, pr: 0, lt: t, stage: 0 });
   const dt = S.dt = clamp(t - S.lt, 0, 0.1); S.lt = t; S.L = L; S.mood = this.mood(); this.uiScale = 1; S.beatP = Math.max(0, S.beatP - dt * 3.4); S.shake = Math.max(0, S.shake - dt); const prog = ph === 'play' ? clamp(this.progress() || 0, 0, 1) : ph === 'result' || ph === 'outro' ? (this.ok ? 1 : 0) : 0; S.pr += (prog - S.pr) * Math.min(1, dt * 7); const pr = S.pr;
-  const kin = clamp(t / 0.46, 0, 1), kout = ph === 'outro' ? clamp(pt / 0.28, 0, 1) : 0; this.full = kin >= 1 && kout <= 0; const z = R3.dpr || 1;
+  const kin = clamp(t / 0.46, 0, 1), kout = ph === 'outro' ? clamp((pt - 1.9) / 0.28, 0, 1) : 0; this.full = kin >= 1 && kout <= 0; const z = R3.dpr || 1;
   // 呼嚕：貼得越近、萌得越成功越大聲
   if (ph === 'play' || ph === 'result') { const near = th === 'rub' || th === 'belly' ? 0.3 : 0; CATV.hum(ph === 'result' ? (this.ok ? 0.85 : 0) : th === 'dead' ? 0 : near ? near + pr * 0.55 : Math.max(0, pr - 0.45) * 0.9); }
   if (this.full) this.under = null; g.save(); if (!this.full) { if (this.under && !kout) g.drawImage(this.under, 0, 0, W, H); g.fillStyle = `rgba(12,6,26,${0.5 * (kout ? 1 - kout : kin)})`; g.fillRect(0, 0, W, H); const c = S.head0 || [L.cx, L.fy - L.K * 14]; pawClip(g, W, H, kout ? 1 - smooth(kout) : 0.04 + 0.96 * smooth(kin), kout ? c[0] : W / 2, kout ? c[1] : H * 0.46); }
@@ -136,14 +136,16 @@ CuteGame.prototype.render3D = function (g, W, H) {
   // 貓喊的字、音符
   if (S.mouth) for (const n of this.notes) { if (!n.sx) { n.sx = S.mouth[0] + L.K * 3; n.sy = (S.top ? S.top[1] : S.mouth[1] - L.K * 8) - L.K * 5.4; if (this.move !== 'maneki') S.fx.add({ k: 'note', x: n.sx, y: n.sy, vx: 70 + Math.random() * 50, vy: -70 - Math.random() * 50, life: 1.3, s: 11 + Math.random() * 5, c: pick(['#fff6e8', '#ffd25a', '#ff9ec8', '#9ae0ff']), drag: 0.7 }); } if (n.t < 0.65) CT.word(g, n.w, clamp(n.sx, 50, L.x1 - 60), n.sy - n.t * 26, L.K * 4.6, { t: n.t, a: Math.min(1, (0.65 - n.t) * 5), rot: -0.12, col: ['#ffffff', '#e8dcff'], out: '#7a4ad0' }); }
   // ---- 上面：尾巴計時、心動、對白、標題 ----
-  if (inPlay || ph === 'ready') { CT.tail(g, L.tail[0], L.tail[1], L.tail[2], inPlay ? clamp(1 - pt / this.limit, 0, 1) : 1, t); const hx = clamp((S.manX || L.mx) + L.K * 11.5, 0, L.x1 - 30), hy = Math.max(L.top + 52, (S.manTop || L.fy - L.K * 56) + 2); CT.melt(g, hx, hy, clamp(L.K * 4.3, 14, 24), pr, t, { hit: S.beatP }); }
+  if (inPlay || ph === 'ready') { CT.tail(g, L.tail[0], L.tail[1], L.tail[2], inPlay ? clamp(1 - pt / this.limit, 0, 1) : 1, t); const hx = L.x0 + 34, hy = L.top + 66; CT.melt(g, hx, hy, clamp(L.K * 3.6, 14, 24), pr, t, { hit: S.beatP }); }   // 人很高，頭頂到舞台上面了：愛心放左上角，不要蓋到臉
   if (inPlay) { const w = CUTE_MUTTER[this.who] || CUTE_MUTTER[this.faceKey] || ['站住！', '咦……', '好可愛……'], st = pr > 0.72 ? 3 : pr > 0.34 ? 2 : 1; if (st > S.stage) { S.stage = st; this.sayLine(w[st - 1], st === 1 ? 1.5 : 1.7); } }
-  if (S.say) { S.sayT += dt; if (S.sayT > S.sayD) S.say = null; else { const k = Math.min(1, S.sayT / 0.16, (S.sayD - S.sayT) / 0.12), top = S.manTop || L.fy - L.K * 54, x = (S.manX || L.mx) - L.K * 12; CT.bubble(g, S.say, x, Math.max(L.top + (inPlay ? 44 : 104), top + L.K * 1), clamp(L.K * 3, 12, 17), (S.manX || L.mx) - L.K * 3, top + L.K * 15, { k: smooth(clamp(k, 0, 1)), W: L.x1, rot: -0.02, spike: S.mood === 'fail' }); } }
+  if (S.say) { S.sayT += dt; if (S.sayT > S.sayD) S.say = null; else { const k = Math.min(1, S.sayT / 0.16, (S.sayD - S.sayT) / 0.12), top = S.manTop || L.fy - L.K * 54, mX = S.hX || (S.manX || L.mx) - L.K, mY = S.hY || top + L.K * 18; CT.bubble(g, S.say, mX - L.K * 24, Math.max(L.top + 122, mY - L.K * 4), clamp(L.K * 2.5, 12, 17), mX - L.K * 8, mY + L.K * 6, { k: smooth(clamp(k, 0, 1)), W: L.x1, right: mX - L.K * 11, rot: -0.02, spike: S.mood === 'fail' }); } }
   if (inPlay && pt < 0.5) CT.word(g, '開始！', L.P.x + L.P.w / 2, L.P.y + L.P.h * 0.4, clamp(W * 0.13, 40, 66), { t: pt * 2, a: Math.min(1, (0.5 - pt) * 5), rot: -0.05, col: ['#fffbd0', '#ffd23a'] });
   if (ph === 'result' || ph === 'outro' || ph === 'assist') { const ok = ph !== 'assist' && this.ok, sz = clamp((L.x1 - L.x0) / Math.max(5, [...this.word].length + 0.6), 22, 54); CT.word(g, this.word, (L.x0 + L.x1) / 2, L.top + sz * 0.98, sz, { t: pt, wob: ok, rot: ok ? -0.03 : 0.02, col: ok ? undefined : ['#f0f2ff', '#a8b0d8'], out: ok ? undefined : '#3c3a70' }); }
   if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash * 2})`; g.fillRect(0, 0, W, H); }
   if (S.head) S.head0 = S.head; g.restore();
 };
+// 收場的時候接著結果的動作演下去（以前時間會歸零，人會突然換姿勢、字又跳一次）
+{ const r0 = CuteGame.prototype.render3D; CuteGame.prototype.render3D = function (g, W, H) { if (this.phase !== 'outro') return r0.call(this, g, W, H); const p = this.pt; this.pt = 1.9 + p; try { r0.call(this, g, W, H); } finally { this.pt = p; } }; }
 
 // ---------- 鄰居 ----------
 CuteGame.prototype.stageCast = function (g, L, over) {
@@ -156,7 +158,7 @@ CuteGame.prototype.stageCast = function (g, L, over) {
   else if (kd === 'gaze' && on) { W.look = Math.PI - 0.62 - (this.gx || 0) * 1.0; W.lookY = -0.35 * (1 - Math.abs(this.gx || 0)); }
   else if ((kd === 'sparkle' || kd === 'sneak') && on) { W.look = this.look ? Math.PI - 0.6 : 0.4; W.lookY = this.look ? -0.35 : 0.1; if (!this.look) W.mood = M_('think chin'); }
   else if (kd === 'still' && on && this.poke > 0) W.mood = M_('worry point');
-  const hop = done && this.ok ? Math.abs(Math.sin(this.pt * 9)) * Math.max(0, 1 - this.pt / 1.4) * L.K * 3 : 0, sl = kd === 'intro' ? 0 : 0; c.draw(g, X + sl, Y - hop, K, W); S.manX = X; S.manY = Y; S.manK = K; S.manTop = Y - K * 57; CAST_PAT = CAST_HAND = null;
+  const hop = done && this.ok ? Math.abs(Math.sin(this.pt * 9)) * Math.max(0, 1 - this.pt / 1.4) * L.K * 3 : 0, sl = kd === 'intro' ? 0 : 0; c.draw(g, X + sl, Y - hop, K, W); S.manX = X; S.manY = Y; S.manK = K; S.manTop = Y - K * 57; { const r = c.h.mrig, J = r && r.last && r.last[0]; if (J && J.H) { S.hX = X + J.H[0] * K; S.hY = Y - J.H[1] * K; } } CAST_PAT = CAST_HAND = null;
 };
 // ---------- 花喵 ----------
 CuteGame.prototype.stageCat = function (g, L, z) {
@@ -174,9 +176,9 @@ function cuteWreath(g, x, y, r, t, p, F, sq = 1) { g.save(); g.translate(x, y); 
 
 // ---------- 橘貓救場 ----------
 CuteGame.prototype.stageOrange = function (g, L, t) {
-  const K = L.K; if (this.phase === 'assist') { // 從左邊跳進來，擋在花喵前面
-    const k = clamp((this.pt - 0.25) / 0.45, 0, 1), x = lerp(L.x0 - K * 20, L.x0 + (L.x1 - L.x0) * 0.42, smooth(k)), y = L.fy + K * 4.4 - Math.sin(k * Math.PI) * K * 15, s = K * CAT_K / 1.72; if (k <= 0) return; withCat(ORANGE_PAL, orangeGearFor(G.run), () => { g.save(); CUTE_DIRECT = g; CUTE_PRE = 'or'; CUTE_SHADE = 0.36; CUTE_LIFT = (L.fy + K * 4.4 - y) / s; try { g.translate(x, y); g.scale(s, s); g.translate(-47, -61.5); drawMeowArt2({ t, v: 1, open: this.pt > 0.8 && this.pt < 1.5 ? 0.6 : 0, mood: 'play', wave: k < 1 ? 0.9 : Math.sin(t * 10) }, VXR, 4); } finally { CUTE_DIRECT = null; CUTE_PRE = ''; CUTE_SHADE = CUTE_LIFT = 0; g.restore(); } });
-    if (this.pt > 0.75) CT.bubble(g, '交給我！', x + K * 3, y - K * 36, clamp(K * 3.6, 14, 20), x + K * 1, y - K * 26, { k: smooth(clamp((this.pt - 0.75) / 0.18, 0, 1)), W: L.x1, fill: '#fff0d8', col: '#b4500e' }); return;
+  const K = L.K; if (this.phase === 'assist') { // 從左邊跳進來，擋在花喵和巨人中間（不蓋住花喵）
+    const k = clamp((this.pt - 0.25) / 0.45, 0, 1), x = lerp(L.x0 - K * 20, L.cx + K * 15.5, smooth(k)), y = L.fy + K * 4.4 - Math.sin(k * Math.PI) * K * 15, s = K * CAT_K / 1.72; if (k <= 0) return; withCat(ORANGE_PAL, orangeGearFor(G.run), () => { g.save(); CUTE_DIRECT = g; CUTE_PRE = 'or'; CUTE_SHADE = 0.36; CUTE_LIFT = (L.fy + K * 4.4 - y) / s; try { g.translate(x, y); g.scale(s, s); g.translate(-47, -61.5); drawMeowArt2({ t, v: 1, open: this.pt > 0.8 && this.pt < 1.5 ? 0.6 : 0, mood: 'play', wave: k < 1 ? 0.9 : Math.sin(t * 10) }, VXR, 4); } finally { CUTE_DIRECT = null; CUTE_PRE = ''; CUTE_SHADE = CUTE_LIFT = 0; g.restore(); } });
+    if (this.pt > 0.75) CT.bubble(g, '交給我！', L.cx + K * 1.5, L.fy - K * 27, clamp(K * 3.2, 14, 20), x - K * 4, y - K * 18, { k: smooth(clamp((this.pt - 0.75) / 0.18, 0, 1)), W: L.x1, fill: '#fff0d8', col: '#b4500e' }); return;
   }
   // 救過以後：在舞台邊邊探頭幫你加油
   const x = L.x0 + K * 7, y = L.front + K * 0.5, b = Math.abs(Math.sin(t * 5)) * K * 0.8, w = K * 11.5, a = ctHead(ORANGE_PAL, Math.floor(t * 1.4) % 3 ? 'happy' : 'open'); g.drawImage(a, x - w / 2, y - w * 0.76 - b, w, w); for (const s of [-1, 1]) CT.el(g, x + s * K * 3.0, y + 1, K * 1.2, K * 0.95, '#fff4e4', 2.4); if (Math.floor(t * 1.5) % 2 === 0) CT.heart(g, x + K * 6.6, y - K * 9 - b, K * 1.3, '#ff6d9a', 2.6);
