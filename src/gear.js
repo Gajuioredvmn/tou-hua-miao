@@ -1,33 +1,33 @@
 // ================= 花喵身上的升級配件 =================
 // 老貓攤的每個技能都看得到（data.js 的 UPGRADES 說明寫的就是這些）：
 //   肉球消音：灰色小襪子 → 黑色忍者襪（白腳尖）     貓步：怪盜眼罩 → 紫色金邊眼罩
-//   萌力：小蝴蝶結 → 大蝴蝶結（白點點）→ 花冠        輕輕叼：薄荷綠小領巾 → 粉紅蕾絲領巾
+//   萌力：小蝴蝶結 → 大蝴蝶結（白點點）→ 花冠        輕輕叼：薄荷綠小領巾 → 淡紫碎花領巾（粉紅加白蕾絲遠看像張開的嘴巴和牙齒，所以換掉）
 //   大嘴巴：斜背小花袋 → 藤編花籃（插三朵花）        夜貓子：尾巴綁月亮吊飾 → 多一顆星星
 //   跳高高：背上的小翅膀                             招財貓：紅項圈小金鈴 → 鈴鐺變大 → 金項圈
 //   夜視：眼睛發光 → 更亮                            嗅花：耳朵別一朵小花 → 大朵扶桑花
 //   罐罐收買：藍色小背包 → 背包掛著小魚乾
-// 橘貓夥伴：藍領巾（白點點）→ 加綠色小背包 → 披上紅披風
+// 橘貓夥伴：藍領巾（白點點）→ 加綠色小背包 → 換成紅披風
 // 畫貓的函式都問 gearNow()；toonCat 會把配件組合加進快取名稱，換了配件就會重畫
 let CAT_GEAR;   // undefined：照 G.run（玩家）的升級；null：什麼都不戴；物件：指定（橘貓、測試）
 function catGearFor(run) {
   if (!run || !run.upg) return null;
   const u = run.upg;
-  const g = { socks: u.sewer ? 2 + u.sewer : (u.paws || 0), mask: u.catwalk || 0, bow: u.cute || 0, scarf: u.gentle || 0, bag: u.mouth || 0, moon: u.owl || 0, wings: u.jump || 0, collar: u.lucky || 0, glow: u.nightvis || 0, flower: u.sniff || 0, pack: u.bribe || 0, horn: u.call || 0, lamp: u.tunnel || 0, ahoge: u.tilt || 0, band: u.dead || 0, plank: u.roofway || 0, cape: u.shadow ? 1 + u.shadow : 0, phones: u.ear || 0, hband: u.parkour || 0 };
+  const g = { socks: u.paws || 0, boots: u.sewer ? 2 + u.sewer : 0, mask: u.catwalk || 0, bow: u.cute || 0, scarf: u.gentle || 0, bag: u.mouth || 0, moon: u.owl || 0, wings: u.jump || 0, collar: u.lucky || 0, glow: u.nightvis || 0, flower: u.sniff || 0, pack: u.bribe || 0, horn: u.call || 0, lamp: u.tunnel || 0, ahoge: u.tilt || 0, band: u.dead || 0, plank: u.roofway || 0, cape: u.shadow ? 1 + u.shadow : 0, phones: u.ear || 0, hband: u.parkour || 0 };
   Object.assign(g, outfitGear(run));
   for (const k in g) if (g[k]) return g;
   return null;
 }
 function orangeGearFor(run) {
   const lv = (run && run.upg && run.upg.orange) || 0;
-  return lv ? { scarf: 3, pack: lv >= 2 ? 3 : 0, cape: lv >= 3 ? 1 : 0 } : null;
+  return lv ? { scarf: 3, pack: lv === 2 ? 3 : 0, cape: lv >= 3 ? 1 : 0 } : null;   // 一次只多背一樣：小背包，升滿換成紅披風
 }
 function gearNow() { return CAT_GEAR !== undefined ? CAT_GEAR : (G.run ? catGearFor(G.run) : null); }
 function gearKeyOf(g) { if (!g) return ''; let s = ''; for (const k in g) if (g[k]) s += k.slice(0, 2) + g[k]; return s ? 'G' + s + '-' : ''; }
 function withGear(g, fn) { const old = CAT_GEAR; CAT_GEAR = g; try { return fn(); } finally { CAT_GEAR = old; } }
 
 const GEARC = {
-  sock: [null, { c: '#9aa4b8', d: '#7d879b', toe: '#d4dae4' }, { c: '#2c2c3a', d: '#1f1f2a', toe: '#f6f6f6' }, { c: '#ffd23a', d: '#e0a820', toe: '#fff2a8' }, { c: '#e8394d', d: '#b8243a', toe: '#ffffff' }],
-  scarf: [null, { c: '#86dcb6', d: '#4fb08a' }, { c: '#ffb3c8', d: '#e88aa4', lace: '#ffffff' }, { c: '#4f86d6', d: '#3a68b0', dots: '#ffffff' }],
+  sock: [null, { c: '#9aa4b8', d: '#7d879b', toe: '#d4dae4' }, { c: '#2c2c3a', d: '#1f1f2a', toe: '#f6f6f6' }, { c: '#ffd23a', d: '#e0a820', toe: '#fff2a8', boot: 1 }, { c: '#e8394d', d: '#b8243a', toe: '#ffffff', boot: 1 }],
+  scarf: [null, { c: '#86dcb6', d: '#4fb08a' }, { c: '#b9a6f2', d: '#8a74cc', dots: '#ffffff', fl: 1 }, { c: '#4f86d6', d: '#3a68b0', dots: '#ffffff' }],
   mask: [null, { c: '#1d1526' }, { c: '#5a2a8a', trim: '#e8bc52' }],
   bow: [null, { c: '#ff6d9a', d: '#d94a78', s: 0.82 }, { c: '#ff6d9a', d: '#d94a78', s: 1.25, dots: '#ffffff' }],
   flower: [null, { c: '#ff9fcb', ctr: '#ffe48a', s: 0.9 }, { c: '#e8394d', ctr: '#ffd84d', s: 1.3 }],

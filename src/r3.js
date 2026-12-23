@@ -17,7 +17,7 @@ const R3 = {
   resize(W, H, dpr) {
     if (!this.on) return;
     GL3.resize(W, H, dpr);
-    this.dpr = Math.min(dpr || 1, 2.5);
+    this.dpr = Math.min(dpr || 1, this.qMode === 'low' ? 2 : this.ovMax || 3);   // 疊在上面的 2D 圖層跟手機螢幕一樣細（以前最多 2.5 倍，貓會糊）
     this.ovCv.width = Math.round(W * this.dpr); this.ovCv.height = Math.round(H * this.dpr);
     this.ovCv.style.width = W + 'px'; this.ovCv.style.height = H + 'px';
     this.ov = this.ovCv.getContext('2d');

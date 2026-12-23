@@ -109,9 +109,10 @@ pushSprite = function (list, a, xpx, ypx, o = {}) {
   list.push(b); return b;
 };
 // 附近有沒有醒著的人（決定要不要躡手躡腳）
+const nightFolk = s => [s.lin, s.bo, s.patrol, s.butler, ...(s.party || [])].filter(n => n && !n.hidden);
 function catDanger(c) {
-  const s = G.scene; if (!s || s.kind !== 'night' || !s.npcs || s.mode === 'cute') return false;
-  if ((s.time || 0) === c.dzT) return c.dz; c.dzT = s.time || 0; let d = false; for (const n of s.npcs) if (n.active && (n.active() || n.state === 'alert') && Math.hypot(n.x - c.x, n.y - c.y) < 6.5 * TS) { d = true; break; } return c.dz = d;
+  const s = G.scene; if (!s || s.kind !== 'night' || s.mode !== 'play') return false;
+  if ((s.time || 0) === c.dzT) return c.dz; c.dzT = s.time || 0; let d = false; for (const n of nightFolk(s)) if (n.active && (n.active() || n.state === 'alert') && Math.hypot(n.x - c.x, n.y - c.y) < 6 * TS) { d = true; break; } return c.dz = d;
 }
 catSprites = function (F, c, o = {}) {
   const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = c.inv > 0 ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1, hw = (c.h || 0), lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0);

@@ -21,10 +21,10 @@ function mLv(run, id) { const m = MASTERY.find(x => x.id === id); return m ? mas
 
 // ---------- 進階分支 ----------
 const BRANCHES = {
-  mouth: { name: '大嘴巴', A: { name: '花束叼法', desc: '一次多叼 1 朵花', look: '背包變成粉紅花束包' }, B: { name: '保鮮叼', desc: '嘴上的花永遠新鮮，跑步也不掉花瓣，帶回家多賣一成', look: '背包變成藍色保冷袋' } },
+  mouth: { name: '大嘴巴', A: { name: '花束叼法', desc: '一次多叼 1 朵花', look: '花簍變成粉紅花束包' }, B: { name: '保鮮叼', desc: '嘴上的花永遠新鮮，跑步也不掉花瓣，帶回家多賣一成', look: '花簍變成藍色保冷袋' } },
   paws: { name: '肉球消音', A: { name: '無聲奔跑', desc: '奔跑也完全沒有腳步聲', look: '襪子變成深紫色忍者襪' }, B: { name: '重拳貓', desc: '撥倒東西的聲音傳得遠 60%，撥倒的東西 40 秒後還能再撥', look: '襪子變成紅色拳擊手套' } },
   catwalk: { name: '貓步', A: { name: '躡手躡腳', desc: '走路時被發現再慢 25%', look: '眼罩換成紫色銀邊' }, B: { name: '疾行', desc: '走路快 30%（不會有聲音）', look: '眼罩換成橘色閃電邊' } },
-  cute: { name: '萌力', A: { name: '萌殺', desc: '賣萌成功率 +10%', look: '眼睛變成粉紅愛心光' }, B: { name: '討賞', desc: '賣萌成功拿到的罐罐 ×2', look: '眼睛變成金色招財光' } },
+  cute: { name: '萌力', A: { name: '萌殺', desc: '賣萌成功率 +10%', look: '眼睛裡多一顆粉紅小愛心' }, B: { name: '討賞', desc: '賣萌成功拿到的罐罐 ×2', look: '眼睛裡多一顆金色小星星' } },
   call: { name: '喵喵廣播', A: { name: '回音', desc: '每一聲都會在反方向多出一個回音，兩邊的人都被引開', look: '喇叭變成金色雙喇叭' }, B: { name: '大聲公', desc: '每晚多喵 3 次', look: '喇叭變成紅色大聲公' } },
   shadow: { name: '影子步', A: { name: '暗影', desc: '融進影子快一倍', look: '披風變成全黑' }, B: { name: '殘影', desc: '離開影子後 1.5 秒內，大家還是看不清楚你', look: '披風變成半透明紫色' } },
 };
@@ -46,7 +46,7 @@ function setBranch(run, id, k) {
     const g = _cg(run); if (!g || !run || !run.branch) return g;
     const B = run.branch;
     if (B.mouth && g.bag) g.bag = B.mouth === 'A' ? 4 : 5;
-    if (B.paws && !(run.upg.sewer)) g.socks = B.paws === 'A' ? 5 : 6;
+    if (B.paws) g.socks = B.paws === 'A' ? 5 : 6;
     if (B.catwalk && g.mask) g.mask = B.catwalk === 'A' ? 3 : 4;
     if (B.cute) g.glow = B.cute === 'A' ? 3 : 4;
     if (B.call && g.horn) g.horn = B.call === 'A' ? 3 : 4;

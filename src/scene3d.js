@@ -363,8 +363,8 @@ NightScene.prototype.render3D = function () {
     const [sx, sy] = R3.at(tx, ty + 0.5, 1.35 + hh * cp); CM.marker(g, sx, sy, vt);
   }
   if (c.hidden && this.mode === 'play' && Math.floor(vt * 2) % 6) {
-    const [sx, sy] = R3.at(c.x, c.y + 0.6, 0.52);
-    g.fillStyle = '#d8ff8a'; for (const ox of [-4, 4]) { g.beginPath(); g.ellipse(sx + ox, sy, 2.2, 3, 0, 0, 7); g.fill(); }
+    // 躲在草叢裡：黑暗中只看得到牠的眼睛（跟著頭轉，不會浮在身體上）
+    const q = c.rig, u = CF.sc / TU; g.fillStyle = '#d8ff8a'; if (q && q.eyes) { for (const [ex, ey, on] of q.eyes) if (on) { const [sx, sy] = R3.at(c.x + ex * u * TS, c.y + 0.6, (-ey + (q.low || 0)) * u + (c.hop || 0) / TS); g.beginPath(); g.ellipse(sx, sy, 1.9, 2.3, 0, 0, 7); g.fill(); } } else { const [sx, sy] = R3.at(c.x, c.y + 0.6, 0.52); for (const ox of [-4, 4]) { g.beginPath(); g.ellipse(sx + ox, sy, 2.2, 3, 0, 0, 7); g.fill(); } }
   }
   if (c.box && this.mode === 'play') {
     // 紙箱還能撐多久
@@ -422,11 +422,12 @@ DayScene.prototype.render3D = function () {
   lit(decor >= 1 ? st.up.floorNew : st.up.floorOld, { alphaTest: 0 });
   // 花桶：塑膠桶 → 鐵桶；花越多越滿，空位放綠葉
   const style = decor >= 1 ? 'zinc' : 'plastic';
+  const lampK = q => { if (!store.lights) return undefined; const n = Math.min(...[[5.8, 9.3], [1.5, 7.9], [11.6, 7.4]].map(([a, b]) => Math.hypot(q.x / TS - a, q.y / TS - b))), k = smooth(clamp((n - 1) / 2.2, 0, 1)); return [lerp(0.46, 0.82, k), lerp(0.52, 0.84, k), lerp(0.68, 0.92, k)]; };   // 投射燈很亮：花先調暗一點再打光，才不會整片變成白的
   for (const dsp of this.displaysFor(decor)) {
-    pushSprite(F.sprites, ART.bucket(this.displayArt(dsp), style, this.fullness(dsp)), dsp.x, dsp.y + 0.5, { lift: (dsp.h || 0) * cpd, minLight: [0.6, 0.56, 0.52] });
+    pushSprite(F.sprites, ART.bucket(this.displayArt(dsp), style, this.fullness(dsp)), dsp.x, dsp.y + 0.5, { lift: (dsp.h || 0) * cpd, minLight: [0.6, 0.56, 0.52], tint: lampK(dsp) });
     shadowAt(F, dsp.x, dsp.y + 0.4, 0.7, 0.26, 1, dsp.h || 0);
   }
-  if (this.roseDisplay) { const dsp = this.roseDisplay; pushSprite(F.sprites, ART.bucket('rose', style, 2), dsp.x, dsp.y + 0.5); shadowAt(F, dsp.x, dsp.y + 0.4, 0.7, 0.26); }
+  if (this.roseDisplay) { const dsp = this.roseDisplay; pushSprite(F.sprites, ART.bucket('rose', style, 2), dsp.x, dsp.y + 0.5, { tint: lampK(dsp) }); shadowAt(F, dsp.x, dsp.y + 0.4, 0.7, 0.26); }
   // 包好的花束：擺在櫃台上等客人
   (this.bouquets || []).slice(0, 4).forEach((bq, i) => pushSprite(F.sprites, ART.bouquet(bq.spec, 0.42), (9.75 + i * 0.52) * TS, 7.42 * TS, { lift: 0.95 * cpd, minLight: [0.62, 0.58, 0.55] }));
   lit(decor >= 1 ? st.up.stand2 : st.stand);

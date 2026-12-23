@@ -2,7 +2,7 @@
 // 以前右上角是一張鄰居的大頭照；現在人就站在貓旁邊，從叉腰瞪你，慢慢彎下腰、蹲下來、伸手摸你。
 Object.assign(GEST, {
   // 蹲下來摸貓（CAST_PAT：小遊戲可以自己控制手什麼時候拍下去）
-  petcat: t => { const d = CAST_PAT === null ? 0.5 + 0.5 * Math.sin(t * 5.5) : CAST_PAT; return { L: [11.8, 27.4 - d * 3.8, -2.4], R: [5.2, 14.6, 7.6], py: -5.2, ln: 0.3, hp: -0.06, px: 0.4 }; },
+  petcat: t => { const d = CAST_PAT === null ? 0.5 + 0.5 * Math.sin(t * 5.5) : CAST_PAT; return { L: [12.0, 21.4 - d * 2.6, -2.4], R: [5.6, 13.4, 7.4], py: -6.6, ln: 0.42, hp: -0.1, px: 0.4 }; },
   lean: t => ({ L: [4.6, 14.2, -7.4], R: [4.6, 14.2, 7.4], py: -1.8, ln: 0.34, hp: -0.04 + Math.sin(t * 1.4) * 0.03, le: 0.8, re: 0.8 }),
   melt: t => ({ L: [7.4, 34.0, -6.2], R: [7.4, 34.0, 6.2], lo: 1, ro: 1, py: -5.2, ln: 0.2, hr: Math.sin(t * 3.4) * 0.15, pz: Math.sin(t * 3.4) * 0.9 }),
 });
@@ -11,7 +11,7 @@ class CastMan {
   constructor(key) { this.key = key; this.h = Object.assign(new Human(PEOPLE[key] ? key : 'lin', 0, 0, 'left'), { live: true }); this.melt = 0; this.lt = 0; }
   // K：一格骨架單位要畫幾個 CSS px；(X, Y) 是腳底
   draw(g, X, Y, K, film) {
-    const h = this.h; h.film = Object.assign({ k: 1.15, cam: 0.22, mouth: null }, film); const r = manRigOf(h); r.drive(h); const px = clamp(Math.round(K * (R3.dpr || 2) * 2) / 2, 2.5, 7), a = r.frame({ px });
+    const h = this.h; h.film = Object.assign({ k: 1.15, cam: 0.22, mouth: null }, film); const r = manRigOf(h); r.drive(h); const px = clamp(Math.round(K * (R3.dpr || 2) * 2) / 2, 2.5, 16), a = r.frame({ px });
     g.fillStyle = 'rgba(40,24,48,0.2)'; g.beginPath(); g.ellipse(X, Y - 0.4 * K, 11.5 * K, 2.7 * K, 0, 0, TAU); g.fill(); g.drawImage(a.img, X - MF.w * K / 2, Y - MF.base * K, MF.w * K, MF.h * K);
   }
 }
@@ -69,10 +69,25 @@ function eyeBand(c, x, y, w, h, key, o = {}) {
 }
 // ---------- 橘貓出馬：人（或小柴）也站在格子裡 ----------
 CharmCut.prototype.nearK = function () { return this.faceKey && (this.routine === 'rub' || this.routine === 'headbutt') ? 0.98 : 0; };
+// 人站著大概佔格子的七成高，橘貓照真的比例畫（坐著到人的腰），腳都踩在標題條上面
+CharmCut.prototype.geo = function (L, T, pw, ph) { const K = ph * 0.71 / 56, nk = this.nearK(); return { K, nk, fy: T + ph * 0.77, q: L + pw * 0.52, X: nk ? L + pw * 0.52 + K * 5.2 : L + pw * 0.77, cx: L + pw * 0.4 }; };
 CharmCut.prototype.castDraw = function (g, L, T, pw, ph) {
-  const ex = this.expr(), t = this.t, nk = this.nearK(), sx = pw / 104 * 0.88, X = nk ? L + 79 * sx : L + pw * 0.845, Y = nk ? T + 68.4 * sx : T + ph * 0.86;
-  if (this.faceKey) { const c = this.castM || (this.castM = castOf(this.faceKey)), W = { psi: Math.PI - (nk ? 0.62 : 0.84), look: Math.PI - (nk ? 0.5 : 0.6), lookY: -0.3, mood: castMood(ex === 'blush' && nk ? 'smile' : ex === 'phone' && nk ? 'heart' : ex, !!nk, t) }; this.nx = [X, Y, nk ? sx * nk : ph * 0.79 / 66]; c.draw(g, X, Y, this.nx[2], W); c.over = nk && /petcat/.test(W.mood.p); }
-  else { const d = toonDog({ dir: 'left', state: 'awake', barkT: t < 0.7 ? 1 : 0, moving: false, t }), sc = ph * 0.42 / (d.img.height / TK), w = d.img.width / TK * sc, h = d.img.height / TK * sc; g.save(); g.translate(X, 0); if (d.flip) g.scale(-1, 1); g.drawImage(d.img, -w / 2, Y - h + 2, w, h); g.restore(); }
-  if (ex === 'shock') CM.emote(g, X + pw * 0.03, T + ph * 0.18, 'ex', pw / 250);
+  const ex = this.expr(), t = this.t, { K, nk, fy, X } = this.geo(L, T, pw, ph);
+  if (this.faceKey) { const c = this.castM || (this.castM = castOf(this.faceKey)), W = { psi: Math.PI - (nk ? 0.62 : 0.84), look: Math.PI - (nk ? 0.5 : 0.6), lookY: -0.3, mood: castMood(ex === 'blush' && nk ? 'smile' : ex === 'phone' && nk ? 'heart' : ex, !!nk, t) }; this.nx = [X, fy, K]; c.draw(g, X, fy, K, W); c.over = nk && /petcat/.test(W.mood.p); }
+  else { const d = toonDog({ dir: 'left', state: 'awake', barkT: t < 0.7 ? 1 : 0, moving: false, t }), sc = ph * 0.36 / (d.img.height / TK), w = d.img.width / TK * sc, h = d.img.height / TK * sc; g.save(); g.translate(X, 0); if (d.flip) g.scale(-1, 1); g.drawImage(d.img, -w / 2, fy - h + 2, w, h); g.restore(); }
+  if (ex === 'shock') CM.emote(g, X + pw * 0.05, T + ph * 0.13, 'ex', pw / 280);
+};
+CharmCut.prototype.catDraw = function (g, L, T, pw, ph) {
+  const t = this.t, { K, nk, fy, q, cx } = this.geo(L, T, pw, ph), rt = this.routine, sh = (x, w) => { g.fillStyle = 'rgba(40,20,48,0.24)'; g.beginPath(); g.ellipse(x, fy + K * 0.6, w * K, K * 1.3, 0, 0, TAU); g.fill(); };
+  if (rt === 'chase') { // 追自己的尾巴：真的在轉圈
+    const a = this.chaseImg(), S = K * CAT_K * TU * 1.02 / CF.sc; sh(cx, 11); g.drawImage(a.img, cx - a.w * S / 2, fy + K * 0.6 - (a.h - a.foot) * S, a.w * S, a.h * S); g.strokeStyle = 'rgba(160,80,20,0.55)'; g.lineWidth = 2.4; for (let i = 0; i < 3; i++) { const r = K * (15 + i * 3), a0 = t * 9 + i * 2; g.beginPath(); g.ellipse(cx, fy - K * 7, r, r * 0.5, 0, a0, a0 + 1.2); g.stroke(); } CM.text(g, cx, T + ph * 0.17, '轉轉轉～', '#fff', Math.round(pw * 0.075), 1, { stroke: '#c46a2a', rot: -0.08 }); return;
+  }
+  const put = (ax, ay, s, x, y, fn) => { g.save(); CUTE_DIRECT = g; CUTE_PRE = 'or'; CUTE_AT = null; try { g.translate(x, y); g.scale(s, s); g.translate(-ax, -ay); fn(); const A = CUTE_AT; if (rt === 'gift' && this.gift && A) { const m = A.J.hj(0, -3.3, 7.6); CT.flower(g, this.gift, A.x + m[0] * A.s + 3, A.y + m[1] * A.s - 1, 21, 0.95 + Math.sin(t * 4) * 0.08); } } finally { CUTE_DIRECT = null; CUTE_PRE = ''; g.restore(); } };
+  withCat(ORANGE_PAL, orangeGearFor(G.run), () => {
+    const lw = LEGS[this.key] ? this.key : 'lin', z = K * CAT_K;
+    if (nk) { const rs = z / 1.2; sh(q - 26 * rs, 10); put(0, 0, rs, q - 75 * rs, fy + K * 0.4 - 61.4 * rs, () => drawRubArt2({ t, v: rt === 'headbutt' ? 1 : 0, r: rt === 'headbutt' ? Math.max(-0.2, Math.sin(t * 9)) : Math.sin(t * 6.5), mood: 'play', cast: 0.95 }, lw, VXR, 4)); }
+    else if (rt === 'roll') { sh(cx, 13); put(44, 45, z * 1.06 / 1.72, cx, fy - K * 1.4, () => drawBellyArt2({ t, v: this.v === 1 ? 1 : 0, p: 1, mood: 'play', wigAmp: 1.2, open: 0.2 }, VXR, 4)); }
+    else { sh(cx, 8); put(47, 61.5, z * 1.06 / 1.72, cx, fy + K * 0.4, () => drawMeowArt2(rt === 'gift' ? { t, v: 1, wave: -0.75 + Math.sin(t * 3) * 0.1, open: 0, mood: 'play' } : { t, v: rt === 'maneki' ? 1 : 0, open: Math.max(0, Math.sin(t * 5)) * 0.6, mood: 'play' }, VXR, 4)); }
+  }); this.castOver(g);
 };
 CharmCut.prototype.castOver = function (g) { const c = this.castM; if (!c || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.solve(), [X, Y, K] = this.nx; g.save(); g.translate(X, Y); g.scale(K, K); drawMan(g, J, q, r.S, { det: 1, ink: 0.9, only: 'L' }); g.restore(); };

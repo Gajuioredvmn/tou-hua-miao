@@ -6,8 +6,9 @@ function cuteCanvas(k) { // 96×64 的格子（四周多 2）
   const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(k, 0, 0, k, 2 * k, 2 * k); VXR.pad = 2; return [cv, g];
 }
 function cuteCat(g, key, t, goal, psi, x, y, s, o = {}) {
-  const coat = coatNow(), id = key + coat.key; let r = CUTE_RG[id]; if (!r) r = CUTE_RG[id] = new CatRig({ long: coat.long }); r.long = coat.long;
-  const dt = t - (r.ct === undefined ? -9 : r.ct); r.ct = t; for (const q of CAT_KEYS) if (goal[q] === undefined) goal[q] = CAT_REST[q];
+  const coat = coatNow(), id = key + coat.key; let r = CUTE_RG[id], first = !r; if (!r) r = CUTE_RG[id] = new CatRig({ long: coat.long }); r.long = coat.long;
+  const dt = first ? 9 : t - r.ct; r.ct = t;   // 第一次出場直接擺好姿勢（以前會從站著慢慢變過去）
+  for (const q of CAT_KEYS) if (goal[q] === undefined) goal[q] = CAT_REST[q];
   if (dt < 0 || dt > 0.6) r.snap(goal, psi); else r.step(dt, goal, { k: o.k || 1.5, psi });
   const [J, q] = r.solve(); g.save(); g.translate(x, y); g.scale(s, s); drawCatRig(g, J, q, { coat, gear: gearNow(), det: 2, ink: 0.62 }); g.restore(); return J;
 }

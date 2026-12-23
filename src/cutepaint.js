@@ -169,16 +169,16 @@ const CTHEME = {
       // 倒掉的花盆、撒出來的土
       const px = L.x0 + U * 0.115, py = L.front - L.K * 2.6; g.fillStyle = '#4a2c2c'; g.beginPath(); g.ellipse(px + L.K * 7, py + L.K * 1.7, L.K * 5.4, L.K * 1.3, 0, 0, TAU); g.fill(); g.save(); g.translate(px, py); g.rotate(1.35); CT.poly(g, [[-L.K * 3.6, -L.K * 4.6], [L.K * 3.6, -L.K * 4.6], [L.K * 2.5, L.K * 3], [-L.K * 2.5, L.K * 3]], '#c8683c', 3.4); CT.box(g, -L.K * 4.2, -L.K * 6.2, L.K * 8.4, L.K * 2.2, 3, '#e0824c', 3.4); g.restore();
     },
-    panel(g, x, y, w, h, R) { g.fillStyle = CT.lg(g, 0, y, 0, y + h, [[0, '#34326a'], [0.4, '#262452'], [1, '#141330']]); g.fillRect(x, y, w, h); for (let i = 0; i < w * h / 700; i++) { g.fillStyle = R() < 0.5 ? 'rgba(160,160,230,0.09)' : 'rgba(6,4,30,0.2)'; g.beginPath(); g.ellipse(x + R() * w, y + R() * h, 2 + R() * 6, 1 + R() * 2, 0, 0, TAU); g.fill(); } g.fillStyle = '#d8d4ea'; g.fillRect(x, y + 14, w, 7); g.fillStyle = 'rgba(20,16,50,0.35)'; for (let i = 0; i < w / 9; i++) g.fillRect(x + R() * w, y + 14, 3 + R() * 8, 7); },
+    panel(g, x, y, w, h, R) { g.fillStyle = CT.lg(g, 0, y, 0, y + h, [[0, '#34326a'], [0.4, '#262452'], [1, '#141330']]); g.fillRect(x, y, w, h); for (let i = 0; i < w * h / 700; i++) { g.fillStyle = R() < 0.5 ? 'rgba(160,160,230,0.09)' : 'rgba(6,4,30,0.2)'; g.beginPath(); g.ellipse(x + R() * w, y + R() * h, 2 + R() * 6, 1 + R() * 2, 0, 0, TAU); g.fill(); } g.fillStyle = '#4b4886'; g.fillRect(x, y, w, 7); g.fillStyle = '#211f4c'; g.fillRect(x, y + 7, w, 4); g.fillStyle = 'rgba(16,12,46,0.4)'; for (let i = 0; i < w / 46; i++) g.fillRect(x + i * 46 + R() * 6, y, 2, 7); },
   },
 };
 CTHEME.gift = CTHEME.rub;
 const CT_BG = { key: '', cv: null };
 // 背景圖：同一個場景、同一個螢幕大小只畫一次（畫質不用到最高，背景本來就柔柔的）
 function ctBackdrop(theme, L) {
-  const T = CTHEME[theme] || CTHEME.meow, z = Math.min(R3.dpr || 1, 1.75), key = theme + L.key + z; if (CT_BG.key === key) return CT_BG.cv;
+  const T = CTHEME[theme] || CTHEME.meow, z = Math.min(R3.dpr || 1, 2.25), key = theme + L.key + z; if (CT_BG.key === key) return CT_BG.cv;
   const c = CT_BG.cv && CT_BG.cv.width === Math.round(L.W * z) && CT_BG.cv.height === Math.round(L.H * z) ? CT_BG.cv : makeCanvas(Math.round(L.W * z), Math.round(L.H * z)), g = c.getContext('2d'), R = rng([...theme].reduce((a, q) => a * 7 + q.charCodeAt(0), 3) % 9973); g.setTransform(z, 0, 0, z, 0, 0); g.lineJoin = g.lineCap = 'round'; g.globalAlpha = 1; g.save(); T.paint(g, L.W, L.H, L, R); g.restore();
   if (L.land) { g.save(); T.panel(g, 0, L.front, L.W, Math.max(96, L.H - L.front), R); g.restore(); const x = L.x1 + 4, y = 0, w = L.W - x, h = L.H; g.save(); g.fillStyle = CT.ink; g.fillRect(x - 7, 0, 9, h); g.beginPath(); g.rect(x, y, w, h); g.clip(); T.panel(g, x, L.top - 8, w, h - L.top + 8, R); g.fillStyle = 'rgba(16,8,30,0.6)'; if (L.top > 8) g.fillRect(x, 0, w, L.top - 8); g.restore(); } else { g.save(); T.panel(g, 0, L.front, L.W, L.H - L.front, R); g.restore(); }
   ctGrain(g, L.W, L.H, 0.1); g.fillStyle = CT.rg(g, L.W / 2, L.H * 0.45, Math.min(L.W, L.H) * 0.45, Math.hypot(L.W, L.H) * 0.62, [[0, 'rgba(20,6,40,0)'], [1, 'rgba(20,6,40,0.42)']]); g.fillRect(0, 0, L.W, L.H); CT_BG.key = key; CT_BG.cv = c; return c;
 }
-function ctFree() { if (CT_BG.cv) { CT_BG.cv.width = CT_BG.cv.height = 1; CT_BG.cv = null; CT_BG.key = ''; } }
+function ctFree() { for (const k in CAST_ALL) freeRig(CAST_ALL[k].h.mrig); if (CT_BG.cv) { CT_BG.cv.width = CT_BG.cv.height = 1; CT_BG.cv = null; CT_BG.key = ''; } }

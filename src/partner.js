@@ -500,33 +500,10 @@ class CharmCut {
     g.fillStyle = '#fff6e8'; g.fillRect(L - 1.5, T - 1.5, pw + 3, ph + 3);
     g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
     g.save(); g.translate(L, T); g.lineJoin = g.lineCap = 'round'; ctCardBg(g, { roll: 'belly', rub: 'rub', headbutt: 'rub', maneki: 'maneki', gift: 'gift', chase: 'tilt' }[this.routine] || 'meow', pw, ph, t, pw / 150); g.restore();
-    g.fillStyle = this.routine === 'rub' || this.routine === 'headbutt' ? '#e8d2b4' : '#fff4e6'; g.beginPath(); g.ellipse(0, T + ph * 1.02, pw * 0.72, ph * 0.22, 0, 0, TAU); g.fill();
+    g.fillStyle = this.routine === 'rub' || this.routine === 'headbutt' ? '#e8d2b4' : '#fff4e6'; g.beginPath(); g.ellipse(0, T + ph * 0.94, pw * 0.72, ph * 0.24, 0, 0, TAU); g.fill();
     this.castDraw(g, L, T, pw, ph);
     // 橘貓
-    if (this.routine === 'chase') {
-      const a = this.chaseImg(), S = ph * 0.6;
-      g.drawImage(a.img, -pw * 0.12 - a.w * S / 2, T + ph * 0.88 - (a.h - a.foot) * S, a.w * S, a.h * S);
-      g.strokeStyle = 'rgba(160,80,20,0.55)'; g.lineWidth = 3;
-      for (let i = 0; i < 3; i++) { const r = pw * (0.18 + i * 0.05), a0 = t * 9 + i * 2; g.beginPath(); g.arc(-pw * 0.12, T + ph * 0.56, r, a0, a0 + 1.2); g.stroke(); }
-      CM.text(g, -pw * 0.12, T + ph * 0.14, '轉轉轉～', '#fff', Math.round(pw * 0.07), 1, { stroke: '#c46a2a', rot: -0.08 });
-    } else {
-      const kk = Math.max(2, Math.min(3, s * (R3.dpr || 2)));
-      if (!this.art || t - this.artT >= 1 / 24) {
-        RUB_CAST = this.nearK(); const a = orangeCloseup(this.routine, t, this.key, this.v, VXR, kk); RUB_CAST = 0; { const A = CUTE_AT, q = A && A.J.hj(0, -3.3, 7.4); this.mu = q ? [A.x + q[0] * A.s, A.y + q[1] * A.s] : [44, 41]; }
-        if (!this.art || this.art.width !== a.width || this.art.height !== a.height) this.art = makeCanvas(a.width, a.height);
-        const ag = this.art.getContext('2d'); ag.clearRect(0, 0, a.width, a.height); ag.drawImage(a, 0, 0);
-        this.artT = t; this.artK = kk;
-      }
-      const pad = VXR.pad, sx = s * 0.88, ox = L - 5 * sx, oy = T + 7 * sx;
-      g.drawImage(this.art, ox + (1 - pad) * sx, oy - pad * sx, this.art.width / this.artK * sx, this.art.height / this.artK * sx);
-      this.castOver(g);
-      // 送花：嘴邊叼一朵小花
-      if (this.routine === 'gift' && this.gift) {
-        const ic = ART.icon(this.gift), iw = ic.w * TU * s * 1.35, ih = ic.h * TU * s * 1.35;
-        g.save(); g.translate(ox + this.mu[0] * sx, oy + this.mu[1] * sx); g.rotate(0.9 + Math.sin(t * 4) * 0.08);
-        g.drawImage(ic.img, -iw / 2, -ih * 0.75, iw, ih); g.restore();
-      }
-    }
+    this.catDraw(g, L, T, pw, ph);
     // 飄愛心（在左邊，不擋到貓臉）
     for (let i = 0; i < 4; i++) { const q = (t * 0.7 + i / 4) % 1; CM.emote(g, L + pw * (0.06 + (i % 2) * 0.07) + Math.sin(q * 6 + i) * 3, T + ph * (0.78 - q * 0.62), 'heart', s * 0.3, Math.sin(q * Math.PI)); }
     // 招式名稱

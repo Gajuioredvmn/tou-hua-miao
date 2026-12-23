@@ -365,10 +365,10 @@ const UI = {
             <div class="up-now">${esc(now)}</div><div class="up-next">${esc(next)}</div></div>
             <button type="button" class="buy" data-id="${u.id}" ${can ? '' : 'disabled'}>${maxed ? '滿級' : `<img src="${G.icons.can}" alt="罐罐"><b class="px">${cost}</b>`}</button></li>`;
         }).join('');
-        body = `<p class="lead">「罐罐拿來，本事教你。」<br><small>學到的本事都會穿戴在花喵身上。</small></p>
+        body = `<p class="lead">「罐罐拿來，本事教你。」<br><small>學會的本事，用到的時候花喵就會把道具拿出來。</small></p>
           <div class="wallet"><img src="${G.icons.can}" alt=""><b class="px">${run.cans}</b><span>個罐罐</span></div>${obstShopNote(run)}${duelNoteHTML(run)}
           ${(run.month || 1) > 1 ? seasonQuestHTML(run) : ''}${itemsHTML(run)}${gachaHTML(run)}
-          <div class="cat-looks"><figure><canvas class="cat-look" data-who="tab"></canvas><figcaption>花喵現在的樣子</figcaption></figure>${run.upg.orange ? '<figure><canvas class="cat-look" data-who="orange"></canvas><figcaption>橘貓夥伴</figcaption></figure>' : ''}</div>
+          <div class="cat-looks"><figure class="look-tab"><canvas class="cat-look" data-who="tab"></canvas><figcaption></figcaption></figure>${run.upg.orange ? '<figure><canvas class="cat-look" data-who="orange"></canvas><figcaption>橘貓夥伴</figcaption></figure>' : ''}</div>
           <ul class="ups">${rows}</ul>${skillTreeHTML(run)}${gangShopHTML(run)}${expedHTML(run)}`;
       }
       checkAchievements(run);
@@ -431,8 +431,9 @@ const UI = {
       }));
       // 老貓攤：畫出花喵（和橘貓）現在穿戴的樣子
       this.cardEl.querySelectorAll('canvas.cat-look').forEach(cv => {
-        const k = 2, art = cv.dataset.who === 'orange' ? orangeCloseup('maneki', 0.35, 'lin', 0, VXR, k) : withGear(catGearFor(run), () => drawMeowArt2({ t: 0.35, v: 1, open: 0.15, mood: 'happy' }, VXR, k));
-        cv.width = art.width; cv.height = art.height; cv.getContext('2d').drawImage(art, 0, 0);
+        const k = 5, tab = cv.dataset.who !== 'orange', L = tab ? propList(run) : null, u = tab && L.find(x => x.id === this.lookProp), art = tab ? lookArt(run, u, k) : orangeCloseup('maneki', 0.35, 'lin', 0, VXR, k);
+        cv.width = art.width; cv.height = art.height; cv.getContext('2d').drawImage(art, 0, 0); if (!tab) return; const fig = cv.parentElement; fig.querySelector('figcaption').textContent = u ? `用「${u.name}」的樣子` : L.length ? '平常的樣子（點牠看道具）' : '花喵現在的樣子';
+        if (!fig.dataset.on && L.length) { fig.dataset.on = 1; fig.addEventListener('click', () => { const L2 = propList(run), i = L2.findIndex(x => x.id === this.lookProp); this.lookProp = i + 1 < L2.length ? L2[i + 1].id : null; SFX.play('ui'); const u2 = L2[i + 1], a2 = lookArt(run, u2, k); cv.width = a2.width; cv.height = a2.height; cv.getContext('2d').drawImage(a2, 0, 0); fig.querySelector('figcaption').textContent = u2 ? `用「${u2.name}」的樣子` : '平常的樣子（點牠看道具）'; }); }
       });
       this.cardEl.querySelectorAll('.buy[data-id]').forEach(b => b.addEventListener('click', () => {
         if (tab === 'store') {
@@ -454,7 +455,7 @@ const UI = {
           run.cans -= sc2; run.upg[u.id] = lv + 1;
           SFX.play('buy');
           const m = u.lv[lv].match(/（(.+?)）/);
-          if (m) this.toast('換裝：' + m[1] + '！', 2200);
+          this.lookProp = PROP_KEY[u.id] ? u.id : null; if (m) this.toast('新道具：' + m[1] + '！', 2600);
         }
         const sc = this.cardEl.scrollTop; render(); this.cardEl.scrollTop = sc;
       }));

@@ -30,14 +30,14 @@ function headRing(J, b, r, cz = 0) { // 繞頭一圈（頭帶、頭燈的帶子�
 function rigGear(g, J, q, G, P) {
   const Q = rigPen(g, P.out), H = {}, lying = q.pf > 0.5 && q.th > 0.45, d = Math.PI / 180, fx = J.F[0], tv = V3.dot(J.T, J.V), cover = (e, f) => onBody(e, f, 1.05);
   if (!G) return null;
-  if (G.socks) { const C = GEARC.sock[G.socks]; H.sock = near => ({ c: near ? C.c : C.d, toe: C.toe }); }
+  if (G.socks) { const C = GEARC.sock[G.socks]; H.sock = near => ({ c: near ? C.c : C.d, toe: C.toe, boot: C.boot }); }
   if (G.glow) { const C = GEARC.glow[G.glow]; H.eye = C.eye; H.eyeD = C.eyeD; }
   const near = J.sp && catBodyAt(J, 0.5).B >= 0 ? 1 : -1;   // 靠鏡頭的是哪一側
   const capeOn = G.cape || G.capeO, cc = capeOn ? capeC(G) : 0, cd = capeOn ? capeD(G) : 0;
   const wing = (sd, col) => { const e = catBodyAt(J, 0.62), p = onBody(e, sd * 34 * d, 0.95), side = Math.abs(fx) > 0.5; if (side) gWing(Q, p[0], p[1], fx > 0 ? -1 : 1, 0.95, fx > 0 ? 0.35 : -0.35, col); else gWing(Q, p[0], p[1], (p[0] - e.x) < 0 ? -1 : 1, 0.95, 0, col); };
   const dorsal = catBodyAt(J, 0.5).A > -0.25;
   H.back = () => {
-    if (capeOn && (tv > 0.35 || !dorsal) && !lying) { const a = onBody(catBodyAt(J, 0.8), 80 * d, 1.1), b = onBody(catBodyAt(J, 0.8), -80 * d, 1.1), e = J.pj([J.P[0] - J.F[0] * 2 + J.R[0] * 10.5, 1.4, J.P[2] - J.F[2] * 2 + J.R[2] * 10.5]), f = J.pj([J.P[0] - J.F[0] * 2 - J.R[0] * 10.5, 1.4, J.P[2] - J.F[2] * 2 - J.R[2] * 10.5]); Q.poly([a, e, f, b], cd === '#ffffff' ? '#a82430' : cc); }
+    if (capeOn && (tv > 0.66 || !dorsal) && !lying) { const a = onBody(catBodyAt(J, 0.8), 80 * d, 1.1), b = onBody(catBodyAt(J, 0.8), -80 * d, 1.1), e = J.pj([J.P[0] - J.F[0] * 2 + J.R[0] * 10.5, 1.4, J.P[2] - J.F[2] * 2 + J.R[2] * 10.5]), f = J.pj([J.P[0] - J.F[0] * 2 - J.R[0] * 10.5, 1.4, J.P[2] - J.F[2] * 2 - J.R[2] * 10.5]); Q.poly([a, e, f, b], cd === '#ffffff' ? '#a82430' : cc); }
     if (G.wings) { if (Math.abs(fx) > 0.5) wing(-near, '#e3ecf7'); else if (tv > 0) { wing(1, '#ffffff'); wing(-1, '#ffffff'); } }
     if (!dorsal && G.pack) { const p = cover(catBodyAt(J, 0.52), 0); gPack(Q, p[0], p[1], G.pack, 0.9); }
   };
