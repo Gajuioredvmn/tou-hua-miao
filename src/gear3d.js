@@ -29,14 +29,14 @@ const CAPE3 = { plaid: { pt: 10 }, magic: { pt: 8, z: 4 }, rainbow: { pt: 11 }, 
 const G3C = new Map(), G3M = new Map(), G3K = ['hat', 'glass', 'bow', 'flower', 'scarf', 'collar', 'capeO', 'cape'].concat(Object.keys(PROP3C));
 function gear3(G) {
   if (!G) return null; let id = ''; for (const k of G3K) id += (G[k] || 0) + '|'; if (!/[^0|]/.test(id)) return null; const own = JSON.stringify(G); let e = G3C.get(own); if (e) return e;
-  const L = [], add = (A, at) => { for (const a of A || []) if (CG_LIB[a[0]]) L.push([a, at]); }, HD = CB.head; e = { id, rest: Object.assign({}, G) }; const R = e.rest;
-  if (G.hat && GEAR3.hat[G.hat]) { add(GEAR3.hat[G.hat], HD); R.hat = R.bow = R.flower = 0; } else if (!G.hat) { if (G.bow) { add(GEAR3.bow[Math.min(4, G.bow)], HD); R.bow = 0; } if (G.flower) { add(GEAR3.flower[Math.min(2, G.flower)], HD); R.flower = 0; } }
+  const L = [], add = (A, at) => { for (const a of A || []) if (CG_LIB[a[0]]) L.push([a, at]); }, HD = CB.head, HT = CB.hat; e = { id, rest: Object.assign({}, G) }; const R = e.rest;
+  if (G.hat && GEAR3.hat[G.hat]) { add(GEAR3.hat[G.hat], HT); R.hat = R.bow = R.flower = 0; } else if (!G.hat) { if (G.bow) { add(GEAR3.bow[Math.min(4, G.bow)], G.bow >= 3 ? HT : HD); R.bow = 0; } if (G.flower) { add(GEAR3.flower[Math.min(2, G.flower)], HD); R.flower = 0; } }
   if (G.glass && GEAR3.glass[G.glass]) { add(GEAR3.glass[G.glass], HD); R.glass = 0; }
   if (G.scarf) { const C = GEARC.scarf[G.scarf]; add([['g_scarf', C.c, 0, C.dots ? { pt: 8, c2: C.dots, z: C.fl ? 2 : 1 } : { pt: 5 }], ['g_knot', C.c, 0, { pt: 5 }]], 0); R.scarf = 0; }
   if (G.collar) { if (!G.scarf) add([['g_collar', collarCol(G), 3, { s: 0.3, p: 18 }]], 0); add([['g_bell', '#ffc93e', 3, GOLD]], 0); R.collar = 0; }
   if (G.capeO || G.cape) { const c = capeC(G), d = capeD(G); add([['g_cape', c, 0, Object.assign({ c2: d }, CAPE3[G.capeO] || { pt: 5 })], ['g_capeT', d, 0]], 0); R.capeO = R.cape = 0; }
   for (const k in PROP3C) if (G[k]) { add(PROP3C[k](G), PROP_HEAD[k] ? HD : 0); R[k] = 0; }
-  e.L = L; e.list = L.map(([a, at], i) => ({ m: a[0], at, flip: false, mat: a[1] === 'fur' ? 0 : 6 + i, part: at ? 0 : a[0] === 'g_cape' || a[0] === 'g_capeT' ? 6 : 0 })); e.head = e.list.filter(p => p.at === HD); e.headO = e.list.map(p => p.at === HD ? p : Object.assign({}, p, { depthOnly: 1 }));
+  e.L = L; e.list = L.map(([a, at], i) => ({ m: a[0], at, flip: false, mat: a[1] === 'fur' ? 0 : 6 + i, part: at ? 0 : a[0] === 'g_cape' ? 13 : a[0] === 'g_capeT' ? 14 : 0 })); e.hat = e.list.some(p => p.at === HT); e.cape = e.list.some(p => p.part === 13); e.head = e.list.filter(p => p.at === HD || p.at === HT); e.headO = e.list.map(p => p.at === HD || p.at === HT ? p : Object.assign({}, p, { depthOnly: 1 }));
   e.flat = !Object.keys(R).some(k => R[k] && k !== 'socks' && k !== 'glow' && k !== 'mask' && k !== 'boots'); if (G3C.size > 80) G3C.clear(); G3C.set(own, e); return e;
 }
 // 貓原本的材質後面接上這些東西的材質

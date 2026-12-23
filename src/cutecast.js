@@ -6,7 +6,12 @@ Object.assign(GEST, {
   lean: t => ({ L: [4.6, 14.2, -7.4], R: [4.6, 14.2, 7.4], py: -1.8, ln: 0.34, hp: -0.04 + Math.sin(t * 1.4) * 0.03, le: 0.8, re: 0.8 }),
   melt: t => ({ L: [7.4, 34.0, -6.2], R: [7.4, 34.0, 6.2], lo: 1, ro: 1, py: -5.2, ln: 0.2, hr: Math.sin(t * 3.4) * 0.15, pz: Math.sin(t * 3.4) * 0.9 }),
 });
-let CAST_PAT = null, RUB_CAST = 0;
+let CAST_PAT = null, RUB_CAST = 0, CAST_HAND = null;   // CAST_HAND：貓的頭頂在哪（人的身體座標），手才會剛好摸在頭上，不會插進臉裡
+// 畫面上的一點（離腳底幾個單位）換成那個人的身體座標；r：手偏左右多少
+function handTo(rig, dx, dy, r) {
+  const [J] = rig.solve(), c = Math.cos(J.th), s = Math.sin(J.th), v = a => a[1] * c - a[2] * s, a = J.Ft[0], b = J.up[0], d = v(J.Ft), e = v(J.up), x = dx - J.P[0] - J.Rt[0] * r, y = dy - v(J.P) - v(J.Rt) * r, D = a * e - b * d; if (Math.abs(D) < 0.1) return null;
+  let f = (x * e - b * y) / D, u = (a * y - x * d) / D; const l = Math.hypot(f, u - 13, r + 6.1); if (l > 18) { f *= 18 / l; u = 13 + (u - 13) * 18 / l; } return [Math.max(5, f), u + 15, r];
+}
 class CastMan {
   constructor(key) { this.key = key; this.h = Object.assign(new Human(PEOPLE[key] ? key : 'lin', 0, 0, 'left'), { live: true }); this.melt = 0; this.lt = 0; }
   // K：一格骨架單位要畫幾個 CSS px；(X, Y) 是腳底
@@ -36,7 +41,7 @@ CuteGame.prototype.castDraw = function (g, L, T, pw, ph, s) {
 };
 // 摸頭的那隻手要在貓的前面：貓畫完再補一次手臂
 CuteGame.prototype.castOver = function (g, L, T, s) {
-  const c = this.castM; if (!c || !c.over || !c.h.mrig || this.move !== 'rub') return; const r = c.h.mrig, [J, q] = r.solve(), K = this.rubZ() * s; g.save(); g.translate(L + (79 + c.melt * 6.5) * s, T + 64.6 * s); g.scale(K, K); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'L' }); g.restore();
+  const c = this.castM; if (!c || !c.over || !c.h.mrig || this.move !== 'rub') return; const r = c.h.mrig, [J, q] = r.last || r.solve(), K = this.rubZ() * s; g.save(); g.translate(L + (79 + c.melt * 6.5) * s, T + 64.6 * s); g.scale(K, K); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'L', rig: r, H: r.H, gest: r.g, t: r.t }); g.restore();
 };
 CuteGame.prototype.rubZ = function () { return 0.95 + (this.castM ? this.castM.melt : 0) * 0.17; };
 // ---------- 眼睛大特寫：要看清楚他有沒有閉眼、有沒有在看你 ----------
@@ -90,4 +95,4 @@ CharmCut.prototype.catDraw = function (g, L, T, pw, ph) {
     else { put(47, 61.5, z * 1.06 / 1.72, cx, fy + K * 0.4, () => drawMeowArt2(rt === 'gift' ? { t, v: 1, wave: -0.75 + Math.sin(t * 3) * 0.1, open: 0, mood: 'play' } : { t, v: rt === 'maneki' ? 1 : 0, open: Math.max(0, Math.sin(t * 5)) * 0.6, mood: 'play' }, VXR, 4)); }
   }); this.castOver(g);
 };
-CharmCut.prototype.castOver = function (g) { const c = this.castM; if (!c || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.solve(), [X, Y, K] = this.nx; g.save(); g.translate(X, Y); g.scale(K, K); drawMan(g, J, q, r.S, { det: 1, ink: 0.9, only: 'L' }); g.restore(); };
+CharmCut.prototype.castOver = function (g) { const c = this.castM; if (!c || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.last || r.solve(), [X, Y, K] = this.nx; g.save(); g.translate(X, Y); g.scale(K, K); drawMan(g, J, q, r.S, { det: 1, ink: 0.9, only: 'L', rig: r, H: r.H, gest: r.g, t: r.t }); g.restore(); };

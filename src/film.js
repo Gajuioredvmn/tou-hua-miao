@@ -97,6 +97,8 @@ const Film = {
     const px = R3.ppu * GL3.pr / TU * 1.05; if (e > 0.3) { CAT_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; MAN_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; }
   },
 };
+// 演戲的時候搖桿、方向鍵都不會動到貓
+{ const v0 = Input.vector; Input.vector = function () { return Film.on ? { x: 0, y: 0, mag: 0 } : v0.call(this); }; }
 {
   const _f = R3.follow; R3.follow = function (...a) { MAN_PX = 3; const r = _f.apply(this, a); if (Film.k > 0) Film.camera(); return r; };
   const _v = Input.vector; Input.vector = function () { return Film.on ? { x: 0, y: 0, mag: 0 } : _v.call(this); };

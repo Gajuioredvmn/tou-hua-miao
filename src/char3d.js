@@ -2,7 +2,7 @@
 // 骨架還是原本那一副（manSolve／catSolve 算出來的關節位置），換掉的是「皮」：從一片一片平塗，變成真的有體積的模型。
 // 頭髮、衣服、手指、鞋子、貓的身體都是立體網格，跟著骨頭彎；光從一邊打過來，手會在身上留影子；臉上的五官是即時畫的貼圖。
 // 兩個地方會用到：疊在最上面的 2D 畫面（CG，自己一張看不見的畫布）、晚上和花店的 3D 場景（CGW，直接畫進場景的顯示卡）。
-const CG_NB = 46, CG_NM = 36, CG_UV = {}, CG_BIND = {};
+const CG_NB = 47, CG_NM = 36, CG_UV = {}, CG_BIND = {};
 const CG_LIB = {};   // 零件：名稱 → { n, f, P 位置, N 法線, A 環境遮蔽, I 索引, b 怎麼綁骨頭 }
 // ---------- 解壓縮（deflate），不靠瀏覽器的新功能 ----------
 function inflateRaw(src, outLen) {
@@ -38,14 +38,26 @@ function charsLoad() {
 const CG_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec4 aB; layout(location=3) in vec2 aT; layout(location=4) in vec3 aU;
-uniform vec4 uB[${CG_NB * 3}]; uniform vec4 uV; uniform vec4 uW; uniform vec2 uPit; uniform float uLine; uniform mat4 uSM; uniform int uO; uniform vec4 uBmp[2]; uniform float uPart;
+uniform vec4 uB[${CG_NB * 3}]; uniform vec4 uV; uniform vec4 uW; uniform vec2 uPit; uniform float uLine; uniform mat4 uSM; uniform int uO; uniform vec4 uBmp[2]; uniform float uPart; uniform float uFlr; uniform vec4 uLeg[7];
 out vec3 vN; out vec3 vR; out vec3 vRN; out vec3 vS; out float vA; out vec2 vT; out vec3 vU;
 vec3 bone(int i, vec4 p) { return vec3(dot(uB[i * 3], p), dot(uB[i * 3 + 1], p), dot(uB[i * 3 + 2], p)); }
 void main() {
   int a = int(aB.x + 0.5) + uO, b = int(aB.y + 0.5) + uO; float w = aB.z; vec3 rp = aP, rn = aN.xyz;
-  if (uPart == 6.0) for (int i = 0; i < 2; i++) { vec3 d = aP - uBmp[i].xyz; float e = uBmp[i].w * exp(-dot(d, d) * 0.085); rp += aN.xyz * e; rn += (d - aN.xyz * dot(d, aN.xyz)) * e * 0.17; }   // 肩胛骨在皮膚底下拱起來
+  if (uPart == 6.0 || uPart > 12.5) for (int i = 0; i < 2; i++) { vec3 d = aP - uBmp[i].xyz; float e = uBmp[i].w * exp(-dot(d, d) * 0.085); rp += aN.xyz * e; rn += (d - aN.xyz * dot(d, aN.xyz)) * e * 0.17; }   // 肩胛骨在皮膚底下拱起來
   vec4 p = vec4(rp, 1.0), n = vec4(rn, 0.0); vec3 P = bone(a, p) * (1.0 - w) + bone(b, p) * w, N = bone(a, n) * (1.0 - w) + bone(b, n) * w; float nl = length(N); N /= max(nl, 1e-5); if (uPart == 7.0) P += N * 1.8 * clamp(1.0 - nl, 0.0, 0.5);   // 尾巴彎的地方不會變細
-  if (uPart == 9.0 && P.y < 0.3) P.y = 0.3;   // 躺著的時候鬍鬚貼著地板，不會穿下去
+  // 圍裙：腿抬起來、蹲下去的時候，布披在膝蓋外面，不會被腿戳穿
+  // 貓的披風：大腿、尾巴從底下頂過來的時候，布跟著鼓起來，不會被戳穿
+  if (uPart > 12.5) {
+    vec3 ro = normalize(vec3(0.0, aP.y - 14.0, aP.z)), O = normalize(bone(a, vec4(ro, 0.0)) * (1.0 - w) + bone(b, vec4(ro, 0.0)) * w); float th = (dot(aN.xyz, ro) > 0.0 ? 0.85 : 0.35) + (uPart > 13.5 ? 0.22 : 0.0);
+    for (int i = 0; i < 4; i++) { int j = i < 2 ? i * 2 : i + 2; vec4 A = uLeg[j], C = uLeg[j + 1]; vec3 e = C.xyz - A.xyz; float t = clamp(dot(P - A.xyz, e) / max(dot(e, e), 0.01), 0.0, 1.0); vec3 d = P - A.xyz - e * t; float m2 = dot(d, d), r = mix(A.w, C.w, t) + th, g = dot(d, O); if (m2 < r * r) P += O * (sqrt(g * g + r * r - m2) - g) * smoothstep(-0.9 * r, -0.2 * r, g) * (1.0 - smoothstep(0.5, 0.8, abs(dot(O, e)) / max(length(e), 0.01))); }
+  }
+  if (uPart > 10.5 && uPart < 12.5) {
+    vec3 F = uLeg[6].xyz, nb = N; float th = 0.35 + 0.65 * smoothstep(-0.3, 0.3, aN.x) + (uPart > 11.5 ? 0.45 : 0.0), k0 = smoothstep(-0.5, 1.5, aP.x) * (1.0 - smoothstep(1.0, 4.5, aP.y)), go = 0.0;
+    for (int i = 0; i < 4; i++) { int j = i < 2 ? i : i + 1; vec4 A = uLeg[j], C = uLeg[j + 1]; vec3 a = A.xyz - P, e = C.xyz - A.xyz; vec3 a1 = a - F * dot(a, F), e1 = e - F * dot(e, F); float t = clamp(-dot(a1, e1) / max(dot(e1, e1), 0.02), 0.0, 1.0);
+      for (int h = 0; h < 2; h++) { if (h == 1) t = dot(e, F) > 0.0 ? 1.0 : 0.0; vec3 q = a + e * t; float f = dot(q, F); vec3 lt = q - F * f; float m = length(lt), r = mix(A.w, C.w, t), sq = sqrt(max(r * r - m * m, 0.0)), g = (f + sq + th) * (1.0 - smoothstep(r - 0.1, r + 1.6, m)); if (g > go) { go = g; nb = F * sq - lt; } } }
+    P += F * go * k0; float kn = smoothstep(0.1, 1.2, go * k0) * 0.8; if (kn > 0.0) N = normalize(mix(N, normalize(nb + N * 0.2) * sign(dot(N, F) + 0.001), kn));
+  }
+  float fh = uPart == 9.0 ? 1.8 : 0.45, fy = P.y - uFlr; if (fy < fh) P.y = uFlr + fh * exp((fy - fh) / fh);   // 碰到地板就貼平，不會穿下去（鬍鬚彎得比較早，像真的彎過去）
   // 看出去的座標：x 往右、y 往上、z 朝鏡頭
   vec3 V = vec3(P.x, P.y * uPit.x - P.z * uPit.y, P.y * uPit.y + P.z * uPit.x), Nv = vec3(N.x, N.y * uPit.x - N.z * uPit.y, N.y * uPit.y + N.z * uPit.x);
   vN = Nv; vR = aP; vRN = aN.xyz; vA = aN.w; vT = aT; vU = aU;
@@ -168,7 +180,7 @@ class CharGL {
     const lc = o.lineC || CG_LINE; if (tgt) { const ms = this.msaa(W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f); gl.clearColor(lc[0], lc[1], lc[2], 0); } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); }
     gl.viewport(0, Y0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.max(0, Y0 - 2), W + 2, H + 2); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.scissor(0, Y0, W, H); const P = this.main, u = P.u; gl.useProgram(P.p); gl.uniform4fv(u.uB, o.bones);
     gl.uniform4f(u.uV, o.ox, o.oy, o.k, 1 / 80); gl.uniform4f(u.uW, 2 / W, fy * 2 / H, -1, -fy); gl.uniform2f(u.uPit, ct, st); gl.uniformMatrix4fv(u.uSM, false, SM); gl.uniform1f(u.uShPx, 1 / this.shN); gl.uniform3fv(u.uL, lv); gl.uniform3fv(u.uKey, L.key); gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGnd, L.gnd); gl.uniform4fv(u.uRim, L.rim); gl.uniform3fv(u.uRimD, L.rv || (L.rv = V3.norm(L.rimD))); gl.uniform3fv(u.uShT, L.sh);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sht); gl.uniform1i(u.uSh, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fT || this.blankT); gl.uniform1i(u.uFace, 1); gl.uniform1f(u.uFaceOn, fT ? o.faceK || 1 : 0); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cT || this.blankT); gl.uniform1i(u.uCoat, 2); if (o.bump) gl.uniform4fv(u.uBmp, o.bump); gl.uniform1f(u.uMo, o.mo || 0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sht); gl.uniform1i(u.uSh, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fT || this.blankT); gl.uniform1i(u.uFace, 1); gl.uniform1f(u.uFaceOn, fT ? o.faceK || 1 : 0); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cT || this.blankT); gl.uniform1i(u.uCoat, 2); if (o.bump) gl.uniform4fv(u.uBmp, o.bump); gl.uniform1f(u.uMo, o.mo || 0); gl.uniform1f(u.uFlr, o.floor === undefined ? -1e4 : o.floor); if (o.leg) gl.uniform4fv(u.uLeg, o.leg);
     if (o.sock) { gl.uniform4f(u.uSock, ...hex3(o.sock.c), o.sock.boot ? 2 : 1); gl.uniform4f(u.uToe, ...hex3(o.sock.toe || o.sock.c), o.sock.toe ? 1 : 0); } else gl.uniform4f(u.uSock, 0, 0, 0, 0);
     gl.cullFace(gl.BACK); gl.uniform1f(u.uLine, 0); each(P, u, true); if (o.line > 0) { gl.cullFace(gl.FRONT); gl.uniform1f(u.uLine, o.line); gl.uniform4fv(u.uLineC, lc); each(P, u, true, true); }
     gl.colorMask(true, true, true, true); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);

@@ -3102,20 +3102,46 @@ const CAT_REST = {
   yp: 0, yc: 0, kp: 0, kc: 0, sl: 0,   // kc 胸口往肚子的方向彎多少（負的＝縮起來，蜷著睡用的）
   // la、ld：只有右前腳／右後腳伸出去（舔手、洗臉、抓癢）
   la: 0, ld: 0,
+  // tuck：手腳收進身體裡面（蜷著睡）
+  tuck: 0,
 };
 const CAT_KEYS = Object.keys(CAT_REST);
 
 const BODY_K = 1.1;
 // ---------- 骨架解算 ----------
 // 兩段骨頭：從 a 到 c，中間關節往 pole 的方向彎
-function ikJoint(a, c, l1, l2, pole) {
+function ikJoint(a, c, l1, l2, pole, fl, lid) {   // fl：關節離地至少多高（陷進地板的話就繞著腿轉上來）；lid＝[方向, 最多多遠]：膝蓋、手肘不會從背上頂出來
   let d = V3.sub(c, a), D = V3.len(d); const mx = (l1 + l2) * 0.999; let k = 1;
   if (D > mx) { k = D / mx; l1 *= k; l2 *= k; }
   const mn = Math.abs(l1 - l2) * 1.02 + 0.01; if (D < mn) D = mn;
   const u = V3.norm(d), x = (D * D + l1 * l1 - l2 * l2) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
-  let p = V3.add(pole, u, -V3.dot(pole, u)); p = V3.norm(p);
-  return V3.add(V3.add(a, u, x), p, h);
+  let p = V3.add(pole, u, -V3.dot(pole, u)); p = V3.norm(p); const m = V3.add(a, u, x);
+  // 關節只能待在平面的這一邊（n·點 ≥ c）：不夠就繞著腿轉過去，轉最少的那個方向
+  const keep = (n, c) => { const mn = V3.dot(m, n), pn = V3.dot(p, n); if (h < 0.05 || mn + pn * h >= c) return; const e = V3.cross(u, p), en = V3.dot(e, n), A = Math.hypot(pn, en); if (A < 0.02) return; const f0 = Math.atan2(en, pn), al = Math.acos(clamp((c - mn) / (h * A), -1, 1)), k1 = wrapA(f0 + al), k2 = wrapA(f0 - al), f = Math.abs(k1) < Math.abs(k2) ? k1 : k2; p = V3.add(V3.mul(p, Math.cos(f)), e, Math.sin(f)); };
+  if (lid) keep(V3.mul(lid[0], -1), -(V3.dot(a, lid[0]) + lid[1])); if (fl !== undefined) keep([0, 1, 0], fl);
+  return V3.add(m, p, h);
 }
+// ---------- 不穿模：每個部位都有厚度，碰到了就停在表面上 ----------
+// 頭的形狀：從頭的中心往每個方向，表面有多遠（24 個角度 × 7 個側偏，左右對稱；從立體模型量出來的，單位 0.1）
+const HEAD_C = [-0.6, -0.6], HEAD_T = [55,54,55,56,58,60,63,53,52,54,55,58,60,63,51,51,53,54,58,60,63,44,45,52,54,59,61,63,38,40,43,50,60,61,63,39,39,37,50,61,61,63,45,45,43,60,62,62,63,52,54,58,62,63,63,63,58,56,60,64,65,64,63,70,65,63,67,67,65,63,75,73,67,69,68,66,63,83,81,68,69,69,66,63,83,78,70,68,68,66,63,75,70,71,70,67,66,63,74,74,74,72,67,65,63,74,74,74,73,68,65,63,71,70,71,71,67,64,63,68,68,68,68,66,63,63,66,66,66,66,64,63,63,65,65,65,64,63,62,63,63,63,63,63,62,61,63,62,62,62,61,60,61,63,59,59,59,59,59,60,63,57,56,57,57,58,60,63].map(v => Math.max(50, v) / 10);
+function headRad(x, y, z) { // 單位向量：前、上、旁邊
+  const a = (Math.atan2(y, x) + Math.PI) / (Math.PI * 2) * 24, b = Math.asin(Math.min(1, Math.abs(z))) / (Math.PI / 2) * 6, a0 = Math.floor(a), i = a0 % 24 * 7, f = a - a0, k = (a0 + 1) % 24 * 7, j = Math.min(5, Math.floor(b)), g = b - j, T = HEAD_T;
+  return (T[i + j] * (1 - f) + T[k + j] * f) * (1 - g) + (T[i + j + 1] * (1 - f) + T[k + j + 1] * f) * g;
+}
+// 頭表面上的點（算最低點用）
+const HEAD_PTS = (() => { const o = []; for (let i = 0; i < 24; i += 2) for (const j of [0, 2, 4]) for (const s of j ? [1, -1] : [1]) { const a = i / 24 * Math.PI * 2 - Math.PI, b = j / 6 * Math.PI / 2, x = Math.cos(a) * Math.cos(b), y = Math.sin(a) * Math.cos(b), z = Math.sin(b) * s, r = headRad(x, y, z); if (x + y > -1.15) o.push([HEAD_C[0] + x * r, HEAD_C[1] + y * r, z * r]); } o.push([-0.6, -0.6, 6.3], [-0.6, -0.6, -6.3]); return o; })();
+// 一顆球（中心 p、半徑 r）陷進頭裡多少 → [往外的方向, 多深]
+function headHit(J, p, r) {
+  const v = V3.sub(p, J.H), x = V3.dot(v, J.hf) - HEAD_C[0], y = V3.dot(v, J.hu) - HEAD_C[1], z = V3.dot(v, J.hs), l = Math.hypot(x, y, z); if (l > 9 + r || l < 0.01) return null;
+  const R = headRad(x / l, y / l, z / l) + r; return l >= R ? null : [V3.mul(V3.add(V3.add(V3.mul(J.hf, x), J.hu, y), J.hs, z), 1 / l), R - l];
+}
+// 陷進身體裡多少（i0：從第幾節開始算，本來就長在一起的那一段不算）
+function bodyHit(J, p, r, i0 = 0, i1 = J.sp.length) {
+  let b = null, m = 0; for (let i = i0; i < i1; i++) { const e = J.sp[i], d = V3.sub(p, e.p), l = V3.len(d), k = e.r + r - l; if (k > m) { m = k; b = l > 0.01 ? V3.mul(d, 1 / l) : e.D; } } return b ? [b, m] : null;
+}
+// 手腳：一節一節看有沒有碰到頭（懸空的手腳也看身體）。陷進去就把腳掌往外推，手肘、膝蓋也讓開一點 → 再算一次
+const LIMB_F = [[1, 1.9, 0.15], [1.5, 1.6, 0.5], [2, 1.35, 0.8], [3, 1.3, 1], [4, 1.2, 1]], LIMB_H = [[1, 2.3, 0.15], [1.5, 1.5, 0.45], [2, 1.35, 0.75], [2.5, 1.15, 0.9], [3, 1.3, 1], [4, 1.25, 1]];
+const limbAt = (L, i) => i === 4 ? V3.add(L.pts[3][0], L.fd, 1.8) : i % 1 ? V3.mix(L.pts[Math.floor(i)][0], L.pts[Math.floor(i) + 1][0], 0.5) : L.pts[i][0];
 function catSolve(q, psi, th) {
   const cs = Math.cos(psi), sn = Math.sin(psi), F = [cs, 0, sn], R = [-sn, 0, cs], Y = [0, 1, 0];
   const W = (x, y, z) => [F[0] * x + R[0] * z, y, F[2] * x + R[2] * z];
@@ -3132,6 +3158,12 @@ function catSolve(q, psi, th) {
   const nd = V3.norm([F[0] * Math.cos(q.ny) * Math.cos(q.np) + R[0] * Math.sin(q.ny) * Math.cos(q.np), Math.sin(q.np), F[2] * Math.cos(q.ny) * Math.cos(q.np) + R[2] * Math.sin(q.ny) * Math.cos(q.np)]);
   const N = V3.add(V3.add(C, Tc, 1.6), Dc, 0.8), H = V3.add(N, nd, q.nl);
   J.T = T; J.Dp = Dp; J.Sp = Sp; J.Dc = Dc; J.Sc = Sc;
+  // 頭的方向：身體的方向＋自己轉的，再往鏡頭轉一點
+  const camY = Math.PI / 2, rel = clamp(wrapA(camY - psi), -1.5, 1.5), yaw = psi + q.hy + (rel - q.hy) * q.cam, hp = q.hp + q.lookup;
+  const f0 = [Math.cos(yaw) * Math.cos(hp), Math.sin(hp), Math.sin(yaw) * Math.cos(hp)], r0 = [-Math.sin(yaw), 0, Math.cos(yaw)], u0 = V3.cross(r0, f0);
+  J.hf = f0; J.hs = V3.add(V3.mul(r0, Math.cos(q.hr)), u0, Math.sin(q.hr)); J.hu = V3.add(V3.mul(u0, Math.cos(q.hr)), r0, -Math.sin(q.hr));
+  // 踩在地上（不是被拎著、不是跳在半空中）：頭放到地板就停住
+  const flat = J.flat = q.dy > -1 && q.ey > -1 && q.ay > -0.7 && q.by > -0.7; if (flat && H[1] * BODY_K < 9) { let lo = 9; for (const p of HEAD_PTS) lo = Math.min(lo, J.hf[1] * p[0] + J.hu[1] * p[1] + J.hs[1] * p[2]); H[1] = Math.max(H[1], (0.15 - lo) / BODY_K); }
   // 脊椎控制點（位置、半徑、上面、右邊）
   const M = V3.add(V3.mix(P, C, 0.48), Dm, q.arch), ft = q.fat, pf = q.puff;
   const ctl = [
@@ -3154,41 +3186,54 @@ function catSolve(q, psi, th) {
     }
   }
     // 腳
-  const leg = (front, sd, tx, ty, tz, w = 0) => {
-    const Do = front ? Dc : Dp, S = front ? Sc : Sp, Tg = front ? Tc : Tp, paw = W(tx, ty + 0.9, tz), lm = clamp((front ? q.pf : q.ph) + (sd > 0 ? (front ? q.la : q.ld) || 0 : 0), 0, 1), act = 1 - lm, cw = Math.cos(w), sw = Math.sin(w), pit = w > 0.25 ? (w - 0.25) * 1.08 : w < 0 ? w : 0, Fw = V3.add(V3.mul(F, Math.cos(pit)), Y, -Math.sin(pit));
+  const leg = (front, sd, tx, ty, tz, w = 0, off = null, pk = null) => {
+    const Do = front ? Dc : Dp, S = front ? Sc : Sp, Tg = front ? Tc : Tp, paw = W(tx, ty + 0.9, tz); if (off) { for (let i = 0; i < 3; i++) paw[i] += off[i]; if (flat) paw[1] = Math.max(paw[1], Math.min(0.9, ty + 0.9)); }
+    const lm = clamp((front ? q.pf : q.ph) + (sd > 0 ? (front ? q.la : q.ld) || 0 : 0), 0, 1), act = 1 - lm, cw = Math.cos(w), sw = Math.sin(w), pit = w > 0.25 ? (w - 0.25) * 1.08 : w < 0 ? w : 0, Fw = V3.add(V3.mul(F, Math.cos(pit)), Y, -Math.sin(pit));
     // 有踩在地上、撐著體重的那一邊肩膀（屁股）比較高，伸出去的那一邊往前滑、往下掉——貓走路肩胛骨一上一下就是這樣來的
     const load = clamp(1 - ty / 1.6, 0, 1), sl = q.sl || 0;
     if (front) {
       const s0 = V3.add(V3.add(V3.add(C, S, sd * 2.75), Do, -1.5 + clamp((8.2 - q.cy) * 0.55, 0, 1.8) * clamp(1.6 - Math.abs(q.rc) * 2, 0, 1)), Tg, 0.5),   // 趴低的時候肩胛骨往上頂，手肘才不會陷進地板
-        ex = V3.dot(V3.sub(paw, s0), F), sh = V3.add(V3.add(s0, Tg, clamp(ex * 0.17, -1.8, 1.8) * act), Do, act * (sl * load * 0.9 - (1 - load) * (0.9 + sl * 0.5) - Math.min(1, Math.abs(ex) / 10) * 0.3 * load)), pole = V3.add(V3.mul(T, -1), Do, -0.35);
-      const dl = V3.norm(V3.sub(paw, sh)), wrist = V3.mix(V3.add(V3.add(paw, F, -0.75 * cw + 1.5 * sw), Y, 0.75 * sw + 1.5 * cw), V3.add(paw, dl, -1.9), lm), fd = V3.norm(V3.mix(Fw, V3.norm(V3.sub(paw, wrist)), lm)), el = ikJoint(sh, wrist, 5.7, 5.6, pole);
+        ex = V3.dot(V3.sub(paw, s0), F), sh = V3.add(V3.add(s0, Tg, clamp(ex * 0.17, -1.8, 1.8) * act), Do, act * (sl * load * 0.9 - (1 - load) * (0.9 + sl * 0.5) - Math.min(1, Math.abs(ex) / 10) * 0.3 * load)), pole0 = V3.add(V3.mul(T, -1), Do, -0.35), pole = pk ? V3.add(pole0, pk) : pole0;
+      const dl = V3.norm(V3.sub(paw, sh)), wrist = V3.mix(V3.add(V3.add(paw, F, -0.75 * cw + 1.5 * sw), Y, 0.75 * sw + 1.5 * cw), V3.add(paw, dl, -1.9), lm), fd = V3.norm(V3.mix(Fw, V3.norm(V3.sub(paw, wrist)), lm)), el = ikJoint(sh, wrist, 5.7, 5.6, pole, flat ? 1.7 : undefined, [Do, 0.4]);
       return { front, sd, scap: [clamp(ex * 0.17, -1.8, 1.8) * act, act * (load * (0.35 + sl * 1.5) - (1 - load) * (0.25 + sl * 0.5))], root: sh, pts: [[sh, 3.1], [el, 2.05], [wrist, 1.4], [paw, 1.5]], paw, fd, lm, near: V3.dot(V3.add(V3.add(V3.mul(S, sd * 2.75), T, 1.5), Do, -2.2 * lm), J.V) };
     }
     const h0 = V3.add(V3.add(V3.add(P, S, sd * 2.6), Do, -0.7), Tg, -0.5), ex = V3.dot(V3.sub(paw, h0), F), hip = V3.add(V3.add(h0, Tg, clamp(ex * 0.06, -0.7, 0.7) * act), Do, -act * (1 - load) * 0.5), hx = -3.7 + q.hf * 0.7, hy = 0.35 + q.hf * 3.7;
-    const dl = V3.norm(V3.sub(paw, hip)), bk = Math.min(0, V3.dot(dl, T)) * clamp((hip[1] - 7) / 4, 0, 1), pole = V3.mix(V3.add(V3.add(V3.mul(T, 1), Do, bk * 1.2 - 0.1), S, sd * 0.35), V3.add(V3.add(V3.mul(S, sd * 1.0), Y, 0.75), T, 0.15), sd > 0 ? q.ld || 0 : 0), hock = V3.mix(V3.add(V3.add(paw, F, hx * cw + hy * sw), Y, -hx * sw + hy * cw), V3.add(V3.add(paw, dl, -3.6), pole, -0.9), lm), fd = V3.norm(V3.mix(Fw, V3.norm(V3.sub(paw, hock)), lm)), kn = ikJoint(hip, hock, 6.3, 6.3, pole);
+    const dl = V3.norm(V3.sub(paw, hip)), bk = Math.min(0, V3.dot(dl, T)) * clamp((hip[1] - 7) / 4, 0, 1); let pole = V3.mix(V3.add(V3.add(V3.mul(T, 1), Do, bk * 1.2 - 0.1), S, sd * 0.35), V3.add(V3.add(V3.mul(S, sd * 1.0), Y, 0.75), T, 0.15), sd > 0 ? q.ld || 0 : 0); if (pk) pole = V3.add(pole, pk); const hock = V3.mix(V3.add(V3.add(paw, F, hx * cw + hy * sw), Y, -hx * sw + hy * cw), V3.add(V3.add(paw, dl, -3.6), pole, -0.9), lm), fd = V3.norm(V3.mix(Fw, V3.norm(V3.sub(paw, hock)), lm)), kn = ikJoint(hip, hock, 6.3, 6.3, pole, flat ? 2.2 : undefined, [Do, 0.3]);
     return { front, sd, root: hip, pts: [[hip, 4.1], [kn, 2.75], [hock, 1.3], [paw, 1.45]], paw, fd, lm, near: V3.dot(V3.add(V3.add(V3.mul(S, sd * 2.6), T, -1.5), Do, -2.2 * lm), J.V) };
   };
-  J.legs = [leg(true, 1, q.ax, q.ay, q.az, q.wa), leg(true, -1, q.bx, q.by, q.bz, q.wb), leg(false, 1, q.dx, q.dy, q.dz, q.wd), leg(false, -1, q.ex, q.ey, q.ez, q.we)];
+  // 身體整個放大一點（大人貓的比例：頭小、身體長）；頭、身體先定好，手腳和尾巴碰到了就讓開
+  const K = p => V3.mul(p, BODY_K); H[0] *= BODY_K; H[1] *= BODY_K; H[2] *= BODY_K; J.H = H; J.sp = sp;
+  J.legs = [['a', true, 1], ['b', true, -1], ['d', false, 1], ['e', false, -1]].map(([n, fr, sd]) => {
+    const go = (off, pk) => { const L = leg(fr, sd, q[n + 'x'], q[n + 'y'], q[n + 'z'], q['w' + n], off, pk); L.root = K(L.root); L.paw = K(L.paw); L.pts = L.pts.map(([p, r]) => [K(p), r * (0.5 + BODY_K * 0.5)]); return L; };
+    let L = go(), off = [0, 0, 0], pk = [0, 0, 0]; const tuck = 1 - clamp(q.tuck || 0, 0, 1), air = Math.max(smooth(clamp((L.lm - 0.3) / 0.4, 0, 1)), smooth(clamp((q[n + 'y'] - 1.2) / 2.4, 0, 1)));   // 蜷起來睡的時候手腳整個收在身體裡面，看不到，不用推
+    for (let it = 0; it < 6 && tuck > 0.02; it++) {
+      let m = 0.04, v = null, el = 0; for (const [i, r, w] of fr ? LIMB_F : LIMB_H) { const p = limbAt(L, i), h = headHit(J, p, r), b = w > 0.4 && air > 0.02 ? bodyHit(J, p, (r - 0.6) * air - 6 * (1 - air)) : null; for (const x of [h, b]) if (x) { if (w < 0.3) { if (x[1] > 0.1) { pk = V3.add(pk, x[0], Math.min(2, x[1]) * 0.6); el = 1; } } else if (x[1] / w > m) { m = x[1] / w; v = x[0]; } } }
+      if (!v && !el) break; if (v) off = V3.add(off, v, Math.min(m, 3) / BODY_K); L = go(off, pk);
+    }
+    if (tuck < 0.98 && tuck > 0.02) L = go(V3.mul(off, tuck), V3.mul(pk, tuck));
+    return L;
+  });
   // 尾巴：從骨盆後面長出來；麒麟尾只有短短一截，尾端折一個角
   const rump = V3.add(V3.add(P, Tp, -4.4), Dp, 1.6), bk = V3.mul(Tp, -1), TB = i => (q.tU ? q.tU[i] : q.tb), TY = i => (q.tL ? q.tL[i] : q.ty);   // tU、tL：每一節各自的角度（越尾端越慢跟上，像鞭子）
   const td = (a, y) => V3.norm(V3.add(V3.add(V3.mul(bk, Math.cos(a) * Math.cos(y)), Dp, Math.sin(a)), Sp, Math.cos(a) * Math.sin(y)));
   // 尾巴碰到地板就躺在地板上，不會穿下去（被拎在半空中的時候除外）
-  const flat = q.dy > -1 && q.ey > -1, lay = (a, d, l, r) => { const p = V3.add(a, d, l); if (!flat || p[1] >= r) return p; const y = Math.max(-l * 0.96, Math.min(l * 0.96, r - a[1])), h = Math.hypot(d[0], d[2]), k = Math.sqrt(l * l - y * y) / Math.max(1e-3, h); return h < 0.05 ? [a[0] + bk[0] * l * 0.7, r, a[2] + bk[2] * l * 0.7] : [a[0] + d[0] * k, a[1] + y, a[2] + d[2] * k]; };
+  const lay = (a, d, l, r) => { const p = V3.add(a, d, l); if (!flat || p[1] >= r) return p; const y = Math.max(-l * 0.96, Math.min(l * 0.96, r - a[1])), h = Math.hypot(d[0], d[2]), k = Math.sqrt(l * l - y * y) / Math.max(1e-3, h); return h < 0.05 ? [a[0] + bk[0] * l * 0.7, r, a[2] + bk[2] * l * 0.7] : [a[0] + d[0] * k, a[1] + y, a[2] + d[2] * k]; };
+  // 尾巴碰到身體、頭、腳：往外讓開（第一節本來就長在屁股上，不算）
+  const out = (a, p, l, r, i) => {
+    if (i < 1) return p; for (let it = 0; it < 4; it++) {
+      const P1 = K(p), R1 = r * BODY_K; let m = 0.05, v = null; const see = x => { if (x && x[1] > m) { m = x[1]; v = x[0]; } }; see(bodyHit(J, P1, R1 - (i < 2 ? 1.5 : 0.7), i < 2 ? 6 : 0)); see(headHit(J, P1, R1 - 0.3));
+      for (const L of J.legs) for (const [k, rr] of [[1.5, 1.4], [2, 1.2], [2.5, 1.1], [3, 1.3], [4, 1.2]]) { const d = V3.sub(P1, limbAt(L, k)), n = V3.len(d); if (n > 0.01) see([V3.mul(d, 1 / n), R1 - 0.4 + rr - n]); }
+      if (!v) break; p = V3.add(p, v, m / BODY_K); if (flat && p[1] < r) p = [p[0], r, p[2]]; const d = V3.sub(p, a); p = V3.add(a, d, l / (V3.len(d) || 1));
+    } return p;
+  };
   if (q.long) {
-    const L = 3.1, t = [rump]; for (let i = 0; i < 7; i++) t.push(lay(t[i], td(TB(i) - 0.35 + q.tk * 0.32 * i, TY(i) * (0.3 + 0.34 * i)), L, 1.7));
+    const L = 3.1, t = [rump]; for (let i = 0; i < 7; i++) t.push(out(t[i], lay(t[i], td(TB(i) - 0.35 + q.tk * 0.32 * i, TY(i) * (0.3 + 0.34 * i)), L, 1.7), L, 1.7, i));
     J.tail = t.map((p, i) => [p, i < 1 ? 1.9 : 1.85 - i * 0.05]);
   } else {
-    const d0 = td(TB(0), TY(0) * 0.6), d1 = td(TB(1) + 0.22, TY(1)), d2 = td(TB(2) + q.tk, TY(2) * 1.5 + 0.25), p1 = lay(rump, d0, 3.0, 2.0), p2 = lay(p1, d1, 2.9, 1.9), p3 = lay(p2, d2, 2.1, 1.6), p4 = lay(p3, d2, 1.2, 1.3);
+    const d0 = td(TB(0), TY(0) * 0.6), d1 = td(TB(1) + 0.22, TY(1)), d2 = td(TB(2) + q.tk, TY(2) * 1.5 + 0.25), p1 = lay(rump, d0, 3.0, 2.0), p2 = out(p1, lay(p1, d1, 2.9, 1.9), 2.9, 1.9, 1), p3 = out(p2, lay(p2, d2, 2.1, 1.6), 2.1, 1.6, 2), p4 = out(p3, lay(p3, d2, 1.2, 1.3), 1.2, 1.3, 3);
     J.tail = [[rump, 2.5], [p1, 2.35 + pf * 0.6], [p2, 2.15 + pf * 0.8], [p3, 1.65 + pf * 0.6], [p4, 1.35 + pf * 0.4]];
   }
-  // 身體整個放大一點（大人貓的比例：頭小、身體長）
-  const K = p => V3.mul(p, BODY_K); H[0] *= BODY_K; H[1] *= BODY_K; H[2] *= BODY_K;
-  J.P = K(P); J.C = K(C); J.N = K(N); J.H = H; J.sp = sp; J.tail = J.tail.map(([p, r]) => [K(p), r * BODY_K]);
-  for (const L of J.legs) { L.root = K(L.root); L.paw = K(L.paw); L.pts = L.pts.map(([p, r]) => [K(p), r * (0.5 + BODY_K * 0.5)]); }
-  // 頭的方向：身體的方向＋自己轉的，再往鏡頭轉一點
-  const camY = Math.PI / 2, rel = clamp(wrapA(camY - psi), -1.5, 1.5), yaw = psi + q.hy + (rel - q.hy) * q.cam, hp = q.hp + q.lookup;
-  const f0 = [Math.cos(yaw) * Math.cos(hp), Math.sin(hp), Math.sin(yaw) * Math.cos(hp)], r0 = [-Math.sin(yaw), 0, Math.cos(yaw)], u0 = V3.cross(r0, f0);
-  J.hf = f0; J.hs = V3.add(V3.mul(r0, Math.cos(q.hr)), u0, Math.sin(q.hr)); J.hu = V3.add(V3.mul(u0, Math.cos(q.hr)), r0, -Math.sin(q.hr));
+  J.P = K(P); J.C = K(C); J.N = K(N); J.tail = J.tail.map(([p, r]) => [K(p), r * BODY_K]);
   J.h = (a, b, c) => [H[0] + J.hs[0] * a + J.hu[0] * b + J.hf[0] * c, H[1] + J.hs[1] * a + J.hu[1] * b + J.hf[1] * c, H[2] + J.hs[2] * a + J.hu[2] * b + J.hf[2] * c];
   J.hj = (a, b, c) => J.pj(J.h(a, b, c));
   J.hn = (a, b, c) => { const v = V3.add(V3.add(V3.mul(J.hs, a), J.hu, b), J.hf, c); return V3.dot(V3.norm(v), J.V); };
@@ -3371,6 +3416,16 @@ function earGeo(J, q, s) {
   const rot = s > 0 ? q.er : q.el, fl = q.ef, base = [s * 3.65, 3.75, -0.5];
   // 耳尖的方向：往上、往外；壓平的時候往旁邊倒；轉到後面的時候往後
   let d = V3.norm([s * (0.36 + fl * 1.25 + Math.max(0, rot) * 0.25), 1.0 - fl * 0.75, -0.12 - Math.max(0, rot) * 0.35 - fl * 0.2]), L = 7.3 - fl * 0.6;
+  // 耳朵碰到地板、自己的身體、手：被壓到旁邊去
+  if (J.flat) for (let it = 0; it < 3; it++) {
+    let v = null; for (const [k, r] of [[1, 0.35], [0.6, 1.1]]) {
+      const e = V3.add(base, d, L * k), p = J.h(e[0], e[1], e[2]); let m = 0.05, w = null; const see = x => { if (x && x[1] > m) { m = x[1]; w = x[0]; } };
+      see([[0, 1, 0], r - p[1]]); see(bodyHit(J, p, r, 0, 18)); for (const l of J.legs) if (l.front) for (const [i, rr] of [[2, 1.2], [3, 1.3], [4, 1.2]]) { const y = V3.sub(p, limbAt(l, i)), n = V3.len(y); if (n > 0.01) see([V3.mul(y, 1 / n), r + rr - n]); }
+      if (J.P[1] < 7) for (let i = 1; i < J.tail.length; i++) { const y = V3.sub(p, J.tail[i][0]), n = V3.len(y); if (n > 0.01) see([V3.mul(y, 1 / n), r + J.tail[i][1] - n]); }
+      if (w) { v = V3.add(v || [0, 0, 0], w, m / k); }
+    }
+    if (!v) break; d = V3.norm(V3.add(V3.mul(d, L), [V3.dot(v, J.hs), V3.dot(v, J.hu), V3.dot(v, J.hf)], 1));
+  }
   // 耳朵正面朝哪
   const a = 0.42 + rot * 1.35 + fl * 0.5; let nf = [s * Math.sin(a), 0.08, Math.cos(a)]; nf = V3.norm(V3.add(nf, d, -V3.dot(nf, d)));
   const w = V3.cross(d, nf);
@@ -3638,7 +3693,7 @@ const CPOSE = {
   sleep: { px: -5.8, py: 5.0, cx: 4.8, cy: 5.2, arch: 1.9, fat: 1.05, np: -0.05, nl: 6.4, hp: -0.25, hr: 0.25, ax: 7.6, az: 1.4, bx: 7.6, bz: -1.4, dx: -1.6, dz: 4.3, ex: -1.6, ez: -4.3, hf: 0, tb: -0.2, ty: 1.6, tk: 0.05, cam: 0.6, eo: 0.02, arc: 0.45 },
 };
 // 這幾個是用上面的翻滾算出來的
-const CURL_BODY = { th: 0.6, px: -5.4, pz: 1.4, py: 4.9, cx: 5.4, cz: -0.9, cy: 5.0, arch: 4.6, rp: -1.1, rc: -0.9, kp: 1.3, kc: -1.3, yp: -0.2, yc: 0.85, np: -0.03, ny: 2.2, nl: 7.2, eo: 0.02, arc: 0.45, ax: 2, az: 5, bx: 3, bz: 4, dx: 0, dz: 7.5, ex: 2.5, ez: 8, hf: 0, pf: 1, ph: 1, tb: -1, tk: -0.3, ty: -0.1, LT: { tb: 0.02, tk: -0.92, ty: -0.2 } };
+const CURL_BODY = { th: 0.6, px: -5.4, pz: 1.4, py: 4.9, cx: 5.4, cz: -0.9, cy: 5.0, arch: 4.6, rp: -1.1, rc: -0.9, kp: 1.3, kc: -1.3, yp: -0.2, yc: 0.85, np: -0.03, ny: 2.2, nl: 7.2, eo: 0.02, arc: 0.45, tuck: 1, ax: 2, az: 5, bx: 3, bz: 4, dx: 0, dz: 7.5, ex: 2.5, ez: 8, hf: 0, pf: 1, ph: 1, tb: -1, tk: -0.3, ty: -0.1, LT: { tb: 0.02, tk: -0.92, ty: -0.2 } };
 Object.assign(CPOSE, {
   // 屁股先往旁邊倒、後腳滑出來，胸口還撐著
   hip: layPose({ rp: -1.25, rc: -0.3, q: { px: -7, cx: 5.4, cy: 10.4, arch: 0.9, np: 0.8, lid: 0.15, pf: 0, ph: 0.9, hf: 0.3, eo: 1 }, a: [4.2, 9.6, 2.6], b: [2.2, 9.6, -2.2], d: [-1, 11, 2.4], e: [3, 11.5, -2.4], head: { turn: 0.2, nod: -0.1 } }),
@@ -3656,11 +3711,13 @@ Object.assign(CPOSE, {
   melt: layPose({ rp: -1.3, rc: -0.18, q: { px: -8.6, cx: 7.4, cy: 5.4, arch: 0.8, np: -0.05, nl: 7, eo: 0.5, lid: 0.4, pf: 0.6 }, a: [12.6, 4.6, 3.2], b: [12, 4.6, -3], d: [-8, 10.5, 2.4], e: [-3, 11, -2.4], head: { turn: 0.35, nod: -0.12, lean: 0.12 } }),
   // 蜷成一圈睡：側躺、背弓成一個圓，下巴靠在後腳上，尾巴繞過來蓋住鼻子
   curl: Object.assign({}, CURL_BODY, headOn(0.3, 0, -0.3, 0, 1.8)),
+  // 身體先繞起來、手腳收好，頭還抬著
+  curlA: Object.assign({}, CURL_BODY, headOn(0.1, 0, 0.1, 0, 1.5), { np: 0.75, ny: 1.5, eo: 0.45, lid: 0.45, arc: 0.1 }),
   // 睡到一半把頭翻過來，下巴朝上
   curlUp: Object.assign({}, CURL_BODY, headOn(1.7, 0, -0.1, 0, 1.5), { nl: 7.0 }),
   lay: {},
 });
-const LIE = new Set(['side', 'sideRest', 'stretchSide', 'belly', 'roll', 'melt', 'hip', 'fall', 'curl', 'curlUp', 'lay']);   // 躺著的（鏡頭要從旁邊看）
+const LIE = new Set(['side', 'sideRest', 'stretchSide', 'belly', 'roll', 'melt', 'hip', 'fall', 'curl', 'curlA', 'curlUp', 'lay']);   // 躺著的（鏡頭要從旁邊看）
 const cposeQ = (name, over) => Object.assign({}, CAT_REST, CPOSE[name] || {}, over || {});
 
 // ---------- 走路、小跑、奔跑、跳 ----------
@@ -3758,7 +3815,7 @@ const CCLIP = {
   melt: [[1.0, 'side'], [0.16, 'side', { eo: 0.02 }], [1.0, 'side', { cam: 0.8 }], [3.6, 'melt', { flick: 1 }, { k: 0.6 }], [0.9, 'melt', { eo: 0.03, arc: 0.3 }], [1.2, 'melt'], [1.1, 'side', { cam: 0.8 }]],
   loafLook: [[1.6, 'loaf'], [1.1, 'loaf', { look: -0.9 }, { k: 1.5 }], [0.16, 'loaf', { eo: 0.02 }], [1.3, 'loaf', { cam: 0.8 }], [1.0, 'loaf', { look: 0.9 }, { k: 1.5 }], [1.2, 'loaf', { eo: 0.4, lid: 0.5 }]],
   nap: [[1.2, 'loaf', { eo: 0.35, lid: 0.55, np: 0.5 }], [5.5, 'sleep'], [0.8, 'loaf', { eo: 0.5, lid: 0.4 }], [0.3, 'loaf', { mo: 0.9, eo: 0.1, hp: 0.2, er: 0.4, el: 0.4 }], [0.85, 'loaf', { mo: 2, eo: 0.02, arc: -0.4, hp: 0.46, np: 1.1, er: 0.8, el: 0.8, ef: 0.12, nl: 8.4 }], [0.3, 'loaf', { mo: 0.12, tg: 0.75, eo: 0.35 }], [0.8, 'loaf', { cam: 0.8 }]],
-  curlNap: [[0.9, 'loaf', { eo: 0.35, lid: 0.55, np: 0.5 }], [0.6, 'melt', { eo: 0.3, lid: 0.6 }, { k: 0.75 }], [6.4, 'curl', {}, { k: 0.3 }], [4.8, 'curlUp', {}, { k: 0.3 }], [2.8, 'curl', {}, { k: 0.32 }], [0.8, 'curl', { eo: 0.45, lid: 0.4 }], [0.9, 'melt', { eo: 0.5, lid: 0.4 }, { k: 0.55 }], [0.8, 'loaf', { eo: 0.5, lid: 0.4 }], [0.3, 'loaf', { mo: 0.9, eo: 0.1, hp: 0.2, er: 0.4, el: 0.4 }], [0.85, 'loaf', { mo: 2, eo: 0.02, arc: -0.4, hp: 0.46, np: 1.1, er: 0.8, el: 0.8, ef: 0.12, nl: 8.4 }], [0.3, 'loaf', { mo: 0.12, tg: 0.75, eo: 0.35 }], [0.8, 'loaf', { cam: 0.8 }]],
+  curlNap: [[0.9, 'loaf', { eo: 0.35, lid: 0.55, np: 0.5 }], [0.6, 'melt', { eo: 0.3, lid: 0.6 }, { k: 0.75 }], [1.15, 'curlA', {}, { k: 0.45 }], [5.6, 'curl', {}, { k: 0.3 }], [4.8, 'curlUp', {}, { k: 0.3 }], [2.8, 'curl', {}, { k: 0.32 }], [0.5, 'curl', { eo: 0.45, lid: 0.4 }], [0.9, 'curlA', { eo: 0.5, lid: 0.4 }, { k: 0.45 }], [0.6, 'melt', { eo: 0.5, lid: 0.4 }, { k: 0.55 }], [0.8, 'loaf', { eo: 0.5, lid: 0.4 }], [0.3, 'loaf', { mo: 0.9, eo: 0.1, hp: 0.2, er: 0.4, el: 0.4 }], [0.85, 'loaf', { mo: 2, eo: 0.02, arc: -0.4, hp: 0.46, np: 1.1, er: 0.8, el: 0.8, ef: 0.12, nl: 8.4 }], [0.3, 'loaf', { mo: 0.12, tg: 0.75, eo: 0.35 }], [0.8, 'loaf', { cam: 0.8 }]],
   crouchLook: [[1.0, 'crouch'], [0.9, 'crouch', { look: -0.9 }, { k: 1.5 }], [0.16, 'crouch', { eo: 0.02 }], [0.9, 'crouch', { look: 0.9 }, { k: 1.5 }], [1.0, 'crouch', { cam: 0.6 }]],
 };
 CCLIP.curlDown = CCLIP.curlNap.slice(1);   // 已經躺在地上了：直接繞成一圈睡
@@ -3771,13 +3828,20 @@ const WIPE = [[0, [1.2, -4.2, 8.0]], [0.12, [6.8, -2.6, 6.8]], [0.24, [8.0, 2.4,
 // 換姿勢的時候不是全身一起變：坐下是後腳先踩過來、屁股再放下去、尾巴最後才繞好；站起來是胸口先撐起來、屁股才跟上（秒）
 const LAG_DN = { py: 0.15, px: 0.07, kp: 0.15, hf: 0.17, belly: 0.2, fat: 0.2, arch: 0.13, cy: 0.1, cx: 0.05, rp: 0.08, tb: 0.26, ty: 0.36, tk: 0.36 }, LAG_UP = { py: 0.06, px: 0.14, kp: 0.1, hf: 0.12, belly: 0.12, fat: 0.12, arch: 0.06, tb: 0.2, ty: 0.18, tk: 0.24 };
 const CFEET = [['a', 'ax', 'ay', 'az', 'wa', 'pf', 'b'], ['b', 'bx', 'by', 'bz', 'wb', 'pf', 'a'], ['d', 'dx', 'dy', 'dz', 'wd', 'ph', 'e'], ['e', 'ex', 'ey', 'ez', 'we', 'ph', 'd']];
+// 大轉身要往哪邊轉：盡量從正面轉（看得到臉）；選了一邊就一路轉到底。
+// 以前每一格都重選，正對鏡頭的人和貓要往上走的時候會左右搖擺、轉不過去，看起來就像倒退走
+function turnWay(r, to) {
+  let d = wrapA(to - r.psi); if (Math.abs(d) <= 2.3) { r.tdir = 0; return d; }
+  if (!r.tdir) { const via = wrapA(Math.PI / 2 - r.psi); r.tdir = Math.abs(d) > 2.75 && Math.abs(via) > 0.35 && Math.abs(via) < 2.2 ? Math.sign(via) : Math.sign(d) || 1; }
+  return Math.sign(d) === r.tdir ? d : d + r.tdir * Math.PI * 2;
+}
 class CatRig {
   constructor(o = {}) {
     this.q = Object.assign({}, CAT_REST, o.long ? { long: 1 } : {}); this.v = {}; for (const k of CAT_KEYS) this.v[k] = 0;
     this.psi = o.psi === undefined ? 0.4 : o.psi; this.vpsi = 0; this.t = Math.random() * 9; this.ph = 0; this.clip = null; this.ci = 0; this.ct = 0; this.blink = 1.5; this.blinkT = 0; this.flickT = 0; this.earT = 2; this.long = !!o.long; this.goal = CAT_REST; this.gk = 1; this.idle = 0; this.lift = {};
   }
   // 直接擺好（第一格、特寫開場）
-  snap(goal, psi) { this.ft = null; this.held = null; this.tU = null; for (const k of CAT_KEYS) { this.q[k] = goal[k] === undefined ? CAT_REST[k] : goal[k]; this.v[k] = 0; } if (psi !== undefined) { this.psi = psi; this.vpsi = 0; } return this; }
+  snap(goal, psi) { this.ft = null; this.hk = undefined; this.tilt = 0; this.held = null; this.tU = null; for (const k of CAT_KEYS) { this.q[k] = goal[k] === undefined ? CAT_REST[k] : goal[k]; this.v[k] = 0; } if (psi !== undefined) { this.psi = psi; this.vpsi = 0; } return this; }
   play(name) { this.clip = CCLIP[name]; this.clipName = name; this.ci = 0; this.ct = 0; return this; }
   // 演到哪一步 → 目標姿勢
   acting(dt, next) {
@@ -3833,11 +3897,13 @@ class CatRig {
     q.long = this.long ? 1 : 0;
     // 轉身：走最短的路；左右對轉的時候從正面轉（看得到臉）
     if (o.psi !== undefined) {
-      let d = wrapA(o.psi - this.psi); if (Math.abs(d) > 2.5) { const via = wrapA(Math.PI / 2 - this.psi); if (Math.sign(via) !== Math.sign(d) && Math.abs(via) < 2.2) d += Math.sign(via) * Math.PI * 2; }
+      let d = turnWay(this, o.psi);
       const w = (o.turn || 11), z = 0.95; for (let i = 0; i < n; i++) { this.vpsi += (w * w * d - 2 * z * w * this.vpsi) * h; this.psi += this.vpsi * h; d -= this.vpsi * h; } this.psi = wrapA(this.psi);
       this.turnRate = this.vpsi;
     }
-    this.plant(dt, G, o); this.whip(dt); return this;
+    this.plant(dt, G, o); this.whip(dt);
+    { const w = Math.max(this.tilt || 0, clamp((q.tuck || 0) * 1.4 - 0.2, 0, 1)) > 0.5 ? 1 : -1; this.hk = this.hk === undefined ? (w > 0 ? 1 : 0) : clamp(this.hk + w * dt / 0.5, 0, 1); }   // 躺下來：帽子拿下來放旁邊；起來再戴回去
+    return this;
   }
   // 換姿勢：每個部位慢幾拍才開始動
   stage(dt, G, o) {
@@ -3864,12 +3930,12 @@ class CatRig {
   }
   // 尾巴一節帶一節：根部先動，尾尖最後才跟上
   whip(dt) { const q = this.q; if (!this.tU) { this.tU = Array(7).fill(q.tb); this.tL = Array(7).fill(q.ty); } this.tU[0] = q.tb; this.tL[0] = q.ty; const a = 1 - Math.exp(-dt * 17); for (let i = 1; i < 7; i++) { this.tU[i] += (this.tU[i - 1] - this.tU[i]) * a; this.tL[i] += (this.tL[i - 1] - this.tL[i]) * a; } }
-  pose() { const q = Object.assign({}, this.q), r = clamp((this.turnRate || 0) * 0.05, -0.55, 0.55); q.ny += r; q.yc += r * 0.45; q.yp -= r * 0.3; if (this.tU) { q.tU = this.tU; q.tL = this.tL.map((v, i) => v - r * (0.5 + i * 0.12)); } else q.ty -= r; return q; }   // 轉彎：頭先轉、胸口跟著、屁股最後
+  pose() { const q = Object.assign({}, this.q, { hk: this.hk }), r = clamp((this.turnRate || 0) * 0.05, -0.55, 0.55); q.ny += r; q.yc += r * 0.45; q.yp -= r * 0.3; if (this.tU) { q.tU = this.tU; q.tL = this.tL.map((v, i) => v - r * (0.5 + i * 0.12)); } else q.ty -= r; return q; }   // 轉彎：頭先轉、胸口跟著、屁股最後
   // reach：手（腳）要剛好碰到臉上的某個地方，先算出頭在哪，再把手擺過去
   solve() {
     const q = this.pose(); let J = catSolve(q, this.psi, q.th); const r = this.reach;
     if (r && this.rk > 0) { const p = V3.mul(J.h(r.p[0], r.p[1], r.p[2]), 1 / BODY_K), k = smooth(this.rk), f = r.f; for (const [a, v] of [[f + 'x', V3.dot(p, J.F)], [f + 'y', p[1] - 0.9], [f + 'z', V3.dot(p, J.R)]]) q[a] += (v - q[a]) * k; J = catSolve(q, this.psi, q.th); }
-    return [J, q];
+    this.tilt = hatTilt(J); return [J, q];
   }
 }
 
@@ -7052,7 +7118,16 @@ function drawUmbrella(col) {
   for (const x of [-11, -5.6, 0, 5.6, 11]) O.curve([[0, -12], [x, x === 0 ? -1.5 : 0]], shade(col, -0.25), 0.8, { only: 21 });
   O.dot(0, -13, 1.2, CM.ink);
 }
-function toonUmbrella(key) { const col = UMB_COL[key] || '#8a8ab8'; return toonFrameInfo(toonFrame('umb-' + key, 38, 21, () => { TOY -= 6; drawUmbrella(col); TOY += 6; }), false, 0.5, 1.0); }
+// 撐在手上的傘：y＝0 是手握的地方，傘柄從頭旁邊上去，傘面蓋過頭頂（以前是一小截傘柄插在頭上）
+const UMB_LOW = 9;
+function drawUmbrellaUp(col) {
+  O.limb(0, 5, 0, -34, 1.5, '#4a4250'); O.curve([[0, 4], [0.2, 7], [2.2, 8], [3.8, 6.4]], '#8a5a34', 2);
+  O.blobO([[-22, -29.5], [-19, -38], [-9, -43.6], [0, -45], [9, -43.6], [19, -38], [22, -29.5], [14.6, -31.4], [7.3, -29.5], [0, -31.4], [-7.3, -29.5], [-14.6, -31.4]], col, { part: 21 });
+  O.e(-6, -38.5, 8, 3, 'rgba(255,255,255,0.35)', { only: 21, rot: -0.2 });
+  for (const x of [-14.6, -7.3, 0, 7.3, 14.6]) O.curve([[0, -44.4], [x * 0.75, -39], [x, x === 0 || Math.abs(x) > 14 ? -31.4 : -29.5]], shade(col, -0.25), 0.8, { only: 21 });
+  O.dot(0, -45.6, 1.2, CM.ink);
+}
+function toonUmbrella(key) { const col = UMB_COL[key] || '#8a8ab8'; return toonFrameInfo(toonFrame('umbU-' + key, 48, 58, () => { TOY -= UMB_LOW; drawUmbrellaUp(col); TOY += UMB_LOW; }), false, 0.5, 1.0); }
 // 告示牌（偷花必究）
 function drawSignBoard(text) {
   O.limb(-6, 0, -6, -10, 2, '#7a5232'); O.limb(6, 0, 6, -10, 2, '#7a5232');
@@ -9601,6 +9676,8 @@ function angToDir(a) {
   const c = Math.cos(a), s = Math.sin(a);
   return Math.abs(c) >= Math.abs(s) ? (c > 0 ? 'right' : 'left') : (s > 0 ? 'down' : 'up');
 }
+// 一次最多轉 st 弧度，走最短的那一邊
+function angTurn(a, b, st) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return Math.abs(d) <= st ? b : a + Math.sign(d) * st; }
 const DIR_ANG = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 const tileC = (tx, ty) => [(tx + 0.5) * TS, (ty + 0.5) * TS];
 
@@ -9781,6 +9858,8 @@ class Human {
     const [tx, ty] = this.path[0];
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy);
     const st = this.speed * dt;
+    // 要往另一邊走：先停下來轉身，轉過去了才邁步（不會倒退著走）
+    if (d > st && d > 1.5) { const want = Math.atan2(dy, dx), df = angDiff(want, this.ang); if (df > 1.0) { this.ang = angTurn(this.ang, want, dt * 8.5); this.dir = angToDir(this.ang); this.moving = false; this.turning = 0.16; return false; } }
     if (d <= st || d < 0.01) {
       this.x = tx; this.y = ty; this.path.shift();
       if (!this.path.length) {
@@ -9795,7 +9874,7 @@ class Human {
     return false;
   }
   setEmote(k, t = 1.2) { this.emote = k; this.emoteT = t; }
-  update(dt) { this.t += dt; if (this.moodT > 0) this.moodT -= dt; if (this.emoteT > 0) { this.emoteT -= dt; if (this.emoteT <= 0) this.emote = null; } }
+  update(dt) { this.t += dt; if (this.turning > 0) this.turning -= dt; if (this.moodT > 0) this.moodT -= dt; if (this.emoteT > 0) { this.emoteT -= dt; if (this.emoteT <= 0) this.emote = null; } }
   draw(ctx) {
     if (this.hidden) return;
     shadow(ctx, this.x, this.y, 10);
@@ -9922,13 +10001,13 @@ class NightNPC extends Human {
         if (this.lastSeen) {
           const [lx, ly] = this.lastSeen;
           const want = Math.atan2(ly - this.y, lx - this.x);
-          this.ang = angLerp(this.ang, want, Math.min(1, dt * 6)); this.dir = angToDir(this.ang);
+          this.ang = angLerp(this.ang, want, Math.min(1, dt * 6)); this.dir = angToDir(this.ang); this.turning = 0.16;
           const d = dist(this.x, this.y, lx, ly);
           if (d > 14) {
             const st = this.baseSpeed * 0.45 * dt;
             const nx = this.x + Math.cos(want) * st, ny = this.y + Math.sin(want) * st;
             const ok = !scene.npcSolid(nx, ny) && (!this.bounds || (nx >= this.bounds[0] && nx <= this.bounds[2] && ny >= this.bounds[1] && ny <= this.bounds[3]));
-            if (ok) { this.x = nx; this.y = ny; this.moving = true; }
+            if (ok && angDiff(want, this.ang) < 0.9) { this.x = nx; this.y = ny; this.moving = true; }   // 轉過去了才往前走
           }
         }
         if (this.susp < 0.12) { this.state = 'look'; this.lookT = 1.8; this.lookBase = this.ang; }
@@ -10735,7 +10814,7 @@ class NightScene {
       const pref = actor.hidden ? (c.x < 7.5 * TS ? 1 : -1) : (actor.x < c.x ? -1 : 1);
       const cand = [[c.x + pref * 16, c.y], [c.x - pref * 16, c.y], [c.x, c.y + 14], [c.x, c.y - 14], [c.x + pref * 10, c.y + 10]];
       let spot = cand.find(([px, py]) => !this.solid(px, py) && !this.solid(px - 3, py - 3) && !this.solid(px + 3, py - 3));
-      if (!spot) spot = [c.x + pref * 8, c.y];
+      if (!spot) spot = [c.x + pref * 9.4, c.y];
       actor.hidden = false; actor.x = spot[0]; actor.y = spot[1];
     }
     if (actor.state !== undefined) { actor.state = 'idle'; actor.path = []; }
@@ -10794,7 +10873,7 @@ class NightScene {
 
     if (cu.move === 'rub' && cu.t < 2.0) {
       // 蹭過去，但不穿牆
-      const tx = a.x + (c.x < a.x ? -6 : 6), ty = a.y;
+      const tx = a.x + (c.x < a.x ? -8.8 : 8.8), ty = a.y + 1;
       const k = Math.min(1, dt * 6);
       const nx = c.x + (tx - c.x) * k, ny = c.y + (ty - c.y) * k;
       if (!c.hits(this, nx, c.y)) c.x = nx;
@@ -11160,7 +11239,7 @@ class OrangeCat {
     else { this.behT -= dt; if (this.behT <= 0) { this.endBeh(scene, false); this.nextBeh = rnd(1.1, 2.4); } }
     const b = this.beh;
     if (b === 'rub') {
-      const side = this.x < c.x ? -1 : 1, tx = c.x + side * 9, ty = c.y + 1;
+      const side = this.x < c.x ? -1 : 1, tx = c.x + side * 8.4, ty = c.y + 3.2;
       if (dist(this.x, this.y, tx, ty) > 2) { this.pose = null; this.act = null; return { x: tx, y: ty, sp: 30 }; }
       this.pose = 'rub'; this.dir = side < 0 ? 'right' : 'left';
       if (Math.random() < dt * 0.9) scene.fx.hearts(this.x, this.y - 10, 1);
@@ -11790,7 +11869,7 @@ function updateTyphoon(sc, E, dt, realDt) {
     E.gust -= realDt;
     const k = Math.sin(Math.min(1, E.gust / 1.6) * Math.PI);
     // 被風吹偏（躲在草叢、紙箱、屋頂上不會）
-    if (!c.hidden && !c.box && !c.home && !c.jump && sc.mode === 'play') {
+    if (c.moving && !c.hidden && !c.box && !c.home && !c.jump && sc.mode === 'play') {   // 走路的時候才會被吹偏；停下來會蹲低，不會在地上平平滑走
       const nx = c.x + E.gdir * 9 * k * realDt;
       if (!c.hits(sc, nx, c.y)) c.x = nx;
     }
@@ -11821,7 +11900,7 @@ function updateStray(sc, E, dt, realDt) {
     if (!c.top && !c.hidden) { const st = 44 * realDt; const nx = d.x + dx / dd * st, ny = d.y + dy / dd * st; if (!sc.npcSolid(nx, ny)) { d.x = nx; d.y = ny; } d.moving = true; d.dir = dx < 0 ? 'left' : 'right'; }
     d.barkLoop = (d.barkLoop || 0) - realDt;
     if (d.barkLoop <= 0) { d.barkLoop = 0.9; d.barkT = 0.6; sc.sfxNear(d.x, d.y, 'bark'); sc.noise(d.x, d.y, 5 * TS, 'obj'); }
-    if (dd < 7 && c.inv <= 0 && sc.mode === 'play') {
+    if (Math.hypot(dx / 10.6, dy / 6) < 1 && c.inv <= 0 && sc.mode === 'play') {
       // 被撲到：嚇一跳，嘴裡的花掉一點花瓣
       c.inv = 1.4; sc.fx.text(c.x, c.y - 16, '嚇！', '#ff9a7a'); SFX.play('nope');
       for (const f of c.carry) f.fresh = Math.max(0.4, f.fresh - 0.1);
@@ -12397,7 +12476,7 @@ class DayScene {
         if (!d) { this.popBubble(b, 'eaten'); continue; }
         b.heldT += dt;
         b.x = d.x + (d.dir === 'left' ? -7 : 7); b.y = d.y - 9;
-        if (dist(d.x, d.y - 4, cx, cy + 2) < 12) { this.popBubble(b, 'cat'); this.fx.text(d.x, d.y - 18, '搶回來了！', '#ffd25a'); d.emote = 'q'; d.emoteT = 1; d.cool = 1.5; }
+        if (dist(d.x, d.y - 4, cx, cy + 2) < 15) { this.popBubble(b, 'cat'); this.fx.text(d.x, d.y - 18, '搶回來了！', '#ffd25a'); d.emote = 'q'; d.emoteT = 1; d.cool = 1.5; }
         else if (b.heldT > 5) this.popBubble(b, 'eaten');
         continue;
       }
@@ -18557,7 +18636,7 @@ NightScene.prototype.render3D = function () {
   for (const n of npcs) {
     const nb = pushSprite(F.sprites, ART.human(n), n.x, n.y + 0.5, { minLight: [0.26, 0.25, 0.32] }); if (nb) nb.npc = true;
     shadowAt(F, n.x, n.y + 0.5, 0.7, 0.28);
-    if (rain && n.umbrella) pushSprite(F.sprites, ART.umbrella(n.key), n.x + (n.dir === 'left' ? -1.5 : n.dir === 'right' ? 1.5 : 0), n.y + 0.5, { lift: 1.6, dz: -0.04, minLight: [0.3, 0.3, 0.36] });
+    n.umbUp = !!(rain && n.umbrella); if (n.umbUp) { const p = n.mrig && n.mrig.umbP || [10, -26, 0], u = MF.sc / TU; pushSprite(F.sprites, ART.umbrella(n.key), n.x + p[0] * u * TS, n.y + 0.5, { lift: -p[1] * u - UMB_LOW / TU, dz: p[2] > 0 ? 0.05 : -0.04, minLight: [0.3, 0.3, 0.36] }); }
   }
   if (this.temps) for (const k in this.temps) { const h = this.temps[k]; if (!h.hidden) { pushSprite(F.sprites, ART.human(h), h.x, h.y + 0.5); shadowAt(F, h.x, h.y + 0.5, 0.7, 0.28); } }
   const d = this.dog;
@@ -18700,7 +18779,7 @@ NightScene.prototype.render3D = function () {
     const [hx, hy] = R3.at(Ln.x + side * 4, Ln.y + 0.5, 0.72), [dx, dy] = R3.at(d.x + (d.dir === 'left' ? -3 : 3), d.y + 0.5, 0.5);
     g.strokeStyle = '#e94a5a'; g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo((hx + dx) / 2, Math.max(hy, dy) + 10, dx, dy); g.stroke();
   }
-  for (const n of npcs) { const [sx, sy] = R3.at(n.x, n.y + 0.5, rain && n.umbrella ? 2.25 : 1.72); alert(n, sx, sy); if (n.emote && n.susp < 0.35) CM.emote(g, sx, sy - 2, n.emote, sc); }
+  for (const n of npcs) { const [sx, sy] = R3.at(n.x, n.y + 0.5, rain && n.umbrella ? 2.52 : 1.72); alert(n, sx, sy); if (n.emote && n.susp < 0.35) CM.emote(g, sx, sy - 2, n.emote, sc); }
   if (this.temps) for (const k in this.temps) { const h = this.temps[k]; if (!h.hidden && h.emote) { const [sx, sy] = R3.at(h.x, h.y + 0.5, 1.72); CM.emote(g, sx, sy, h.emote, sc * 1.1); } }
   if (this.wang.susp > 0.02 || this.wang.state === 'pre') { const tx = this.wang.wins[this.wang.wi][0]; const [sx, sy] = GL3.project(tx + 0.5, 1.9, 22.05); alert(this.wang, sx, sy); if (this.wang.state === 'pre') CM.emote(g, sx, sy - 4, 'dots', sc); }
   if (this.cam.susp > 0.02) { const [sx, sy] = R3.at(this.cam.x, this.cam.y, 1.9); alert(this.cam, sx, sy); }
@@ -19313,13 +19392,13 @@ class Zone {
       sp *= n.chaseMul || 1.35;
       n.lost = this.canSee(n) ? 0 : n.lost + dt;
       if (n.lost > 2.4) { n.state = 'inv'; n.path = this.path(n.x, n.y, this.cx, this.cy); n.invT = 0; n.emote = 'q'; n.emoteT = 1; n.s = 0.4; }
-      if (Math.hypot(n.x - this.cx, n.y - this.cy) < 0.55 && !this.leaving) { this.caught(n); return; }
+      if (Math.hypot((n.x - this.cx) / 0.79, (n.y - this.cy) / 0.55) < 1 && !this.leaving) { this.caught(n); return; }
     }
     if (n.wait > 0) { n.wait -= dt; n.moving = false; return; }
     if (n.path && n.path.length) {
       const [tx, ty] = n.path[0], dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
       if (d < 0.08) { n.path.shift(); }
-      else { const k = Math.min(1, sp * dt / d); n.x += dx * k; n.y += dy * k; const a = Math.atan2(dy, dx); n.ang = lerpAng(n.ang, a, Math.min(1, dt * 8)); n.moving = true; n.dir = angDir(n.ang); }
+      else { const a = Math.atan2(dy, dx); if (angDiff(a, n.ang) > 1.0 && d > 0.15) { n.ang = angTurn(n.ang, a, dt * 8.5); n.moving = false; } else { const k = Math.min(1, sp * dt / d); n.x += dx * k; n.y += dy * k; n.ang = lerpAng(n.ang, a, Math.min(1, dt * 8)); n.moving = true; } n.dir = angDir(n.ang); }   // 先轉身再走
     } else n.moving = false;
   }
   canSee(n) {
@@ -19455,7 +19534,7 @@ class Zone {
     ZONE_SPR[this.id] && ZONE_SPR[this.id](this, push, S, cs, g, vt);
     // 貓
     push(this.cy, () => {
-      const [sx, sy] = S(this.cx, this.cy);
+      const [sx, sy] = S(this.cx + catBack(c, (x, y) => this.solidAt(x / TS, y / TS), R3.dt, this.cx * TS, this.cy * TS, false) / TS, this.cy);
       g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(sx, sy, cs * 0.34, cs * 0.12, 0, 0, TAU); g.fill();
       zoneDrawArt(g, ART.cat(c), sx, sy, cs, null, this.wet > 0 ? 0.9 : 1);
       if (c.carry.length) { const [mx, my] = catMouth(c); c.carry.forEach((f, i) => zoneDrawArt(g, ART.icon(f.t), sx + (mx + (i - (c.carry.length - 1) / 2) * 0.16) * cs, sy - (my - 0.24) * cs + i * 2, cs * 0.8)); }
@@ -19859,7 +19938,7 @@ const ZONE_UPD = {
       const nx = r.x + dx * k, ny = r.y + dy * k;
       if (!z.npcBlocked(Math.floor(nx), Math.floor(ny))) { r.x = nx; r.y = ny; } else { r.tx = Math.floor(r.x) + 0.5; r.ty = Math.floor(r.y) + 0.5; }
       r.flip = dx < 0; r.moving = dd > 0.05;
-      if (r.state === 'chase' && d < 0.5 && c.carry.length) {
+      if (r.state === 'chase' && d < 0.68 && c.carry.length) {
         const f = c.carry.pop(); r.carry = f.t; r.state = 'flee';
         const back = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([ax, ay]) => [Math.floor(r.x) + ax * 2, Math.floor(r.y) + ay * 2]).filter(([x, y]) => !z.npcBlocked(x, y));
         const [bx, by] = back.length ? pick(back) : [Math.floor(r.x), Math.floor(r.y)]; r.tx = bx + 0.5; r.ty = by + 0.5;
@@ -19932,8 +20011,6 @@ const ZONE_UPD = {
       n.t += dt;
       if (!n.path || !n.path.length) { const x = 1 + Math.floor(Math.random() * 11), y = 2 + Math.floor(Math.random() * 11); if (!z.npcBlocked(x, y)) n.path = z.path(n.x, n.y, x + 0.5, y + 0.5) || []; }
       if (n.path && n.path.length) { const [tx, ty] = n.path[0], dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy); if (d < 0.08) n.path.shift(); else { const k = Math.min(1, n.speed * dt / d); n.x += dx * k; n.y += dy * k; n.ang = Math.atan2(dy, dx); n.dir = angDir(n.ang); n.moving = true; } }
-      // 擠過人群：被擋一下
-      if (Math.hypot(n.x - z.cx, n.y - z.cy) < 0.45) { const a = Math.atan2(z.cy - n.y, z.cx - n.x); const nx = z.cx + Math.cos(a) * 0.08, ny = z.cy + Math.sin(a) * 0.08; if (!z.catSolid(nx, ny)) { z.cx = nx; z.cy = ny; } }
     }
   },
 };
@@ -23904,7 +23981,7 @@ function jhUpdate(sc, dt, n) {
       if (!jhSeen(sc, n, 7) || !c.carry.length) { n.state = 'roam'; n.path = []; }
       else {
         n.path = [[c.x, c.y]]; jhWalk(n, dt, n.speed);
-        if (d < 0.8 * TS && c.inv <= 0) {
+        if (d < TS && c.inv <= 0) {
           const f = c.carry.pop(); n.carry.push(f.t); c.inv = 1.2;
           sc.fx.text(c.x, c.y - 18, `${FLOWERS[f.t].name}被搶走了！`, '#ff9a7a'); SFX.play('fail');
           n.state = 'roam'; n.cool = 8; const p = pick(sc.pots); jhGo(sc, n, p.x, p.y + 4);
@@ -23948,7 +24025,7 @@ function jhUpdate(sc, dt, n) {
       } else if (!jhSeen(sc, n, 8) && !c.box) { n.state = 'roam'; n.path = []; }
       else {
         n.fooled = 0; n.path = [[c.x, c.y]]; jhWalk(n, dt, n.speed);
-        if (d < 0.8 * TS && !c.box && c.inv <= 0) {
+        if (d < 0.9 * TS && !c.box && c.inv <= 0) {
           jhNetCatch(sc, n);
         }
       }
@@ -24812,7 +24889,7 @@ class Expo {
       if (this.hall(g.y) !== this.hall(this.cy)) g.s = Math.max(0, g.s - dt);
       if (g.lure > 0) { g.lure -= dt; const ty = this.hall(g.y) === 1 ? 28.8 : 13.6, d = Math.abs(ty - g.y); g.moving = d > 0.1; if (g.moving) { g.y += Math.sign(ty - g.y) * 2.6 * dt; g.dir = ty > g.y ? 'down' : 'up'; g.ang = ty > g.y ? 1.57 : -1.57; } continue; }
       if (g.look > 0) { g.look -= dt; g.moving = false; g.ang = lerpAng(g.ang, g.la, Math.min(1, dt * 5)); }
-      else { const [px, py] = g.p[g.k], dx = px - g.x, dy = py - g.y, d = Math.hypot(dx, dy); g.moving = true; if (d < 0.1) { g.k = (g.k + 1) % g.p.length; g.look = 1.1; g.la = g.ang + (Math.random() < 0.5 ? 0.7 : -0.7); } else { g.x += dx / d * 1.35 * dt; g.y += dy / d * 1.35 * dt; g.ang = lerpAng(g.ang, Math.atan2(dy, dx), Math.min(1, dt * 5)); } }
+      else { const [px, py] = g.p[g.k], dx = px - g.x, dy = py - g.y, d = Math.hypot(dx, dy); g.moving = true; if (d < 0.1) { g.k = (g.k + 1) % g.p.length; g.look = 1.1; g.la = g.ang + (Math.random() < 0.5 ? 0.7 : -0.7); } else if (angDiff(Math.atan2(dy, dx), g.ang) > 1.0) { g.ang = angTurn(g.ang, Math.atan2(dy, dx), dt * 7); g.moving = false; } else { g.x += dx / d * 1.35 * dt; g.y += dy / d * 1.35 * dt; g.ang = lerpAng(g.ang, Math.atan2(dy, dx), Math.min(1, dt * 5)); } }   // 先轉身再走
       const a = normAng(g.ang); g.dir = Math.abs(Math.cos(a)) > 0.72 ? (Math.cos(a) > 0 ? 'right' : 'left') : Math.sin(a) > 0 ? 'down' : 'up';
       const dx = this.cx - g.x, dy = this.cy - g.y, d = Math.hypot(dx, dy), see = !this.pose && !(this.sc.cat.inv > 0) && this.hall(g.y) === this.hall(this.cy) && d < 4.4 && Math.abs(normAng(Math.atan2(dy, dx) - g.ang)) < 0.52;
       const was = g.s; g.s = clamp(g.s + (see ? dt * (1.7 - d * 0.2) : -dt * 0.6), 0, 1); if (was < 0.4 && g.s >= 0.4 && see) { SFX.play('q'); this.say(g.x, g.y, '嗯？', '#ffd25a', 2.2); }
@@ -25162,40 +25239,40 @@ const GEST = {
   idle: () => ({}),
   talk: (t, a) => ({ R: [7.2 + a * 1.8, 22.6 + a * 3.6, 8.4 + a * 1.6], hR: 'open', tw: -0.06 * a }),
   explain: (t, a) => { const s = Math.sin(t * 2.6); return { L: [6.8, 22.4 + s * 1.2 + a * 2.6, -9 - a * 2.2], R: [6.8, 22.4 - s * 1.2 + a * 2.6, 9 + a * 2.2], hL: 'open', hR: 'open', tw: s * 0.07 }; },
-  wave: t => ({ R: [3.6, 43 + Math.sin(t * 9) * 0.6, 12.4 + Math.sin(t * 9) * 3.4], hR: 'open', hr: 0.08, sd: 0.04 }),
+  wave: t => ({ R: [3.0, 42.6 + Math.sin(t * 9) * 0.6, 14.4 + Math.sin(t * 9) * 2.8], hR: 'open', hr: 0.08, sd: 0.04 }),
   point: (t, a) => ({ R: [12.4 + a * 1.2, 29.5 + a * 1.4, 8.4], hR: 'point', tw: -0.16, ln: 0.07 }),
   chin: t => ({ R: [7.0, 32.0, 3.0], ro: 1, L: [6.2, 22.4, 3.0], lo: 1, hr: 0.12, hp: -0.04 + Math.sin(t * 1.3) * 0.04, re: 0.1 }),
   mouth: t => ({ R: [9.4, 33.2 + Math.abs(Math.sin(t * 8)) * 0.4, 2.2], ro: 1, py: -Math.abs(Math.sin(t * 8)) * 0.5, hp: -0.06 }),
-  scratch: t => ({ R: [-0.6, 46.4 + Math.sin(t * 15) * 0.8, 8.6], re: 1, hr: -0.16, hp: -0.08 }),
+  scratch: t => ({ R: [-1.6, 43 + Math.sin(t * 15) * 0.6, 11], wb: [0, Math.sin(t * 15) * 0.07, 0], re: 1, hr: -0.16, hp: -0.08 }),
   clap: t => { const o = Math.abs(Math.sin(t * 7.5)) * 3.4; return { L: [8.4, 26 + o * 0.2, -1.5 - o], R: [8.4, 26 + o * 0.2, 1.5 + o], lo: 1, ro: 1, py: o * 0.18, hp: 0.04 }; },
-  cheer: t => { const j = Math.abs(Math.sin(t * 6.4)); return { L: [1.5, 45 + j * 2, -11.6], R: [1.5, 45 + j * 2, 11.6], py: j * 1.9 - 0.4, hp: 0.12, hL: 'open', hR: 'open', jump: j }; },
+  cheer: t => { const j = Math.abs(Math.sin(t * 6.4)); return { L: [1.0, 43.6 + j * 1.8, -14.6], R: [1.0, 43.6 + j * 1.8, 14.6], py: j * 1.9 - 0.4, hp: 0.12, hL: 'open', hR: 'open', jump: j }; },
   hips: () => ({ L: [-0.8, 17.8, -9.4], R: [-0.8, 17.8, 9.4], le: 1.6, re: 1.6, ln: -0.04, hp: 0.06, sh: 0.2 }),
   cross: t => ({ L: [7.4, 22.4, 4.4], R: [8.0, 24.2, -4.4], lo: 1, ro: 1, ln: -0.03, sh: 0.25, sd: Math.sin(t * 0.8) * 0.02 }),
   droop: t => ({ L: [2.6, 14.4, -7.4], R: [2.6, 14.4, 7.4], ln: 0.17, hp: -0.3, sh: -0.9, py: -0.5 - Math.sin(t * 1.4) * 0.15 }),
   please: t => ({ L: [9.0, 27.6 + Math.sin(t * 6) * 0.4, -1.1], R: [9.0, 27.6 + Math.sin(t * 6) * 0.4, 1.1], lo: 1, ro: 1, ln: 0.1, hp: -0.12, py: -0.3 }),
   cheeks: t => ({ L: [7.4, 34.8, -6.2], R: [7.4, 34.8, 6.2], lo: 1, ro: 1, hr: Math.sin(t * 3.2) * 0.13, sd: Math.sin(t * 3.2) * 0.05, pz: Math.sin(t * 3.2) * 0.8 }),
-  wipe: t => ({ R: [9.2, 38.4 + Math.sin(t * 5) * 0.5, 4.0 + Math.sin(t * 5) * 0.9], ro: 1, hp: -0.24, ln: 0.08, sh: Math.max(0, Math.sin(t * 7)) * 0.4 }),
-  facepalm: () => ({ R: [9.8, 41.4, 1.6], ro: 1, hp: -0.34, ln: 0.08, sh: -0.4 }),
+  wipe: t => ({ R: [9.8, 38.4 + Math.sin(t * 5) * 0.5, 5.0 + Math.sin(t * 5) * 0.9], wb: [0, Math.sin(t * 5) * 0.03, Math.sin(t * 5) * 0.07], ro: 1, hp: -0.24, ln: 0.08, sh: Math.max(0, Math.sin(t * 7)) * 0.4 }),
+  facepalm: () => ({ R: [10.8, 41.4, 2.4], ro: 1, hp: -0.34, ln: 0.08, sh: -0.4 }),
   shrug: t => ({ L: [5.4, 26.4, -12.8], R: [5.4, 26.4, 12.8], hL: 'open', hR: 'open', sh: 1.5, hr: 0.14, py: -0.2 }),
   bow: t => { const k = t < 0.4 ? smooth(t / 0.4) : t < 1.15 ? 1 : 1 - smooth(clamp((t - 1.15) / 0.5, 0, 1)); return { ln: 0.05 + k * 0.62, hp: -0.12 * k, L: [5.6, 17.4 - k * 1.2, -2.2], R: [5.6, 17.4 - k * 1.2, 2.2], lo: 0, ro: 0, py: -k * 0.8, px: -k * 1.2 }; },
-  salute: () => ({ R: [5.2, 45.6, 7.6], re: 1.4, ro: 1, sh: 0.4, ln: -0.04, hp: 0.05, L: [0.4, 15.4, -8.6] }),
+  salute: () => ({ R: [6.2, 42.6, 10], re: 1.4, ro: 1, sh: 0.4, ln: -0.04, hp: 0.05, L: [0.4, 15.4, -8.6] }),
   hold: t => ({ L: [8.6, 23.0 + Math.sin(t * 2) * 0.3, -2.6], R: [8.6, 23.0 + Math.sin(t * 2) * 0.3, 2.6] }),
   photo: t => ({ L: [10.4, 36.4, -4.4], R: [10.4, 36.4, 4.4], lo: 1, ro: 1, prop: 'cam', flash: t % 1.5 > 1.36, ln: 0.05, sd: 0.04 }),
   phone: t => ({ R: [8.6, 27.4, 4.0], ro: 1, item: 'phone', hp: -0.26, gy: -0.7, L: [6.8, 25, -1.4], lo: 1 }),
   whisper: () => ({ R: [8.8, 34.2, 7.4], ro: 1, ln: 0.17, hr: 0.14, sd: -0.05, hR: 'open' }),
-  heart: t => ({ L: [7.4, 25.4, -1.4], R: [7.8, 26.6, 1.6], lo: 1, ro: 1, hp: -0.1, hr: 0.08, br: Math.sin(t * 1.8) }),
+  heart: t => ({ L: [7.4, 25.4, -2.2], R: [7.8, 26.6, 2.4], lo: 1, ro: 1, hp: -0.1, hr: 0.08, br: Math.sin(t * 1.8) }),
   nod: t => ({ hp: -0.24 * Math.max(0, Math.sin(Math.min(t, 1.5) * 8.4)) }),
   stir: t => ({ R: [9.6 + Math.cos(t * 3.4) * 1.6, 21.4, 3.2 + Math.sin(t * 3.4) * 2.8], ro: 1, L: [8.6, 18, -6], prop: 'pot', hp: -0.16, gy: -0.6 }),
   paint: t => ({ R: [11 + Math.sin(t * 1.4), 32 + Math.sin(t * 3) * 2.6, 9.5 + Math.sin(t * 2.2) * 1.4], L: [8.4, 22.6, -5.4], item: 'brush', prop: 'palette', tw: -0.1 }),
-  look: t => ({ R: [7.8, 43.8, 4.8], ro: 1, re: 1.1, ln: 0.08, sweep: 1, L: [-0.6, 18, -9.2], le: 1.3 }),
+  look: t => ({ R: [8.6, 43.6, 6.6], ro: 1, re: 1.1, ln: 0.08, sweep: 1, L: [-0.6, 18, -9.2], le: 1.3 }),
   fists: t => { const b = Math.sin(t * 9) * 1.5; return { L: [7.6, 27 + b, -6.2], R: [7.6, 27 - b, 6.2], lo: 1, ro: 1, ln: 0.06, sh: 0.5, py: Math.abs(b) * 0.16 }; },
   squat: t => ({ L: [10.2, 30.4, -4.2], R: [10.2, 30.4, 4.2], lo: 1, ro: 1, prop: 'cam', flash: t % 1.7 > 1.56, py: -5.6, ln: 0.26, hp: -0.1 }),
-  raise: t => ({ R: [6.4, 41.5 + Math.sin(t * 17) * 0.35, 9.2 + Math.sin(t * 19) * 0.25], L: [0.6, 15.8, -9.2], hp: 0.08, ln: -0.02 }),
+  raise: t => ({ R: [3.4, 42.8 + Math.sin(t * 17) * 0.35, 13.6 + Math.sin(t * 19) * 0.25], L: [0.6, 15.8, -9.2], hp: 0.08, ln: -0.02 }),
   eat: t => ({ R: [9.0, 31.4 + Math.max(0, Math.sin(t * 3)) * 1.8, 1.6], ro: 1, L: [7.6, 24, -2.4], hp: -0.1 - Math.max(0, Math.sin(t * 0.9)) * 0.16 }),
   peek: t => ({ R: [9.6, 27, 6.4], L: [9.6, 27, -6.4], py: -1.2 + Math.sin(t * 1.4) * 0.5, ln: 0.12, hp: 0.04 }),
   tiptoe: t => ({ L: [7.4, 25 + Math.sin(t * 5), -6.4], R: [7.4, 25 - Math.sin(t * 5), 6.4], ln: 0.2, hp: 0.06, py: -1.4, sh: 0.8 }),
   give: (t, a) => ({ L: [11, 24, -3.4], R: [11.4, 24.4, 3.4], ln: 0.13 }),
-  stretch: t => ({ L: [0, 47, -5.4], R: [0, 48, 5.4], ln: -0.08, hp: 0.16, py: 0.5 }),
+  stretch: t => ({ L: [-1.6, 44.4, -15.4], R: [-1.6, 45, 15.4], ln: -0.08, hp: 0.16, py: 0.5 }),
   light: () => ({ R: [9.4, 19.4, 6.2], item: 'torch' }),
 };
 // 走路：腳踩地往後、抬起來往前；手跟腳相反
@@ -25225,6 +25302,7 @@ class ManRig {
       if (!H.L) { G.lf += Math.sin(t * 0.7 + s) * 0.4; G.lr -= Math.abs(w) * 0.2; } if (!H.R) { G.rf += Math.sin(t * 0.6 + s) * 0.4; }
       if (this.gt < 0.13 && gn !== 'idle') { G.py -= 0.9; G.hp -= 0.08; if (H.R) { G.rf *= 0.6; G.ru -= 2; } if (H.L) { G.lf *= 0.6; G.lu -= 2; } }
     }
+    if (this.umb) { G.lf = 7.4; G.lu = 25.6 + (W.moving ? Math.sin(this.ph * Math.PI * 4) * 0.4 : 0); G.lr = -10.4; G.lo = 1; G.le = 0.5; }   // 下雨天：左手撐著傘
     G.br += Math.sin(t * 1.9 + this.seed);
     // 說話：嘴巴、點頭、身體跟著重點往前
     if (W.talk !== undefined && W.talk !== null) { const o = W.talk; G.mo = Math.max(0, o) * (FACE[W.face] && FACE[W.face].mo ? 1.05 : 0.9); G.mw = lerp(G.mw, 1.55, 0.35) + (o > 0.5 ? 0.15 : 0); G.dots = 0; if (o > 0.02) G.wv = 0; }
@@ -25244,7 +25322,7 @@ class ManRig {
     for (const k of MAN_KEYS) { if (k === 'tailx' || k === 'taily' || k === 'tailz' || k === 'th') continue; if (foot && (k === 'lx' || k === 'ly' || k === 'rx' || k === 'ry')) { q[k] += (G[k] - q[k]) * foot; v[k] = 0; continue; } const S = MSPR[k] || [12, 0.9], w = S[0] * (k === 'eo' || k === 'mo' ? 1 : K), z = S[1]; for (let i = 0; i < n; i++) { v[k] += (w * w * (G[k] - q[k]) - 2 * z * w * v[k]) * h; q[k] += v[k] * h; } }
     this.up = (this.up || 0) + ((W.up || 0) - (this.up || 0)) * Math.min(1, dt * 5);
     this.lift.l = W.moving ? 0 : Math.min(1.6, Math.max(0, Math.hypot(G.lx - q.lx, G.lz - q.lz) - 0.4) * 0.6); this.lift.r = W.moving ? 0 : Math.min(1.6, Math.max(0, Math.hypot(G.rx - q.rx, G.rz - q.rz) - 0.4) * 0.6);
-    let d = wrapA(W.psi - this.psi); if (Math.abs(d) > 2.5) { const via = wrapA(Math.PI / 2 - this.psi); if (Math.sign(via) !== Math.sign(d) && Math.abs(via) < 2.2) d += Math.sign(via) * Math.PI * 2; } const w = W.turn || 9; for (let i = 0; i < n; i++) { this.vpsi += (w * w * d - 1.8 * w * this.vpsi) * h; this.psi += this.vpsi * h; d -= this.vpsi * h; } this.psi = wrapA(this.psi);
+    let d = turnWay(this, W.psi); const w = W.turn || 9; for (let i = 0; i < n; i++) { this.vpsi += (w * w * d - 1.8 * w * this.vpsi) * h; this.psi += this.vpsi * h; d -= this.vpsi * h; } this.psi = wrapA(this.psi);
     // 馬尾：甩一甩
     const yaw = this.psi + q.hy, dy = wrapA(yaw - (this.py0 === undefined ? yaw : this.py0)); this.py0 = yaw; const kx = clamp(dy / Math.max(dt, 0.005), -12, 12), T = [Math.cos(yaw + Math.PI / 2) * -kx * 0.55 + (W.moving ? -Math.cos(this.psi) * 2.2 : 0), Math.max(0, Math.abs(kx) - 2) * 0.25 + (W.moving ? Math.abs(Math.sin(this.ph * Math.PI * 2)) * 1.2 : 0), Math.sin(yaw + Math.PI / 2) * -kx * 0.55 + (W.moving ? -Math.sin(this.psi) * 2.2 : 0)]; ['tailx', 'taily', 'tailz'].forEach((k, j) => { for (let i = 0; i < n; i++) { v[k] += (64 * (T[j] - q[k]) - 5.2 * v[k]) * h; q[k] += v[k] * h; } });
     return this;
@@ -25263,7 +25341,7 @@ const MPROP = {
   palette(g, J) { const p = J.pj(J.arms[0].h), I = 0.9; _ell(g, p[0] - 1.6, p[1] - 0.8, 6 + I, 4 + I, CM.ink, -0.2); _ell(g, p[0] - 1.6, p[1] - 0.8, 6, 4, '#e8c89a', -0.2); [['#e8394d', -5], ['#ffc61a', -2], ['#7aa2e8', 1.2]].forEach(([c, x]) => _ell(g, p[0] + x, p[1] - 1.8 + Math.abs(x + 2) * 0.12, 1.15, 0.95, c)); },
 };
 // ---------- 接到遊戲裡的每個人 ----------
-const MF = { w: 66, h: 74, base: 63, sc: 1.06 }, MRIGS = new Map(), MCACHE = new Map(); let MAN_PX = 3, MAN_FPS = 15;
+const MF = { w: 84, h: 74, base: 63, sc: 1.06 }, MRIGS = new Map(), MCACHE = new Map(); let MAN_PX = 3, MAN_FPS = 15;
 // 下戲的演員：畫布和貼圖馬上還給手機
 function freeRig(r) { if (!r || !r.cv) return; try { const e = GL3.texMap && GL3.texMap.get(r.cv); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(r.cv); } } catch (e) { } r.cv.width = r.cv.height = 1; r.cv = null; r.info = null; }
 function manRigOf(h) { let r = h.mrig; if (r && r.key === h.key) return r; const S = PEOPLE[h.key] || PEOPLE.lin; r = h.temp ? MRIGS.get(h.temp) : null; if (!r) { r = new ManRig(S); r.key = h.key; if (h.temp) MRIGS.set(h.temp, r); } h.mrig = r; return r; }
@@ -25273,13 +25351,13 @@ ManRig.prototype.drive = function (h, night) {
   const now = performance.now() / 1000; let dt = h.live ? Math.min(0.1, now - (this.wall === undefined ? now : this.wall)) : (h.t || 0) - (this.lt === undefined ? h.t || 0 : this.lt); const fresh = this.lt === undefined || Math.abs(dt) > 1.5; this.wall = now; this.lt = h.t || 0; if (dt < 0 || dt > 1.5) dt = 0; dt = Math.min(dt, 0.12);
   // 方向、速度：看他真的往哪走
   let vx = 0, vy = 0; if (this.lx !== undefined && dt > 0.001) { vx = (h.x - this.lx) / dt; vy = (h.y - this.ly) / dt; if (!(Math.hypot(vx, vy) < 200)) vx = vy = 0; } if (dt > 0.001 || this.lx === undefined) { this.lx = h.x; this.ly = h.y; } const sp = Math.hypot(vx, vy); this.sp = (this.sp || 0) + (((h.moving ? (sp > 3 ? sp : 20) : 0)) - (this.sp || 0)) * Math.min(1, dt * 9);
-  const D = DIR_ANG[h.dir] === undefined ? Math.PI / 2 : DIR_ANG[h.dir], head = h.moving && sp > 3 ? Math.atan2(vy, vx) : D; let psi = h.film && h.film.psi !== undefined ? h.film.psi : head + (Math.abs(Math.cos(head)) > 0.5 ? 0.34 * Math.sign(Math.cos(head)) : Math.sin(head) < 0 ? 0.42 : -0.1);
+  const D = h.turning > 0 && h.ang !== undefined ? h.ang : DIR_ANG[h.dir] === undefined ? Math.PI / 2 : DIR_ANG[h.dir], head = h.moving && sp > 3 ? Math.atan2(vy, vx) : D; let psi = h.film && h.film.psi !== undefined && !(h.moving && sp > 3) ? h.film.psi : head + (Math.abs(Math.cos(head)) > 0.5 ? 0.34 * Math.sign(Math.cos(head)) : Math.sin(head) < 0 ? 0.42 : -0.1);
   // 表情、手勢
   const md = h.film && h.film.mood ? h.film.mood : h.mood && h.moodT > 0 ? h.mood : idleMood(h); let face = md ? md.e : null, gest = md ? md.p : 'idle', talk = null;
   if (h.film) { talk = h.film.mouth; } else if (h.bubble) { talk = mumble(this.t); if (this.t - (this.la || 0) > 0.85) { this.la = this.t; this.accent(0.6); } }
   if (night && this.S.flashlight && (gest === 'idle' || gest === 'look' || gest === 'talk') && !h.film) gest = gest === 'look' ? 'look' : 'light';
-  this.hold = h.hold || null; this.deco = h.deco || null;
-  const look = h.film && h.film.look !== undefined ? h.film.look : h.lookAng !== undefined ? h.lookAng : null; const W = { psi, moving: !!h.moving, speed: this.sp, face, gest, talk, look, lookY: h.film ? h.film.lookY : 0, eo: h.film ? h.film.eo : undefined, up: h.film ? h.film.up || 0 : 0, cam: h.film ? h.film.cam : h.lookAng !== undefined ? 0.12 : undefined, k: h.film ? h.film.k : 1 };
+  this.hold = h.hold || null; this.deco = h.deco || null; this.umb = !!h.umbUp;
+  const look = h.film && h.film.look !== undefined ? h.film.look : h.lookAng !== undefined ? h.lookAng : null; const W = { psi, turn: h.moving || h.turning > 0 ? 9 + 11 * clamp((Math.abs(wrapA(psi - this.psi)) - 0.7) / 0.6, 0, 1) : 9, moving: !!h.moving, speed: this.sp, face, gest, talk, look, lookY: h.film ? h.film.lookY : 0, eo: h.film ? h.film.eo : undefined, up: h.film ? h.film.up || 0 : 0, cam: h.film ? h.film.cam : h.lookAng !== undefined ? 0.12 : undefined, k: h.film ? h.film.k : 1 };
   if (fresh) { this.act(0.0001, W); this.snap(Object.assign({}, MAN_REST, { bl: this.S.blush ? 0.28 : 0 }), psi); for (let i = 0; i < 12; i++) this.act(0.05, W); } else if (dt > 0) this.act(dt, W);
   return this;
 };
@@ -25370,7 +25448,7 @@ CatRig.prototype.drive = function (c) {
     if (sn > 0.01) { goal.py -= 3.0 * sn; goal.cy -= 3.6 * sn; goal.sl = sn; goal.np -= 0.42 * sn; goal.nl += 0.7 * sn; goal.tb -= 1.0 * sn; goal.tk -= 0.5 * sn; goal.lid = lerp(goal.lid || 0.2, 0.1, sn); goal.pu = lerp(goal.pu, 0.95, sn); goal.arch += 0.3 * sn; goal.er = goal.el = -0.1 * sn; }
     if (c.carry && c.carry.length) { goal.np += 0.12; goal.hp += 0.06; }
     this.mv = (this.mv || 0) + (1 - (this.mv || 0)) * Math.min(1, dt * 9); const rate = lerp(16, 70, this.mv); opt.moving = true; opt.direct = {}; for (const f of GAIT_FEET) opt.direct[f] = rate; for (const f of GAIT_BODY) opt.direct[f] = lerp(14, 40, this.mv);
-    psi = show(head); opt.turn = 13; this.clip = null; this.idleN = 0; this.down = 0; this.idleT = 0;
+    psi = show(head); opt.turn = 13 + 10 * clamp((Math.abs(wrapA(psi - this.psi)) - 0.8) / 0.8, 0, 1); this.clip = null; this.idleN = 0; this.down = 0; this.idleT = 0;   // 掉頭的時候轉快一點，不會倒著走
   } else {
     this.idleT = (this.idleT || 0) + dt; const act = c.act && ACT_CLIP[c.act === 'sleep' && (this.curler === undefined ? this.curler = Math.random() < 0.6 : this.curler) ? 'curl' : c.act];
     if (act && (c.act !== 'meow' || c.pose === 'loaf') && (this.main !== true)) { goal = cposeQ(act[0], act[1]); this.clip = null; psi = act[0] === 'curl' ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; }
@@ -25383,6 +25461,7 @@ CatRig.prototype.drive = function (c) {
   if (!c.moving) this.mv = Math.max(0, (this.mv || 0) - dt * 6);
   if (c.spin !== undefined) { psi = undefined; opt.psi = undefined; this.psi = wrapA(c.spin); this.vpsi = 0; this.turnRate = 0; this.sph = (this.sph || 0) + dt * 3.4; goal = gaitSpin(this.sph); opt.moving = true; opt.direct = opt.direct || {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 40; }
   // 從躺著爬起來：先翻成趴著、兩手撐住地板，胸口起來、屁股再起來（不會一下子彈起來）
+  if (c.tight && psi !== undefined && lie === undefined && Math.abs(Math.cos(psi)) > 0.5) psi += 0.4 * Math.sign(Math.cos(psi));   // 窄路塞不下整隻：身體斜一點站
   if (opt.moving || fresh || !goal) this.rise = 0;
   else {
     const m = (o, d) => Math.max(Math.abs(o.rp || 0), Math.abs(o.rc || 0)), up = m(goal) < 0.45 && (goal.cy === undefined ? 14 : goal.cy) > 8.6;
@@ -25433,7 +25512,7 @@ shadowAt = function (F, xpx, ypx, w, d, a = 1, y0 = 0) {
   if (LIE_Q) {
     const [J, x, y] = LIE_Q, u = CF.sc / TU, kz = clamp(Math.sin(J.th) / Math.max(0.2, Math.sin(R3.pitch || 0.8)), 0.4, 1); LIE_Q = null;   // kz：貓是用自己的俯角畫的，影子的前後距離要跟著縮
     const put = (p, r, w1, d1, al) => { if (al > 0.05) shadow1(F, x + (p[0] * u - 0.03) * TS, y + (p[2] * u * kz + 0.035) * TS, r * w1 * u, r * d1 * u * kz, al, y0); };
-    for (let i = 1; i < J.sp.length; i += 4) put(J.sp[i].p, J.sp[i].r, 3.5, 3.1, 1); put(J.H, 5.6, 2.9, 2.7, 1 - clamp((J.H[1] - 6) / 5, 0, 1)); for (const L of J.legs) if (L.paw[1] < 5) { put(L.paw, 2.4, 2.6, 2.3, 0.9); put(V3.mix(L.root, L.paw, 0.5), 2.6, 2.6, 2.3, 0.8); } return;
+    for (let i = 1; i < J.sp.length; i += 4) put(J.sp[i].p, J.sp[i].r, 3.5, 3.1, 1); put(J.H, 5.6, 2.9, 2.7, 1 - clamp((J.H[1] - 6) / 5, 0, 1)); if (J.hatP) put(J.hatP, 5, 2.7, 2.4, 1); for (const L of J.legs) if (L.paw[1] < 5) { put(L.paw, 2.4, 2.6, 2.3, 0.9); put(V3.mix(L.root, L.paw, 0.5), 2.6, 2.6, 2.3, 0.8); } return;
   }
   return shadow1(F, xpx, ypx, w, d, a, y0);
 };
@@ -25865,7 +25944,12 @@ Object.assign(GEST, {
   lean: t => ({ L: [4.6, 14.2, -7.4], R: [4.6, 14.2, 7.4], py: -1.8, ln: 0.34, hp: -0.04 + Math.sin(t * 1.4) * 0.03, le: 0.8, re: 0.8 }),
   melt: t => ({ L: [7.4, 34.0, -6.2], R: [7.4, 34.0, 6.2], lo: 1, ro: 1, py: -5.2, ln: 0.2, hr: Math.sin(t * 3.4) * 0.15, pz: Math.sin(t * 3.4) * 0.9 }),
 });
-let CAST_PAT = null, RUB_CAST = 0;
+let CAST_PAT = null, RUB_CAST = 0, CAST_HAND = null;   // CAST_HAND：貓的頭頂在哪（人的身體座標），手才會剛好摸在頭上，不會插進臉裡
+// 畫面上的一點（離腳底幾個單位）換成那個人的身體座標；r：手偏左右多少
+function handTo(rig, dx, dy, r) {
+  const [J] = rig.solve(), c = Math.cos(J.th), s = Math.sin(J.th), v = a => a[1] * c - a[2] * s, a = J.Ft[0], b = J.up[0], d = v(J.Ft), e = v(J.up), x = dx - J.P[0] - J.Rt[0] * r, y = dy - v(J.P) - v(J.Rt) * r, D = a * e - b * d; if (Math.abs(D) < 0.1) return null;
+  let f = (x * e - b * y) / D, u = (a * y - x * d) / D; const l = Math.hypot(f, u - 13, r + 6.1); if (l > 18) { f *= 18 / l; u = 13 + (u - 13) * 18 / l; } return [Math.max(5, f), u + 15, r];
+}
 class CastMan {
   constructor(key) { this.key = key; this.h = Object.assign(new Human(PEOPLE[key] ? key : 'lin', 0, 0, 'left'), { live: true }); this.melt = 0; this.lt = 0; }
   // K：一格骨架單位要畫幾個 CSS px；(X, Y) 是腳底
@@ -25895,7 +25979,7 @@ CuteGame.prototype.castDraw = function (g, L, T, pw, ph, s) {
 };
 // 摸頭的那隻手要在貓的前面：貓畫完再補一次手臂
 CuteGame.prototype.castOver = function (g, L, T, s) {
-  const c = this.castM; if (!c || !c.over || !c.h.mrig || this.move !== 'rub') return; const r = c.h.mrig, [J, q] = r.solve(), K = this.rubZ() * s; g.save(); g.translate(L + (79 + c.melt * 6.5) * s, T + 64.6 * s); g.scale(K, K); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'L' }); g.restore();
+  const c = this.castM; if (!c || !c.over || !c.h.mrig || this.move !== 'rub') return; const r = c.h.mrig, [J, q] = r.last || r.solve(), K = this.rubZ() * s; g.save(); g.translate(L + (79 + c.melt * 6.5) * s, T + 64.6 * s); g.scale(K, K); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'L', rig: r, H: r.H, gest: r.g, t: r.t }); g.restore();
 };
 CuteGame.prototype.rubZ = function () { return 0.95 + (this.castM ? this.castM.melt : 0) * 0.17; };
 // ---------- 眼睛大特寫：要看清楚他有沒有閉眼、有沒有在看你 ----------
@@ -25949,7 +26033,7 @@ CharmCut.prototype.catDraw = function (g, L, T, pw, ph) {
     else { put(47, 61.5, z * 1.06 / 1.72, cx, fy + K * 0.4, () => drawMeowArt2(rt === 'gift' ? { t, v: 1, wave: -0.75 + Math.sin(t * 3) * 0.1, open: 0, mood: 'play' } : { t, v: rt === 'maneki' ? 1 : 0, open: Math.max(0, Math.sin(t * 5)) * 0.6, mood: 'play' }, VXR, 4)); }
   }); this.castOver(g);
 };
-CharmCut.prototype.castOver = function (g) { const c = this.castM; if (!c || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.solve(), [X, Y, K] = this.nx; g.save(); g.translate(X, Y); g.scale(K, K); drawMan(g, J, q, r.S, { det: 1, ink: 0.9, only: 'L' }); g.restore(); };
+CharmCut.prototype.castOver = function (g) { const c = this.castM; if (!c || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.last || r.solve(), [X, Y, K] = this.nx; g.save(); g.translate(X, Y); g.scale(K, K); drawMan(g, J, q, r.S, { det: 1, ink: 0.9, only: 'L', rig: r, H: r.H, gest: r.g, t: r.t }); g.restore(); };
 
 // 真貓錄音（全部 CC0；由 tools/mkvoice.py 剪出來，單聲道 32k MP3）。出處見 README。
 const CAT_SOUND = {
@@ -26544,16 +26628,16 @@ CuteGame.prototype.render3D = function (g, W, H) {
 
 // ---------- 鄰居 ----------
 CuteGame.prototype.stageCast = function (g, L, over) {
-  const S = this.S, near = this.move === 'rub', c = this.castM || (this.castM = castOf(this.faceKey)), t = this.t, on = this.phase === 'play', kd = this.kind; if (over) { if (!near || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.solve(); g.save(); g.translate(S.manX, S.manY); g.scale(S.manK, S.manK); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'L' }); g.restore(); return; }
+  const S = this.S, near = this.move === 'rub', c = this.castM || (this.castM = castOf(this.faceKey)), t = this.t, on = this.phase === 'play', kd = this.kind; if (over) { if (!near || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.last || r.solve(); g.save(); g.translate(S.manX, S.manY); g.scale(S.manK, S.manK); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'L', rig: r, H: r.H, gest: r.g, t: r.t }); g.restore(); return; }
   c.h.hold = null; const dt = clamp(t - c.lt, 0, 0.1); c.lt = t; const done = this.phase === 'result' || this.phase === 'outro', goal = done ? (this.ok ? 1 : 0) : on ? S.pr : 0; c.melt += (goal - c.melt) * Math.min(1, dt * 4); CAST_PAT = null; const A = STAGE_ACT[this.move] || STAGE_ACT.meow; let m = done ? (this.ok ? A[4] : this.faceExpr() === 'shock' ? 'shock mouth' : 'angry hips') : this.phase === 'assist' ? (this.pt > 0.7 ? 'smile mouth' : 'shock mouth') : S.pr > 0.72 ? A[3] : S.pr > 0.4 ? A[2] : S.pr > 0.14 ? A[1] : A[0];
   if (done && this.ok && this.pt > 0.7) { const f = CUTE_FACE_WIN[this.who]; m = near ? 'love petcat' : f === 'phone' ? 'love photo' : f === 'tears' ? 'moved wipe' : f === 'meat' ? 'happy give' : f === 'blush' ? 'shy scratch' : m; } const W = { psi: Math.PI - 0.84, look: Math.PI - 0.62, lookY: -0.3, mood: M_(m) };
   if (S.say && S.sayT < S.sayD - 0.3) W.mouth = 0.35 + 0.35 * Math.sin(t * 19); let X = L.mx, Y = L.fy - 2, K = L.K;
-  if (near) { const s = L.K / 0.98, Z = this.rubZ(); if (kd === 'pet' && on) { const h = this.hand; CAST_PAT = h && h.patting ? Math.sin(Math.min(1, h.t / 0.62) * Math.PI) : 0; W.mood = M_(S.pr < 0.15 ? 'calm petcat' : 'smile petcat'); } W.psi = Math.PI - 0.62; W.look = Math.PI - 0.5; W.lookY = -0.38; S.rs = CAT_K * L.K / 1.2; { const q = (L.x0 + L.x1) / 2 + L.K * 7; S.rx = q - 75 * S.rs; X = q + (5.2 + c.melt * 3) * L.K; } Y = L.fy + 2; K = Z * s; c.over = /petcat/.test(W.mood.p); }
+  if (near) { const s = L.K / 0.98, Z = this.rubZ(); if (kd === 'pet' && on) { const h = this.hand; CAST_PAT = h && h.patting ? Math.sin(Math.min(1, h.t / 0.62) * Math.PI) : 0; W.mood = M_(S.pr < 0.15 ? 'calm petcat' : 'smile petcat'); } W.psi = Math.PI - 0.62; W.look = Math.PI - 0.5; W.lookY = -0.38; S.rs = CAT_K * L.K / 1.2; { const q = (L.x0 + L.x1) / 2 + L.K * 7; S.rx = q - 75 * S.rs; c.over = /petcat/.test(W.mood.p); S.pc = (S.pc || 0) + ((c.over ? 1 : 0) - (S.pc || 0)) * Math.min(1, dt * 5); X = q + (5.2 + c.melt * 3 + S.pc * 5) * L.K; } Y = L.fy + 2; K = Z * s; if (c.over && S.top && c.h.mrig) CAST_HAND = handTo(c.h.mrig, (S.top[0] - X) / K + 2.2, (Y - S.top[1]) / K + 1.9, -3.2); }
   else if (kd === 'blink' && on) { W.eo = 1 - CUTE_KIND.blink.lid(this); W.mood = M_('calm lean'); W.cam = 0.45; }
   else if (kd === 'gaze' && on) { W.look = Math.PI - 0.62 - (this.gx || 0) * 1.0; W.lookY = -0.35 * (1 - Math.abs(this.gx || 0)); }
   else if ((kd === 'sparkle' || kd === 'sneak') && on) { W.look = this.look ? Math.PI - 0.6 : 0.4; W.lookY = this.look ? -0.35 : 0.1; if (!this.look) W.mood = M_('think chin'); }
   else if (kd === 'still' && on && this.poke > 0) W.mood = M_('worry point');
-  const hop = done && this.ok ? Math.abs(Math.sin(this.pt * 9)) * Math.max(0, 1 - this.pt / 1.4) * L.K * 3 : 0, sl = kd === 'intro' ? 0 : 0; c.draw(g, X + sl, Y - hop, K, W); S.manX = X; S.manY = Y; S.manK = K; S.manTop = Y - K * 57; CAST_PAT = null;
+  const hop = done && this.ok ? Math.abs(Math.sin(this.pt * 9)) * Math.max(0, 1 - this.pt / 1.4) * L.K * 3 : 0, sl = kd === 'intro' ? 0 : 0; c.draw(g, X + sl, Y - hop, K, W); S.manX = X; S.manY = Y; S.manK = K; S.manTop = Y - K * 57; CAST_PAT = CAST_HAND = null;
 };
 // ---------- 花喵 ----------
 CuteGame.prototype.stageCat = function (g, L, z) {
@@ -27132,6 +27216,8 @@ const Film = {
     const px = R3.ppu * GL3.pr / TU * 1.05; if (e > 0.3) { CAT_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; MAN_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; }
   },
 };
+// 演戲的時候搖桿、方向鍵都不會動到貓
+{ const v0 = Input.vector; Input.vector = function () { return Film.on ? { x: 0, y: 0, mag: 0 } : v0.call(this); }; }
 {
   const _f = R3.follow; R3.follow = function (...a) { MAN_PX = 3; const r = _f.apply(this, a); if (Film.k > 0) Film.camera(); return r; };
   const _v = Input.vector; Input.vector = function () { return Film.on ? { x: 0, y: 0, mag: 0 } : _v.call(this); };
@@ -27263,7 +27349,7 @@ class FolkPlay {
   // ---- 走位 ----
   move(x, z) { const c = this.c, h = this.h; c.x += (x - this.x) * TS; c.y += (z - this.z) * TS; h.x += (x - this.x) * TS; h.y += (z - this.z) * TS; this.x = x; this.z = z; }
   add(key, dx, dz, o = {}) { const e = Object.assign(new Human(key, (this.x + dx) * TS, (this.z + dz) * TS, 'down'), { fs: FS, t: Math.random() * 5 }, o); this.ex.push(e); return e; }
-  *go(h, dx, dz, sp = 16) { const X = (this.x + dx) * TS, Y = (this.z + dz) * TS; h.film = null; h.moving = true; for (;;) { const ax = X - h.x, ay = Y - h.y, d = Math.hypot(ax, ay), s = Film.skipAll ? 1e9 : sp * this.dt; if (d <= s + 0.01) { h.x = X; h.y = Y; break; } h.x += ax / d * s; h.y += ay / d * s; h.dir = Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? 'right' : 'left') : ay > 0 ? 'down' : 'up'; yield 0.0001; } h.moving = false; }
+  *go(h, dx, dz, sp = 16) { const X = (this.x + dx) * TS, Y = (this.z + dz) * TS; h.film = null; { const a = Math.atan2(Y - h.y, X - h.x), r = h.mrig; if (r && !Film.skipAll && Math.hypot(X - h.x, Y - h.y) > 3 && angDiff(a, r.psi) > 1.3) { h.dir = angToDir(a); h.ang = a; h.turning = 1; h.moving = false; yield 0.24; h.turning = 0; } } h.moving = true; for (;;) { const ax = X - h.x, ay = Y - h.y, d = Math.hypot(ax, ay), s = Film.skipAll ? 1e9 : sp * this.dt; if (d <= s + 0.01) { h.x = X; h.y = Y; break; } h.x += ax / d * s; h.y += ay / d * s; h.dir = Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? 'right' : 'left') : ay > 0 ? 'down' : 'up'; yield 0.0001; } h.moving = false; }
   *cat(dx, dz, sp = 20, run) { const c = this.c; c.busy = true; c.play = null; c.running = !!run; yield* this.go(c, dx, dz, sp); c.running = false; c.busy = false; c.dir = c.x < this.h.x ? 'right' : 'left'; }
   pose(n, o, k, psi) { this.c.busy = true; this.c.play = { n, o, k, psi }; } free() { this.c.busy = false; this.c.play = null; }
   shot(s, cut) { Film.shot = s; Film.shotT = 0; Film.cutNow = !!cut; Film.tgt = Film.tgt || null; }
@@ -27698,7 +27784,7 @@ class NabCut {
   carry(g, w, h, t) {
     const fy = h * 0.89, K = Math.min(h * 0.8, w * 0.94) / 55, m = this.actor('b'), net = this.o.end === 'run', X = w * 0.2 + Math.min(1, t / 1.1) * w * 0.05, z = R3.dpr || 1; g.drawImage(this.back(this.o.place, w, h, fy, 1), 0, 0, w, h); const H = m.h, hook = this.hook || (this.hook = { hand: 1, id: 'nab', at: [0, 0], draw(gg, p) { this.at = [p[0], p[1]]; } }); H.hold = hook; H.moving = true; this.shadow(g, X + K * 15, fy, K * 9); const bob = 0; m.draw(g, X, fy + bob, K, { psi: 0.42, look: 0.5, lookY: 0.02, mood: M_(net ? 'happy net' : this.o.place === 'home' ? 'doubt scruff' : 'angry scruff'), mouth: t > 0.2 && t < 0.9 ? Math.max(0, Math.sin(t * 17)) : 0 }); H.moving = false; const hx = X + hook.at[0] * K, hy = fy + hook.at[1] * K, sw = Math.sin(t * 5.2) * 0.13;
     // 被拎著：身體長長一條，手手垂著
-    const s = K * CAT_K * 1.08; if (!net) { const Q = cposeQ('stand', { px: -1.6, py: 3.4, cx: 0.8, cy: 19.8, arch: 0.4, belly: 1.1, np: 0.72, nl: 6.0, hp: -0.12, ax: 7.6, ay: 11.6 + Math.sin(t * 5) * 0.6, az: 2.4, bx: 7.0, by: 11.0 - Math.sin(t * 5) * 0.6, bz: -2.4, dx: 4.2, dy: -4.6 + Math.sin(t * 5 + 1) * 0.7, dz: 2.8, ex: 2.8, ey: -5.4 - Math.sin(t * 5 + 1) * 0.7, ez: -2.8, hf: 0.1, pf: 0.8, ph: 0.8, tb: -1.1, ty: Math.sin(t * 4) * 0.5, tk: 0.3, cam: 0.72, eo: 1.15, lid: 0, pu: 1, er: 0.7, el: 0.7, ef: 0.35, arc: 0 }); const ox = hx + s * 3.3, oy = hy + s * 25.9; g.save(); g.translate(hx, hy); g.rotate(sw); g.translate(-hx, -hy); this.cat(g, 'cy', Q, 0.5, ox, oy, s, { k: 3 }); g.restore(); const o = M_('calm idle'); g.save(); g.translate(X, fy); g.scale(K, K); if (H.mrig) { const [J, q] = H.mrig.solve(); drawMan(g, J, q, H.mrig.S, { det: 2, ink: 0.8, only: 'R' }); } g.restore(); }
+    const s = K * CAT_K * 1.08; if (!net) { const Q = cposeQ('stand', { px: -1.6, py: 3.4, cx: 0.8, cy: 19.8, arch: 0.4, belly: 1.1, np: 0.72, nl: 6.0, hp: -0.12, ax: 7.6, ay: 11.6 + Math.sin(t * 5) * 0.6, az: 2.4, bx: 7.0, by: 11.0 - Math.sin(t * 5) * 0.6, bz: -2.4, dx: 4.2, dy: -4.6 + Math.sin(t * 5 + 1) * 0.7, dz: 2.8, ex: 2.8, ey: -5.4 - Math.sin(t * 5 + 1) * 0.7, ez: -2.8, hf: 0.1, pf: 0.8, ph: 0.8, tb: -1.1, ty: Math.sin(t * 4) * 0.5, tk: 0.3, cam: 0.72, eo: 1.15, lid: 0, pu: 1, er: 0.7, el: 0.7, ef: 0.35, arc: 0 }); const ox = hx + s * 4.3, oy = hy + s * 25.9; g.save(); g.translate(hx, hy); g.rotate(sw); g.translate(-hx, -hy); this.cat(g, 'cy', Q, 0.5, ox, oy, s, { k: 3 }); g.restore(); const o = M_('calm idle'); g.save(); g.translate(X, fy); g.scale(K, K); if (H.mrig) { const r = H.mrig, [J, q] = r.last || r.solve(); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'R', rig: r, H: r.H, gest: r.g, t: r.t }); } g.restore(); }
     else { const r = K * 13; g.save(); g.translate(hx, hy); g.rotate(sw * 0.6); g.translate(-hx, -hy); const nx = hx + K * 13, ny = hy + K * 6; this.cat(g, 'cy', cposeQ('loaf', { cam: 0.85, eo: 1.2, lid: 0, pu: 0.3, mo: Math.max(0, Math.sin(t * 9)) * 0.7, np: 0.9, er: 0.6, el: 0.6 }), 0.7, nx - K * 3.4, ny + r * 0.92, K * 0.92); nabNet(g, hx - K * 6, hy + K * 6, nx, ny, r, t); g.restore(); }
     if (t > 0.16) CT.bubble(g, this.line, w * 0.76, h * (this.lost.length && !net ? 0.58 : 0.4), clamp(Math.min(h * 0.072, w * 0.042), 11, 17), X + K * 7, fy - K * 34, { k: smooth(clamp((t - 0.16) / 0.15, 0, 1)), W: w, spike: this.o.place !== 'home' }); if (!net) this.stamp(g, w, h, t); CT.word(g, net ? '晃～晃～' : '拎～', net ? Math.min(w * 0.72, w - h * 0.27 - 12) : w * 0.55, h * 0.17, h * 0.13, { t: t - 0.3, rot: -0.1, wob: 1, col: ['#ffffff', '#c8d8ff'], out: '#4a5aa8' });
   }
@@ -27763,7 +27849,7 @@ const CHAR_B64 = '7L0FYBxHti5c1TgMYma20BZYkiXZQsvMzAwyMzNz0EEnhsRZx2Fmpg1smBwwo1
 // 骨架還是原本那一副（manSolve／catSolve 算出來的關節位置），換掉的是「皮」：從一片一片平塗，變成真的有體積的模型。
 // 頭髮、衣服、手指、鞋子、貓的身體都是立體網格，跟著骨頭彎；光從一邊打過來，手會在身上留影子；臉上的五官是即時畫的貼圖。
 // 兩個地方會用到：疊在最上面的 2D 畫面（CG，自己一張看不見的畫布）、晚上和花店的 3D 場景（CGW，直接畫進場景的顯示卡）。
-const CG_NB = 46, CG_NM = 36, CG_UV = {}, CG_BIND = {};
+const CG_NB = 47, CG_NM = 36, CG_UV = {}, CG_BIND = {};
 const CG_LIB = {};   // 零件：名稱 → { n, f, P 位置, N 法線, A 環境遮蔽, I 索引, b 怎麼綁骨頭 }
 // ---------- 解壓縮（deflate），不靠瀏覽器的新功能 ----------
 function inflateRaw(src, outLen) {
@@ -27799,14 +27885,26 @@ function charsLoad() {
 const CG_VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec4 aB; layout(location=3) in vec2 aT; layout(location=4) in vec3 aU;
-uniform vec4 uB[${CG_NB * 3}]; uniform vec4 uV; uniform vec4 uW; uniform vec2 uPit; uniform float uLine; uniform mat4 uSM; uniform int uO; uniform vec4 uBmp[2]; uniform float uPart;
+uniform vec4 uB[${CG_NB * 3}]; uniform vec4 uV; uniform vec4 uW; uniform vec2 uPit; uniform float uLine; uniform mat4 uSM; uniform int uO; uniform vec4 uBmp[2]; uniform float uPart; uniform float uFlr; uniform vec4 uLeg[7];
 out vec3 vN; out vec3 vR; out vec3 vRN; out vec3 vS; out float vA; out vec2 vT; out vec3 vU;
 vec3 bone(int i, vec4 p) { return vec3(dot(uB[i * 3], p), dot(uB[i * 3 + 1], p), dot(uB[i * 3 + 2], p)); }
 void main() {
   int a = int(aB.x + 0.5) + uO, b = int(aB.y + 0.5) + uO; float w = aB.z; vec3 rp = aP, rn = aN.xyz;
-  if (uPart == 6.0) for (int i = 0; i < 2; i++) { vec3 d = aP - uBmp[i].xyz; float e = uBmp[i].w * exp(-dot(d, d) * 0.085); rp += aN.xyz * e; rn += (d - aN.xyz * dot(d, aN.xyz)) * e * 0.17; }   // 肩胛骨在皮膚底下拱起來
+  if (uPart == 6.0 || uPart > 12.5) for (int i = 0; i < 2; i++) { vec3 d = aP - uBmp[i].xyz; float e = uBmp[i].w * exp(-dot(d, d) * 0.085); rp += aN.xyz * e; rn += (d - aN.xyz * dot(d, aN.xyz)) * e * 0.17; }   // 肩胛骨在皮膚底下拱起來
   vec4 p = vec4(rp, 1.0), n = vec4(rn, 0.0); vec3 P = bone(a, p) * (1.0 - w) + bone(b, p) * w, N = bone(a, n) * (1.0 - w) + bone(b, n) * w; float nl = length(N); N /= max(nl, 1e-5); if (uPart == 7.0) P += N * 1.8 * clamp(1.0 - nl, 0.0, 0.5);   // 尾巴彎的地方不會變細
-  if (uPart == 9.0 && P.y < 0.3) P.y = 0.3;   // 躺著的時候鬍鬚貼著地板，不會穿下去
+  // 圍裙：腿抬起來、蹲下去的時候，布披在膝蓋外面，不會被腿戳穿
+  // 貓的披風：大腿、尾巴從底下頂過來的時候，布跟著鼓起來，不會被戳穿
+  if (uPart > 12.5) {
+    vec3 ro = normalize(vec3(0.0, aP.y - 14.0, aP.z)), O = normalize(bone(a, vec4(ro, 0.0)) * (1.0 - w) + bone(b, vec4(ro, 0.0)) * w); float th = (dot(aN.xyz, ro) > 0.0 ? 0.85 : 0.35) + (uPart > 13.5 ? 0.22 : 0.0);
+    for (int i = 0; i < 4; i++) { int j = i < 2 ? i * 2 : i + 2; vec4 A = uLeg[j], C = uLeg[j + 1]; vec3 e = C.xyz - A.xyz; float t = clamp(dot(P - A.xyz, e) / max(dot(e, e), 0.01), 0.0, 1.0); vec3 d = P - A.xyz - e * t; float m2 = dot(d, d), r = mix(A.w, C.w, t) + th, g = dot(d, O); if (m2 < r * r) P += O * (sqrt(g * g + r * r - m2) - g) * smoothstep(-0.9 * r, -0.2 * r, g) * (1.0 - smoothstep(0.5, 0.8, abs(dot(O, e)) / max(length(e), 0.01))); }
+  }
+  if (uPart > 10.5 && uPart < 12.5) {
+    vec3 F = uLeg[6].xyz, nb = N; float th = 0.35 + 0.65 * smoothstep(-0.3, 0.3, aN.x) + (uPart > 11.5 ? 0.45 : 0.0), k0 = smoothstep(-0.5, 1.5, aP.x) * (1.0 - smoothstep(1.0, 4.5, aP.y)), go = 0.0;
+    for (int i = 0; i < 4; i++) { int j = i < 2 ? i : i + 1; vec4 A = uLeg[j], C = uLeg[j + 1]; vec3 a = A.xyz - P, e = C.xyz - A.xyz; vec3 a1 = a - F * dot(a, F), e1 = e - F * dot(e, F); float t = clamp(-dot(a1, e1) / max(dot(e1, e1), 0.02), 0.0, 1.0);
+      for (int h = 0; h < 2; h++) { if (h == 1) t = dot(e, F) > 0.0 ? 1.0 : 0.0; vec3 q = a + e * t; float f = dot(q, F); vec3 lt = q - F * f; float m = length(lt), r = mix(A.w, C.w, t), sq = sqrt(max(r * r - m * m, 0.0)), g = (f + sq + th) * (1.0 - smoothstep(r - 0.1, r + 1.6, m)); if (g > go) { go = g; nb = F * sq - lt; } } }
+    P += F * go * k0; float kn = smoothstep(0.1, 1.2, go * k0) * 0.8; if (kn > 0.0) N = normalize(mix(N, normalize(nb + N * 0.2) * sign(dot(N, F) + 0.001), kn));
+  }
+  float fh = uPart == 9.0 ? 1.8 : 0.45, fy = P.y - uFlr; if (fy < fh) P.y = uFlr + fh * exp((fy - fh) / fh);   // 碰到地板就貼平，不會穿下去（鬍鬚彎得比較早，像真的彎過去）
   // 看出去的座標：x 往右、y 往上、z 朝鏡頭
   vec3 V = vec3(P.x, P.y * uPit.x - P.z * uPit.y, P.y * uPit.y + P.z * uPit.x), Nv = vec3(N.x, N.y * uPit.x - N.z * uPit.y, N.y * uPit.y + N.z * uPit.x);
   vN = Nv; vR = aP; vRN = aN.xyz; vA = aN.w; vT = aT; vU = aU;
@@ -27929,7 +28027,7 @@ class CharGL {
     const lc = o.lineC || CG_LINE; if (tgt) { const ms = this.msaa(W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f); gl.clearColor(lc[0], lc[1], lc[2], 0); } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); }
     gl.viewport(0, Y0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.max(0, Y0 - 2), W + 2, H + 2); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.scissor(0, Y0, W, H); const P = this.main, u = P.u; gl.useProgram(P.p); gl.uniform4fv(u.uB, o.bones);
     gl.uniform4f(u.uV, o.ox, o.oy, o.k, 1 / 80); gl.uniform4f(u.uW, 2 / W, fy * 2 / H, -1, -fy); gl.uniform2f(u.uPit, ct, st); gl.uniformMatrix4fv(u.uSM, false, SM); gl.uniform1f(u.uShPx, 1 / this.shN); gl.uniform3fv(u.uL, lv); gl.uniform3fv(u.uKey, L.key); gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGnd, L.gnd); gl.uniform4fv(u.uRim, L.rim); gl.uniform3fv(u.uRimD, L.rv || (L.rv = V3.norm(L.rimD))); gl.uniform3fv(u.uShT, L.sh);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sht); gl.uniform1i(u.uSh, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fT || this.blankT); gl.uniform1i(u.uFace, 1); gl.uniform1f(u.uFaceOn, fT ? o.faceK || 1 : 0); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cT || this.blankT); gl.uniform1i(u.uCoat, 2); if (o.bump) gl.uniform4fv(u.uBmp, o.bump); gl.uniform1f(u.uMo, o.mo || 0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sht); gl.uniform1i(u.uSh, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fT || this.blankT); gl.uniform1i(u.uFace, 1); gl.uniform1f(u.uFaceOn, fT ? o.faceK || 1 : 0); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cT || this.blankT); gl.uniform1i(u.uCoat, 2); if (o.bump) gl.uniform4fv(u.uBmp, o.bump); gl.uniform1f(u.uMo, o.mo || 0); gl.uniform1f(u.uFlr, o.floor === undefined ? -1e4 : o.floor); if (o.leg) gl.uniform4fv(u.uLeg, o.leg);
     if (o.sock) { gl.uniform4f(u.uSock, ...hex3(o.sock.c), o.sock.boot ? 2 : 1); gl.uniform4f(u.uToe, ...hex3(o.sock.toe || o.sock.c), o.sock.toe ? 1 : 0); } else gl.uniform4f(u.uSock, 0, 0, 0, 0);
     gl.cullFace(gl.BACK); gl.uniform1f(u.uLine, 0); each(P, u, true); if (o.line > 0) { gl.cullFace(gl.FRONT); gl.uniform1f(u.uLine, o.line); gl.uniform4fv(u.uLineC, lc); each(P, u, true, true); }
     gl.colorMask(true, true, true, true); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW); gl.bindVertexArray(null); gl.activeTexture(gl.TEXTURE0);
@@ -27968,38 +28066,95 @@ function limbBones(B, at, a, b, c, n, rest, bend, mir, tw0 = 0, tw1 = 0) {
 // 手掌朝哪（身體座標：前、上、右；右手的，左手自動鏡射）＋手指指哪＋手形
 const HAND_OF = {
   idle: ['rest', [0.1, 0, -1]], talk: ['open', [0.35, 0.85, -0.3]], explain: ['open', [0.35, 0.85, -0.35]], wave: ['open', [1, 0.05, -0.1], [0, 1, 0.15]], point: ['point', [0, -0.75, -0.6]], chin: ['fist', [-0.7, 0, -0.7], [0.1, 1, -0.3]], mouth: ['flat', [-1, 0, 0.1], [0, 0.55, -0.85]], scratch: ['rest', [-0.4, -0.4, -0.8], [-0.2, 0.7, -0.6]], clap: ['flat', [0, 0.1, -1], [0.75, 0.75, 0]], cheer: ['open', [1, 0, -0.2], [0, 1, 0.25]], hips: ['fist', [-0.2, -0.3, -1], [0.75, -0.5, -0.3]], cross: ['flat', [-1, 0.1, 0]],
-  droop: ['rest', [0, 0, -1]], please: ['flat', [0, 0, -1], [0.25, 1, 0]], cheeks: ['flat', [-0.35, 0, -1], [-0.1, 1, -0.05]], wipe: ['fist', [-1, 0, 0], [0, 0.8, -0.6]], facepalm: ['flat', [-1, 0, 0], [0, 0.9, -0.5]], shrug: ['open', [0.2, 1, 0], [0.5, 0.1, 0.9]], bow: ['flat', [-0.9, 0.2, -0.2]], salute: ['flat', [0.3, -0.7, -0.4], [0, 0.55, -0.85]], hold: ['rest', [-0.3, 0.9, -0.35]], photo: ['fist', [-0.2, 0, -1], [0.5, 0.7, -0.4]], phone: ['fist', [-0.8, 0.4, -0.4], [0.2, 0.9, -0.3]], whisper: ['flat', [-0.5, 0, -0.8], [0.3, 1, 0]], heart: ['flat', [-1, 0, 0], [0, 0.35, -0.95]],
+  umb: ['fist', [-0.3, 0.1, -1], [0.75, 0.6, -0.15]], droop: ['rest', [0, 0, -1]], please: ['flat', [0, 0, -1], [0.25, 1, 0]], cheeks: ['flat', [-0.35, 0, -1], [-0.1, 1, -0.05]], wipe: ['fist', [-1, 0, 0], [0, 0.8, -0.6]], facepalm: ['flat', [-1, 0, 0], [0, 0.9, -0.5]], shrug: ['open', [0.2, 1, 0], [0.5, 0.1, 0.9]], bow: ['flat', [-0.9, 0.2, -0.2]], salute: ['flat', [0.3, -0.7, -0.4], [0, 0.55, -0.85]], hold: ['rest', [-0.3, 0.9, -0.35]], photo: ['fist', [-0.2, 0, -1], [0.5, 0.7, -0.4]], phone: ['fist', [-0.8, 0.4, -0.4], [0.2, 0.9, -0.3]], whisper: ['flat', [-0.5, 0, -0.8], [0.3, 1, 0]], heart: ['flat', [-1, 0, 0], [0, 0.35, -0.95]],
   stir: ['fist', [0, -0.5, -0.8]], paint: ['fist', [0, -0.2, -1]], look: ['flat', [0, -0.95, 0.2], [0.1, 0.1, -1]], fists: ['fist', [-0.2, 0.2, -1], [0.1, 1, -0.1]], squat: ['fist', [-0.2, 0, -1], [0.5, 0.7, -0.4]], raise: ['open', [1, 0, 0], [0, 1, 0.1]], eat: ['fist', [-0.9, 0, -0.4], [0.1, 0.8, -0.5]], peek: ['flat', [1, 0, 0], [0, 1, 0]], tiptoe: ['rest', [0, -1, 0], [1, 0.1, 0]], give: ['open', [-0.2, 1, -0.25], [1, 0.1, 0]], stretch: ['open', [1, 0, 0], [0, 1, 0]], light: ['fist', [0, -0.1, -1]], petcat: ['flat', [0, -1, 0], [1, -0.3, 0]], lean: ['flat', [-0.6, -0.7, 0]], melt: ['flat', [-0.35, 0, -1], [-0.1, 1, -0.05]],
 };
-// 手臂不要穿過身體：身體是一個橢圓柱（前後 a、左右 b，越往肩膀越窄）
-const bodyAB = u => { const k = u > 11 ? clamp((16.5 - u) / 5.5, 0, 1) : 1, w = Math.sqrt(k); return [7.25 * w, 8.3 * w]; };
-const bodyIn = p => { const [a, b] = bodyAB(p[1]); return a < 0.5 || p[1] < -6 ? 9 : Math.hypot(p[0] / a, p[2] / b); };   // < 1 ＝ 在身體裡面
-function armFit(s, h, L, pole, tn) {   // s、h、pole 都是身體座標；手肘繞著「肩膀—手」這條線轉，找一個不穿進身體、又最接近原本方向的角度
-  const d = V3.sub(h, s), D = Math.min(V3.len(d), L * 2 - 0.02), T = V3.norm(d), m = V3.add(s, T, D / 2), r = Math.sqrt(Math.max(0.01, L * L - D * D / 4)), n1 = V3.norm(V3.add(pole, T, -V3.dot(pole, T))), n2 = V3.cross(T, n1), at = f => V3.add(V3.add(m, n1, Math.cos(f) * r), n2, Math.sin(f) * r);
-  const cost = f => { const e = at(f); let c = (1 - Math.cos(f)) * 0.05 + Math.max(0, e[1] - s[1] - 0.5) * 0.05; for (const t of [0.55, 0.8, 1]) { const k = 1 - bodyIn(V3.mix(s, e, t)); if (k > 0) c += k * k * 6 * t; } for (const t of [0.25, 0.5, 0.75, 0.95]) { const k = 1 - bodyIn(V3.mix(e, h, t)); if (k > 0) c += k * k * 9; } return c; };
-  let bf = 0, bc = cost(0); if (bc > 0.002) { for (let i = 1; i <= 8; i++) for (const g of [1, -1]) { const f = g * i * 0.32, c = cost(f); if (c < bc) { bc = c; bf = f; } } for (const w of [0.16, 0.08, 0.04]) for (const g of [1, -1]) { const c = cost(bf + g * w); if (c < bc) { bc = c; bf += g * w; } } } return at(bf);
+// 頭（連頭髮、帽子、眼鏡）往每個方向有多遠：從這個人自己的立體模型量出來（24 個角度 × 9 個側偏，左右對稱）
+const MHEAD = new Map(), MBODY = new Map();
+function manHeadTab(S) {
+  let T = MHEAD.get(S); if (T) return T; T = new Float32Array(216); let any = 0;
+  for (const [m, , sp] of S.kit) { if (sp !== 'head' || /mustache|emblem/.test(m) || !CG_LIB[m]) continue; const P = CG_LIB[m].P; any = 1; for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1], z = P[i + 2]; if (y < -8.6) continue; const l = Math.hypot(x, y, z), a = Math.round((Math.atan2(y, x) + Math.PI) / (Math.PI * 2) * 24) % 24, b = Math.round(Math.asin(Math.min(1, Math.abs(z) / l)) / (Math.PI / 2) * 8); if (l > T[a * 9 + b]) T[a * 9 + b] = l; } }
+  for (let k = 0; k < 216; k++) if (T[k] < 9.2) T[k] = 9.4; if (any) MHEAD.set(S, T); return T;
 }
+// 身體、手臂有多粗：一樣從模型量（身體：高度 17 格 × 一圈 24 格；手臂：從肩膀到手腕 17 格）
+function manBodyTab(S) {
+  let T = MBODY.get(S); if (T) return T; const R = new Float32Array(408), A = new Float32Array(17); T = { R, A }; let any = 0;
+  for (const [m, , sp] of S.kit) {
+    const G = CG_LIB[m]; if (!G) continue; const P = G.P, arm = sp === 'arm'; if (!arm && (!/^(torso|tor|pel)$/.test(sp) || /pearl|collar|button|tie|placket|lapel|strap|badge|spot|crew|pocket/.test(m))) continue; any = 1;
+    for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1], z = P[i + 2], l = Math.hypot(x, z); if (arm) { const k = Math.round(-y); if (k >= 0 && k < 17 && l > A[k]) A[k] = l; continue; } const k = Math.round((y + 7) / 1.5); if (k < 0 || k > 16) continue; const a = k * 24 + Math.round((Math.atan2(z, x) + Math.PI) / (Math.PI * 2) * 24) % 24; if (l > R[a]) R[a] = l; }
+  }
+  for (let k = 0; k < 17; k++) for (let a = 0; a < 24; a++) if (!R[k * 24 + a]) { let l = 0, r = 0, i = 1, j = 1; while (i < 24 && !(l = R[k * 24 + (a - i + 24) % 24])) i++; while (j < 24 && !(r = R[k * 24 + (a + j) % 24])) j++; R[k * 24 + a] = l && r ? -(l * j + r * i) / (i + j) : 0; }   // 空的格子用旁邊的補
+  for (let i = 0; i < 408; i++) R[i] = Math.abs(R[i]); for (let k = 0; k < 17; k++) if (A[k] < 1.5) A[k] = 1.7; if (any) MBODY.set(S, T); return T;
+}
+// 頭和身體擋不擋得住一顆球（都用身體座標：前、上、右）→ [往哪推, 多深]
+function manWall(J, S, legs) {
+  const F = J.Ft, U = J.up, R = J.Rt, dir = v => [V3.dot(v, F), V3.dot(v, U), V3.dot(v, R)], H = dir(V3.sub(J.H, J.P)), hf = dir(J.hf), hu = dir(J.hu), hs = dir(J.hs), HT = manHeadTab(S), BT = manBodyTab(S), LG = legs ? legs.map(l => [...l.map(p => dir(V3.sub(p, J.P))), 2.7, 2.2]) : [];
+  const headR = n => { const x = V3.dot(n, hf), y = V3.dot(n, hu), z = V3.dot(n, hs), a = (Math.atan2(y, x) + Math.PI) / (Math.PI * 2) * 24, b = Math.asin(Math.min(1, Math.abs(z))) / (Math.PI / 2) * 8, a0 = Math.floor(a), i = a0 % 24 * 9, f = a - a0, k = (a0 + 1) % 24 * 9, j = Math.min(7, Math.floor(b)), g = b - j; return (HT[i + j] * (1 - f) + HT[k + j] * f) * (1 - g) + (HT[i + j + 1] * (1 - f) + HT[k + j + 1] * f) * g; };
+  const head = (p, r) => { const v = V3.sub(p, H), l = V3.len(v); if (l > 17.2 + r || l < 0.01) return null; const n = V3.mul(v, 1 / l), k = headR(n) + r - l; return k > 0 ? [n, k] : null; };
+  const body = (p, r) => { if (p[1] < -7.4 || p[1] > 14.2) return null; const l = Math.hypot(p[0], p[2]); if (l > 9.5 + r || l < 0.01) return null; const u = clamp((p[1] + 7) / 1.5, 0, 15.99), k = Math.floor(u), f = u - k, a = (Math.atan2(p[2], p[0]) + Math.PI) / (Math.PI * 2) * 24, a0 = Math.floor(a), g = a - a0, i = a0 % 24, j = (a0 + 1) % 24, B = BT.R, d = (B[k * 24 + i] * (1 - g) + B[k * 24 + j] * g) * (1 - f) + (B[k * 24 + 24 + i] * (1 - g) + B[k * 24 + 24 + j] * g) * f + r - l; return d > 0 ? [[p[0] / l, 0, p[2] / l], d] : null; };
+  const leg = (p, r) => { let o = null; for (const [a, b, c, w1, w2] of LG) for (const [s, e, w] of [[a, b, w1], [b, c, w2]]) { const d = V3.sub(e, s), t = clamp(V3.dot(V3.sub(p, s), d) / V3.dot(d, d), 0, 1), v = V3.sub(p, V3.add(s, d, t)), l = V3.len(v), k = w + r - l; if (k > 0 && l > 0.01 && (!o || k > o[1])) o = [V3.mul(v, 1 / l), k]; } return o; };
+  return { H, hf, hu, hs, headR, head, body, leg, LG, A: BT.A, any: (p, r) => { let o = head(p, r), x = body(p, r); if (x && (!o || x[1] > o[1])) o = x; x = leg(p, r); return x && (!o || x[1] > o[1]) ? x : o; } };
+}
+// 手臂真正的樣子是圓圓地彎過去的：沿著手臂取幾個點 [點, 從肩膀算起走了幾成]
+const ARM_U = [0.2, 0.35, 0.5, 0.65, 0.79, 0.9, 1];
+function armPts(s, e, h) {
+  const l1 = V3.len(V3.sub(e, s)), l2 = V3.len(V3.sub(h, e)), r = Math.min(l1, l2) * 0.62, A = V3.mix(e, s, r / l1), C = V3.mix(e, h, r / l2), bz = t => { const u = 1 - t; return [0, 1, 2].map(k => u * u * A[k] + 2 * u * t * e[k] + t * t * C[k]); }; return [A, bz(0.25), bz(0.5), bz(0.75), C, V3.mix(C, h, 0.5), h];
+}
+// 手肘繞著「肩膀—手」這條線轉，找一個不碰到頭和身體、又最接近原本方向的角度；怎麼轉都會碰到，手就往外移一點
+// W：manWall；mem：上一格的結果（動作才會連續，不會一格一格跳）
+function armFit(W, s, h, pole, mem, bend) {
+  const rad = ARM_U.map(u => W.A[Math.round(u * 16)] * 0.92), tol = [9, 1.3, 0.35, 0.15, 0.1, 0.1, 0.1]; let e = null, f0 = mem.f, l0 = mem.l;
+  const hit = (P, i) => { const x = W.head(P[i], rad[i]); let o = x && x[1] > 0.12 ? [x[0], x[1] - 0.12] : null; if (i > 0) { const y = W.body(P[i], rad[i]); if (y && y[1] > tol[i] && (!o || y[1] - tol[i] > o[1])) o = [y[0], y[1] - tol[i]]; } if (i > 3) { const z = W.leg(P[i], rad[i]); if (z && z[1] > 0.3 && (!o || z[1] - 0.3 > o[1])) o = [z[0], z[1] - 0.3]; } return o; };
+  let off = mem.o ? V3.mul(mem.o, 0.86) : [0, 0, 0]; const h0 = h;
+  for (let it = 0; ; it++) {
+    h = V3.add(h0, off); const d = V3.sub(h, s), D0 = V3.len(d); if (D0 > 19.0) { h = V3.add(s, d, 19.0 / D0); } const D = Math.max(3, Math.min(D0, 19.0)), Lb = clamp(D / 2 + 0.06, 6.9, 9.6), T = V3.norm(d), m = V3.add(s, T, D / 2), n1 = V3.norm(V3.add(pole, T, -V3.dot(pole, T))), n2 = V3.cross(T, n1);
+    // 平常手臂幾乎是直的；直的會卡到身體的話，手肘才彎大一點
+    const solve = L => {
+      const r = Math.sqrt(Math.max(0.01, L * L - D * D / 4)), at = f => V3.add(V3.add(m, n1, Math.cos(f) * r), n2, Math.sin(f) * r), cost = f => { const E = at(f), P = armPts(s, E, h); let c = (1 - Math.cos(f)) * 0.12 + (f0 === undefined ? 0 : (1 - Math.cos(f - f0)) * 0.1) + (L - Lb) * 0.06 + (l0 === undefined ? 0 : Math.abs(L - l0) * 0.04) + Math.max(0, E[1] - s[1] - 0.5) * 0.03; for (let i = 0; i < 7; i++) { const x = hit(P, i); if (x) c += x[1] * x[1] * 1.5 + x[1] * 0.4; } return c; };
+      let bf = f0 === undefined ? 0 : f0, bc = cost(bf); if (bc > 0.03 && bf) { const c = cost(0); if (c < bc) { bc = c; bf = 0; } } if (bc <= 0.03) return [bc, bf, L, at(bf)];
+      if (bc > 0.1) { for (let i = 1; i <= 7; i++) for (const g of [1, -1]) { const f = g * i * 0.4, c = cost(f); if (c < bc) { bc = c; bf = f; } } } for (const w of [0.2, 0.1, 0.05]) for (const g of [1, -1]) { const c = cost(bf + g * w); if (c < bc) { bc = c; bf += g * w; } } return [bc, bf, L, at(bf)];
+    };
+    let S = solve(Lb); if (bend) if (S[0] > 0.12 || (l0 !== undefined && l0 > Lb + 0.1)) for (const L of [7.5, 8.1, 8.8]) if (L > Lb + 0.2) { const x = solve(L); if (x[0] < S[0]) S = x; }
+    e = S[3]; f0 = S[1]; mem.l = S[2]; if (it >= 6 || S[0] <= 0.03) break; const P = armPts(s, e, h); let w = null; for (let i = 0; i < 7; i++) { const x = hit(P, i); if (x && (!w || x[1] > w[1])) w = [x[0], x[1], i]; } if (!w || w[1] < 0.06) break;
+    let n = w[0]; if (n[1] === 0) n = V3.norm(V3.add(n, V3.norm([h[0], 0, h[2]]), 1.2));   // 卡到身體：手往自己那個方向的外面移，不要順著身體滑到旁邊去
+    off = V3.add(V3.sub(h, h0), n, Math.min(3, w[1] * (w[2] < 3 ? 1.9 : 1.15) + 0.05));
+  }
+  mem.f = wrapA(f0); mem.o = V3.sub(h, h0); return [e, h];
+}
+// 手掌、拳頭有多胖：[離手腕多遠, 半徑]
+const HAND_R = { fist: [[0.3, 1.25], [1.4, 1.75], [2.6, 1.35]], open: [[0.3, 1.2], [2.0, 1.5], [3.6, 1.25], [4.7, 0.85]], flat: [[0.3, 1.2], [2.0, 1.2], [3.6, 0.95], [4.7, 0.65]] };
+// 手要碰到頭的動作：at＝碰到頭的哪裡（頭的座標：前、上、旁邊）、f＝手指往哪指（頭的座標）、k＝從手腕算起哪裡碰到、th＝手有多厚、keep＝手掌方向照原本的；手勢裡的 wb＝抓、擦的時候來回晃
+const TOUCH = { scratch: { at: [-0.3, 0.5, 0.82], f: [-0.35, 0.8, -0.35], k: 4.2, th: 0.75 }, salute: { at: [0.62, 0.42, 0.68], f: [0.55, 0.5, -0.62], k: 4.4, th: 0.8, keep: 1 }, look: { at: [0.84, 0.5, 0.28], f: [0.35, 0.1, -0.93], k: 3.0, th: 1.3, keep: 1 }, facepalm: { at: [0.93, 0.36, 0.1], f: [-0.1, 0.75, -0.65], k: 2.7, th: 0.85 }, wipe: { at: [0.86, 0.06, 0.42], f: [-0.2, 0.75, -0.6], k: 1.4, th: 1.7 }, mouth: { at: [0.88, -0.44, 0.06], f: [0, 0.4, -0.92], k: 2.8, th: 0.9 }, cheeks: { at: [0.56, -0.34, 0.76], f: [-0.1, 0.95, -0.1], k: 2.4, th: 0.85 }, melt: { at: [0.56, -0.34, 0.76], f: [-0.1, 0.95, -0.1], k: 2.4, th: 0.85 } };
 function manBones(J, q, S, H, gest, o = {}) {
   const B = o.B || new Float32Array(CG_NB * 12), up = J.up, F = J.Ft, R = J.Rt, sh = J.sh - 1.45, sw = S.sw || 6.1; setB(B, BN.pel, J.F, [0, 1, 0], J.R, J.P); setB(B, BN.tor, F, up, R, J.P); setB(B, BN.hed, J.hf, J.hu, J.hs, J.H); setB(B, BN.nek, V3.norm(V3.add(F, J.hf)), V3.norm(V3.add(up, J.hu)), V3.norm(V3.add(R, J.hs)), J.N);
-  const G = HAND_OF[gest] || HAND_OF.idle, hands = {};
+  const G = HAND_OF[gest] || HAND_OF.idle, hands = {}, TC = TOUCH[gest], knees = J.legs.map(L => { const hp = V3.add(J.P, J.R, L.sd * 3.2), D0 = V3.len(V3.sub(L.f, hp)); return [hp, ikJoint(hp, L.f, Math.max(6.75, D0 / 2 + 0.05), Math.max(6.55, D0 / 2 + 0.05), V3.add(J.F, J.R, L.sd * 0.15)), L.f]; }), W = manWall(J, S, knees), MEM = o.mem || [{}, {}];
   for (const A of J.arms) {
-    const sd = A.sd, loc = p => { const d = V3.sub(p, J.P); return [V3.dot(d, F), V3.dot(d, up), V3.dot(d, R)]; }, glo = p => J.t(p[0], p[1], p[2]), sL = [0, sh, sd * sw], s = glo(sL), el = sd > 0 ? q.re : q.le, poleL = V3.norm([-0.55, -1, sd * (0.25 + el * 1.3)]), pole = V3.norm(V3.add(V3.add(V3.mul(up, poleL[1]), F, poleL[0]), R, poleL[2]));
-    // 手伸進身體裡的話，往外推到衣服外面
-    { const h1 = loc(A.h), k = bodyIn(h1); if (k < 1 && h1[1] > -5) { const f = 1 / Math.max(0.35, k); h1[0] *= f; h1[2] *= f; A.h = glo(h1); } } const h0 = A.h, arm = h => { const Ln = clamp(V3.len(V3.sub(h, s)) / 2 + 0.06, 6.9, 9.6); return glo(armFit(sL, loc(h), Ln, poleL)); }, e0 = arm(h0);
-    // 手：手指方向、掌心方向
-    const useG = (sd > 0 ? H && H.R : H && H.L) ? G : HAND_OF.idle, kind = (sd > 0 ? o.shR : o.shL) || useG[0], pv = useG[1], dv = useG[2], w3 = v => V3.norm(V3.add(V3.add(V3.mul(F, v[0]), up, v[1]), R, v[2] * sd)), fd = V3.norm(V3.sub(h0, e0)); let d = fd; if (dv) { const t = w3(dv), c = V3.dot(t, fd), k = c > 0.35 ? 1 : 0.55 + 0.45 * Math.max(0, c + 0.2); d = V3.norm(V3.mix(fd, t, k * 0.85)); } const Y = V3.mul(d, -1), pn = w3(pv); let Z = V3.norm(V3.mul(V3.add(pn, Y, -V3.dot(pn, Y)), -sd)), X = V3.cross(Y, Z); if (sd < 0) { X = V3.cross(Y, Z); }
+    const sd = A.sd, dirL = v => [V3.dot(v, F), V3.dot(v, up), V3.dot(v, R)], glo = p => J.t(p[0], p[1], p[2]), gdir = v => V3.add(V3.add(V3.mul(F, v[0]), up, v[1]), R, v[2]), s = [0, sh, sd * sw], el = sd > 0 ? q.re : q.le, pole = V3.norm([-0.55, -1, sd * (0.25 + el * 1.3)]), mem = MEM[sd > 0 ? 1 : 0];
+    const um = o.umb && sd < 0, act = um || (sd > 0 ? H && H.R : H && H.L), useG = um ? HAND_OF.umb : act ? G : HAND_OF.idle, kind = (sd > 0 ? o.shR : o.shL) || useG[0], dv = useG[2] && V3.norm([useG[2][0], useG[2][1], useG[2][2] * sd]); let pn = [useG[1][0], useG[1][1], useG[1][2] * sd], h = dirL(V3.sub(A.h0 || (A.h0 = A.h), J.P)), tw = 0, ps = null, dt = null;
+    // 手要貼到頭上：算出頭表面的那一點，手掌貼著、手指順著弧度
+    if (act && TC && !um) {
+      const hd = v => V3.add(V3.add(V3.mul(W.hf, v[0]), W.hu, v[1]), W.hs, v[2] * sd), n = V3.norm(hd(H.wb ? V3.add(TC.at, H.wb) : TC.at)), f = hd(TC.f); ps = V3.add(W.H, n, W.headR(n) + TC.th);
+      dt = V3.norm(V3.add(V3.norm(V3.add(f, n, -V3.dot(f, n))), n, -0.12)); const hT = V3.add(V3.add(ps, dt, -TC.k), n, 0.3); tw = smooth(clamp((11 - V3.len(V3.sub(hT, h))) / 5, 0, 1)); h = V3.mix(h, hT, tw); if (!TC.keep) pn = V3.mix(pn, V3.mul(n, -1), tw);
+    }
+    let [e, h1] = armFit(W, s, h, pole, mem, act); const fd = V3.norm(V3.sub(h1, e)); let d = fd; if (dv) { const c = V3.dot(dv, fd), k = c > 0.35 ? 1 : 0.55 + 0.45 * Math.max(0, c + 0.2); d = V3.norm(V3.mix(fd, dv, k * 0.85)); if (tw) d = V3.norm(V3.mix(d, V3.norm(V3.mix(dt, V3.norm(V3.sub(ps, h1)), 0.6)), tw)); }
+    // 手掌、手指也不能陷進頭、身體、腿裡：往外退，或把手指轉開
+    let hb = tw > 0.5 ? h1 : V3.add(h1, d, -1.5 * (1 - tw)); for (let it = 0; it < 7; it++) { let m = 0.05, v = null, tip = 0; for (const [k, r] of HAND_R[kind] || HAND_R.flat) { const x = W.any(V3.add(hb, d, k), r - tw * 0.25); if (x && x[1] > m) { m = x[1]; v = x[0]; tip = k; } } if (!v) break; if (tip > 3) d = V3.norm(V3.add(d, v, m / 4.7)); hb = V3.add(hb, v, m * (tip > 3 ? 0.55 : 1)); }
+    const L1 = V3.len(V3.sub(hb, s)); if (L1 > 19.1) hb = V3.add(s, V3.sub(hb, s), 19.1 / L1); if (V3.len(V3.sub(hb, h1)) > 0.5) { const m2 = { f: mem.f, l: mem.l }; e = armFit(W, s, hb, pole, m2, act)[0]; } else e = V3.add(e, V3.sub(hb, h1), 0.5);
+    // 避開身體的那一點點修正要慢慢來，手肘才不會一格一格跳
+    { const hN = dirL(V3.sub(A.h0, J.P)), dN = V3.sub(hN, s), DN = Math.max(3, V3.len(dN)), LN = clamp(DN / 2 + 0.06, 6.9, 9.6), TN = V3.norm(dN), eN = V3.add(V3.add(s, TN, DN / 2), V3.norm(V3.add(pole, TN, -V3.dot(pole, TN))), Math.sqrt(Math.max(0.01, LN * LN - DN * DN / 4))), ce = V3.sub(e, eN), ch = V3.sub(hb, hN); const dt = o.time === undefined || mem.t === undefined ? 9 : Math.abs(o.time - mem.t); mem.t = o.time; if (mem.ce && dt < 0.5) { const v = V3.len(V3.sub(hN, mem.hN)) / Math.max(dt, 0.01), k = 1 - Math.exp(-dt * lerp(13, 60, clamp((v - 12) / 60, 0, 1))); mem.ce = V3.mix(mem.ce, ce, k); mem.ch = V3.mix(mem.ch, ch, k); mem.d = V3.norm(V3.mix(mem.d, d, k)); } else { mem.ce = ce; mem.ch = ch; mem.d = d; } mem.hN = hN; e = V3.add(eN, mem.ce); hb = V3.add(hN, mem.ch); d = mem.d; }
+    const dw = gdir(d), Y = V3.mul(dw, -1), pw = gdir(pn); let Z = V3.norm(V3.mul(V3.add(pw, Y, -V3.dot(pw, Y)), -sd)), X = V3.cross(Y, Z);
     // Z 是「手背那一側」對右手；左手用鏡射
-    const h = V3.add(h0, d, -1.5), e = A.e = arm(h), bend = V3.mul(V3.norm(V3.sub(e, V3.mix(s, h, 0.5))), -1), fr = limbBones(B, sd > 0 ? BN.arR : BN.arL, s, e, h, 6, 16, bend, sd < 0), last = fr[5], tw = Math.atan2(V3.dot(X, last[2]), V3.dot(X, last[0])); limbBones(B, sd > 0 ? BN.arR : BN.arL, s, e, h, 6, 16, bend, sd < 0, 0, clamp(wrapA(tw), -1.9, 1.9));
-    setB(B, sd > 0 ? BN.haR : BN.haL, X, Y, sd < 0 ? V3.mul(Z, -1) : Z, V3.add(h, d, 0.15)); hands[sd > 0 ? 'R' : 'L'] = kind;
+    const Sg = glo(s), Hg = A.h = glo(hb), Eg = A.e = glo(e), bend = V3.mul(V3.norm(V3.sub(Eg, V3.mix(Sg, Hg, 0.5))), -1), fr = limbBones(B, sd > 0 ? BN.arR : BN.arL, Sg, Eg, Hg, 6, 16, bend, sd < 0), last = fr[5], tt = Math.atan2(V3.dot(X, last[2]), V3.dot(X, last[0])); limbBones(B, sd > 0 ? BN.arR : BN.arL, Sg, Eg, Hg, 6, 16, bend, sd < 0, 0, clamp(wrapA(tt), -1.9, 1.9));
+    setB(B, sd > 0 ? BN.haR : BN.haL, X, Y, sd < 0 ? V3.mul(Z, -1) : Z, V3.add(Hg, dw, 0.15)); A.d = dw; if (um) J.umb = J.pj(V3.add(Hg, dw, 1.6)); hands[sd > 0 ? 'R' : 'L'] = kind; W.LG.push([s, e, hb, 2.0, W.A[13] * 0.95]);   // 先算好的那隻手，另一隻手不能穿過去
   }
-  for (const L of J.legs) {
-    const sd = L.sd, hp = V3.add(J.P, J.R, sd * 3.2), D0 = V3.len(V3.sub(L.f, hp)), kn = ikJoint(hp, L.f, Math.max(6.75, D0 / 2 + 0.05), Math.max(6.55, D0 / 2 + 0.05), V3.add(J.F, J.R, sd * 0.15)), at = sd > 0 ? BN.leR : BN.leL; limbBones(B, at, hp, kn, L.f, 5, 13.1, V3.mul(J.F, 1), sd < 0);
+  J.legs.forEach((L, i) => {
+    const sd = L.sd, [hp, kn] = knees[i], at = sd > 0 ? BN.leR : BN.leL; limbBones(B, at, hp, kn, L.f, 5, 13.1, V3.mul(J.F, 1), sd < 0);
     const ly = L.f[1] - 1.9, lx = V3.dot(V3.sub(L.f, J.P), J.F), pt = clamp(-lx * 0.09, -0.35, 0.6) * clamp(ly * 0.9 + (lx < -2 ? 0.25 : 0), 0, 1), c = Math.cos(pt), s2 = Math.sin(pt), out = sd * 0.12, Fx = V3.norm(V3.add(J.F, J.R, out)), Rx = V3.cross(Fx, [0, 1, 0]), X = [Fx[0] * c, -s2, Fx[2] * c], Y = V3.cross(Rx, X); setB(B, sd > 0 ? BN.foR : BN.foL, X, Y, sd < 0 ? V3.mul(Rx, -1) : Rx, L.f);
-  }
+  });
   if (S.hairStyle === 'pony') { // 馬尾：四節，跟著甩
     const a = J.h(2.5, 7.4, -8.0), b = V3.add(V3.add(a, [0, -1, 0], 3.6), J.hf, -4.6), sw = [q.tailx, q.taily, q.tailz], mm = V3.add(b, sw, 0.55), e = V3.add(V3.add(b, [0, -1, 0], 7.0), sw, 1.25), P = [a, V3.add(V3.add(V3.mix(a, mm, 0.42), J.hf, -1.5), J.hu, 1.5), mm, e], N = []; for (let i = 0; i < 4; i++) { const u = V3.norm(V3.sub(P[Math.min(3, i + 1)], P[Math.max(0, i - 1)])), Y = V3.mul(u, -1), Z = V3.norm(V3.add(J.hs, Y, -V3.dot(J.hs, Y))), X = V3.cross(Y, Z), k = V3.len(V3.sub(P[Math.min(3, i + 1)], P[Math.max(0, i - 1)])) / (3.2 * (i === 0 || i === 3 ? 1 : 2)); setB(B, BN.tail + i, X, V3.mul(Y, k), Z, V3.add(P[i], V3.mul(Y, k), i * 3.2)); }
   }
-  return { B, hands };
+  return { B, hands, leg: new Float32Array(knees.flatMap(([a, b, c]) => [...a, 2.75, ...b, 2.55, ...c, 2.2]).concat([...J.F, 0])) };
 }
 
 // ---------- 每個人由哪些零件組成、什麼顏色 ----------
@@ -28015,7 +28170,7 @@ function manMats(S) {
 const M3_LIGHT = { dir: [-0.5, 0.72, 0.62], key: [1.04, 1.0, 0.95], sky: [1.02, 1.03, 1.08], gnd: [0.94, 0.84, 0.82], rim: [0.55, 0.42, 0.34, 0.62], rimD: [0.9, 0.35, -0.2], sh: [0.70, 0.64, 0.79] };
 // 一個人：零件名、材質、跟哪一組骨頭
 function manParts(S, hands) {
-  const L = [], a = (m, mat, at = 0, flip = false, o) => L.push(Object.assign({ m, mat: MSLOT.indexOf(mat), at, flip }, o || {}));
+  const L = [], a = (m, mat, at = 0, flip = false, o) => L.push(Object.assign({ m, mat: MSLOT.indexOf(mat), at, flip }, /^(apron_bits|pocket)/.test(m) ? { part: 12 } : /^apron/.test(m) ? { part: 11 } : null, o || {}));
   for (const [m, mat, sp, o] of S.kit) {
     if (sp === 'arm') { a(m, mat, BN.arR, false, o); a(m, mat, BN.arL, true, o); } else if (sp === 'leg') { a(m, mat, BN.leR, false, o); a(m, mat, BN.leL, true, o); } else if (sp === 'foot') { a(m, mat, BN.foR, false, o); a(m, mat, BN.foL, true, o); }
     else if (sp === 'hand') { a('hand_' + hands.R, mat, BN.haR, false, o); a('hand_' + hands.L, mat, BN.haL, true, o); } else a(m, mat, { head: BN.hed, torso: BN.pel, tor: BN.tor, pel: BN.pel, neck: BN.nek, tail: BN.tail }[sp] || 0, false, sp === 'head' && mat === 'skin' ? Object.assign({ part: 5 }, o) : o);
@@ -28027,15 +28182,15 @@ function manParts(S, hands) {
 const BI = 34, ITEM3 = { phone: [['i_phone', 'plastic'], ['i_screen', 'screen'], ['i_plens', 'metal']], torch: [['i_torch', 'plastic'], ['i_lamp', 'lamp']], brush: [['i_brush', 'wood'], ['i_ferrule', 'steel'], ['i_bristle', 'bristle']] }, PROP3 = { cam: [['i_cam', 'camb'], ['i_camlens', 'steel'], ['i_camglass', 'glass'], ['i_flash', 'flash']], pot: [['i_pot', 'steel'], ['i_soup', 'soup'], ['i_ladle', 'steel', 1]], palette: [['i_palette', 'wood'], ['i_paint1', 'paint1'], ['i_paint2', 'paint2'], ['i_paint3', 'paint3']] };
 function items3(J, B, it, pr) {
   const L = [], put = (i, X, Y, T) => { X = V3.norm(X); Y = V3.norm(V3.add(Y, X, -V3.dot(X, Y))); setB(B, BI + i, X, Y, V3.cross(X, Y), T); }, putY = (i, Y, X, T) => { Y = V3.norm(Y); X = V3.norm(V3.add(X, Y, -V3.dot(X, Y))); setB(B, BI + i, X, Y, V3.cross(X, Y), T); }, add = (l, i) => { for (const [m, mat, k = 0] of l) L.push({ m, mat: MSLOT.indexOf(mat), at: BI + i + k, flip: false, noSh: /screen|lens|glass|flash|lamp|paint|soup/.test(m) }); }, R = J.arms[1], F = J.Ft, up = J.up;
-  if (it) { const h = R.h, d = V3.norm(V3.sub(h, R.e)); if (it === 'phone') { const n = V3.norm(V3.sub(V3.add(J.H, J.hf, 3), h)); put(0, n, V3.add(up, d, 0.3), V3.add(h, n, 1.2)); } else putY(0, it === 'torch' ? V3.mix(d, F, 0.6) : V3.add(V3.mul(up, 0.8), d, 0.45), F, h); add(ITEM3[it], 0); }
+  if (it) { const d = R.d || V3.norm(V3.sub(R.h, R.e)), h = V3.add(R.h, d, it === 'phone' ? 0 : 1.6); if (it === 'phone') { const n = V3.norm(V3.sub(V3.add(J.H, J.hf, 3), h)); put(0, n, V3.add(up, d, 0.3), V3.add(h, n, 1.2)); } else if (it === 'torch') { const y = V3.norm(V3.mix(d, F, 0.6)); putY(0, y, up, V3.add(h, y, 2.4)); } else putY(0, V3.add(V3.mul(up, 0.8), d, 0.45), F, h); add(ITEM3[it], 0); }
   if (pr === 'cam') { const f = V3.norm(V3.mix(F, J.hf, 0.6)); put(2, f, J.hu, J.t(11.2, 21.4, 0)); add(PROP3.cam, 2); } else if (pr === 'pot') { const p = J.t(11.6, 1.2, 0), h = R.h; putY(2, [0, 1, 0], J.F, p); const b = V3.add(p, V3.sub(h, p), 0.16); putY(3, V3.sub(h, V3.add(b, [0, -2, 0])), F, h); add(PROP3.pot, 2); } else if (pr === 'palette') { putY(2, V3.add(V3.mul(up, 0.9), F, -0.25), F, V3.add(J.arms[0].h, up, 1.4)); add(PROP3.palette, 2); }
   return L;
 }
 // 手勢：手有長度以後，有幾個動作要收近一點才自然
 Object.assign(GEST, {
-  petcat: t => { const d = CAST_PAT === null ? 0.5 + 0.5 * Math.sin(t * 5.5) : CAST_PAT; return { L: [7.6, 33.2 - d * 2.8, -3.4], R: [5.6, 13.4, 7.4], py: -6.6, ln: 0.42, hp: -0.1, px: 0.4 }; },
+  petcat: t => { const d = CAST_PAT === null ? 0.5 + 0.5 * Math.sin(t * 5.5) : CAST_PAT; return { L: CAST_HAND ? [CAST_HAND[0], CAST_HAND[1] + (1 - d) * 3, CAST_HAND[2]] : [7.6, 33.2 - d * 2.8, -3.4], R: [5.6, 13.4, 7.4], py: -6.6, ln: 0.42, hp: -0.1, px: 0.4 }; },
   stir: t => ({ R: [10.6 + Math.cos(t * 3.4) * 1.6, 25.6, 3.0 + Math.sin(t * 3.4) * 2.6], ro: 1, L: [9.4, 18.4, -8.6], prop: 'pot', hp: -0.16, gy: -0.6 }),
-  cross: t => ({ L: [6.4, 21.6, 1.6], R: [7.4, 23.4, -1.8], le: 0.9, re: 0.9, lo: 1, ro: 1, ln: -0.03, sh: 0.25, sd: Math.sin(t * 0.8) * 0.02 }),
+  cross: t => ({ L: [8.8, 20.4, -0.6], R: [9.8, 24.0, -1.8], le: 0.8, re: 0.8, lo: 1, ro: 1, ln: -0.03, sh: 0.25, sd: Math.sin(t * 0.8) * 0.02 }),
 });
 Object.assign(HAND_OF, { cross: ['flat', [-0.9, 0.25, 0.1], [-0.25, 0.15, -1]] });
 // ---------- 每個人的零件表：[零件, 材質, 跟哪裡] ----------
@@ -28143,14 +28298,15 @@ function faceMouth(g, S, F, q, bl) {
 }
 
 // ================= 立體的貓：骨架 → 骨頭矩陣 =================
-const CB = { sp: 0, lf: [9, 15, 21, 27], tail: 33, head: 39, jaw: 40, earR: 41, earL: 42, gul: 43, tng: 44, nape: 45 }, CSP = [0, 3, 6, 9, 12, 15, 18, 21, 25];
+const CB = { sp: 0, lf: [9, 15, 21, 27], tail: 33, head: 39, jaw: 40, earR: 41, earL: 42, gul: 43, tng: 44, nape: 45, hat: 46 }, CSP = [0, 3, 6, 9, 12, 15, 18, 21, 25];
+const LEG_CAP = 0.7;   // 大腿、肩膀最上面那一塊跟著身體，不會跟著腿轉出來
 // 每一節的座標系：[X, Y, Z, 位置]（X 往前、Y 往背、Z 往右）
 function catNodes(J, q) {
   const N = [], sp = J.sp, fr = (Y, S, T, k = [1, 1, 1]) => { const Z = V3.norm(V3.add(S, Y, -V3.dot(S, Y))), X = V3.cross(Y, Z); return [V3.mul(X, k[0]), V3.mul(Y, k[1]), V3.mul(Z, k[2]), T]; };
   for (let i = 0; i < 9; i++) { const j = CSP[i], a = sp[CSP[Math.max(0, i - 1)]].p, b = sp[CSP[Math.min(8, i + 1)]].p, t = V3.norm(V3.sub(b, a)), e = sp[j], Y = V3.norm(V3.add(e.D, t, -V3.dot(e.D, t))), Z = V3.cross(t, Y); N.push([V3.mul(t, V3.len(V3.sub(b, a))), V3.mul(Y, e.r), V3.mul(Z, e.r), e.p]); }
   for (const L of J.legs) {
     const [A, K, Hk, W] = L.pts.map(p => p[0]), S = L.front ? J.Sc : J.Sp, d1 = V3.sub(K, A), d2 = V3.sub(Hk, K), d3 = V3.sub(W, Hk), u1 = V3.norm(d1), u2 = V3.norm(d2), u3 = V3.norm(d3), l1 = V3.len(d1), l2 = V3.len(d2), l3 = V3.len(d3), up = u => V3.mul(u, -1);
-    N.push(fr(up(u1), S, A, [1, l1, 1]), fr(up(u1), S, V3.mix(A, K, 0.5), [1, l1, 1]), fr(up(V3.norm(V3.add(u1, u2))), S, K, [1, (l1 + l2) / 2, 1]), fr(up(u2), S, V3.mix(K, Hk, 0.5), [1, l2, 1]), fr(up(V3.norm(V3.add(u2, u3))), S, Hk, [1, (l2 + l3) / 2, 1]));
+    N.push(fr(V3.norm(V3.mix(up(u1), L.front ? J.Dc : J.Dp, LEG_CAP)), S, A, [1, l1, 1]), fr(up(u1), S, V3.mix(A, K, 0.5), [1, l1, 1]), fr(up(V3.norm(V3.add(u1, u2))), S, K, [1, (l1 + l2) / 2, 1]), fr(up(u2), S, V3.mix(K, Hk, 0.5), [1, l2, 1]), fr(up(V3.norm(V3.add(u2, u3))), S, Hk, [1, (l2 + l3) / 2, 1]));
     const X = L.fd, Z = V3.norm(V3.add(S, X, -V3.dot(S, X))); N.push([X, V3.cross(Z, X), Z, W]);
   }
   const T = J.tail.map(p => p[0]), S = J.Sp; { const P = []; const n = T.length - 1; for (let i = 0; i < 6; i++) { const f = i / 5 * n, k = Math.min(n - 1, Math.floor(f)); P.push(V3.mix(T[k], T[k + 1], f - k)); } let Sp = S; for (let i = 0; i < 6; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(5, i + 1)], t = V3.sub(b, a), l = V3.len(t), f = fr(V3.mul(t, 1 / l), Sp, P[i], [1, l, 1]); Sp = f[2]; N.push(f); } }   // 每一節接著上一節轉，尾巴捲起來才不會打結
@@ -28179,11 +28335,19 @@ function whiskers3() {
   CG_LIB.c_whisk = { n: P.length / 3, f: I.length, P: new Float32Array(P), N: new Float32Array(N), A: new Float32Array(A), I: new Uint16Array(I), b: 'rigid' };
 }
 const HEAD_S = 1.0;
+// 躺下來、翻肚、蜷著睡的時候，帽子先拿下來放在旁邊的地板上（戴著會陷進地板裡）
+const hatTilt = J => J.flat ? smooth(clamp((0.72 - J.hu[1]) / 0.34, 0, 1)) : 0;
+const quatM = (X, Y, Z) => { const t = X[0] + Y[1] + Z[2]; let q; if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [(Y[2] - Z[1]) / s, (Z[0] - X[2]) / s, (X[1] - Y[0]) / s, s / 4]; } else if (X[0] > Y[1] && X[0] > Z[2]) { const s = Math.sqrt(1 + X[0] - Y[1] - Z[2]) * 2; q = [s / 4, (Y[0] + X[1]) / s, (Z[0] + X[2]) / s, (Y[2] - Z[1]) / s]; } else if (Y[1] > Z[2]) { const s = Math.sqrt(1 + Y[1] - X[0] - Z[2]) * 2; q = [(Y[0] + X[1]) / s, s / 4, (Z[1] + Y[2]) / s, (Z[0] - X[2]) / s]; } else { const s = Math.sqrt(1 + Z[2] - X[0] - Y[1]) * 2; q = [(Z[0] + X[2]) / s, (Z[1] + Y[2]) / s, s / 4, (X[1] - Y[0]) / s]; } return q; };
+const matQ = ([x, y, z, w]) => [[1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)], [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)], [2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)]];
+function hatAt(J, q) { // → null（戴在頭上）或 { k, p 放在哪, m 矩陣 }
+  const k0 = q.hk === undefined ? Math.max(hatTilt(J), smooth(clamp((q.tuck || 0) * 1.4 - 0.2, 0, 1))) : q.hk; if (k0 <= 0.001) return null; const k = smooth(k0), sx = J.F[0] < 0 ? -1 : 1, p = [J.C[0] + 18 * sx, 0.1, 19], a = Math.PI / 2 - 0.5 * sx, Q0 = quatM(J.hf, J.hu, J.hs), Q1 = quatM([Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]), s = Q0[0] * Q1[0] + Q0[1] * Q1[1] + Q0[2] * Q1[2] + Q0[3] * Q1[3] < 0 ? -1 : 1, Q = Q0.map((v, i) => v + (Q1[i] * s - v) * k), l = Math.hypot(...Q) || 1, [X, Y, Z] = matQ(Q.map(v => v / l)), c = V3.add(V3.mix(J.h(0, 4.6, 0), p, k), [0, 1, 0], Math.sin(Math.PI * k) * 7);
+  return { k, p, m: m34([X, Y, Z, V3.add(c, Y, -4.6)]) };
+}
 function catBones(J, q, long) {
   const R = catRest(), N = catNodes(J, q), B = new Float32Array(CG_NB * 12), put = (i, m) => { for (let k = 0; k < 12; k++) B[i * 12 + k] = m[k]; };
   // 右腳的網格也拿來當左腳：先左右翻，再接上左腳的骨頭
   N.forEach((f, i) => { let m = mulM(m34(f), (long && i >= 33 ? R.invL : R.inv)[i]); if ((i >= 15 && i < 21) || (i >= 27 && i < 33)) m = mulM(m, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0]); if (i === 8) put(CB.nape, mulM(m, R.head)); put(i, m); });
-  const h = [V3.mul(J.hf, HEAD_S), V3.mul(J.hu, HEAD_S), V3.mul(J.hs, HEAD_S), J.H], hm = m34(h); put(CB.head, hm);
+  const h = [V3.mul(J.hf, HEAD_S), V3.mul(J.hu, HEAD_S), V3.mul(J.hs, HEAD_S), J.H], hm = m34(h); put(CB.head, hm); { const h1 = hatAt(J, q); put(CB.hat, h1 ? h1.m : hm); }
   // 嘴：喵的時候張一半，打呵欠可以張到快一個拳頭；喉嚨和嘴角的皮跟著轉一半，舌頭可以伸出來（舔、吐舌頭）
   { const mo = clamp(q.mo || 0, 0, 2), tg = clamp(q.tg || 0, 0, 1), ja = mo <= 1 ? mo * 0.5 : 0.5 + (mo - 1) * 0.42, R2 = (a, px, py, dx = 0, dy = 0) => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, px - c * px + s * py + dx, s, c, 0, py - s * px - c * py + dy, 0, 0, 1, 0]; };
     const J2 = mulM(hm, R2(-ja, 0.6, -2.4)); put(CB.jaw, J2); put(CB.gul, mulM(hm, R2(-ja * 0.5, 0.6, -2.4))); put(CB.tng, mulM(J2, R2(Math.max(0, mo - 1) * 0.34 - tg * 0.3, 2.6, -3.1, tg * 2.5, tg * 0.32))); }
@@ -28324,14 +28488,14 @@ const CAPE3 = { plaid: { pt: 10 }, magic: { pt: 8, z: 4 }, rainbow: { pt: 11 }, 
 const G3C = new Map(), G3M = new Map(), G3K = ['hat', 'glass', 'bow', 'flower', 'scarf', 'collar', 'capeO', 'cape'].concat(Object.keys(PROP3C));
 function gear3(G) {
   if (!G) return null; let id = ''; for (const k of G3K) id += (G[k] || 0) + '|'; if (!/[^0|]/.test(id)) return null; const own = JSON.stringify(G); let e = G3C.get(own); if (e) return e;
-  const L = [], add = (A, at) => { for (const a of A || []) if (CG_LIB[a[0]]) L.push([a, at]); }, HD = CB.head; e = { id, rest: Object.assign({}, G) }; const R = e.rest;
-  if (G.hat && GEAR3.hat[G.hat]) { add(GEAR3.hat[G.hat], HD); R.hat = R.bow = R.flower = 0; } else if (!G.hat) { if (G.bow) { add(GEAR3.bow[Math.min(4, G.bow)], HD); R.bow = 0; } if (G.flower) { add(GEAR3.flower[Math.min(2, G.flower)], HD); R.flower = 0; } }
+  const L = [], add = (A, at) => { for (const a of A || []) if (CG_LIB[a[0]]) L.push([a, at]); }, HD = CB.head, HT = CB.hat; e = { id, rest: Object.assign({}, G) }; const R = e.rest;
+  if (G.hat && GEAR3.hat[G.hat]) { add(GEAR3.hat[G.hat], HT); R.hat = R.bow = R.flower = 0; } else if (!G.hat) { if (G.bow) { add(GEAR3.bow[Math.min(4, G.bow)], G.bow >= 3 ? HT : HD); R.bow = 0; } if (G.flower) { add(GEAR3.flower[Math.min(2, G.flower)], HD); R.flower = 0; } }
   if (G.glass && GEAR3.glass[G.glass]) { add(GEAR3.glass[G.glass], HD); R.glass = 0; }
   if (G.scarf) { const C = GEARC.scarf[G.scarf]; add([['g_scarf', C.c, 0, C.dots ? { pt: 8, c2: C.dots, z: C.fl ? 2 : 1 } : { pt: 5 }], ['g_knot', C.c, 0, { pt: 5 }]], 0); R.scarf = 0; }
   if (G.collar) { if (!G.scarf) add([['g_collar', collarCol(G), 3, { s: 0.3, p: 18 }]], 0); add([['g_bell', '#ffc93e', 3, GOLD]], 0); R.collar = 0; }
   if (G.capeO || G.cape) { const c = capeC(G), d = capeD(G); add([['g_cape', c, 0, Object.assign({ c2: d }, CAPE3[G.capeO] || { pt: 5 })], ['g_capeT', d, 0]], 0); R.capeO = R.cape = 0; }
   for (const k in PROP3C) if (G[k]) { add(PROP3C[k](G), PROP_HEAD[k] ? HD : 0); R[k] = 0; }
-  e.L = L; e.list = L.map(([a, at], i) => ({ m: a[0], at, flip: false, mat: a[1] === 'fur' ? 0 : 6 + i, part: at ? 0 : a[0] === 'g_cape' || a[0] === 'g_capeT' ? 6 : 0 })); e.head = e.list.filter(p => p.at === HD); e.headO = e.list.map(p => p.at === HD ? p : Object.assign({}, p, { depthOnly: 1 }));
+  e.L = L; e.list = L.map(([a, at], i) => ({ m: a[0], at, flip: false, mat: a[1] === 'fur' ? 0 : 6 + i, part: at ? 0 : a[0] === 'g_cape' ? 13 : a[0] === 'g_capeT' ? 14 : 0 })); e.hat = e.list.some(p => p.at === HT); e.cape = e.list.some(p => p.part === 13); e.head = e.list.filter(p => p.at === HD || p.at === HT); e.headO = e.list.map(p => p.at === HD || p.at === HT ? p : Object.assign({}, p, { depthOnly: 1 }));
   e.flat = !Object.keys(R).some(k => R[k] && k !== 'socks' && k !== 'glow' && k !== 'mask' && k !== 'boots'); if (G3C.size > 80) G3C.clear(); G3C.set(own, e); return e;
 }
 // 貓原本的材質後面接上這些東西的材質
@@ -28353,7 +28517,7 @@ class Pic3 {
   constructor() { this.width = this.height = 1; this.v = 0; this.cv = null; this.cvV = -1; this.tg = null; this.tgV = -1; this.gen = -1; this.job = null; }
   set(w, h, job) { this.width = w; this.height = h; this.job = job; this.v++; return this; }
   canvas() { if (this.cvV !== this.v) { const c = this.cv || (this.cv = document.createElement('canvas')); if (c.width !== this.width || c.height !== this.height) { c.width = this.width; c.height = this.height; } const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); this.job.paint(g); c.__dirty = true; this.cvV = this.v; } return this.cv; }
-  world() { if (CGW.skip || !this.job.gl || !cgw() || (this.tgV === this.v && this.gen === GL3.gen)) return; if (this.gen !== GL3.gen) { this.tg = {}; this.gen = GL3.gen; } CGW.draw(this.job.gl(), this.tg); this.tgV = this.v; }
+  world() { if (CG.spy && this.job.gl) CG.spy(this.job.gl()); if (CGW.skip || !this.job.gl || !cgw() || (this.tgV === this.v && this.gen === GL3.gen)) return; if (this.gen !== GL3.gen) { this.tg = {}; this.gen = GL3.gen; } CGW.draw(this.job.gl(), this.tg); this.tgV = this.v; }
   free() { try { if (this.tg && this.tg.t && this.gen === GL3.gen) { GL3.gl.deleteTexture(this.tg.t); GL3.gl.deleteFramebuffer(this.tg.f); } const e = this.cv && GL3.texMap && GL3.texMap.get(this.cv); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(this.cv); } } catch (e) { } if (this.cv) this.cv.width = this.cv.height = 1; this.cv = this.tg = null; this.cvV = this.tgV = -1; }
 }
 {
@@ -28367,6 +28531,7 @@ const px3 = g => { const m = g.getTransform ? g.getTransform() : { a: 1, b: 0 };
 // box＝[左, 上, 右, 下]（骨架單位，y 往下）。o：一張或好幾張共用同一個框
 const MAX3 = 1100;
 function blit3(g, box, kMax, o) {
+  if (CG.spy) CG.spy(o);   // 測試用：檢查穿模（tools/clip）
   if (CG.skip && g.canvas && g.canvas.isConnected) return true;   // 測試用：沒有要看的那幾格不用真的畫
   const m = g.getTransform(), kd = Math.hypot(m.a, m.b), flat = Math.abs(m.b) < 1e-6 && Math.abs(m.c) < 1e-6 && m.a > 0 && Math.abs(m.d - m.a) < 1e-4, k = Math.max(0.5, Math.min(kd, kMax, MAX3 / (box[2] - box[0] + 1), MAX3 / (box[3] - box[1] + 1)));
   // 對齊螢幕的像素：一格對一格，邊緣才銳利
@@ -28378,8 +28543,8 @@ const qKey = (q, K, n = 40) => { let s = ''; for (const k of K) s += Math.round(
 // ---------- 人 ----------
 const FACE_Q = ['eo', 'wide', 'heart', 'wet', 'arc', 'es', 'gx', 'gy', 'bl', 'bv', 'bi', 'bo', 'mo', 'mw', 'mc', 'mg', 'mx', 'wv'];
 function man3(J, q, S, o, rig) {
-  const ge = o.gest || (rig && rig.g) || 'idle', H = o.H || (rig && rig.H) || {}, bb = manBones(J, q, S, H, ge, { shR: o.handR === 'point' ? 'point' : null, shL: o.handL === 'point' ? 'point' : null }), mats = S.mat3 || (S.mat3 = manMats(S)), t = o.t || (rig && rig.t) || 0, list = manParts(S, bb.hands); if (o.it3 || o.pr3) list.push(...items3(J, bb.B, o.it3, o.pr3));
-  return { list, bones: bb.B, mats, th: J.th, L: o.L || L3 || M3_LIGHT, lineK: 0.2, face: { own: rig || S, key: S.key + qKey(q, FACE_Q) + (q.heart > 0.5 ? Math.floor(t * 12) % 13 : ''), paint: N => face3(S, q, { t, N }) } };
+  const ge = o.gest || (rig && rig.g) || 'idle', H = o.H || (rig && rig.H) || {}, bb = manBones(J, q, S, H, ge, { shR: o.handR === 'point' ? 'point' : null, shL: o.handL === 'point' ? 'point' : null, mem: rig && rig.act ? rig.am || (rig.am = [{}, {}]) : null, time: rig && rig.act ? rig.t : undefined, umb: rig && rig.umb }), mats = S.mat3 || (S.mat3 = manMats(S)), t = o.t || (rig && rig.t) || 0, list = manParts(S, bb.hands); if (o.it3 || o.pr3) list.push(...items3(J, bb.B, o.it3, o.pr3));
+  if (rig) rig.umbP = J.umb || null; return { list, bones: bb.B, leg: bb.leg, mats, th: J.th, L: o.L || L3 || M3_LIGHT, lineK: 0.2, face: { own: rig || S, key: S.key + qKey(q, FACE_Q) + (q.heart > 0.5 ? Math.floor(t * 12) % 13 : ''), paint: N => face3(S, q, { t, N }) } };
 }
 function manBox(J) { const B = new Box3(), a = (p, r) => { const v = J.pj(p); B.add(v[0], v[1], r); }; a(J.H, 13.5); a(J.h ? J.h(0, 6, 0) : J.H, 9); a(J.P, 9); a(J.N, 9); for (const A of J.arms) { a(A.s, 4.5); a(A.e, 4); a(A.h, 6.5); } for (const L of J.legs) { a(L.k, 4.5); a(L.f, 6); } return B; }
 const camFlash = (g, J) => { const p = J.tj(12.4, 25.4, -0.4); g.strokeStyle = '#fff2a0'; g.lineWidth = 1.3; g.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = i * 0.9; g.beginPath(); g.moveTo(p[0] + Math.cos(a) * 3, p[1] + Math.sin(a) * 3); g.lineTo(p[0] + Math.cos(a) * 7, p[1] + Math.sin(a) * 7); g.stroke(); } _ell(g, p[0], p[1], 2.2, 2.2, 'rgba(255,252,224,0.9)'); };
@@ -28397,7 +28562,7 @@ const signs3 = q => q.tear > 0.1 || q.sweat > 0.1 || q.vein > 0.1 || q.star > 0.
   ManRig.prototype.frame = function (o = {}) {
     if (!this.S.kit || !use3()) return mf0.call(this, o);
     const k = o.px || MAN_PX, W = Math.round(MF.w * k), Hh = Math.round(MF.h * k), P = this.pic || (this.pic = new Pic3()), gap = MAN_FPS < 12 ? 1 / Math.min(15, C3FPS[C3LV][2]) : c3gap(2); if (this.info && this.info.img === P && P.width === W && Math.abs(this.t - (this.dT || 0)) < gap) return this.info; this.dT = this.t;
-    const [J, q] = this.solve(), H = this.H || {}, rig = this, S = this.S, it3 = !this.hold && ITEM3[H.item] ? H.item : null, pr3 = PROP3[H.prop] ? H.prop : null, item = this.hold || (!it3 && H.item && MITEM[H.item]) || null, pf = this.deco || H.flash || (H.prop && !pr3 && MPROP[H.prop]) ? (gg, JJ, st) => { if (st !== 'top') return; if (H.prop && !pr3 && MPROP[H.prop]) MPROP[H.prop](gg, JJ, H, this); if (H.flash) camFlash(gg, JJ); if (this.deco) this.deco(gg, JJ, this); } : null, O = { det: 2, ink: 0.66, handL: H.hL, handR: H.hR, item, it3, pr3, prop: pf, rig, H, gest: this.g, t: this.t };
+    const [J, q] = this.last = this.solve(), H = this.H || {}, rig = this, S = this.S, it3 = !this.hold && ITEM3[H.item] ? H.item : null, pr3 = PROP3[H.prop] ? H.prop : null, item = this.hold || (!it3 && H.item && MITEM[H.item]) || null, pf = this.deco || H.flash || (H.prop && !pr3 && MPROP[H.prop]) ? (gg, JJ, st) => { if (st !== 'top') return; if (H.prop && !pr3 && MPROP[H.prop]) MPROP[H.prop](gg, JJ, H, this); if (H.flash) camFlash(gg, JJ); if (this.deco) this.deco(gg, JJ, this); } : null, O = { det: 2, ink: 0.66, handL: H.hL, handR: H.hR, item, it3, pr3, prop: pf, rig, H, gest: this.g, t: this.t };
     P.set(W, Hh, { paint: g => { g.setTransform(k, 0, 0, k, W / 2, MF.base * k); drawMan(g, J, q, S, O); }, gl: item || pf || signs3(q) ? null : () => Object.assign(man3(J, q, S, O, rig), { L: L3W, k, W, H: Hh, ox: W / 2, oy: Hh - MF.base * k, line: Math.max(0.2 * k, 0.85) }) });
     const u = MF.sc / TU; this.headAt = J.pj(J.H); return this.info = { img: P, w: MF.w * u, h: MF.h * u, flip: false, ax: 0.5, foot: (MF.h - MF.base) * u, man: this, up: 0 };
   };
@@ -28416,8 +28581,10 @@ const flatGear = G => !G || !Object.keys(G).some(k => G[k] && k !== 'socks' && k
 // H：配件（rigGear 的回傳）
 function cat3(J, q, o, P, H) {
   const h = H || {}, G = o.gear, mask = G && G.mask ? g => { const JF = Object.assign({}, J, FACE_J), m = rigGear(g, JF, q, { mask: G.mask }, P); m && m.mask && m.mask(); } : null;
-  return { bones: catBones(J, q, q.long), mats: catMats(P), th: J.th, L: o.L || L3 || M3_LIGHT, lineK: 0.17, center: [0, 14, 0], rad: 32, bump: catBump(J), mo: clamp(((q.mo || 0) - 0.1) * 5, 0, 1), coat: coat3(o.coat), faceK: 2, sock: h.sock ? h.sock(true) : null, face: { own: o.own || 'cat' + coatId(o.coat), key: coatId(o.coat) + P.eye + qKey(q, CFACE_Q) + (h.spark || 0) + (G && G.mask || ''), paint: N => catFace3(q, P, { N, spark: h.spark, mask }) } };
+  return { bones: catBones(J, q, q.long), leg: G && (G.cape || G.capeO) || o.capeLeg ? capeLeg(J) : null, mats: catMats(P), th: J.th, L: o.L || L3 || M3_LIGHT, lineK: 0.17, floor: J.flat ? 0 : undefined, center: [0, 14, 0], rad: 32, bump: catBump(J), mo: clamp(((q.mo || 0) - 0.1) * 5, 0, 1), coat: coat3(o.coat), faceK: 2, sock: h.sock ? h.sock(true) : null, face: { own: o.own || 'cat' + coatId(o.coat), key: coatId(o.coat) + P.eye + qKey(q, CFACE_Q) + (h.spark || 0) + (G && G.mask || ''), paint: N => catFace3(q, P, { N, spark: h.spark, mask }) } };
 }
+// 披風底下的大腿和尾巴在哪
+function capeLeg(J) { const L = J.legs[2].pts, R = J.legs[3].pts, T = J.tail, n = T.length - 1, a = new Float32Array(28), P = [[L[0][0], L[0][1] * 0.94], [L[1][0], L[1][1]], [R[0][0], R[0][1] * 0.94], [R[1][0], R[1][1]], T[Math.round(n * 0.25)], T[Math.round(n * 0.5)], T[n]]; P.forEach(([p, r], i) => a.set([p[0], p[1], p[2], r], i * 4)); return a; }
 function catBump(J) { const a = new Float32Array(8); for (let i = 0; i < 2; i++) { const L = J.legs[i], s = L.scap || [0, 0]; a.set([8.6 + s[0] * 0.9, 20.2, L.sd * 2.5, s[1]], i * 4); } return a; }
 function catBox(J, m) { const B = new Box3(); for (const e of J.sp) B.add(e.x, e.y, e.r + 1.6); for (const L of J.legs) for (const [p, r] of L.pts) { const v = J.pj(p); B.add(v[0], v[1], (r || 2) + 3); } for (const [p] of J.tail) { const v = J.pj(p); B.add(v[0], v[1], 3.4); } const h = J.pj(J.H); B.add(h[0], h[1], 11.5); for (const s of [1, -1]) { const e = J.hj(s * 6, 11.5, 0); B.add(e[0], e[1], 2.5); } return B.b; }
 {
@@ -28425,7 +28592,7 @@ function catBox(J, m) { const B = new Box3(); for (const e of J.sp) B.add(e.x, e
   drawCatRig = function (g, J, q, o) {
     if (!use3()) return dc0(g, J, q, o); const SET0 = CAT3.S[q.long ? 1 : 0], nt = L => L.filter(p => p.at !== 33), SET = o.noTail ? { ALL: nt(SET0.ALL), HEADO: nt(SET0.HEADO) } : SET0, was = FINE, oldI = RIG_INK; let P = o.coat; FINE = { g, spark: 0 }; RIG_INK = (o.ink || 0.55) * 0.6;
     try {
-      const G3 = gear3(o.gear), G2 = G3 ? G3.rest : o.gear, H = G2 ? rigGear(g, J, q, G2, P) : null; if (H && H.eye) P = Object.assign({}, P, { eye: H.eye, eyeD: H.eyeD }); const h = H || {}; FINE.spark = h.spark || 0; const M = cat3(J, q, G3 ? Object.assign({}, o, { gear: G2 }) : o, P, H), box = catBox(J); if (G3) { M.mats = gear3Mats(G3, P); box[1] -= 5; box[0] -= 1; box[2] += 1; } const deep = G2 && !(G3 ? G3.flat : flatGear(G2));
+      const G3 = gear3(o.gear), G2 = G3 ? G3.rest : o.gear, H = G2 ? rigGear(g, J, q, G2, P) : null; if (H && H.eye) P = Object.assign({}, P, { eye: H.eye, eyeD: H.eyeD }); const h = H || {}; FINE.spark = h.spark || 0; const M = cat3(J, q, G3 ? Object.assign({}, o, { gear: G2, capeLeg: G3.cape }) : o, P, H), box = catBox(J); { const h1 = G3 && G3.hat && hatAt(J, q); if (h1) { const a = J.pj([h1.m[3], h1.m[7], h1.m[11]]), b = J.pj([h1.m[3] + h1.m[1] * 11, h1.m[7] + h1.m[5] * 11, h1.m[11] + h1.m[9] * 11]); for (const p of [a, b]) { box[0] = Math.min(box[0], p[0] - 7.5); box[1] = Math.min(box[1], p[1] - 7.5); box[2] = Math.max(box[2], p[0] + 7.5); box[3] = Math.max(box[3], p[1] + 5); } } } if (G3) { M.mats = gear3Mats(G3, P); box[1] -= 5; box[0] -= 1; box[2] += 1; } const deep = G2 && !(G3 ? G3.flat : flatGear(G2));
       if (deep && h.back) h.back(g); blit3(g, box, 22, Object.assign({}, M, { list: G3 ? SET.ALL.concat(G3.list) : SET.ALL })); if (!deep) return;
       if (h.over || h.neck) { if (h.over) h.over(g); if (h.neck) h.neck(g); blit3(g, box, 22, Object.assign({}, M, { list: G3 ? SET.HEADO.concat(G3.headO) : SET.HEADO })); }
       if (h.glass && J.hn(0, 0, 1) > -0.3) h.glass(); if (h.top) h.top(); if (h.tail) { const t = J.pj(J.tail[J.tail.length - 1][0]); h.tail(t[0], t[1]); }
@@ -28443,10 +28610,10 @@ function catBox(J, m) { const B = new Box3(); for (const e of J.sp) B.add(e.x, e
     const k = o.px || (this.main ? CAT_PX : Math.min(CAT_PX, 5)), cw = this.long ? CF.wL : CF.w, W = Math.round(cw * k), H = Math.round(CF.h * k), gk = gearKeyOf(gear) + coat.key, P = this.pic || (this.pic = new Pic3()), gap = c3gap(this.main ? 0 : 1);
     const ago = Math.abs(this.t - (this.drawnT || 0)); if (this.info && this.info.img === P && P.width === W && this.gk === gk && (ago < gap || ago === 0)) return this.info; this.drawnT = this.t; this.gk = gk;
     const [J, q] = this.solve(), G3 = gear3(gear), G2 = G3 ? G3.rest : gear, plain = !gearKeyOf(gear) || (G3 ? G3.flat : flatGear(gear)), O = { coat, gear, det: 2, ink: 0.62, own: this };
-    P.set(W, H, { paint: g => { g.setTransform(k, 0, 0, k, W / 2, CF.base * k); drawCatRig(g, J, q, O); }, gl: plain ? () => { let P = coat; const HG = G2 ? rigGear(null, J, q, G2, P) : null; if (HG && HG.eye) P = Object.assign({}, P, { eye: HG.eye, eyeD: HG.eyeD }); const S = CAT3.S[q.long ? 1 : 0].ALL, M = Object.assign(cat3(J, q, G3 ? Object.assign({}, O, { gear: G2 }) : O, P, HG), { list: G3 ? S.concat(G3.list) : S, L: L3W, k, W, H, ox: W / 2, oy: H - CF.base * k, line: Math.max(0.17 * k, 0.85) }); if (G3) M.mats = gear3Mats(G3, P); return M; } : null });
+    P.set(W, H, { paint: g => { g.setTransform(k, 0, 0, k, W / 2, CF.base * k); drawCatRig(g, J, q, O); }, gl: plain ? () => { let P = coat; const HG = G2 ? rigGear(null, J, q, G2, P) : null; if (HG && HG.eye) P = Object.assign({}, P, { eye: HG.eye, eyeD: HG.eyeD }); const S = CAT3.S[q.long ? 1 : 0].ALL, M = Object.assign(cat3(J, q, G3 ? Object.assign({}, O, { gear: G2, capeLeg: G3.cape }) : O, P, HG), { list: G3 ? S.concat(G3.list) : S, L: L3W, k, W, H, ox: W / 2, oy: H - CF.base * k, line: Math.max(0.17 * k, 0.85) }); if (G3) M.mats = gear3Mats(G3, P); return M; } : null });
     // 腳踩到哪、嘴巴和眼睛在哪（叼花、眼睛發光、影子要用）
-    let low = 0; for (const L of J.legs) low = Math.max(low, J.pj(L.paw)[1] + 1.7); let x0 = 0, x1 = 0; for (const e of J.sp) { low = Math.max(low, e.y + e.r + 0.4); x0 = Math.min(x0, e.x - e.r); x1 = Math.max(x1, e.x + e.r); } this.lj = J.P[1] < 7 && J.C[1] < 8.6 ? J : null; if (J.H[1] < 10.5) for (const [a, b, e] of HEAD_LOW) low = Math.max(low, J.hj(a, b, e)[1] + 0.5); low = Math.min(low, CF.h - CF.base - 1);
-    this.low = this.low === undefined ? low : this.low + (low - this.low) * 0.5; const u = CF.sc / TU; this.mouth = J.hj(0, -3.3, 7.6); this.mouthF = J.hn(0, 0, 1); this.eyes = [-1, 1].map(s => { const p = J.hj(s * 2.72, 0.35, 5.6); return [p[0], p[1], J.hn(s * 0.5, 0.1, 1) > 0.12 && q.eo > 0.3]; }); this.faceX = J.hf[0]; this.headTop = J.hj(0, 12, 0)[1]; this.wide = (x1 - x0) * u; this.midx = (x0 + x1) / 2 * u;
+    let low = 0; for (const L of J.legs) low = Math.max(low, J.pj(L.paw)[1] + 1.7); let x0 = 0, x1 = 0; for (const e of J.sp) { low = Math.max(low, e.y + e.r + 0.4); x0 = Math.min(x0, e.x - e.r); x1 = Math.max(x1, e.x + e.r); } this.lj = J.P[1] < 7 && J.C[1] < 8.6 ? J : null; { const h1 = G3 && G3.hat && hatAt(J, q); J.hatP = h1 && h1.k > 0.6 ? h1.p : null; if (h1) low = Math.max(low, J.pj(h1.p)[1] * h1.k + 3.6); } if (J.H[1] < 10.5) for (const [a, b, e] of HEAD_LOW) low = Math.max(low, J.hj(a, b, e)[1] + 0.5); low = Math.min(low, CF.h - CF.base - 1);
+    this.low = this.low === undefined ? low : this.low + (low - this.low) * 0.5; const u = CF.sc / TU; this.mouth = J.hj(0, -3.3, 7.6); this.mouthF = J.hn(0, 0, 1); this.eyes = [-1, 1].map(s => { const p = J.hj(s * 2.72, 0.35, 5.6); return [p[0], p[1], J.hn(s * 0.5, 0.1, 1) > 0.12 && q.eo > 0.3]; }); this.faceX = J.hf[0]; { let a = J.H[0] - 5.6, b = J.H[0] + 5.6; const m = (x, r) => { a = Math.min(a, x - r); b = Math.max(b, x + r); }; m(J.hj(0, -2.4, 7.8)[0], 0.4); for (const [p, r] of J.tail) m(p[0], r); for (const L of J.legs) m(L.paw[0], 1.5); for (const e of J.sp) m(e.x, e.r); this.ext = [a * u * TS, b * u * TS]; } this.headTop = J.hj(0, 12, 0)[1]; this.wide = (x1 - x0) * u; this.midx = (x0 + x1) / 2 * u;
     return this.info = { img: P, w: cw * u, h: CF.h * u, flip: false, ax: 0.5, foot: (CF.h - CF.base) * u, low: this.low * u, rig: this };
   };
 }
@@ -28562,6 +28729,179 @@ const MUSIC = {
   },
 };
 MUSIC.start();
+
+// ================= 身體：人、貓、狗碰在一起會擋住、會繞開，不會互相穿過去 =================
+// 每個角色在地上佔一個橢圓：[左右半寬, 前後半深]（格）。貓側著走的時候比較長，正面、背面比較窄。
+const BODY_SZ = {
+  man: () => [0.31, 0.19],
+  cat: o => o.box ? [0.46, 0.26] : o.pose === 'belly' ? [0.55, 0.26] : o.dir === 'left' || o.dir === 'right' ? [0.44, 0.15] : [0.21, 0.32],
+  dog: o => o.state === 'sleep' ? [0.42, 0.24] : o.dir === 'left' || o.dir === 'right' ? [0.42, 0.16] : [0.24, 0.3],
+};
+// a 要移動多少，才剛好貼在 b 的邊上（一樣的單位）；沒碰到就是 null。S：一格是多少
+function bodyGap(a, b, S, more = 0) {
+  const ax = (a.w + b.w + more) * S, ay = (a.d + b.d + more) * S; let dx = a.o.x - b.o.x, dy = a.o.y - b.o.y, s = Math.hypot(dx / ax, dy / ay); if (s >= 1) return null;
+  if (s < 0.06) { dx = (a.side || 1) * ax * 0.06; dy = 0; s = 0.06; }   // 完全疊在一起：往旁邊讓
+  return [dx / s - dx, dy / s - dy, s];
+}
+// 站著被擠開：用走的讓開，不要整隻平平滑過去
+const bodyNudge = o => { o.nudgeAt = performance.now(); };
+{
+  const dr = CatRig.prototype.drive;
+  CatRig.prototype.drive = function (c, ...a) { if (c.moving || c.nudgeAt === undefined || performance.now() - c.nudgeAt > 130) return dr.call(this, c, ...a); const p = c.play; c.moving = true; c.play = null; try { return dr.call(this, c, ...a); } finally { c.moving = false; c.play = p; } };
+}
+const bodyRec = (o, k) => { const [w, d] = BODY_SZ[k](o); return { o, k, w, d, side: o.bodySide }; };
+// 被擠到的：在對方的邊上找最近、站得住的地方，用走的過去（step：最多走多遠）
+function bodySlip(m, b, S, step, free) {
+  const o = m.o, g = bodyGap(m, b, S); if (!g) return false; const ax = (m.w + b.w) * S * 1.02, ay = (m.d + b.d) * S * 1.02, a0 = Math.atan2((o.y - b.o.y) / ay, (o.x - b.o.x) / ax || 1e-6);
+  for (let i = 0; i <= 12; i++) for (const s of i ? [1, -1] : [1]) { const a = a0 + s * i * 0.25, x = b.o.x + Math.cos(a) * ax, y = b.o.y + Math.sin(a) * ay; if (!free(x, y)) continue; const dx = x - o.x, dy = y - o.y, l = Math.hypot(dx, dy) || 1, k = Math.min(1, step / l), nx = o.x + dx * k, ny = o.y + dy * k; if (!free(nx, ny)) continue; o.x = nx; o.y = ny; bodyNudge(o); return true; }
+  return false;
+}
+// 站著的人被貓頂著、貓又沒地方去：轉過身，往旁邊讓一步
+function bodyAside(m, S, dt, free) {
+  const o = m.o, A = o.bodyAside; if (!A) return; A.t -= dt; if (A.t <= 0) { o.bodyAside = null; return; }
+  const a0 = Math.atan2(o.y - A.y, o.x - A.x); for (let i = 0; i <= 8; i++) for (const s of i ? [1, -1] : [1]) { const a = a0 + s * i * 0.35, x = o.x + Math.cos(a) * 0.35 * S, y = o.y + Math.sin(a) * 0.35 * S; if (!free(x, y)) continue; if (o.ang !== undefined && angDiff(a, o.ang) > 0.9) { o.ang = angTurn(o.ang, a, dt * 9); o.turning = 0.16; if (o.dir) o.dir = angToDir(o.ang); return; } const st = 2 * S * dt; o.x += Math.cos(a) * st; o.y += Math.sin(a) * st; o.moving = true; return; }
+}
+// 走路的人（或狗、別的貓）：前面有誰就提早往旁邊偏一點；已經碰到就貼著邊繞過去
+// free(x, y)：那個位置能不能站；sp：走多快（一秒幾個單位）
+function bodyWalk(m, L, S, dt, sp, free) {
+  bodyWalk1(m, L, S, dt, sp, free); const o = m.o, p = o.bodyP || (o.bodyP = [o.x, o.y]), dx = o.x - p[0], dy = o.y - p[1];
+  if (o.moving && o.path && o.path.length && Math.hypot(dx, dy) < 0.3 * S && dx * (o.path[0][0] - o.x) + dy * (o.path[0][1] - o.y) < 0) o.moving = false;   // 被擠得往後退：站著，不要倒著走
+  p[0] = o.x; p[1] = o.y;
+}
+function bodyWalk1(m, L, S, dt, sp, free) {
+  const o = m.o, st = sp * dt; if (o.bodyOff > 0) { o.bodyOff -= dt; return; }
+  const h = o.path && o.path.length ? Math.atan2(o.path[0][1] - o.y, o.path[0][0] - o.x) : o.ang !== undefined ? o.ang : DIR_ANG[o.dir] || 0, hx = Math.cos(h), hy = Math.sin(h); let hit = null;
+  for (const b of L) {
+    if (b.o === o || b.o === o.bodyMate) continue;   // 自己牽的狗：狗會讓人，人不用讓狗
+    // 要去的地方就在別人腳下：走到旁邊就算到了，不然會一直繞圈圈
+    if (o.path && o.path.length && !b.yields) { const p = o.path[0], t = { o: { x: p[0], y: p[1] }, w: m.w, d: m.d }; if (bodyGap(t, b, S) && bodyGap(m, b, S, 0.12)) { o.path[0] = [o.x, o.y]; continue; } }
+    const g = bodyGap(m, b, S);
+    if (b.o === o.bodyAim) { if (g && free(o.x + g[0], o.y + g[1])) { o.x += g[0]; o.y += g[1]; } continue; }   // 正在追的那一個：直直追過去，碰到就停在旁邊
+    if (g) { if (!b.yields && (!hit || g[2] < hit.g[2])) hit = { b, g }; continue; }
+    if (!o.moving) continue;
+    const rx = b.o.x - o.x, ry = b.o.y - o.y, ah = rx * hx + ry * hy; if (ah <= 0 || ah > 1.7 * S) continue;
+    const lat = rx * -hy + ry * hx, wide = (Math.abs(hx) > Math.abs(hy) ? m.d + b.d : m.w + b.w) * S + 0.08 * S; if (Math.abs(lat) > wide) continue;
+    // 前面擋著：往比較空的那一邊偏
+    let sd = o.bodyT > 0 && o.bodySide ? o.bodySide : lat > 0 ? -1 : 1; const k = 0.75 * st; if (!free(o.x - hy * sd * (k + 0.15 * S), o.y + hx * sd * (k + 0.15 * S))) sd = -sd; const x = o.x - hy * sd * k, y = o.y + hx * sd * k; if (free(x, y)) { o.x = x; o.y = y; o.bodySide = sd; o.bodyT = 0.6; }
+  }
+  if (o.bodyT > 0) o.bodyT -= dt;
+  if (!hit) { o.bodyStuck = Math.max(0, (o.bodyStuck || 0) - dt * 2); return; }
+  // 碰到了：退到邊上，再沿著邊滑過去
+  const { b, g } = hit, l = Math.hypot(g[0], g[1]) || 1, nx = g[0] / l, ny = g[1] / l, lim = Math.min(l, Math.max(st * 1.6, 0.05 * S)); let sd = o.bodyT > 0 && o.bodySide ? o.bodySide : (nx * hy - ny * hx) > 0 ? 1 : -1, ok = false;
+  for (const s of [sd, -sd]) { const tx = -ny * s, ty = nx * s, x = o.x + nx * lim + (o.moving ? tx * st * 0.9 : 0), y = o.y + ny * lim + (o.moving ? ty * st * 0.9 : 0); if (free(x, y)) { o.x = x; o.y = y; o.bodySide = s; o.bodyT = 0.6; ok = true; break; } }
+  if (!ok) { const x = o.x + nx * lim, y = o.y + ny * lim; if (free(x, y)) { o.x = x; o.y = y; } }
+  // 旁邊是牆、繞不過去：停在原地，不要硬擠
+  { const g2 = bodyGap(m, b, S), p = o.bodyP; if (g2 && p && Math.hypot(p[0] - o.x, p[1] - o.y) < 0.3 * S) { const g1 = bodyGap({ o: { x: p[0], y: p[1] }, w: m.w, d: m.d }, b, S); if (!g1 || g1[2] > g2[2] + 1e-4) { o.x = p[0]; o.y = p[1]; o.moving = false; } } }
+  o.bodyStuck = (o.bodyStuck || 0) + dt; if (o.bodyStuck > 1.3) { o.bodyStuck = 0; if (!(o.turnBack && o.turnBack(b.o))) o.bodyOff = 1.2; }   // 窄路真的過不去：掉頭走回去；沒辦法掉頭的才側身擠過去，不要兩個都卡死
+}
+// 玩家的貓：自己走過去撞到人 → 停在旁邊、沿著邊滑過去；free：貓能不能站在那裡。回傳有沒有碰到
+function bodyCat(c, L, S, dt, free, was) {
+  if (c.bodyOff > 0) { c.bodyOff -= dt; return false; } let hit = false, jam = false;
+  for (let it = 0; it < 2; it++) for (const b of L) {
+    const m = bodyRec(c, 'cat'), g = bodyGap(m, b, S); if (!g) continue; hit = true; const l = Math.hypot(g[0], g[1]) || 1;
+    if (free(c.x + g[0], c.y + g[1])) { c.x += g[0]; c.y += g[1]; continue; }
+    // 後面是牆：在對方的邊上找一個站得住的位置
+    const ax = (m.w + b.w) * S * 1.01, ay = (m.d + b.d) * S * 1.01, a0 = Math.atan2((c.y - b.o.y) / ay, (c.x - b.o.x) / ax); let ok = false; for (let i = 1; i <= 10 && !ok; i++) for (const s of [1, -1]) { const a = a0 + s * i * 0.16, x = b.o.x + Math.cos(a) * ax, y = b.o.y + Math.sin(a) * ay; if (Math.hypot(x - c.x, y - c.y) < 0.6 * S && free(x, y)) { c.x = x; c.y = y; ok = true; break; } }
+    if (!ok && was && free(was[0], was[1]) && !bodyGap({ o: { x: was[0], y: was[1] }, w: m.w, d: m.d }, b, S)) { c.x = was[0]; c.y = was[1]; ok = true; }
+    if (!ok) { jam = true; if (b.k !== 'cat' && !b.o.moving && !b.o.role && b.o.kind !== 'static' && (c.bodyStuck || 0) > 0.25) b.o.bodyAside = { x: c.x, y: c.y, t: 0.5 }; }
+  }
+  c.bodyStuck = jam ? (c.bodyStuck || 0) + dt : Math.max(0, (c.bodyStuck || 0) - dt); if (c.bodyStuck > 0.9) { c.bodyStuck = 0; c.bodyOff = 0.9; }   // 真的夾在牆和人中間：側身擠過去，不要卡死
+  return hit;
+}
+
+// ---------- 晚上的巷子 ----------
+// 路被擋住了：巡邏的人回頭走；去查聲音的人就站在這裡看看
+NightNPC.prototype.turnBack = function () { const n = this.route.length; if (this.state === 'investigate') { this.path = []; return true; } if (this.state !== 'route' || n < 2) return false; this.ri = (this.ri + n - 1) % n; this.goTo([this.route[this.ri]], this.baseSpeed); this.setEmote('dots', 1); return true; };
+const bodyInside = n => !n || n.hidden || n.state === 'inside';
+function nightBodies(sc) {
+  const L = []; for (const n of [sc.lin, sc.bo, sc.patrol, sc.butler, ...(sc.party || [])]) if (!bodyInside(n)) L.push(bodyRec(n, 'man'));
+  if (sc.temps) for (const k in sc.temps) if (!sc.temps[k].hidden) L.push(bodyRec(sc.temps[k], 'man'));
+  if (sc.dog && sc.dog.state !== 'gone') L.push(bodyRec(sc.dog, 'dog')); if (sc.stray && !sc.stray.hidden) L.push(bodyRec(sc.stray, 'dog'));
+  const j = sc.jh; if (j && j.state !== 'gone' && j.state !== 'wait') L.push(bodyRec(j, j.j.kind === 'cat' ? 'cat' : 'man')); const r = sc.rival; if (r && r.state !== 'gone' && r.state !== 'wait') L.push(bodyRec(r, 'cat'));
+  return L;
+}
+{
+  const sm = NightScene.prototype.simulate;
+  NightScene.prototype.simulate = function (realDt, dt) {
+    const c = this.cat, was = [c.x, c.y]; sm.call(this, realDt, dt); if (this.mode !== 'play' || this.zone) return;
+    const L = nightBodies(this), free = (x, y) => !this.npcSolid(x, y) && !this.npcSolid(x - 4.2, y) && !this.npcSolid(x + 4.2, y), low = !c.top && !c.jump && (c.h || 0) < 0.5 && !c.home, C = bodyRec(c, 'cat');
+    if (realDt > 0 && low) { if (c.moving) { if (bodyCat(c, L, TS, realDt, (x, y) => !c.hits(this, x, y), was)) this.findTarget(); } }
+    if (realDt > 0 && low && !c.moving && c.pose !== 'belly') for (const b of L) if (!b.o.moving || b.o.role) bodySlip(C, b, TS, 40 * realDt, (x, y) => !c.hits(this, x, y));   // 兩邊都沒在動卻疊在一起（剛跳下來）、或廟會隊伍走過來：貓讓開一點
+    if (dt <= 0) return;
+    // 林先生牽著小柴：狗繞著人走，不會從腳中間穿過去
+    if (this.lin && this.dog) { this.lin.bodyMate = this.dog; if (this.dog.state === 'walk' && !this.lin.hidden) { const m = bodyRec(this.dog, 'dog'), g = bodyGap(m, bodyRec(this.lin, 'man'), TS); if (g) { this.dog.x += g[0]; this.dog.y += g[1]; } } }
+    for (const m of L) if (m.o.bodyAside) bodyAside(m, TS, dt, free);
+    for (const m of L) { if (m.o.role || !m.o.moving) continue; if (m.o === this.dog && m.o.state === 'walk') continue; m.o.bodyAim = m.o.state === 'chase' ? c : null; bodyWalk(m, low ? L.concat(C) : L, TS, dt, m.o.speed || (m.k === 'dog' ? 40 : 28), free); }   // role：廟會隊伍照隊形走
+    // 橘貓跟在後面：不要疊在你或別人身上（牠在撒嬌、蹭人的時候本來就貼著）
+    const oc = this.orange; if (oc && realDt > 0 && oc.state === 'follow' && oc.pose !== 'rub' && !oc.ws && (oc.h || 0) < 0.5 && !oc.jump) { const m = bodyRec(oc, 'cat'), m2 = Object.assign({}, m, { w: m.w + 0.14, d: m.d + 0.08 }), ok = (x, y) => !this.solid(x, y); for (const b of low ? [C].concat(L) : L) bodySlip(b === C && c.moving ? m2 : m, b, TS, (oc.moving || c.moving ? 105 : 46) * realDt, ok); }
+  };
+}
+{
+  const sc = NightScene.prototype.startCute;
+  NightScene.prototype.startCute = function (v) { const r = sc.call(this, v), cu = this.cute, c = this.cat; if (cu && cu.actor && cu.actor.x !== undefined) { const a = cu.actor, dir = c.dir; for (let i = 0; i < 3; i++) if (!bodySlip(bodyRec(a, 'man'), bodyRec(c, 'cat'), TS, 40, (x, y) => !this.solid(x, y) && !this.solid(x - 3, y - 3) && !this.solid(x + 3, y - 3))) break; c.dir = dir; } return r; };
+  const uc = NightScene.prototype.updateCute;
+  NightScene.prototype.updateCute = function (dt) { const r = uc.call(this, dt), cu = this.cute, c = this.cat; if (cu && cu.actor && c.pose === 'belly') bodySlip(bodyRec(cu.actor, 'man'), bodyRec(c, 'cat'), TS, 24 * dt, (x, y) => !this.solid(x, y)); return r; };
+}
+// ---------- 白天的花店 ----------
+{
+  const up = DayScene.prototype.update;
+  DayScene.prototype.update = function (dt) {
+    const c = this.cat, was = [c.x, c.y]; up.call(this, dt); if (!this.people || !(dt > 0)) return; const low = !c.bed && !c.jump && (c.h || 0) < 0.3;
+    const P = this.people.filter(p => !p.hidden).map(p => bodyRec(p, 'man')), hit = (x, y) => !c.hits(this, x, y); if (this.dog) P.push(bodyRec(this.dog, 'dog'));
+    // 店裡人多路窄：客人會先繞開花喵，花喵也會讓路給要去櫃台的客人
+    if (low && c.moving) bodyCat(c, P, TS, dt, hit, was); const C = bodyRec(c, 'cat'); C.yields = true; if (low && !c.moving && c.pose !== 'belly') for (const b of P) bodySlip(C, b, TS, 60 * dt, hit);
+    const free = (x, y) => !this.solid(x, y) && !this.solid(x - 4.2, y) && !this.solid(x + 4.2, y); for (const m of P) if (m.o.moving && m.o.path && m.o.path.length) bodyWalk(m, low ? P.concat(C) : P, TS, dt, m.o.speed || 26, free);
+  };
+}
+// ---------- 其他地方：市場、溫室、花博… 座標是一格一格的 ----------
+if (typeof Zone !== 'undefined' && Zone.prototype.update) {
+  // 擺攤的、坐著的人：別人走路要繞開他那一格
+  const nb = Zone.prototype.npcBlocked; Zone.prototype.npcBlocked = function (x, y) { const at = n => Math.floor(n.x) === Math.floor(x) && Math.floor(n.y) === Math.floor(y); return nb.call(this, x, y) || this.npcs.some(n => n.kind === 'static' && at(n)) || !!(this.aunt && at(this.aunt)); };
+  // 窄路上面對面、誰也過不去：找一條不經過對方的路，找不到就掉頭去別的地方
+  const bk = Zone.prototype.npcBlocked; Zone.prototype.npcBlocked = function (x, y) { const a = this.bodyNo; return !!(a && a[0] === Math.floor(x) && a[1] === Math.floor(y)) || bk.call(this, x, y); };
+  Zone.prototype.bodyTurn = function (n, b) {
+    if (n.state === 'chase' || !this.path) return false; this.bodyNo = [Math.floor(b.x), Math.floor(b.y)];
+    try {
+      const ok = p => p && p.length && (p[0][0] - n.x) * (b.x - n.x) + (p[0][1] - n.y) * (b.y - n.y) <= 0.1, g = n.path && n.path.length ? n.path[n.path.length - 1] : null; let p = g && !this.npcBlocked(Math.floor(g[0]), Math.floor(g[1])) ? this.path(n.x, n.y, g[0], g[1]) : null; if (ok(p)) { n.path = p; return true; }
+      for (let i = 0; i < 24; i++) { const x = Math.floor(n.x + (Math.random() - 0.5) * 10), y = Math.floor(n.y + (Math.random() - 0.5) * 10); if (x < 0 || y < 0 || x >= this.w || y >= this.h || this.npcBlocked(x, y)) continue; p = this.path(n.x, n.y, x + 0.5, y + 0.5); if (ok(p) && p.length > 1) { n.path = p; return true; } }
+    } finally { this.bodyNo = null; }
+    return false;
+  };
+  const up = Zone.prototype.update;
+  Zone.prototype.update = function (dt) {
+    const x0 = this.cx, y0 = this.cy; up.call(this, dt); if (this.mini || this.leaving || !this.npcs) return; const c = this.sc.cat, z = this, L = []; for (const n of this.npcs) if (n.x !== undefined && n.kind !== 'win' && !n.hidden) L.push(bodyRec(n, 'man')); if (this.aunt) L.push(bodyRec(this.aunt, 'man')); if (this.dog && this.dog.x !== undefined) L.push(bodyRec(this.dog, 'dog'));
+    const q = this.bodyQ || (this.bodyQ = { get x() { return z.cx; }, set x(v) { z.cx = v; }, get y() { return z.cy; }, set y(v) { z.cy = v; } }); q.dir = c.dir; q.box = c.box;
+    if (c.moving && L.length) bodyCat(q, L, 1, dt, (x, y) => !this.catSolid(x, y), Math.hypot(this.cx - x0, this.cy - y0) < 1 ? [x0, y0] : null);
+    const free = (x, y) => !this.solidAt(x, y), C = bodyRec(q, 'cat'); if (!c.moving && c.pose !== 'belly' && !c.box) for (const b of L) if (!b.o.moving && bodySlip(C, b, 1, 3 * dt, (x, y) => !this.catSolid(x, y))) c.nudgeAt = q.nudgeAt;
+    for (const m of L) if (m.o.bodyAside) bodyAside(m, 1, dt, free); for (const m of L) if (m.o.moving) { const o = m.o; if (!o.turnBack && m.k === 'man') o.turnBack = b => this.bodyTurn(o, b); m.o.bodyAim = m.o.state === 'chase' ? q : null; bodyWalk(m, L.concat(C), 1, dt, m.o.speed || 1.4, free); }
+    if (this.rats) for (const r of this.rats) if (r.state !== 'gone') bodySlip({ o: r, w: 0.2, d: 0.1 }, C, 1, 4 * dt, free);   // 老鼠從旁邊鑽過去
+  };
+}
+if (typeof Expo !== 'undefined') {
+  const up = Expo.prototype.update;
+  Expo.prototype.update = function (dt) {
+    const x0 = this.cx, y0 = this.cy; up.call(this, dt); const c = this.sc.cat; if (this.leaving || this.pose || !this.g) return; dt = Math.min(dt, 0.05);
+    const L = this.g.map(g => bodyRec(g, 'man')), z = this, q = { get x() { return z.cx; }, set x(v) { z.cx = v; }, get y() { return z.cy; }, set y(v) { z.cy = v; }, dir: c.dir, bodyOff: c.bodyOff, bodyStuck: c.bodyStuck }, free = (x, y) => !this.solid(x, y);
+    if (c.moving) { bodyCat(q, L, 1, dt, free, Math.hypot(this.cx - x0, this.cy - y0) < 1 ? [x0, y0] : null); c.bodyOff = q.bodyOff; c.bodyStuck = q.bodyStuck; c.x = this.cx * TS; c.y = this.cy * TS; }
+    const C = bodyRec(q, 'cat'); for (const m of L) if (m.o.moving) bodyWalk(m, L.concat(C), 1, dt, 1.35, free);
+  };
+}
+// ---------- 貓貼著牆 ----------
+// 走路的時候位置只看腳下，鼻子、尾巴會伸到牆裡。畫的時候照身體真正的長度往後站一點，鼻子剛好碰到牆（真正的位置不變，路還是一樣寬）
+function catBack(c, solid, dt, x = c.x, y = c.y, comp = true) {
+  const r = c.rig, e = r && r.ext; let t = 0, tight = false;
+  if (e && !c.jump && !c.top && !c.box && !c.bed && !c.home && (c.h || 0) < 0.05) {
+    const far = s => { for (let d = 3; d < 13; d += 0.5) if (solid(x + s * d, y - 2)) return d - 0.4; return 13; }, R = far(1), L = far(-1), nr = Math.max(0, e[1] - R), nl = Math.max(0, -e[0] - L);
+    if (nr || nl) { const room = R + L - (e[1] - e[0]); tight = room < 0; t = clamp(tight ? (R - L - e[1] - e[0]) / 2 : nr ? -nr : nl, -4.5, 4.5); }   // 前後都是牆、塞不下：擺在正中間，身體再轉斜一點（tight）
+  }
+  c.tight = tight; const k = Math.min(1, (dt || 0.016) * (c.moving ? 30 : 11)); c.wsx = (c.wsx || 0) + (t - (c.wsx || 0)) * k; if (Math.abs(c.wsx) < 0.02) c.wsx = 0;
+  const dx = c.wsx; if (comp) { if (r && r.lx !== undefined) r.lx += dx - (c.wsp || 0); c.wsp = dx; } return dx;   // 骨架看的是移動速度：這一點點挪動不能算進去
+}
+const bodySolid = () => { const s = G.scene; if (s && s.zone && s.zone.id === 'expo') return (x, y) => s.zone.solid(x / TS, y / TS); return s && !s.zone && s.solid && (s.kind === 'night' || s.kind === 'day') ? (x, y) => s.solid(x, y) : null; };
+{
+  const cs = catSprites; catSprites = function (F, c, o) { const f = bodySolid(), dx = f ? catBack(c, f, R3.dt) : 0; if (!dx) return cs(F, c, o); c.x += dx; try { return cs(F, c, o); } finally { c.x -= dx; } };
+  const r3 = NightScene.prototype.render3D; NightScene.prototype.render3D = function () { const oc = this.orange, f = oc && !this.zone ? bodySolid() : null, dx = f ? catBack(oc, f, R3.dt) : 0; if (!dx) return r3.call(this); oc.x += dx; try { return r3.call(this); } finally { oc.x -= dx; } };
+}
 
 // ================= 啟動 =================
 const G = { S: null, maps: {}, bg: {}, run: null, scene: null, icons: {}, paused: false };

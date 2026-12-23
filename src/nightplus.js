@@ -210,7 +210,7 @@ function updateTyphoon(sc, E, dt, realDt) {
     E.gust -= realDt;
     const k = Math.sin(Math.min(1, E.gust / 1.6) * Math.PI);
     // 被風吹偏（躲在草叢、紙箱、屋頂上不會）
-    if (!c.hidden && !c.box && !c.home && !c.jump && sc.mode === 'play') {
+    if (c.moving && !c.hidden && !c.box && !c.home && !c.jump && sc.mode === 'play') {   // 走路的時候才會被吹偏；停下來會蹲低，不會在地上平平滑走
       const nx = c.x + E.gdir * 9 * k * realDt;
       if (!c.hits(sc, nx, c.y)) c.x = nx;
     }
@@ -241,7 +241,7 @@ function updateStray(sc, E, dt, realDt) {
     if (!c.top && !c.hidden) { const st = 44 * realDt; const nx = d.x + dx / dd * st, ny = d.y + dy / dd * st; if (!sc.npcSolid(nx, ny)) { d.x = nx; d.y = ny; } d.moving = true; d.dir = dx < 0 ? 'left' : 'right'; }
     d.barkLoop = (d.barkLoop || 0) - realDt;
     if (d.barkLoop <= 0) { d.barkLoop = 0.9; d.barkT = 0.6; sc.sfxNear(d.x, d.y, 'bark'); sc.noise(d.x, d.y, 5 * TS, 'obj'); }
-    if (dd < 7 && c.inv <= 0 && sc.mode === 'play') {
+    if (Math.hypot(dx / 10.6, dy / 6) < 1 && c.inv <= 0 && sc.mode === 'play') {
       // 被撲到：嚇一跳，嘴裡的花掉一點花瓣
       c.inv = 1.4; sc.fx.text(c.x, c.y - 16, '嚇！', '#ff9a7a'); SFX.play('nope');
       for (const f of c.carry) f.fresh = Math.max(0.4, f.fresh - 0.1);

@@ -134,7 +134,7 @@ function jhUpdate(sc, dt, n) {
       if (!jhSeen(sc, n, 7) || !c.carry.length) { n.state = 'roam'; n.path = []; }
       else {
         n.path = [[c.x, c.y]]; jhWalk(n, dt, n.speed);
-        if (d < 0.8 * TS && c.inv <= 0) {
+        if (d < TS && c.inv <= 0) {
           const f = c.carry.pop(); n.carry.push(f.t); c.inv = 1.2;
           sc.fx.text(c.x, c.y - 18, `${FLOWERS[f.t].name}被搶走了！`, '#ff9a7a'); SFX.play('fail');
           n.state = 'roam'; n.cool = 8; const p = pick(sc.pots); jhGo(sc, n, p.x, p.y + 4);
@@ -178,7 +178,7 @@ function jhUpdate(sc, dt, n) {
       } else if (!jhSeen(sc, n, 8) && !c.box) { n.state = 'roam'; n.path = []; }
       else {
         n.fooled = 0; n.path = [[c.x, c.y]]; jhWalk(n, dt, n.speed);
-        if (d < 0.8 * TS && !c.box && c.inv <= 0) {
+        if (d < 0.9 * TS && !c.box && c.inv <= 0) {
           jhNetCatch(sc, n);
         }
       }

@@ -70,7 +70,7 @@ const CPOSE = {
   sleep: { px: -5.8, py: 5.0, cx: 4.8, cy: 5.2, arch: 1.9, fat: 1.05, np: -0.05, nl: 6.4, hp: -0.25, hr: 0.25, ax: 7.6, az: 1.4, bx: 7.6, bz: -1.4, dx: -1.6, dz: 4.3, ex: -1.6, ez: -4.3, hf: 0, tb: -0.2, ty: 1.6, tk: 0.05, cam: 0.6, eo: 0.02, arc: 0.45 },
 };
 // 這幾個是用上面的翻滾算出來的
-const CURL_BODY = { th: 0.6, px: -5.4, pz: 1.4, py: 4.9, cx: 5.4, cz: -0.9, cy: 5.0, arch: 4.6, rp: -1.1, rc: -0.9, kp: 1.3, kc: -1.3, yp: -0.2, yc: 0.85, np: -0.03, ny: 2.2, nl: 7.2, eo: 0.02, arc: 0.45, ax: 2, az: 5, bx: 3, bz: 4, dx: 0, dz: 7.5, ex: 2.5, ez: 8, hf: 0, pf: 1, ph: 1, tb: -1, tk: -0.3, ty: -0.1, LT: { tb: 0.02, tk: -0.92, ty: -0.2 } };
+const CURL_BODY = { th: 0.6, px: -5.4, pz: 1.4, py: 4.9, cx: 5.4, cz: -0.9, cy: 5.0, arch: 4.6, rp: -1.1, rc: -0.9, kp: 1.3, kc: -1.3, yp: -0.2, yc: 0.85, np: -0.03, ny: 2.2, nl: 7.2, eo: 0.02, arc: 0.45, tuck: 1, ax: 2, az: 5, bx: 3, bz: 4, dx: 0, dz: 7.5, ex: 2.5, ez: 8, hf: 0, pf: 1, ph: 1, tb: -1, tk: -0.3, ty: -0.1, LT: { tb: 0.02, tk: -0.92, ty: -0.2 } };
 Object.assign(CPOSE, {
   // 屁股先往旁邊倒、後腳滑出來，胸口還撐著
   hip: layPose({ rp: -1.25, rc: -0.3, q: { px: -7, cx: 5.4, cy: 10.4, arch: 0.9, np: 0.8, lid: 0.15, pf: 0, ph: 0.9, hf: 0.3, eo: 1 }, a: [4.2, 9.6, 2.6], b: [2.2, 9.6, -2.2], d: [-1, 11, 2.4], e: [3, 11.5, -2.4], head: { turn: 0.2, nod: -0.1 } }),
@@ -88,11 +88,13 @@ Object.assign(CPOSE, {
   melt: layPose({ rp: -1.3, rc: -0.18, q: { px: -8.6, cx: 7.4, cy: 5.4, arch: 0.8, np: -0.05, nl: 7, eo: 0.5, lid: 0.4, pf: 0.6 }, a: [12.6, 4.6, 3.2], b: [12, 4.6, -3], d: [-8, 10.5, 2.4], e: [-3, 11, -2.4], head: { turn: 0.35, nod: -0.12, lean: 0.12 } }),
   // 蜷成一圈睡：側躺、背弓成一個圓，下巴靠在後腳上，尾巴繞過來蓋住鼻子
   curl: Object.assign({}, CURL_BODY, headOn(0.3, 0, -0.3, 0, 1.8)),
+  // 身體先繞起來、手腳收好，頭還抬著
+  curlA: Object.assign({}, CURL_BODY, headOn(0.1, 0, 0.1, 0, 1.5), { np: 0.75, ny: 1.5, eo: 0.45, lid: 0.45, arc: 0.1 }),
   // 睡到一半把頭翻過來，下巴朝上
   curlUp: Object.assign({}, CURL_BODY, headOn(1.7, 0, -0.1, 0, 1.5), { nl: 7.0 }),
   lay: {},
 });
-const LIE = new Set(['side', 'sideRest', 'stretchSide', 'belly', 'roll', 'melt', 'hip', 'fall', 'curl', 'curlUp', 'lay']);   // 躺著的（鏡頭要從旁邊看）
+const LIE = new Set(['side', 'sideRest', 'stretchSide', 'belly', 'roll', 'melt', 'hip', 'fall', 'curl', 'curlA', 'curlUp', 'lay']);   // 躺著的（鏡頭要從旁邊看）
 const cposeQ = (name, over) => Object.assign({}, CAT_REST, CPOSE[name] || {}, over || {});
 
 // ---------- 走路、小跑、奔跑、跳 ----------
@@ -190,7 +192,7 @@ const CCLIP = {
   melt: [[1.0, 'side'], [0.16, 'side', { eo: 0.02 }], [1.0, 'side', { cam: 0.8 }], [3.6, 'melt', { flick: 1 }, { k: 0.6 }], [0.9, 'melt', { eo: 0.03, arc: 0.3 }], [1.2, 'melt'], [1.1, 'side', { cam: 0.8 }]],
   loafLook: [[1.6, 'loaf'], [1.1, 'loaf', { look: -0.9 }, { k: 1.5 }], [0.16, 'loaf', { eo: 0.02 }], [1.3, 'loaf', { cam: 0.8 }], [1.0, 'loaf', { look: 0.9 }, { k: 1.5 }], [1.2, 'loaf', { eo: 0.4, lid: 0.5 }]],
   nap: [[1.2, 'loaf', { eo: 0.35, lid: 0.55, np: 0.5 }], [5.5, 'sleep'], [0.8, 'loaf', { eo: 0.5, lid: 0.4 }], [0.3, 'loaf', { mo: 0.9, eo: 0.1, hp: 0.2, er: 0.4, el: 0.4 }], [0.85, 'loaf', { mo: 2, eo: 0.02, arc: -0.4, hp: 0.46, np: 1.1, er: 0.8, el: 0.8, ef: 0.12, nl: 8.4 }], [0.3, 'loaf', { mo: 0.12, tg: 0.75, eo: 0.35 }], [0.8, 'loaf', { cam: 0.8 }]],
-  curlNap: [[0.9, 'loaf', { eo: 0.35, lid: 0.55, np: 0.5 }], [0.6, 'melt', { eo: 0.3, lid: 0.6 }, { k: 0.75 }], [6.4, 'curl', {}, { k: 0.3 }], [4.8, 'curlUp', {}, { k: 0.3 }], [2.8, 'curl', {}, { k: 0.32 }], [0.8, 'curl', { eo: 0.45, lid: 0.4 }], [0.9, 'melt', { eo: 0.5, lid: 0.4 }, { k: 0.55 }], [0.8, 'loaf', { eo: 0.5, lid: 0.4 }], [0.3, 'loaf', { mo: 0.9, eo: 0.1, hp: 0.2, er: 0.4, el: 0.4 }], [0.85, 'loaf', { mo: 2, eo: 0.02, arc: -0.4, hp: 0.46, np: 1.1, er: 0.8, el: 0.8, ef: 0.12, nl: 8.4 }], [0.3, 'loaf', { mo: 0.12, tg: 0.75, eo: 0.35 }], [0.8, 'loaf', { cam: 0.8 }]],
+  curlNap: [[0.9, 'loaf', { eo: 0.35, lid: 0.55, np: 0.5 }], [0.6, 'melt', { eo: 0.3, lid: 0.6 }, { k: 0.75 }], [1.15, 'curlA', {}, { k: 0.45 }], [5.6, 'curl', {}, { k: 0.3 }], [4.8, 'curlUp', {}, { k: 0.3 }], [2.8, 'curl', {}, { k: 0.32 }], [0.5, 'curl', { eo: 0.45, lid: 0.4 }], [0.9, 'curlA', { eo: 0.5, lid: 0.4 }, { k: 0.45 }], [0.6, 'melt', { eo: 0.5, lid: 0.4 }, { k: 0.55 }], [0.8, 'loaf', { eo: 0.5, lid: 0.4 }], [0.3, 'loaf', { mo: 0.9, eo: 0.1, hp: 0.2, er: 0.4, el: 0.4 }], [0.85, 'loaf', { mo: 2, eo: 0.02, arc: -0.4, hp: 0.46, np: 1.1, er: 0.8, el: 0.8, ef: 0.12, nl: 8.4 }], [0.3, 'loaf', { mo: 0.12, tg: 0.75, eo: 0.35 }], [0.8, 'loaf', { cam: 0.8 }]],
   crouchLook: [[1.0, 'crouch'], [0.9, 'crouch', { look: -0.9 }, { k: 1.5 }], [0.16, 'crouch', { eo: 0.02 }], [0.9, 'crouch', { look: 0.9 }, { k: 1.5 }], [1.0, 'crouch', { cam: 0.6 }]],
 };
 CCLIP.curlDown = CCLIP.curlNap.slice(1);   // 已經躺在地上了：直接繞成一圈睡
@@ -203,13 +205,20 @@ const WIPE = [[0, [1.2, -4.2, 8.0]], [0.12, [6.8, -2.6, 6.8]], [0.24, [8.0, 2.4,
 // 換姿勢的時候不是全身一起變：坐下是後腳先踩過來、屁股再放下去、尾巴最後才繞好；站起來是胸口先撐起來、屁股才跟上（秒）
 const LAG_DN = { py: 0.15, px: 0.07, kp: 0.15, hf: 0.17, belly: 0.2, fat: 0.2, arch: 0.13, cy: 0.1, cx: 0.05, rp: 0.08, tb: 0.26, ty: 0.36, tk: 0.36 }, LAG_UP = { py: 0.06, px: 0.14, kp: 0.1, hf: 0.12, belly: 0.12, fat: 0.12, arch: 0.06, tb: 0.2, ty: 0.18, tk: 0.24 };
 const CFEET = [['a', 'ax', 'ay', 'az', 'wa', 'pf', 'b'], ['b', 'bx', 'by', 'bz', 'wb', 'pf', 'a'], ['d', 'dx', 'dy', 'dz', 'wd', 'ph', 'e'], ['e', 'ex', 'ey', 'ez', 'we', 'ph', 'd']];
+// 大轉身要往哪邊轉：盡量從正面轉（看得到臉）；選了一邊就一路轉到底。
+// 以前每一格都重選，正對鏡頭的人和貓要往上走的時候會左右搖擺、轉不過去，看起來就像倒退走
+function turnWay(r, to) {
+  let d = wrapA(to - r.psi); if (Math.abs(d) <= 2.3) { r.tdir = 0; return d; }
+  if (!r.tdir) { const via = wrapA(Math.PI / 2 - r.psi); r.tdir = Math.abs(d) > 2.75 && Math.abs(via) > 0.35 && Math.abs(via) < 2.2 ? Math.sign(via) : Math.sign(d) || 1; }
+  return Math.sign(d) === r.tdir ? d : d + r.tdir * Math.PI * 2;
+}
 class CatRig {
   constructor(o = {}) {
     this.q = Object.assign({}, CAT_REST, o.long ? { long: 1 } : {}); this.v = {}; for (const k of CAT_KEYS) this.v[k] = 0;
     this.psi = o.psi === undefined ? 0.4 : o.psi; this.vpsi = 0; this.t = Math.random() * 9; this.ph = 0; this.clip = null; this.ci = 0; this.ct = 0; this.blink = 1.5; this.blinkT = 0; this.flickT = 0; this.earT = 2; this.long = !!o.long; this.goal = CAT_REST; this.gk = 1; this.idle = 0; this.lift = {};
   }
   // 直接擺好（第一格、特寫開場）
-  snap(goal, psi) { this.ft = null; this.held = null; this.tU = null; for (const k of CAT_KEYS) { this.q[k] = goal[k] === undefined ? CAT_REST[k] : goal[k]; this.v[k] = 0; } if (psi !== undefined) { this.psi = psi; this.vpsi = 0; } return this; }
+  snap(goal, psi) { this.ft = null; this.hk = undefined; this.tilt = 0; this.held = null; this.tU = null; for (const k of CAT_KEYS) { this.q[k] = goal[k] === undefined ? CAT_REST[k] : goal[k]; this.v[k] = 0; } if (psi !== undefined) { this.psi = psi; this.vpsi = 0; } return this; }
   play(name) { this.clip = CCLIP[name]; this.clipName = name; this.ci = 0; this.ct = 0; return this; }
   // 演到哪一步 → 目標姿勢
   acting(dt, next) {
@@ -265,11 +274,13 @@ class CatRig {
     q.long = this.long ? 1 : 0;
     // 轉身：走最短的路；左右對轉的時候從正面轉（看得到臉）
     if (o.psi !== undefined) {
-      let d = wrapA(o.psi - this.psi); if (Math.abs(d) > 2.5) { const via = wrapA(Math.PI / 2 - this.psi); if (Math.sign(via) !== Math.sign(d) && Math.abs(via) < 2.2) d += Math.sign(via) * Math.PI * 2; }
+      let d = turnWay(this, o.psi);
       const w = (o.turn || 11), z = 0.95; for (let i = 0; i < n; i++) { this.vpsi += (w * w * d - 2 * z * w * this.vpsi) * h; this.psi += this.vpsi * h; d -= this.vpsi * h; } this.psi = wrapA(this.psi);
       this.turnRate = this.vpsi;
     }
-    this.plant(dt, G, o); this.whip(dt); return this;
+    this.plant(dt, G, o); this.whip(dt);
+    { const w = Math.max(this.tilt || 0, clamp((q.tuck || 0) * 1.4 - 0.2, 0, 1)) > 0.5 ? 1 : -1; this.hk = this.hk === undefined ? (w > 0 ? 1 : 0) : clamp(this.hk + w * dt / 0.5, 0, 1); }   // 躺下來：帽子拿下來放旁邊；起來再戴回去
+    return this;
   }
   // 換姿勢：每個部位慢幾拍才開始動
   stage(dt, G, o) {
@@ -296,11 +307,11 @@ class CatRig {
   }
   // 尾巴一節帶一節：根部先動，尾尖最後才跟上
   whip(dt) { const q = this.q; if (!this.tU) { this.tU = Array(7).fill(q.tb); this.tL = Array(7).fill(q.ty); } this.tU[0] = q.tb; this.tL[0] = q.ty; const a = 1 - Math.exp(-dt * 17); for (let i = 1; i < 7; i++) { this.tU[i] += (this.tU[i - 1] - this.tU[i]) * a; this.tL[i] += (this.tL[i - 1] - this.tL[i]) * a; } }
-  pose() { const q = Object.assign({}, this.q), r = clamp((this.turnRate || 0) * 0.05, -0.55, 0.55); q.ny += r; q.yc += r * 0.45; q.yp -= r * 0.3; if (this.tU) { q.tU = this.tU; q.tL = this.tL.map((v, i) => v - r * (0.5 + i * 0.12)); } else q.ty -= r; return q; }   // 轉彎：頭先轉、胸口跟著、屁股最後
+  pose() { const q = Object.assign({}, this.q, { hk: this.hk }), r = clamp((this.turnRate || 0) * 0.05, -0.55, 0.55); q.ny += r; q.yc += r * 0.45; q.yp -= r * 0.3; if (this.tU) { q.tU = this.tU; q.tL = this.tL.map((v, i) => v - r * (0.5 + i * 0.12)); } else q.ty -= r; return q; }   // 轉彎：頭先轉、胸口跟著、屁股最後
   // reach：手（腳）要剛好碰到臉上的某個地方，先算出頭在哪，再把手擺過去
   solve() {
     const q = this.pose(); let J = catSolve(q, this.psi, q.th); const r = this.reach;
     if (r && this.rk > 0) { const p = V3.mul(J.h(r.p[0], r.p[1], r.p[2]), 1 / BODY_K), k = smooth(this.rk), f = r.f; for (const [a, v] of [[f + 'x', V3.dot(p, J.F)], [f + 'y', p[1] - 0.9], [f + 'z', V3.dot(p, J.R)]]) q[a] += (v - q[a]) * k; J = catSolve(q, this.psi, q.th); }
-    return [J, q];
+    this.tilt = hatTilt(J); return [J, q];
   }
 }

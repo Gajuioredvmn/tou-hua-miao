@@ -179,7 +179,7 @@ NightScene.prototype.render3D = function () {
   for (const n of npcs) {
     const nb = pushSprite(F.sprites, ART.human(n), n.x, n.y + 0.5, { minLight: [0.26, 0.25, 0.32] }); if (nb) nb.npc = true;
     shadowAt(F, n.x, n.y + 0.5, 0.7, 0.28);
-    if (rain && n.umbrella) pushSprite(F.sprites, ART.umbrella(n.key), n.x + (n.dir === 'left' ? -1.5 : n.dir === 'right' ? 1.5 : 0), n.y + 0.5, { lift: 1.6, dz: -0.04, minLight: [0.3, 0.3, 0.36] });
+    n.umbUp = !!(rain && n.umbrella); if (n.umbUp) { const p = n.mrig && n.mrig.umbP || [10, -26, 0], u = MF.sc / TU; pushSprite(F.sprites, ART.umbrella(n.key), n.x + p[0] * u * TS, n.y + 0.5, { lift: -p[1] * u - UMB_LOW / TU, dz: p[2] > 0 ? 0.05 : -0.04, minLight: [0.3, 0.3, 0.36] }); }
   }
   if (this.temps) for (const k in this.temps) { const h = this.temps[k]; if (!h.hidden) { pushSprite(F.sprites, ART.human(h), h.x, h.y + 0.5); shadowAt(F, h.x, h.y + 0.5, 0.7, 0.28); } }
   const d = this.dog;
@@ -322,7 +322,7 @@ NightScene.prototype.render3D = function () {
     const [hx, hy] = R3.at(Ln.x + side * 4, Ln.y + 0.5, 0.72), [dx, dy] = R3.at(d.x + (d.dir === 'left' ? -3 : 3), d.y + 0.5, 0.5);
     g.strokeStyle = '#e94a5a'; g.lineWidth = 2; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo((hx + dx) / 2, Math.max(hy, dy) + 10, dx, dy); g.stroke();
   }
-  for (const n of npcs) { const [sx, sy] = R3.at(n.x, n.y + 0.5, rain && n.umbrella ? 2.25 : 1.72); alert(n, sx, sy); if (n.emote && n.susp < 0.35) CM.emote(g, sx, sy - 2, n.emote, sc); }
+  for (const n of npcs) { const [sx, sy] = R3.at(n.x, n.y + 0.5, rain && n.umbrella ? 2.52 : 1.72); alert(n, sx, sy); if (n.emote && n.susp < 0.35) CM.emote(g, sx, sy - 2, n.emote, sc); }
   if (this.temps) for (const k in this.temps) { const h = this.temps[k]; if (!h.hidden && h.emote) { const [sx, sy] = R3.at(h.x, h.y + 0.5, 1.72); CM.emote(g, sx, sy, h.emote, sc * 1.1); } }
   if (this.wang.susp > 0.02 || this.wang.state === 'pre') { const tx = this.wang.wins[this.wang.wi][0]; const [sx, sy] = GL3.project(tx + 0.5, 1.9, 22.05); alert(this.wang, sx, sy); if (this.wang.state === 'pre') CM.emote(g, sx, sy - 4, 'dots', sc); }
   if (this.cam.susp > 0.02) { const [sx, sy] = R3.at(this.cam.x, this.cam.y, 1.9); alert(this.cam, sx, sy); }

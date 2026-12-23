@@ -382,7 +382,7 @@ class DayScene {
         if (!d) { this.popBubble(b, 'eaten'); continue; }
         b.heldT += dt;
         b.x = d.x + (d.dir === 'left' ? -7 : 7); b.y = d.y - 9;
-        if (dist(d.x, d.y - 4, cx, cy + 2) < 12) { this.popBubble(b, 'cat'); this.fx.text(d.x, d.y - 18, '搶回來了！', '#ffd25a'); d.emote = 'q'; d.emoteT = 1; d.cool = 1.5; }
+        if (dist(d.x, d.y - 4, cx, cy + 2) < 15) { this.popBubble(b, 'cat'); this.fx.text(d.x, d.y - 18, '搶回來了！', '#ffd25a'); d.emote = 'q'; d.emoteT = 1; d.cool = 1.5; }
         else if (b.heldT > 5) this.popBubble(b, 'eaten');
         continue;
       }

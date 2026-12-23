@@ -26,40 +26,40 @@ const GEST = {
   idle: () => ({}),
   talk: (t, a) => ({ R: [7.2 + a * 1.8, 22.6 + a * 3.6, 8.4 + a * 1.6], hR: 'open', tw: -0.06 * a }),
   explain: (t, a) => { const s = Math.sin(t * 2.6); return { L: [6.8, 22.4 + s * 1.2 + a * 2.6, -9 - a * 2.2], R: [6.8, 22.4 - s * 1.2 + a * 2.6, 9 + a * 2.2], hL: 'open', hR: 'open', tw: s * 0.07 }; },
-  wave: t => ({ R: [3.6, 43 + Math.sin(t * 9) * 0.6, 12.4 + Math.sin(t * 9) * 3.4], hR: 'open', hr: 0.08, sd: 0.04 }),
+  wave: t => ({ R: [3.0, 42.6 + Math.sin(t * 9) * 0.6, 14.4 + Math.sin(t * 9) * 2.8], hR: 'open', hr: 0.08, sd: 0.04 }),
   point: (t, a) => ({ R: [12.4 + a * 1.2, 29.5 + a * 1.4, 8.4], hR: 'point', tw: -0.16, ln: 0.07 }),
   chin: t => ({ R: [7.0, 32.0, 3.0], ro: 1, L: [6.2, 22.4, 3.0], lo: 1, hr: 0.12, hp: -0.04 + Math.sin(t * 1.3) * 0.04, re: 0.1 }),
   mouth: t => ({ R: [9.4, 33.2 + Math.abs(Math.sin(t * 8)) * 0.4, 2.2], ro: 1, py: -Math.abs(Math.sin(t * 8)) * 0.5, hp: -0.06 }),
-  scratch: t => ({ R: [-0.6, 46.4 + Math.sin(t * 15) * 0.8, 8.6], re: 1, hr: -0.16, hp: -0.08 }),
+  scratch: t => ({ R: [-1.6, 43 + Math.sin(t * 15) * 0.6, 11], wb: [0, Math.sin(t * 15) * 0.07, 0], re: 1, hr: -0.16, hp: -0.08 }),
   clap: t => { const o = Math.abs(Math.sin(t * 7.5)) * 3.4; return { L: [8.4, 26 + o * 0.2, -1.5 - o], R: [8.4, 26 + o * 0.2, 1.5 + o], lo: 1, ro: 1, py: o * 0.18, hp: 0.04 }; },
-  cheer: t => { const j = Math.abs(Math.sin(t * 6.4)); return { L: [1.5, 45 + j * 2, -11.6], R: [1.5, 45 + j * 2, 11.6], py: j * 1.9 - 0.4, hp: 0.12, hL: 'open', hR: 'open', jump: j }; },
+  cheer: t => { const j = Math.abs(Math.sin(t * 6.4)); return { L: [1.0, 43.6 + j * 1.8, -14.6], R: [1.0, 43.6 + j * 1.8, 14.6], py: j * 1.9 - 0.4, hp: 0.12, hL: 'open', hR: 'open', jump: j }; },
   hips: () => ({ L: [-0.8, 17.8, -9.4], R: [-0.8, 17.8, 9.4], le: 1.6, re: 1.6, ln: -0.04, hp: 0.06, sh: 0.2 }),
   cross: t => ({ L: [7.4, 22.4, 4.4], R: [8.0, 24.2, -4.4], lo: 1, ro: 1, ln: -0.03, sh: 0.25, sd: Math.sin(t * 0.8) * 0.02 }),
   droop: t => ({ L: [2.6, 14.4, -7.4], R: [2.6, 14.4, 7.4], ln: 0.17, hp: -0.3, sh: -0.9, py: -0.5 - Math.sin(t * 1.4) * 0.15 }),
   please: t => ({ L: [9.0, 27.6 + Math.sin(t * 6) * 0.4, -1.1], R: [9.0, 27.6 + Math.sin(t * 6) * 0.4, 1.1], lo: 1, ro: 1, ln: 0.1, hp: -0.12, py: -0.3 }),
   cheeks: t => ({ L: [7.4, 34.8, -6.2], R: [7.4, 34.8, 6.2], lo: 1, ro: 1, hr: Math.sin(t * 3.2) * 0.13, sd: Math.sin(t * 3.2) * 0.05, pz: Math.sin(t * 3.2) * 0.8 }),
-  wipe: t => ({ R: [9.2, 38.4 + Math.sin(t * 5) * 0.5, 4.0 + Math.sin(t * 5) * 0.9], ro: 1, hp: -0.24, ln: 0.08, sh: Math.max(0, Math.sin(t * 7)) * 0.4 }),
-  facepalm: () => ({ R: [9.8, 41.4, 1.6], ro: 1, hp: -0.34, ln: 0.08, sh: -0.4 }),
+  wipe: t => ({ R: [9.8, 38.4 + Math.sin(t * 5) * 0.5, 5.0 + Math.sin(t * 5) * 0.9], wb: [0, Math.sin(t * 5) * 0.03, Math.sin(t * 5) * 0.07], ro: 1, hp: -0.24, ln: 0.08, sh: Math.max(0, Math.sin(t * 7)) * 0.4 }),
+  facepalm: () => ({ R: [10.8, 41.4, 2.4], ro: 1, hp: -0.34, ln: 0.08, sh: -0.4 }),
   shrug: t => ({ L: [5.4, 26.4, -12.8], R: [5.4, 26.4, 12.8], hL: 'open', hR: 'open', sh: 1.5, hr: 0.14, py: -0.2 }),
   bow: t => { const k = t < 0.4 ? smooth(t / 0.4) : t < 1.15 ? 1 : 1 - smooth(clamp((t - 1.15) / 0.5, 0, 1)); return { ln: 0.05 + k * 0.62, hp: -0.12 * k, L: [5.6, 17.4 - k * 1.2, -2.2], R: [5.6, 17.4 - k * 1.2, 2.2], lo: 0, ro: 0, py: -k * 0.8, px: -k * 1.2 }; },
-  salute: () => ({ R: [5.2, 45.6, 7.6], re: 1.4, ro: 1, sh: 0.4, ln: -0.04, hp: 0.05, L: [0.4, 15.4, -8.6] }),
+  salute: () => ({ R: [6.2, 42.6, 10], re: 1.4, ro: 1, sh: 0.4, ln: -0.04, hp: 0.05, L: [0.4, 15.4, -8.6] }),
   hold: t => ({ L: [8.6, 23.0 + Math.sin(t * 2) * 0.3, -2.6], R: [8.6, 23.0 + Math.sin(t * 2) * 0.3, 2.6] }),
   photo: t => ({ L: [10.4, 36.4, -4.4], R: [10.4, 36.4, 4.4], lo: 1, ro: 1, prop: 'cam', flash: t % 1.5 > 1.36, ln: 0.05, sd: 0.04 }),
   phone: t => ({ R: [8.6, 27.4, 4.0], ro: 1, item: 'phone', hp: -0.26, gy: -0.7, L: [6.8, 25, -1.4], lo: 1 }),
   whisper: () => ({ R: [8.8, 34.2, 7.4], ro: 1, ln: 0.17, hr: 0.14, sd: -0.05, hR: 'open' }),
-  heart: t => ({ L: [7.4, 25.4, -1.4], R: [7.8, 26.6, 1.6], lo: 1, ro: 1, hp: -0.1, hr: 0.08, br: Math.sin(t * 1.8) }),
+  heart: t => ({ L: [7.4, 25.4, -2.2], R: [7.8, 26.6, 2.4], lo: 1, ro: 1, hp: -0.1, hr: 0.08, br: Math.sin(t * 1.8) }),
   nod: t => ({ hp: -0.24 * Math.max(0, Math.sin(Math.min(t, 1.5) * 8.4)) }),
   stir: t => ({ R: [9.6 + Math.cos(t * 3.4) * 1.6, 21.4, 3.2 + Math.sin(t * 3.4) * 2.8], ro: 1, L: [8.6, 18, -6], prop: 'pot', hp: -0.16, gy: -0.6 }),
   paint: t => ({ R: [11 + Math.sin(t * 1.4), 32 + Math.sin(t * 3) * 2.6, 9.5 + Math.sin(t * 2.2) * 1.4], L: [8.4, 22.6, -5.4], item: 'brush', prop: 'palette', tw: -0.1 }),
-  look: t => ({ R: [7.8, 43.8, 4.8], ro: 1, re: 1.1, ln: 0.08, sweep: 1, L: [-0.6, 18, -9.2], le: 1.3 }),
+  look: t => ({ R: [8.6, 43.6, 6.6], ro: 1, re: 1.1, ln: 0.08, sweep: 1, L: [-0.6, 18, -9.2], le: 1.3 }),
   fists: t => { const b = Math.sin(t * 9) * 1.5; return { L: [7.6, 27 + b, -6.2], R: [7.6, 27 - b, 6.2], lo: 1, ro: 1, ln: 0.06, sh: 0.5, py: Math.abs(b) * 0.16 }; },
   squat: t => ({ L: [10.2, 30.4, -4.2], R: [10.2, 30.4, 4.2], lo: 1, ro: 1, prop: 'cam', flash: t % 1.7 > 1.56, py: -5.6, ln: 0.26, hp: -0.1 }),
-  raise: t => ({ R: [6.4, 41.5 + Math.sin(t * 17) * 0.35, 9.2 + Math.sin(t * 19) * 0.25], L: [0.6, 15.8, -9.2], hp: 0.08, ln: -0.02 }),
+  raise: t => ({ R: [3.4, 42.8 + Math.sin(t * 17) * 0.35, 13.6 + Math.sin(t * 19) * 0.25], L: [0.6, 15.8, -9.2], hp: 0.08, ln: -0.02 }),
   eat: t => ({ R: [9.0, 31.4 + Math.max(0, Math.sin(t * 3)) * 1.8, 1.6], ro: 1, L: [7.6, 24, -2.4], hp: -0.1 - Math.max(0, Math.sin(t * 0.9)) * 0.16 }),
   peek: t => ({ R: [9.6, 27, 6.4], L: [9.6, 27, -6.4], py: -1.2 + Math.sin(t * 1.4) * 0.5, ln: 0.12, hp: 0.04 }),
   tiptoe: t => ({ L: [7.4, 25 + Math.sin(t * 5), -6.4], R: [7.4, 25 - Math.sin(t * 5), 6.4], ln: 0.2, hp: 0.06, py: -1.4, sh: 0.8 }),
   give: (t, a) => ({ L: [11, 24, -3.4], R: [11.4, 24.4, 3.4], ln: 0.13 }),
-  stretch: t => ({ L: [0, 47, -5.4], R: [0, 48, 5.4], ln: -0.08, hp: 0.16, py: 0.5 }),
+  stretch: t => ({ L: [-1.6, 44.4, -15.4], R: [-1.6, 45, 15.4], ln: -0.08, hp: 0.16, py: 0.5 }),
   light: () => ({ R: [9.4, 19.4, 6.2], item: 'torch' }),
 };
 // 走路：腳踩地往後、抬起來往前；手跟腳相反
@@ -89,6 +89,7 @@ class ManRig {
       if (!H.L) { G.lf += Math.sin(t * 0.7 + s) * 0.4; G.lr -= Math.abs(w) * 0.2; } if (!H.R) { G.rf += Math.sin(t * 0.6 + s) * 0.4; }
       if (this.gt < 0.13 && gn !== 'idle') { G.py -= 0.9; G.hp -= 0.08; if (H.R) { G.rf *= 0.6; G.ru -= 2; } if (H.L) { G.lf *= 0.6; G.lu -= 2; } }
     }
+    if (this.umb) { G.lf = 7.4; G.lu = 25.6 + (W.moving ? Math.sin(this.ph * Math.PI * 4) * 0.4 : 0); G.lr = -10.4; G.lo = 1; G.le = 0.5; }   // 下雨天：左手撐著傘
     G.br += Math.sin(t * 1.9 + this.seed);
     // 說話：嘴巴、點頭、身體跟著重點往前
     if (W.talk !== undefined && W.talk !== null) { const o = W.talk; G.mo = Math.max(0, o) * (FACE[W.face] && FACE[W.face].mo ? 1.05 : 0.9); G.mw = lerp(G.mw, 1.55, 0.35) + (o > 0.5 ? 0.15 : 0); G.dots = 0; if (o > 0.02) G.wv = 0; }
@@ -108,7 +109,7 @@ class ManRig {
     for (const k of MAN_KEYS) { if (k === 'tailx' || k === 'taily' || k === 'tailz' || k === 'th') continue; if (foot && (k === 'lx' || k === 'ly' || k === 'rx' || k === 'ry')) { q[k] += (G[k] - q[k]) * foot; v[k] = 0; continue; } const S = MSPR[k] || [12, 0.9], w = S[0] * (k === 'eo' || k === 'mo' ? 1 : K), z = S[1]; for (let i = 0; i < n; i++) { v[k] += (w * w * (G[k] - q[k]) - 2 * z * w * v[k]) * h; q[k] += v[k] * h; } }
     this.up = (this.up || 0) + ((W.up || 0) - (this.up || 0)) * Math.min(1, dt * 5);
     this.lift.l = W.moving ? 0 : Math.min(1.6, Math.max(0, Math.hypot(G.lx - q.lx, G.lz - q.lz) - 0.4) * 0.6); this.lift.r = W.moving ? 0 : Math.min(1.6, Math.max(0, Math.hypot(G.rx - q.rx, G.rz - q.rz) - 0.4) * 0.6);
-    let d = wrapA(W.psi - this.psi); if (Math.abs(d) > 2.5) { const via = wrapA(Math.PI / 2 - this.psi); if (Math.sign(via) !== Math.sign(d) && Math.abs(via) < 2.2) d += Math.sign(via) * Math.PI * 2; } const w = W.turn || 9; for (let i = 0; i < n; i++) { this.vpsi += (w * w * d - 1.8 * w * this.vpsi) * h; this.psi += this.vpsi * h; d -= this.vpsi * h; } this.psi = wrapA(this.psi);
+    let d = turnWay(this, W.psi); const w = W.turn || 9; for (let i = 0; i < n; i++) { this.vpsi += (w * w * d - 1.8 * w * this.vpsi) * h; this.psi += this.vpsi * h; d -= this.vpsi * h; } this.psi = wrapA(this.psi);
     // 馬尾：甩一甩
     const yaw = this.psi + q.hy, dy = wrapA(yaw - (this.py0 === undefined ? yaw : this.py0)); this.py0 = yaw; const kx = clamp(dy / Math.max(dt, 0.005), -12, 12), T = [Math.cos(yaw + Math.PI / 2) * -kx * 0.55 + (W.moving ? -Math.cos(this.psi) * 2.2 : 0), Math.max(0, Math.abs(kx) - 2) * 0.25 + (W.moving ? Math.abs(Math.sin(this.ph * Math.PI * 2)) * 1.2 : 0), Math.sin(yaw + Math.PI / 2) * -kx * 0.55 + (W.moving ? -Math.sin(this.psi) * 2.2 : 0)]; ['tailx', 'taily', 'tailz'].forEach((k, j) => { for (let i = 0; i < n; i++) { v[k] += (64 * (T[j] - q[k]) - 5.2 * v[k]) * h; q[k] += v[k] * h; } });
     return this;
@@ -127,7 +128,7 @@ const MPROP = {
   palette(g, J) { const p = J.pj(J.arms[0].h), I = 0.9; _ell(g, p[0] - 1.6, p[1] - 0.8, 6 + I, 4 + I, CM.ink, -0.2); _ell(g, p[0] - 1.6, p[1] - 0.8, 6, 4, '#e8c89a', -0.2); [['#e8394d', -5], ['#ffc61a', -2], ['#7aa2e8', 1.2]].forEach(([c, x]) => _ell(g, p[0] + x, p[1] - 1.8 + Math.abs(x + 2) * 0.12, 1.15, 0.95, c)); },
 };
 // ---------- 接到遊戲裡的每個人 ----------
-const MF = { w: 66, h: 74, base: 63, sc: 1.06 }, MRIGS = new Map(), MCACHE = new Map(); let MAN_PX = 3, MAN_FPS = 15;
+const MF = { w: 84, h: 74, base: 63, sc: 1.06 }, MRIGS = new Map(), MCACHE = new Map(); let MAN_PX = 3, MAN_FPS = 15;
 // 下戲的演員：畫布和貼圖馬上還給手機
 function freeRig(r) { if (!r || !r.cv) return; try { const e = GL3.texMap && GL3.texMap.get(r.cv); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(r.cv); } } catch (e) { } r.cv.width = r.cv.height = 1; r.cv = null; r.info = null; }
 function manRigOf(h) { let r = h.mrig; if (r && r.key === h.key) return r; const S = PEOPLE[h.key] || PEOPLE.lin; r = h.temp ? MRIGS.get(h.temp) : null; if (!r) { r = new ManRig(S); r.key = h.key; if (h.temp) MRIGS.set(h.temp, r); } h.mrig = r; return r; }
@@ -137,13 +138,13 @@ ManRig.prototype.drive = function (h, night) {
   const now = performance.now() / 1000; let dt = h.live ? Math.min(0.1, now - (this.wall === undefined ? now : this.wall)) : (h.t || 0) - (this.lt === undefined ? h.t || 0 : this.lt); const fresh = this.lt === undefined || Math.abs(dt) > 1.5; this.wall = now; this.lt = h.t || 0; if (dt < 0 || dt > 1.5) dt = 0; dt = Math.min(dt, 0.12);
   // 方向、速度：看他真的往哪走
   let vx = 0, vy = 0; if (this.lx !== undefined && dt > 0.001) { vx = (h.x - this.lx) / dt; vy = (h.y - this.ly) / dt; if (!(Math.hypot(vx, vy) < 200)) vx = vy = 0; } if (dt > 0.001 || this.lx === undefined) { this.lx = h.x; this.ly = h.y; } const sp = Math.hypot(vx, vy); this.sp = (this.sp || 0) + (((h.moving ? (sp > 3 ? sp : 20) : 0)) - (this.sp || 0)) * Math.min(1, dt * 9);
-  const D = DIR_ANG[h.dir] === undefined ? Math.PI / 2 : DIR_ANG[h.dir], head = h.moving && sp > 3 ? Math.atan2(vy, vx) : D; let psi = h.film && h.film.psi !== undefined ? h.film.psi : head + (Math.abs(Math.cos(head)) > 0.5 ? 0.34 * Math.sign(Math.cos(head)) : Math.sin(head) < 0 ? 0.42 : -0.1);
+  const D = h.turning > 0 && h.ang !== undefined ? h.ang : DIR_ANG[h.dir] === undefined ? Math.PI / 2 : DIR_ANG[h.dir], head = h.moving && sp > 3 ? Math.atan2(vy, vx) : D; let psi = h.film && h.film.psi !== undefined && !(h.moving && sp > 3) ? h.film.psi : head + (Math.abs(Math.cos(head)) > 0.5 ? 0.34 * Math.sign(Math.cos(head)) : Math.sin(head) < 0 ? 0.42 : -0.1);
   // 表情、手勢
   const md = h.film && h.film.mood ? h.film.mood : h.mood && h.moodT > 0 ? h.mood : idleMood(h); let face = md ? md.e : null, gest = md ? md.p : 'idle', talk = null;
   if (h.film) { talk = h.film.mouth; } else if (h.bubble) { talk = mumble(this.t); if (this.t - (this.la || 0) > 0.85) { this.la = this.t; this.accent(0.6); } }
   if (night && this.S.flashlight && (gest === 'idle' || gest === 'look' || gest === 'talk') && !h.film) gest = gest === 'look' ? 'look' : 'light';
-  this.hold = h.hold || null; this.deco = h.deco || null;
-  const look = h.film && h.film.look !== undefined ? h.film.look : h.lookAng !== undefined ? h.lookAng : null; const W = { psi, moving: !!h.moving, speed: this.sp, face, gest, talk, look, lookY: h.film ? h.film.lookY : 0, eo: h.film ? h.film.eo : undefined, up: h.film ? h.film.up || 0 : 0, cam: h.film ? h.film.cam : h.lookAng !== undefined ? 0.12 : undefined, k: h.film ? h.film.k : 1 };
+  this.hold = h.hold || null; this.deco = h.deco || null; this.umb = !!h.umbUp;
+  const look = h.film && h.film.look !== undefined ? h.film.look : h.lookAng !== undefined ? h.lookAng : null; const W = { psi, turn: h.moving || h.turning > 0 ? 9 + 11 * clamp((Math.abs(wrapA(psi - this.psi)) - 0.7) / 0.6, 0, 1) : 9, moving: !!h.moving, speed: this.sp, face, gest, talk, look, lookY: h.film ? h.film.lookY : 0, eo: h.film ? h.film.eo : undefined, up: h.film ? h.film.up || 0 : 0, cam: h.film ? h.film.cam : h.lookAng !== undefined ? 0.12 : undefined, k: h.film ? h.film.k : 1 };
   if (fresh) { this.act(0.0001, W); this.snap(Object.assign({}, MAN_REST, { bl: this.S.blush ? 0.28 : 0 }), psi); for (let i = 0; i < 12; i++) this.act(0.05, W); } else if (dt > 0) this.act(dt, W);
   return this;
 };

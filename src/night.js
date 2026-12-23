@@ -69,13 +69,13 @@ class NightNPC extends Human {
         if (this.lastSeen) {
           const [lx, ly] = this.lastSeen;
           const want = Math.atan2(ly - this.y, lx - this.x);
-          this.ang = angLerp(this.ang, want, Math.min(1, dt * 6)); this.dir = angToDir(this.ang);
+          this.ang = angLerp(this.ang, want, Math.min(1, dt * 6)); this.dir = angToDir(this.ang); this.turning = 0.16;
           const d = dist(this.x, this.y, lx, ly);
           if (d > 14) {
             const st = this.baseSpeed * 0.45 * dt;
             const nx = this.x + Math.cos(want) * st, ny = this.y + Math.sin(want) * st;
             const ok = !scene.npcSolid(nx, ny) && (!this.bounds || (nx >= this.bounds[0] && nx <= this.bounds[2] && ny >= this.bounds[1] && ny <= this.bounds[3]));
-            if (ok) { this.x = nx; this.y = ny; this.moving = true; }
+            if (ok && angDiff(want, this.ang) < 0.9) { this.x = nx; this.y = ny; this.moving = true; }   // 轉過去了才往前走
           }
         }
         if (this.susp < 0.12) { this.state = 'look'; this.lookT = 1.8; this.lookBase = this.ang; }
@@ -882,7 +882,7 @@ class NightScene {
       const pref = actor.hidden ? (c.x < 7.5 * TS ? 1 : -1) : (actor.x < c.x ? -1 : 1);
       const cand = [[c.x + pref * 16, c.y], [c.x - pref * 16, c.y], [c.x, c.y + 14], [c.x, c.y - 14], [c.x + pref * 10, c.y + 10]];
       let spot = cand.find(([px, py]) => !this.solid(px, py) && !this.solid(px - 3, py - 3) && !this.solid(px + 3, py - 3));
-      if (!spot) spot = [c.x + pref * 8, c.y];
+      if (!spot) spot = [c.x + pref * 9.4, c.y];
       actor.hidden = false; actor.x = spot[0]; actor.y = spot[1];
     }
     if (actor.state !== undefined) { actor.state = 'idle'; actor.path = []; }
@@ -941,7 +941,7 @@ class NightScene {
 
     if (cu.move === 'rub' && cu.t < 2.0) {
       // 蹭過去，但不穿牆
-      const tx = a.x + (c.x < a.x ? -6 : 6), ty = a.y;
+      const tx = a.x + (c.x < a.x ? -8.8 : 8.8), ty = a.y + 1;
       const k = Math.min(1, dt * 6);
       const nx = c.x + (tx - c.x) * k, ny = c.y + (ty - c.y) * k;
       if (!c.hits(this, nx, c.y)) c.x = nx;

@@ -118,7 +118,7 @@ class OrangeCat {
     else { this.behT -= dt; if (this.behT <= 0) { this.endBeh(scene, false); this.nextBeh = rnd(1.1, 2.4); } }
     const b = this.beh;
     if (b === 'rub') {
-      const side = this.x < c.x ? -1 : 1, tx = c.x + side * 9, ty = c.y + 1;
+      const side = this.x < c.x ? -1 : 1, tx = c.x + side * 8.4, ty = c.y + 3.2;
       if (dist(this.x, this.y, tx, ty) > 2) { this.pose = null; this.act = null; return { x: tx, y: ty, sp: 30 }; }
       this.pose = 'rub'; this.dir = side < 0 ? 'right' : 'left';
       if (Math.random() < dt * 0.9) scene.fx.hearts(this.x, this.y - 10, 1);

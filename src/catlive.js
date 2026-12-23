@@ -70,7 +70,7 @@ CatRig.prototype.drive = function (c) {
     if (sn > 0.01) { goal.py -= 3.0 * sn; goal.cy -= 3.6 * sn; goal.sl = sn; goal.np -= 0.42 * sn; goal.nl += 0.7 * sn; goal.tb -= 1.0 * sn; goal.tk -= 0.5 * sn; goal.lid = lerp(goal.lid || 0.2, 0.1, sn); goal.pu = lerp(goal.pu, 0.95, sn); goal.arch += 0.3 * sn; goal.er = goal.el = -0.1 * sn; }
     if (c.carry && c.carry.length) { goal.np += 0.12; goal.hp += 0.06; }
     this.mv = (this.mv || 0) + (1 - (this.mv || 0)) * Math.min(1, dt * 9); const rate = lerp(16, 70, this.mv); opt.moving = true; opt.direct = {}; for (const f of GAIT_FEET) opt.direct[f] = rate; for (const f of GAIT_BODY) opt.direct[f] = lerp(14, 40, this.mv);
-    psi = show(head); opt.turn = 13; this.clip = null; this.idleN = 0; this.down = 0; this.idleT = 0;
+    psi = show(head); opt.turn = 13 + 10 * clamp((Math.abs(wrapA(psi - this.psi)) - 0.8) / 0.8, 0, 1); this.clip = null; this.idleN = 0; this.down = 0; this.idleT = 0;   // 掉頭的時候轉快一點，不會倒著走
   } else {
     this.idleT = (this.idleT || 0) + dt; const act = c.act && ACT_CLIP[c.act === 'sleep' && (this.curler === undefined ? this.curler = Math.random() < 0.6 : this.curler) ? 'curl' : c.act];
     if (act && (c.act !== 'meow' || c.pose === 'loaf') && (this.main !== true)) { goal = cposeQ(act[0], act[1]); this.clip = null; psi = act[0] === 'curl' ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; }
@@ -83,6 +83,7 @@ CatRig.prototype.drive = function (c) {
   if (!c.moving) this.mv = Math.max(0, (this.mv || 0) - dt * 6);
   if (c.spin !== undefined) { psi = undefined; opt.psi = undefined; this.psi = wrapA(c.spin); this.vpsi = 0; this.turnRate = 0; this.sph = (this.sph || 0) + dt * 3.4; goal = gaitSpin(this.sph); opt.moving = true; opt.direct = opt.direct || {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 40; }
   // 從躺著爬起來：先翻成趴著、兩手撐住地板，胸口起來、屁股再起來（不會一下子彈起來）
+  if (c.tight && psi !== undefined && lie === undefined && Math.abs(Math.cos(psi)) > 0.5) psi += 0.4 * Math.sign(Math.cos(psi));   // 窄路塞不下整隻：身體斜一點站
   if (opt.moving || fresh || !goal) this.rise = 0;
   else {
     const m = (o, d) => Math.max(Math.abs(o.rp || 0), Math.abs(o.rc || 0)), up = m(goal) < 0.45 && (goal.cy === undefined ? 14 : goal.cy) > 8.6;
@@ -133,7 +134,7 @@ shadowAt = function (F, xpx, ypx, w, d, a = 1, y0 = 0) {
   if (LIE_Q) {
     const [J, x, y] = LIE_Q, u = CF.sc / TU, kz = clamp(Math.sin(J.th) / Math.max(0.2, Math.sin(R3.pitch || 0.8)), 0.4, 1); LIE_Q = null;   // kz：貓是用自己的俯角畫的，影子的前後距離要跟著縮
     const put = (p, r, w1, d1, al) => { if (al > 0.05) shadow1(F, x + (p[0] * u - 0.03) * TS, y + (p[2] * u * kz + 0.035) * TS, r * w1 * u, r * d1 * u * kz, al, y0); };
-    for (let i = 1; i < J.sp.length; i += 4) put(J.sp[i].p, J.sp[i].r, 3.5, 3.1, 1); put(J.H, 5.6, 2.9, 2.7, 1 - clamp((J.H[1] - 6) / 5, 0, 1)); for (const L of J.legs) if (L.paw[1] < 5) { put(L.paw, 2.4, 2.6, 2.3, 0.9); put(V3.mix(L.root, L.paw, 0.5), 2.6, 2.6, 2.3, 0.8); } return;
+    for (let i = 1; i < J.sp.length; i += 4) put(J.sp[i].p, J.sp[i].r, 3.5, 3.1, 1); put(J.H, 5.6, 2.9, 2.7, 1 - clamp((J.H[1] - 6) / 5, 0, 1)); if (J.hatP) put(J.hatP, 5, 2.7, 2.4, 1); for (const L of J.legs) if (L.paw[1] < 5) { put(L.paw, 2.4, 2.6, 2.3, 0.9); put(V3.mix(L.root, L.paw, 0.5), 2.6, 2.6, 2.3, 0.8); } return;
   }
   return shadow1(F, xpx, ypx, w, d, a, y0);
 };

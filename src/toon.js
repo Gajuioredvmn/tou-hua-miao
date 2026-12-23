@@ -723,7 +723,16 @@ function drawUmbrella(col) {
   for (const x of [-11, -5.6, 0, 5.6, 11]) O.curve([[0, -12], [x, x === 0 ? -1.5 : 0]], shade(col, -0.25), 0.8, { only: 21 });
   O.dot(0, -13, 1.2, CM.ink);
 }
-function toonUmbrella(key) { const col = UMB_COL[key] || '#8a8ab8'; return toonFrameInfo(toonFrame('umb-' + key, 38, 21, () => { TOY -= 6; drawUmbrella(col); TOY += 6; }), false, 0.5, 1.0); }
+// 撐在手上的傘：y＝0 是手握的地方，傘柄從頭旁邊上去，傘面蓋過頭頂（以前是一小截傘柄插在頭上）
+const UMB_LOW = 9;
+function drawUmbrellaUp(col) {
+  O.limb(0, 5, 0, -34, 1.5, '#4a4250'); O.curve([[0, 4], [0.2, 7], [2.2, 8], [3.8, 6.4]], '#8a5a34', 2);
+  O.blobO([[-22, -29.5], [-19, -38], [-9, -43.6], [0, -45], [9, -43.6], [19, -38], [22, -29.5], [14.6, -31.4], [7.3, -29.5], [0, -31.4], [-7.3, -29.5], [-14.6, -31.4]], col, { part: 21 });
+  O.e(-6, -38.5, 8, 3, 'rgba(255,255,255,0.35)', { only: 21, rot: -0.2 });
+  for (const x of [-14.6, -7.3, 0, 7.3, 14.6]) O.curve([[0, -44.4], [x * 0.75, -39], [x, x === 0 || Math.abs(x) > 14 ? -31.4 : -29.5]], shade(col, -0.25), 0.8, { only: 21 });
+  O.dot(0, -45.6, 1.2, CM.ink);
+}
+function toonUmbrella(key) { const col = UMB_COL[key] || '#8a8ab8'; return toonFrameInfo(toonFrame('umbU-' + key, 48, 58, () => { TOY -= UMB_LOW; drawUmbrellaUp(col); TOY += UMB_LOW; }), false, 0.5, 1.0); }
 // 告示牌（偷花必究）
 function drawSignBoard(text) {
   O.limb(-6, 0, -6, -10, 2, '#7a5232'); O.limb(6, 0, 6, -10, 2, '#7a5232');

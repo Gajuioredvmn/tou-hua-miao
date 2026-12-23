@@ -1,2 +1,5 @@
 dist/
 __pycache__/
+tools/clip/*.so
+tools/clip/*.pkl
+tools/clip/*.json

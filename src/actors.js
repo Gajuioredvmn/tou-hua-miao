@@ -3,6 +3,8 @@ function angToDir(a) {
   const c = Math.cos(a), s = Math.sin(a);
   return Math.abs(c) >= Math.abs(s) ? (c > 0 ? 'right' : 'left') : (s > 0 ? 'down' : 'up');
 }
+// 一次最多轉 st 弧度，走最短的那一邊
+function angTurn(a, b, st) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return Math.abs(d) <= st ? b : a + Math.sign(d) * st; }
 const DIR_ANG = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 const tileC = (tx, ty) => [(tx + 0.5) * TS, (ty + 0.5) * TS];
 
@@ -183,6 +185,8 @@ class Human {
     const [tx, ty] = this.path[0];
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy);
     const st = this.speed * dt;
+    // 要往另一邊走：先停下來轉身，轉過去了才邁步（不會倒退著走）
+    if (d > st && d > 1.5) { const want = Math.atan2(dy, dx), df = angDiff(want, this.ang); if (df > 1.0) { this.ang = angTurn(this.ang, want, dt * 8.5); this.dir = angToDir(this.ang); this.moving = false; this.turning = 0.16; return false; } }
     if (d <= st || d < 0.01) {
       this.x = tx; this.y = ty; this.path.shift();
       if (!this.path.length) {
@@ -197,7 +201,7 @@ class Human {
     return false;
   }
   setEmote(k, t = 1.2) { this.emote = k; this.emoteT = t; }
-  update(dt) { this.t += dt; if (this.moodT > 0) this.moodT -= dt; if (this.emoteT > 0) { this.emoteT -= dt; if (this.emoteT <= 0) this.emote = null; } }
+  update(dt) { this.t += dt; if (this.turning > 0) this.turning -= dt; if (this.moodT > 0) this.moodT -= dt; if (this.emoteT > 0) { this.emoteT -= dt; if (this.emoteT <= 0) this.emote = null; } }
   draw(ctx) {
     if (this.hidden) return;
     shadow(ctx, this.x, this.y, 10);

@@ -1,12 +1,13 @@
 // ================= 立體的貓：骨架 → 骨頭矩陣 =================
-const CB = { sp: 0, lf: [9, 15, 21, 27], tail: 33, head: 39, jaw: 40, earR: 41, earL: 42, gul: 43, tng: 44, nape: 45 }, CSP = [0, 3, 6, 9, 12, 15, 18, 21, 25];
+const CB = { sp: 0, lf: [9, 15, 21, 27], tail: 33, head: 39, jaw: 40, earR: 41, earL: 42, gul: 43, tng: 44, nape: 45, hat: 46 }, CSP = [0, 3, 6, 9, 12, 15, 18, 21, 25];
+const LEG_CAP = 0.7;   // 大腿、肩膀最上面那一塊跟著身體，不會跟著腿轉出來
 // 每一節的座標系：[X, Y, Z, 位置]（X 往前、Y 往背、Z 往右）
 function catNodes(J, q) {
   const N = [], sp = J.sp, fr = (Y, S, T, k = [1, 1, 1]) => { const Z = V3.norm(V3.add(S, Y, -V3.dot(S, Y))), X = V3.cross(Y, Z); return [V3.mul(X, k[0]), V3.mul(Y, k[1]), V3.mul(Z, k[2]), T]; };
   for (let i = 0; i < 9; i++) { const j = CSP[i], a = sp[CSP[Math.max(0, i - 1)]].p, b = sp[CSP[Math.min(8, i + 1)]].p, t = V3.norm(V3.sub(b, a)), e = sp[j], Y = V3.norm(V3.add(e.D, t, -V3.dot(e.D, t))), Z = V3.cross(t, Y); N.push([V3.mul(t, V3.len(V3.sub(b, a))), V3.mul(Y, e.r), V3.mul(Z, e.r), e.p]); }
   for (const L of J.legs) {
     const [A, K, Hk, W] = L.pts.map(p => p[0]), S = L.front ? J.Sc : J.Sp, d1 = V3.sub(K, A), d2 = V3.sub(Hk, K), d3 = V3.sub(W, Hk), u1 = V3.norm(d1), u2 = V3.norm(d2), u3 = V3.norm(d3), l1 = V3.len(d1), l2 = V3.len(d2), l3 = V3.len(d3), up = u => V3.mul(u, -1);
-    N.push(fr(up(u1), S, A, [1, l1, 1]), fr(up(u1), S, V3.mix(A, K, 0.5), [1, l1, 1]), fr(up(V3.norm(V3.add(u1, u2))), S, K, [1, (l1 + l2) / 2, 1]), fr(up(u2), S, V3.mix(K, Hk, 0.5), [1, l2, 1]), fr(up(V3.norm(V3.add(u2, u3))), S, Hk, [1, (l2 + l3) / 2, 1]));
+    N.push(fr(V3.norm(V3.mix(up(u1), L.front ? J.Dc : J.Dp, LEG_CAP)), S, A, [1, l1, 1]), fr(up(u1), S, V3.mix(A, K, 0.5), [1, l1, 1]), fr(up(V3.norm(V3.add(u1, u2))), S, K, [1, (l1 + l2) / 2, 1]), fr(up(u2), S, V3.mix(K, Hk, 0.5), [1, l2, 1]), fr(up(V3.norm(V3.add(u2, u3))), S, Hk, [1, (l2 + l3) / 2, 1]));
     const X = L.fd, Z = V3.norm(V3.add(S, X, -V3.dot(S, X))); N.push([X, V3.cross(Z, X), Z, W]);
   }
   const T = J.tail.map(p => p[0]), S = J.Sp; { const P = []; const n = T.length - 1; for (let i = 0; i < 6; i++) { const f = i / 5 * n, k = Math.min(n - 1, Math.floor(f)); P.push(V3.mix(T[k], T[k + 1], f - k)); } let Sp = S; for (let i = 0; i < 6; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(5, i + 1)], t = V3.sub(b, a), l = V3.len(t), f = fr(V3.mul(t, 1 / l), Sp, P[i], [1, l, 1]); Sp = f[2]; N.push(f); } }   // 每一節接著上一節轉，尾巴捲起來才不會打結
@@ -35,11 +36,19 @@ function whiskers3() {
   CG_LIB.c_whisk = { n: P.length / 3, f: I.length, P: new Float32Array(P), N: new Float32Array(N), A: new Float32Array(A), I: new Uint16Array(I), b: 'rigid' };
 }
 const HEAD_S = 1.0;
+// 躺下來、翻肚、蜷著睡的時候，帽子先拿下來放在旁邊的地板上（戴著會陷進地板裡）
+const hatTilt = J => J.flat ? smooth(clamp((0.72 - J.hu[1]) / 0.34, 0, 1)) : 0;
+const quatM = (X, Y, Z) => { const t = X[0] + Y[1] + Z[2]; let q; if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [(Y[2] - Z[1]) / s, (Z[0] - X[2]) / s, (X[1] - Y[0]) / s, s / 4]; } else if (X[0] > Y[1] && X[0] > Z[2]) { const s = Math.sqrt(1 + X[0] - Y[1] - Z[2]) * 2; q = [s / 4, (Y[0] + X[1]) / s, (Z[0] + X[2]) / s, (Y[2] - Z[1]) / s]; } else if (Y[1] > Z[2]) { const s = Math.sqrt(1 + Y[1] - X[0] - Z[2]) * 2; q = [(Y[0] + X[1]) / s, s / 4, (Z[1] + Y[2]) / s, (Z[0] - X[2]) / s]; } else { const s = Math.sqrt(1 + Z[2] - X[0] - Y[1]) * 2; q = [(Z[0] + X[2]) / s, (Z[1] + Y[2]) / s, s / 4, (X[1] - Y[0]) / s]; } return q; };
+const matQ = ([x, y, z, w]) => [[1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)], [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)], [2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)]];
+function hatAt(J, q) { // → null（戴在頭上）或 { k, p 放在哪, m 矩陣 }
+  const k0 = q.hk === undefined ? Math.max(hatTilt(J), smooth(clamp((q.tuck || 0) * 1.4 - 0.2, 0, 1))) : q.hk; if (k0 <= 0.001) return null; const k = smooth(k0), sx = J.F[0] < 0 ? -1 : 1, p = [J.C[0] + 18 * sx, 0.1, 19], a = Math.PI / 2 - 0.5 * sx, Q0 = quatM(J.hf, J.hu, J.hs), Q1 = quatM([Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]), s = Q0[0] * Q1[0] + Q0[1] * Q1[1] + Q0[2] * Q1[2] + Q0[3] * Q1[3] < 0 ? -1 : 1, Q = Q0.map((v, i) => v + (Q1[i] * s - v) * k), l = Math.hypot(...Q) || 1, [X, Y, Z] = matQ(Q.map(v => v / l)), c = V3.add(V3.mix(J.h(0, 4.6, 0), p, k), [0, 1, 0], Math.sin(Math.PI * k) * 7);
+  return { k, p, m: m34([X, Y, Z, V3.add(c, Y, -4.6)]) };
+}
 function catBones(J, q, long) {
   const R = catRest(), N = catNodes(J, q), B = new Float32Array(CG_NB * 12), put = (i, m) => { for (let k = 0; k < 12; k++) B[i * 12 + k] = m[k]; };
   // 右腳的網格也拿來當左腳：先左右翻，再接上左腳的骨頭
   N.forEach((f, i) => { let m = mulM(m34(f), (long && i >= 33 ? R.invL : R.inv)[i]); if ((i >= 15 && i < 21) || (i >= 27 && i < 33)) m = mulM(m, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0]); if (i === 8) put(CB.nape, mulM(m, R.head)); put(i, m); });
-  const h = [V3.mul(J.hf, HEAD_S), V3.mul(J.hu, HEAD_S), V3.mul(J.hs, HEAD_S), J.H], hm = m34(h); put(CB.head, hm);
+  const h = [V3.mul(J.hf, HEAD_S), V3.mul(J.hu, HEAD_S), V3.mul(J.hs, HEAD_S), J.H], hm = m34(h); put(CB.head, hm); { const h1 = hatAt(J, q); put(CB.hat, h1 ? h1.m : hm); }
   // 嘴：喵的時候張一半，打呵欠可以張到快一個拳頭；喉嚨和嘴角的皮跟著轉一半，舌頭可以伸出來（舔、吐舌頭）
   { const mo = clamp(q.mo || 0, 0, 2), tg = clamp(q.tg || 0, 0, 1), ja = mo <= 1 ? mo * 0.5 : 0.5 + (mo - 1) * 0.42, R2 = (a, px, py, dx = 0, dy = 0) => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, px - c * px + s * py + dx, s, c, 0, py - s * px - c * py + dy, 0, 0, 1, 0]; };
     const J2 = mulM(hm, R2(-ja, 0.6, -2.4)); put(CB.jaw, J2); put(CB.gul, mulM(hm, R2(-ja * 0.5, 0.6, -2.4))); put(CB.tng, mulM(J2, R2(Math.max(0, mo - 1) * 0.34 - tg * 0.3, 2.6, -3.1, tg * 2.5, tg * 0.32))); }

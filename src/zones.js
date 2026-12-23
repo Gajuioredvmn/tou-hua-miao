@@ -345,13 +345,13 @@ class Zone {
       sp *= n.chaseMul || 1.35;
       n.lost = this.canSee(n) ? 0 : n.lost + dt;
       if (n.lost > 2.4) { n.state = 'inv'; n.path = this.path(n.x, n.y, this.cx, this.cy); n.invT = 0; n.emote = 'q'; n.emoteT = 1; n.s = 0.4; }
-      if (Math.hypot(n.x - this.cx, n.y - this.cy) < 0.55 && !this.leaving) { this.caught(n); return; }
+      if (Math.hypot((n.x - this.cx) / 0.79, (n.y - this.cy) / 0.55) < 1 && !this.leaving) { this.caught(n); return; }
     }
     if (n.wait > 0) { n.wait -= dt; n.moving = false; return; }
     if (n.path && n.path.length) {
       const [tx, ty] = n.path[0], dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
       if (d < 0.08) { n.path.shift(); }
-      else { const k = Math.min(1, sp * dt / d); n.x += dx * k; n.y += dy * k; const a = Math.atan2(dy, dx); n.ang = lerpAng(n.ang, a, Math.min(1, dt * 8)); n.moving = true; n.dir = angDir(n.ang); }
+      else { const a = Math.atan2(dy, dx); if (angDiff(a, n.ang) > 1.0 && d > 0.15) { n.ang = angTurn(n.ang, a, dt * 8.5); n.moving = false; } else { const k = Math.min(1, sp * dt / d); n.x += dx * k; n.y += dy * k; n.ang = lerpAng(n.ang, a, Math.min(1, dt * 8)); n.moving = true; } n.dir = angDir(n.ang); }   // 先轉身再走
     } else n.moving = false;
   }
   canSee(n) {
@@ -487,7 +487,7 @@ class Zone {
     ZONE_SPR[this.id] && ZONE_SPR[this.id](this, push, S, cs, g, vt);
     // 貓
     push(this.cy, () => {
-      const [sx, sy] = S(this.cx, this.cy);
+      const [sx, sy] = S(this.cx + catBack(c, (x, y) => this.solidAt(x / TS, y / TS), R3.dt, this.cx * TS, this.cy * TS, false) / TS, this.cy);
       g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(sx, sy, cs * 0.34, cs * 0.12, 0, 0, TAU); g.fill();
       zoneDrawArt(g, ART.cat(c), sx, sy, cs, null, this.wet > 0 ? 0.9 : 1);
       if (c.carry.length) { const [mx, my] = catMouth(c); c.carry.forEach((f, i) => zoneDrawArt(g, ART.icon(f.t), sx + (mx + (i - (c.carry.length - 1) / 2) * 0.16) * cs, sy - (my - 0.24) * cs + i * 2, cs * 0.8)); }
@@ -891,7 +891,7 @@ const ZONE_UPD = {
       const nx = r.x + dx * k, ny = r.y + dy * k;
       if (!z.npcBlocked(Math.floor(nx), Math.floor(ny))) { r.x = nx; r.y = ny; } else { r.tx = Math.floor(r.x) + 0.5; r.ty = Math.floor(r.y) + 0.5; }
       r.flip = dx < 0; r.moving = dd > 0.05;
-      if (r.state === 'chase' && d < 0.5 && c.carry.length) {
+      if (r.state === 'chase' && d < 0.68 && c.carry.length) {
         const f = c.carry.pop(); r.carry = f.t; r.state = 'flee';
         const back = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([ax, ay]) => [Math.floor(r.x) + ax * 2, Math.floor(r.y) + ay * 2]).filter(([x, y]) => !z.npcBlocked(x, y));
         const [bx, by] = back.length ? pick(back) : [Math.floor(r.x), Math.floor(r.y)]; r.tx = bx + 0.5; r.ty = by + 0.5;
@@ -964,8 +964,6 @@ const ZONE_UPD = {
       n.t += dt;
       if (!n.path || !n.path.length) { const x = 1 + Math.floor(Math.random() * 11), y = 2 + Math.floor(Math.random() * 11); if (!z.npcBlocked(x, y)) n.path = z.path(n.x, n.y, x + 0.5, y + 0.5) || []; }
       if (n.path && n.path.length) { const [tx, ty] = n.path[0], dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy); if (d < 0.08) n.path.shift(); else { const k = Math.min(1, n.speed * dt / d); n.x += dx * k; n.y += dy * k; n.ang = Math.atan2(dy, dx); n.dir = angDir(n.ang); n.moving = true; } }
-      // 擠過人群：被擋一下
-      if (Math.hypot(n.x - z.cx, n.y - z.cy) < 0.45) { const a = Math.atan2(z.cy - n.y, z.cx - n.x); const nx = z.cx + Math.cos(a) * 0.08, ny = z.cy + Math.sin(a) * 0.08; if (!z.catSolid(nx, ny)) { z.cx = nx; z.cy = ny; } }
     }
   },
 };
