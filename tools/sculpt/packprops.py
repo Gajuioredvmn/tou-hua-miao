@@ -1,6 +1,8 @@
+# 把烤好的道具包成 src/propsdata.js
 import json
+KEYS='truck truckw teatable stool sofa ctable tvcab tv flamp shoecab plant dtable bowls stobox dchair counter fridge cupboard bed quilt quiltb nstand dresser vstool wardrobe toybench bear bunny'.split()
 out={}; sc={}
-for k in ('truck','truckw','teatable','stool'):
+for k in KEYS:
     d=json.load(open('/home/claude/props/%s.json'%k)); sc[k]=round(d['s'],4); out[k]=d
-js='// ================= 自己用基本形捏的道具：花農的小發財車、泡茶桌、塑膠椅（tools/sculpt/truck.py、teatable.py 做的）=================\nObject.assign(MODEL_DATA, '+json.dumps(out,separators=(',',':'))+');\nconst PROP_S = '+json.dumps(sc)+';   // 原尺寸（1＝一格）\n'
-open('/home/claude/touhua-repo/src/propsdata.js','w').write(js); print(len(js)//1024,'KB',sc)
+js='// ================= 自己用基本形捏的道具（tools/sculpt/truck.py、teatable.py、homeprops.py 做的）=================\nObject.assign(MODEL_DATA, '+json.dumps(out,separators=(',',':'))+');\nconst PROP_S = '+json.dumps(sc)+';   // 原尺寸（1＝一格）\n'
+open('/home/claude/touhua-repo/src/propsdata.js','w').write(js); print(len(js)//1024,'KB'); print({k:len(json.dumps(v))//1024 for k,v in out.items()})

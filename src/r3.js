@@ -109,7 +109,8 @@ const R3 = {
     if (st.glassMeshes) for (const p of st.glassMeshes) gl.drawMesh(p.mesh, p.img, { blend: 'alpha', alphaTest: 0 });
     const faded = st.blocks.filter(b => b.fade <= 0.97).sort((a, b) => a.box[2] - b.box[2]);
     for (const b of faded) for (const p of b.meshes) gl.drawMesh(p.mesh, p.img, { blend: 'alpha', alphaTest: 0.02, alpha: b.fade });
-    if (F.blend.length) for (const m of F.blend) { if (m.pre) gl.depthOnly(m.mesh, m.img, m.o); gl.drawMesh(m.mesh, m.img, Object.assign({ blend: 'alpha', alphaTest: 0 }, m.o || {})); }
+    if (F.blend.length) for (const m of F.blend) { if (m.pre) { gl.depthOnly(m.mesh, m.img, m.o); if (m.rim) gl.rimOnly(m.mesh, m.img, m.o, m.rim); } gl.drawMesh(m.mesh, m.img, Object.assign({ blend: 'alpha', alphaTest: 0 }, m.o || {})); }
+    if (F.after && F.after.length) { gl.gl.disable(gl.gl.DEPTH_TEST); gl.drawSprites(F.after, { blend: 'alpha' }); gl.gl.enable(gl.gl.DEPTH_TEST); }   // 躲在變淡的家具後面的貓：再描一次，才看得清楚
     if (F.beams && F.beams.length) gl.drawColor(F.beams, null, 'add');
     if (F.glow.length) gl.drawColor(F.glow, TEX.glow, 'add', { depthTest: true });
     gl.postFx(post);

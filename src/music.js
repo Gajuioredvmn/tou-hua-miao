@@ -7,6 +7,8 @@ const MUSIC = {
     day: { bpm: 96, ch: [[48, 55, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]], sc: [72, 74, 76, 79, 81, 84], d: 0.55, w: 'triangle', v: 0.036, pad: 0.016, waltz: true },
     town: { bpm: 84, ch: [[53, 57, 60, 64], [55, 59, 62, 65], [52, 55, 59, 62], [57, 60, 64, 67]], sc: [72, 74, 76, 77, 79, 81, 84], d: 0.6, w: 'triangle', v: 0.044, pad: 0.022 },
     expo: { bpm: 74, ch: [[50, 57, 60, 65], [49, 56, 59, 64], [50, 57, 60, 65], [46, 53, 57, 62]], sc: [74, 77, 79, 80, 84, 86], d: 0.34, w: 'sine', v: 0.05, pad: 0.024, tick: true },
+    home: { bpm: 78, ch: [[53, 57, 60, 64], [50, 53, 57, 60], [46, 53, 58, 62], [48, 55, 58, 64]], sc: [72, 74, 77, 79, 81, 84], d: 0.46, w: 'triangle', v: 0.036, pad: 0.02, waltz: true },
+    lull: { bpm: 56, ch: [[53, 60, 65], [50, 57, 65], [46, 53, 62], [48, 55, 64]], sc: [84, 86, 89, 91, 93], d: 0.32, w: 'sine', v: 0.045, pad: 0.022, waltz: true },
     world: { bpm: 90, ch: [[48, 55, 60, 64, 71], [45, 52, 57, 64, 67], [53, 60, 65, 69, 72], [55, 62, 67, 71, 74]], sc: [76, 79, 81, 83, 86, 88], d: 0.7, w: 'sine', v: 0.045, pad: 0.026 },
     // 賣萌小劇場：演唱會、床邊、花徑、拍貼機、廟會、悲劇
     c_caught: { bpm: 58, ch: [[45, 52, 57, 60], [44, 50, 56, 59]], sc: [69, 71, 72, 75], d: 0.22, w: 'triangle', v: 0.03, pad: 0.03 },
@@ -20,7 +22,7 @@ const MUSIC = {
     rush: { bpm: 132, ch: [[53, 60, 65, 69], [55, 62, 67, 71], [57, 64, 69, 72], [60, 67, 72, 76]], sc: [77, 79, 81, 84, 86, 88, 91], d: 0.9, w: 'triangle', v: 0.05, pad: 0.03 },
   },
   CUTE: { beat: 0.35, morse: 0.35, wave: 0.35, chorus: 0.3 },
-  want() { const s = G.scene; if (!s) return null; if ((s.duel || s.jhDuel) && R3.on) return 'c_duel'; if (s.cute && R3.on) { const m = s.cute.phase === 'choose' ? 'caught' : s.cute.gift ? 'rub' : s.cute.move; return 'c_' + (this.M['c_' + m] ? m : 'rub'); } if (s.kind === 'town') return 'town'; if (s.kind === 'world') return 'world'; if (s.kind === 'day') return 'day'; if (s.kind === 'title') return 'night'; if (s.mn && s.mn.rush) return 'rush'; if (s.zone && s.zone.id === 'expo') return 'expo'; return 'night'; },
+  want() { const s = G.scene; if (!s) return null; if ((s.duel || s.jhDuel) && R3.on) return 'c_duel'; if (s.cute && R3.on) { const m = s.cute.phase === 'choose' ? 'caught' : s.cute.gift ? 'rub' : s.cute.move; return 'c_' + (this.M['c_' + m] ? m : 'rub'); } if (s.kind === 'town') return 'town'; if (s.kind === 'world') return 'world'; if (s.kind === 'day') return 'day'; if (s.kind === 'title') return 'night'; if (s.mn && s.mn.rush) return 'rush'; if (s.zone && s.zone.id === 'expo') return 'expo'; if (s.zone && s.zone.isHome) return s.zone.D.song ? s.zone.D.song(s.zone) : 'home'; return 'night'; },
   start() { if (this.timer) return; try { this.on = localStorage.getItem('thm-music') !== '0'; } catch (e) { } this.timer = setInterval(() => { try { this.tick(); } catch (e) { } }, 180); },
   note(m, t, d, type, v, soft) { const x = SFX.ctx, o = x.createOscillator(), g = x.createGain(), f = x.createBiquadFilter(); o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12); f.type = 'lowpass'; f.frequency.value = soft ? 900 : 2600; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (soft ? d * 0.35 : 0.012)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(f); f.connect(g); g.connect(this.gain); o.start(t); o.stop(t + d + 0.05); },
   tick() {

@@ -182,6 +182,7 @@ function manKits() {
  kit('shopD',[H],HAIR.cap,TOP.plain('m'),[...L.legs,...L.sneak],f({x:{trim:'#6a6a7c'},pat:{pants:{k:4}},f:{...M,iris:'#4a3a3a'}}));
  kit('shopE',[H],HAIR.pony(2),TOP.plain('f'),[...L.legs,...L.shoe],f({x:{trim:'#ffeab8'},pat:{pants:{k:4}},f:{...W,iris:'#7a4a34'}}));
  kit('shopF',[H],HAIR.short,TOP.polo('m'),[...L.legs,...L.shoe],f({x:{trim:'#86c890'},pat:{shirt:{k:1}},f:{...M,iris:'#4a3426',stub:1}}));
+ kit('ade',[H],HAIR.short2,TOP.polo('m'),[...L.legs,...L.shoe],f({x:{trim:'#e4eef8'},pat:{shirt:{k:1},pants:{k:4}},f:{...M,iris:'#4a3428',bw:0.85}}));
  kit('ranger',[H],HAIR.cap,TOP.vest,[...L.legs,...L.shoe],{pat:{extra:{k:6,c:'#f2d23c'},shirt:{k:5},pants:{k:5}},pal:{extra:'#e8862a'},face:{...M,iris:'#4a3a28'}});
  kit('jogger',[H],HAIR.short2,TOP.tank('m'),[['hips','pants','pel'],['leg_short','pants','leg'],['shin','skin','leg'],...L.sneak],f({x:{},f:{...M,iris:'#4a3426'}}));
  kit('coupleA',[H],HAIR.pony(0),TOP.blouse,[...L.legs,...L.sneak],f({x:{trim:'#ffffff'},pat:{shirt:{k:2,c:'#fff0f6'}},f:{...W,iris:'#6a4634',lip:'#ee7f92'}}));

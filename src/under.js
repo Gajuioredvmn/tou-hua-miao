@@ -30,7 +30,7 @@ function hideAt(sc, x, y) { const X = x / TS, Z = y / TS; for (const h of hidesO
   // 直直走會撞到車子、桌子、盆栽的話：先找一條繞過去的路
   const gt = NightNPC.prototype.goTo;
   NightNPC.prototype.goTo = function (pts, speed, cb) {
-    const sc = G.scene; if (sc && sc.kind === 'night' && sc.hides && pts.length === 1 && !sc.zone) { const p = pts[0], h = hidesOf(sc).find(q => segBox(this.x / TS, this.y / TS, p[0] / TS, p[1] / TS, q.x0 - 0.3, q.z0 - 0.16, q.x1 + 0.3, q.z1 + 0.16)); if (h || this.state === 'investigate' || this.state === 'peek') { const r = walkRound(sc, this, p[0], p[1]); if (r) pts = r; } }
+    const sc = homeLive(); if (sc && sc.isHome) { const p = pts[pts.length - 1], r = walkRound(sc, this, p[0], p[1]); if (r) pts = r; } else if (sc && sc.kind === 'night' && sc.hides && pts.length === 1 && !sc.zone) { const p = pts[0], h = hidesOf(sc).find(q => segBox(this.x / TS, this.y / TS, p[0] / TS, p[1] / TS, q.x0 - 0.3, q.z0 - 0.16, q.x1 + 0.3, q.z1 + 0.16)); if (h || this.state === 'investigate' || this.state === 'peek') { const r = walkRound(sc, this, p[0], p[1]); if (r) pts = r; } }
     return gt.call(this, pts, speed, cb);
   };
 }
@@ -92,7 +92,7 @@ function hideLeave(sc, x, y) {
 function hideTick(sc, dt) {
   const L = sc.low, c = sc.cat; if (!L) return; const h = c.und; if (h) L.h = h; else L.free = false;
   L.t = h && !c.running ? L.t + dt : h ? L.t * 0.9 : 0; const on = h && !L.go && L.off <= 0 && sc.mode === 'play' && (L.k > 0.05 || L.t > 0.16); L.k = clamp(L.k + (on ? dt / 0.62 : -dt / 0.4), 0, 1);
-  if (on && L.k > 0.9 && !sc.tips.low) { sc.tips.low = 1; UI.toast(h.k === 'truck' ? '貓的眼睛只看得到鞋子。左右爬，往上或往下推就鑽出去' : '桌子底下很安全……暫時。往上或往下推就鑽出去', 3600); }
+  if (on && L.k > 0.9 && !sc.tips.low) { sc.tips.low = 1; UI.toast(h.tip || h.k === 'truck' && '貓的眼睛只看得到鞋子。左右爬，往上或往下推就鑽出去' || '桌子底下很安全……暫時。往上或往下推就鑽出去', 3600); }
   if (!h && !sc.tips.lowNear && sc.mode === 'play' && !c.top) for (const q of hidesOf(sc)) if (Math.abs(c.x / TS - q.cx) < 2.1 && Math.abs(c.y / TS - q.cz) < 1.5) { sc.tips.lowNear = 1; UI.toast(q.name + '躲得進去！走過去就會趴下來', 2800); }
   dropsTick(sc, dt);
 }
@@ -104,16 +104,16 @@ const PEEKER = {   // sp 光掃多快（弧度／秒）、rec 照到多久會認
   bo: { sp: 0.42, rec: 1.25, again: 0.35, a: ['欸？桌子底下怎麼有尾巴？', '是我的拖鞋掉了嗎？'], no: ['唉，老花眼囉……', '沒有啊，奇怪捏。'], yes: '哎唷，是你這隻花貓！', oc: '是橘仔喔～睡這裡會著涼啦。', shoe: '藍白拖……是阿伯' },
   butler: { sp: 0.7, rec: 0.75, again: 0.5, a: ['失禮了，請問哪位？'], no: ['……是我多心了。'], yes: '……失禮了，貓先生。', oc: '……原來是隻橘貓。打擾了。', shoe: '擦得會反光的皮鞋……是管家' },
 };
-const peekKey = n => n.key === 'chief' ? 'patrol' : n.key, peekersOf = sc => [sc.lin, sc.bo, sc.patrol, sc.butler].filter(n => n && !n.hidden && n.state !== 'inside');
+const peekKey = n => n.key === 'chief' ? 'patrol' : n.key, peekersOf = sc => (sc.folk || [sc.lin, sc.bo, sc.patrol, sc.butler]).filter(n => n && !n.hidden && n.state !== 'inside');
 const inBounds = (n, x, y) => !n.bounds || (x > n.bounds[0] - 1 && x < n.bounds[2] + 1 && y > n.bounds[1] - 1 && y < n.bounds[3] + 1);
 function hideWatch(sc, dt) {
   const c = sc.cat, W = sc.hideW || (sc.hideW = { cool: 0, t: 0, n: 0, far: 0 }), h = c.und; if (W.cool > 0) W.cool -= dt; if (peekersOf(sc).some(n => n.peek)) return;
   if (!h) { W.t = 0; for (const n of peekersOf(sc)) if (n.susp > 0.3) n.sawAt = sc.time; return; }
-  W.t += dt; if (sc.event === 'bbq' && h.k !== 'tea') return;
+  W.t += dt; if (h.nopeek || (sc.event === 'bbq' && h.k !== 'tea')) return;
   for (const n of peekersOf(sc)) {
     if (!PEEKER[peekKey(n)] || n.state === 'pet' || n.state === 'gohome' || sc.lookUp) continue; const sy = (h.z0 - 0.42) * TS, d = Math.hypot(n.x - h.cx * TS, n.y - h.cz * TS) / TS; if (d > 7 || !inBounds(n, h.cx * TS, sy)) continue;
     // 剛剛看到你鑽進去的、聽到聲音過來找的：一定會彎下來看；只是路過的：偶爾好奇
-    const saw = n.state === 'alert' || n.state === 'look' || n.state === 'investigate' || (n.sawAt !== undefined && sc.time - n.sawAt < 9), pass = n.state === 'route' && d < 5 && W.t > (W.n ? 3.5 : 1.8) && W.cool <= 0;
+    const saw = n.state === 'alert' || n.state === 'look' || n.state === 'investigate' || (n.sawAt !== undefined && sc.time - n.sawAt < 9), pass = (sc.isHome ? n.state === 'live' && n.moving && n.nosy && d < 1.9 : n.state === 'route' && d < 5) && W.t > (W.n ? 3.5 : 1.8) && W.cool <= 0;
     if (saw ? W.t > 0.7 && W.cool < 9 : pass) { startPeek(sc, n, h, saw); return; }
   }
 }
@@ -133,7 +133,7 @@ const peekSay = (n, s, d = 1.7) => { n.peekSay = { s, t: 0, d }; };
   NightNPC.prototype.hear = function (x, y, scene, em) { if (!this.peek) return he.call(this, x, y, scene, em); const P = this.peek; if (P.ph === 'scan' && scene.cat.und === P.h) { P.a += clamp(beamTo(P, x / TS) - P.a, -0.5, 0.5); this.setEmote('ex', 0.5); } return true; };   // 蹲著看的時候聽到聲音：光馬上掃過來
 }
 // 手電筒在哪、照到 x 那裡要轉幾度（0＝正南邊，往右是正的）
-const beamO = P => [P.x / TS - 0.22, P.h.z0 - 0.05], beamTo = (P, X, Z) => { const [ox, oz] = beamO(P); return Math.atan2(X - ox, (Z === undefined ? P.h.cz : Z) - oz); };
+const beamS = P => P.hang ? -1 : 1, beamO = P => P.hang ? [P.x / TS + P.hand, P.h.z1 + 0.05] : [P.x / TS - 0.22, P.h.z0 - 0.05], beamTo = (P, X, Z) => { const [ox, oz] = beamO(P); return Math.atan2(X - ox, ((Z === undefined ? P.h.cz : Z) - oz) * beamS(P)); };   // hang：從床上倒掛下來照，光是往裡面（北邊）照的
 const BEAM_HALF = 0.21;
 function peekStep(n, dt, sc) {
   const P = n.peek, c = sc.cat, h = P.h; P.t += dt; const next = ph => { P.ph = ph; P.t = 0; }, south = () => { n.moving = false; if (angDiff(n.ang, Math.PI / 2) > 0.02) { n.ang = angTurn(n.ang, Math.PI / 2, dt * 7); n.turning = 0.16; } n.dir = 'down'; }, mood = (e, p) => { n.mood = { e, p }; n.moodT = 0.3; };
@@ -142,13 +142,13 @@ function peekStep(n, dt, sc) {
   if (P.ph === 'stand') { mood('doubt', 'idle'); if (P.t > 0.35 && !P.said) { P.said = 1; peekSay(n, pick(P.P.a), 1.6); SFX.play('q'); } if (P.t > 1.0) { next('kneel'); } }
   else if (P.ph === 'kneel') {
     mood('doubt', P.t < 0.34 ? 'kneel' : 'under'); if (P.t > 0.2 && !P.thud) { P.thud = 1; SFX.tone(66, 0.12, { type: 'sine', vol: 0.2, to: 40 }); if (sc.cview) sc.cview.sh = Math.max(sc.cview.sh, 0.03); sc.lowDust = { x: n.x / TS, z: n.y / TS + 0.1, t: 0 }; }
-    if (P.t > 0.8) { next('scan'); P.lim = 1.1; P.a = c.und === h ? (beamTo(P, c.x / TS) > 0 ? -P.lim : P.lim) : -P.lim; P.dir = -Math.sign(P.a); P.turns = 0; SFX.tone(1900, 0.03, { vol: 0.12, type: 'square' }); if (!sc.tips.peek) { sc.tips.peek = 1; UI.toast(h.k === 'truck' ? '手電筒照進來了！躲到輪子的影子裡' : '桌子底下沒地方擋！趁他蹲著，從另一邊溜出去', 3400); } }
+    if (P.t > 0.8) { next('scan'); P.lim = 1.1; P.a = c.und === h ? (beamTo(P, c.x / TS) > 0 ? -P.lim : P.lim) : -P.lim; P.dir = -Math.sign(P.a); P.turns = 0; SFX.tone(1900, 0.03, { vol: 0.12, type: 'square' }); if (!sc.tips.peek) { sc.tips.peek = 1; UI.toast(h.k === 'truck' ? '手電筒照進來了！躲到輪子的影子裡' : `${h.name}沒地方擋！趁${heOf(n.key)}蹲著，從另一邊溜出去`, 3400); } }
   } else if (P.ph === 'scan') {
     mood(P.ex > 0.35 ? 'shock' : 'doubt', 'under'); const here = c.und === h && sc.mode === 'play', lit = here ? beamLit(sc, P) : 0; P.lit += (lit - P.lit) * Math.min(1, dt * 14);
     if (lit > 0.3) { P.stick = 0.55; P.ex = Math.min(1, P.ex + dt / P.P.rec * (0.45 + 0.55 * lit) * (c.moving ? 1 : 0.8)); if (!P.seen) { P.seen = true; SFX.tone(990, 0.08, { vol: 0.12 }); } } else { P.stick = Math.max(0, (P.stick || 0) - dt); P.ex = Math.max(0, P.ex - dt * 0.55); if (P.ex <= 0) P.seen = false; }
     // 光照到的是橘貓、不是你：他以為是橘貓在作怪，看一看就走了（所以讓橘貓待在你跟他中間）
     const oc = sc.orange, od = here && lit < 0.05 && (P.stick || 0) <= 0 && oc && oc.state === 'follow' && oc.und === h && beamLit(sc, P, oc) > 0.3; P.ol = od ? (P.ol || 0) + dt : Math.max(0, (P.ol || 0) - dt * 0.6);
-    if (P.ol > (P.saw ? 1.1 : 0.7)) { next('up'); P.end = 1; P.oc = 1; peekSay(n, P.P.oc, 2.1); n.setEmote('heart', 1.2); oc.setEmote('heart', 1.6); SFX.play('meowO'); hideWin(sc, n, P); if (!sc.tips.ocDecoy) { sc.tips.ocDecoy = 1; UI.toast('他只看到橘貓！橘貓幫你頂替了', 3000); } return; }
+    if (P.ol > (P.saw ? 1.1 : 0.7)) { next('up'); P.end = 1; P.oc = 1; peekSay(n, P.P.oc, 2.1); n.setEmote('heart', 1.2); oc.setEmote('heart', 1.6); SFX.play('meowO'); hideWin(sc, n, P); if (!sc.tips.ocDecoy) { sc.tips.ocDecoy = 1; UI.toast(`${heOf(n.key)}只看到橘貓！橘貓幫你頂替了`, 3000); } return; }
     if (P.stick > 0 && here) { const w = beamTo(P, c.x / TS); P.a += clamp(w - P.a, -0.78 * dt, 0.78 * dt); }   // 好像看到什麼：光慢慢跟過來
     else if (od) P.a += clamp(beamTo(P, oc.x / TS) - P.a, -0.5 * dt, 0.5 * dt);
     else { P.a += P.dir * P.P.sp * dt; if (Math.abs(P.a) > P.lim && Math.sign(P.a) === P.dir) { P.a = P.lim * P.dir; P.hold = (P.hold || 0) + dt; if (P.hold > 0.3) { P.hold = 0; P.dir = -P.dir; P.turns++; } } }
@@ -170,16 +170,16 @@ function endPeek(sc, n) { n.peek = null; n.mood = null; n.moodT = 0; if (n.state
 // 光照到貓的哪裡（0～1）：頭、身體、屁股三個點，看有沒有被輪子擋住
 function beamLit(sc, P, c = sc.cat) {
   const [ox, oz] = beamO(P), X = c.x / TS, Z = c.y / TS, s = c.dir === 'left' ? -1 : c.dir === 'right' ? 1 : 0; let k = 0;
-  for (const q of [-0.26, 0, 0.26]) { const x = X + q * (s || 0.5), a = Math.atan2(x - ox, Z - oz); if (Math.abs(a - P.a) < BEAM_HALF && !P.h.wheels.some(w => segBox(ox, oz, x, Z, w[0] - w[2], w[1] - w[3], w[0] + w[2], w[1] + w[3]))) k += 1 / 3; }
+  for (const q of [-0.26, 0, 0.26]) { const x = X + q * (s || 0.5), a = Math.atan2(x - ox, (Z - oz) * beamS(P)); if (Math.abs(a - P.a) < BEAM_HALF && (!P.hang || Math.hypot(x - ox, Z - oz) < 2.4) && !P.h.wheels.some(w => segBox(ox, oz, x, Z, w[0] - w[2], w[1] - w[3], w[0] + w[2], w[1] + w[3]))) k += 1 / 3; }
   return k;
 }
 // 躲過了：口袋裡的東西會掉出來
 function hideWin(sc, n, P) {
   const run = sc.run; run.stats.dodge = (run.stats.dodge || 0) + 1; if (typeof moonGauge === 'function') moonGauge(sc, 10); SFX.play('heart'); sc.lowWin = { t: 0 }; if (!P.seen && Math.random() > 0.65 && run.stats.dodge > 1) return;
-  const k = run.stats.dodge === 1 || Math.random() < 0.7 ? 'can' : 'coin'; (sc.drops || (sc.drops = [])).push({ x: clamp(n.x / TS + 0.28, P.h.x0 + 0.5, P.h.x1 - 0.5), z: P.h.z0 + 0.16, y: 0.5, vy: 0.4, k, t: 0, r: 0 });
+  const k = run.stats.dodge === 1 || Math.random() < 0.7 ? 'can' : 'coin'; (sc.drops || (sc.drops = [])).push({ x: clamp(n.x / TS + 0.28, P.h.x0 + 0.5, P.h.x1 - 0.5), z: P.h.z0 + 0.16, y: 0.5, vy: 0.4, k, t: 0, r: 0, he: heOf(n.key) });
 }
 function dropsTick(sc, dt) {
-  const c = sc.cat; for (const d of sc.drops || []) { d.t += dt; if (!d.on) { d.vy -= 7 * dt; d.y += d.vy * dt; d.r += dt * 9; if (d.y < 0.06) { d.y = 0.06; if (Math.abs(d.vy) > 0.5) { d.vy = -d.vy * 0.42; SFX.tone(d.k === 'can' ? 900 : 1700, 0.06, { vol: 0.1, type: 'triangle' }); } else { d.on = 1; d.r = 0; } } } if (d.t > 0.7 && !d.got && Math.abs(c.x / TS - d.x) < 0.42 && Math.abs(c.y / TS - d.z) < 0.85 && !c.top) { d.got = 1; if (d.k === 'can') { sc.run.cans += 2; UI.toast('他口袋掉出來的罐罐！＋2 罐'); } else { sc.run.money += 60; UI.toast('他口袋掉出來的零錢！＋60 元'); } SFX.play('coin'); } } if (sc.drops) sc.drops = sc.drops.filter(d => !d.got);
+  const c = sc.cat; for (const d of sc.drops || []) { d.t += dt; if (!d.on) { d.vy -= 7 * dt; d.y += d.vy * dt; d.r += dt * 9; if (d.y < 0.06) { d.y = 0.06; if (Math.abs(d.vy) > 0.5) { d.vy = -d.vy * 0.42; SFX.tone(d.k === 'can' ? 900 : 1700, 0.06, { vol: 0.1, type: 'triangle' }); } else { d.on = 1; d.r = 0; } } } if (d.t > 0.7 && !d.got && Math.abs(c.x / TS - d.x) < 0.42 && Math.abs(c.y / TS - d.z) < 0.85 && !c.top) { d.got = 1; if (d.k === 'can') { sc.run.cans += 2; UI.toast(`${d.he || '他'}口袋掉出來的罐罐！＋2 罐`); } else { sc.run.money += 60; UI.toast(`${d.he || '他'}口袋掉出來的零錢！＋60 元`); } SFX.play('coin'); } } if (sc.drops) sc.drops = sc.drops.filter(d => !d.got);
 }
 // 被找到：從底下抱出來，再來就看你怎麼撒嬌
 function hidePull(sc, n) {
@@ -197,17 +197,17 @@ function lowCam(sc) {
   const L = sc.low, c = sc.cat; if (!L || L.k <= 0 || !L.h) { if (L) L.px = false; c.mlO = null; if (c.rig) c.rig.thO = undefined; return; }
   const h = L.h, k = smooth(smooth(L.k)), T = GL3.target.slice(), E = GL3.camPos.slice(), D = GL3.dist, X = clamp(c.x / TS, h.cx - 1.05, h.cx + 1.05), lk = 1 - Math.exp(-R3.dt * 9); L.cx = L.cx === undefined || L.k < 0.12 ? X : L.cx + (X - L.cx) * lk;
   // 有人探頭：鏡頭往他那邊偏一點、拉近一點
-  const p = peekersOf(sc).find(n => n.peek && n.peek.h === h && /kneel|scan|found/.test(n.peek.ph)); L.zm = (L.zm || 0) + ((p ? (p.peek.ph === 'found' ? 1 : 0) : 0) - (L.zm || 0)) * (1 - Math.exp(-R3.dt * 3)); const px = p ? p.x / TS - 0.06 - L.cx : 0; L.lx = (L.lx || 0) + ((p ? (Math.abs(px) < 0.75 ? (px > 0 || (px === 0 && L.cx < h.cx) ? 1 : -1) * clamp(Math.tan(LOW_FOV / 2) * GL3.aspect * h.back - 0.42, 0.05, 0.26) : clamp(px, -0.9, 0.9) * 0.27) : 0) - (L.lx || 0)) * (1 - Math.exp(-R3.dt * 3));
-  L.wd = (L.wd || 0) + ((p ? smooth(clamp((Math.abs(px) - 0.55) / 0.75, 0, 1)) : 0) - (L.wd || 0)) * (1 - Math.exp(-R3.dt * 2.5));   // 離得遠：鏡頭往後退一點，兩個都看得到
-  const x = L.cx + L.lx * k, cz = lerp(c.y / TS, h.cz, 0.5), sh = sc.cview ? Math.sin(sc.cview.t * 46) * sc.cview.sh * 0.35 : 0, e2 = [x, LOW_EY + sh, cz + h.back - 0.12 * L.zm + 0.6 * L.wd], t2 = [x, LOW_EY + 0.055, cz], e = E.map((v, i) => lerp(v, e2[i], k)), t = T.map((v, i) => lerp(v, t2[i], k)); e[0] = t[0];
+  const p = peekersOf(sc).find(n => n.peek && n.peek.h === h && /kneel|scan|found/.test(n.peek.ph)); L.zm = (L.zm || 0) + ((p ? (p.peek.ph === 'found' ? 1 : 0) : 0) - (L.zm || 0)) * (1 - Math.exp(-R3.dt * 3)); const px = p ? p.x / TS - 0.06 - L.cx : 0; L.lx = (L.lx || 0) + ((p ? p.peek.hang ? clamp(px * 0.62, -0.95, 0.95) : (Math.abs(px) < 0.75 ? (px > 0 || (px === 0 && L.cx < h.cx) ? 1 : -1) * clamp(Math.tan(LOW_FOV / 2) * GL3.aspect * h.back - 0.42, 0.05, 0.26) : clamp(px, -0.9, 0.9) * 0.27) : 0) - (L.lx || 0)) * (1 - Math.exp(-R3.dt * 3));
+  L.wd = (L.wd || 0) + ((p ? p.peek.hang ? 1 : smooth(clamp((Math.abs(px) - 0.55) / 0.75, 0, 1)) : 0) - (L.wd || 0)) * (1 - Math.exp(-R3.dt * 2.5));   // 離得遠：鏡頭往後退一點，兩個都看得到
+  const x = L.cx + L.lx * k, cz = lerp(c.y / TS, h.cz, 0.5), sh = sc.cview ? Math.sin(sc.cview.t * 46) * sc.cview.sh * 0.35 : 0, e2 = [x, LOW_EY + sh, cz + h.back - 0.12 * L.zm + (p && p.peek.hang ? 0.85 : 0.6) * L.wd], t2 = [x, LOW_EY + 0.055, cz], e = E.map((v, i) => lerp(v, e2[i], k)), t = T.map((v, i) => lerp(v, t2[i], k)); e[0] = t[0];
   const dy = e[1] - t[1], dz = e[2] - t[2], pit = Math.atan2(dy, dz), d = Math.hypot(dy, dz), fov = lerp(R3.fov, LOW_FOV - 0.24 * L.zm, k); R3.pitch = pit; GL3.camera(t[0], t[1], t[2], d, pit, fov, lerp(Math.max(0.5, D * 0.2), 0.05, Math.min(1, k * 1.15)));
   // 靠近鏡頭的人和貓畫細一點；從地上看，所以用平平的角度畫
   if (k > 0.25) { const pr = GL3.pr || 1; CAT_PX = clamp(Math.round(12 * pr) / 2, 5, 12); for (const n of nightFolk(sc)) { const r = n.mrig; if (!r) continue; const zz = e2[2] - n.y / TS; r.pxO = zz > 0.1 && zz < 4.4 ? clamp(Math.round(13 * pr) / 2, 6, 13) : undefined; r.thO = lerp(0.16, 0.02, k); } for (const r of [sc.orange && sc.orange.rig, sc.dog && sc.dog.rig3]) if (r) { r.pxO = clamp(Math.round(11 * pr) / 2, 5, 11); r.thO = lerp(0.35, 0.08, k); } }
   if (c.rig) c.rig.thO = lerp(0.35, 0.08, k); const lit = p && c.und === h ? p.peek.lit : 0; L.lit += (lit - L.lit) * (1 - Math.exp(-R3.dt * 12)); const m = [0.42, 0.4, 0.5], b = [1.22, 1.12, 0.86]; c.mlO = m.map((v, i) => lerp(lerp(0.5, v, k), b[i], L.lit)); L.px = true;
 }
 {
-  const nf = R3.newFrame; R3.newFrame = function (...a) { const sc = G.scene; if (sc && sc.low && sc.low.k <= 0 && sc.low.px) { for (const n of nightFolk(sc)) if (n.mrig) { n.mrig.pxO = undefined; n.mrig.thO = undefined; } for (const r of [sc.orange && sc.orange.rig, sc.dog && sc.dog.rig3]) if (r) r.pxO = r.thO = undefined; } return nf.apply(this, a); };
-  const cd = catDanger; catDanger = c => { if (c.und) return true; const s = G.scene; if (s && s.kind === 'night' && s.hides && !c.top && !c.jump && !s.zone) { const X = c.x / TS, Z = c.y / TS; for (const h of s.hides) if (X > h.x0 - 0.35 && X < h.x1 + 0.35 && Z > h.z0 - 0.5 && Z < h.z1 + 0.5) return true; } return cd(c); };   // 靠近、在底下：壓低身體、躡手躡腳，耳朵才不會撞到車底
+  const nf = R3.newFrame; R3.newFrame = function (...a) { const sc = homeLive(); if (sc && sc.low && sc.low.k <= 0 && sc.low.px) { for (const n of nightFolk(sc)) if (n.mrig) { n.mrig.pxO = undefined; n.mrig.thO = undefined; } for (const r of [sc.orange && sc.orange.rig, sc.dog && sc.dog.rig3]) if (r) r.pxO = r.thO = undefined; } return nf.apply(this, a); };
+  const cd = catDanger; catDanger = c => { if (c.und) return true; const s = homeLive(); if (s && s.kind === 'night' && s.hides && !c.top && !c.jump && !s.zone) { const X = c.x / TS, Z = c.y / TS; for (const h of s.hides) if (X > h.x0 - 0.35 && X < h.x1 + 0.35 && Z > h.z0 - 0.5 && Z < h.z1 + 0.5) return true; } return cd(c); };   // 靠近、在底下：壓低身體、躡手躡腳，耳朵才不會撞到車底
 }
 
 // ---------- 橘貓夥伴也鑽進來：壓低身體，趴在你旁邊 ----------
@@ -287,17 +287,17 @@ function dropDraw(F, d, u) {
 }
 // 手電筒的光：地上一片、空氣中一道一道，輪子和貓會擋出影子
 function beamDraw(sc, F, Li, n) {
-  const P = n.peek, h = P.h, c = sc.cat, [ox, oz] = beamO(P), R = 3.4, N = 34, W = h.wheels.concat(h.posts).map(w => [w[0] - w[2], w[1] - w[3], w[0] + w[2], w[1] + w[3]]); if (c.und === h) W.push([c.x / TS - (c.dir === 'up' || c.dir === 'down' ? 0.12 : 0.24), c.y / TS - 0.03, c.x / TS + (c.dir === 'up' || c.dir === 'down' ? 0.12 : 0.24), c.y / TS + 0.05]);
+  const sg = beamS(n.peek), P = n.peek, h = P.h, c = sc.cat, [ox, oz] = beamO(P), R = 3.4, N = 34, W = h.wheels.concat(h.posts).map(w => [w[0] - w[2], w[1] - w[3], w[0] + w[2], w[1] + w[3]]); if (c.und === h) W.push([c.x / TS - (c.dir === 'up' || c.dir === 'down' ? 0.12 : 0.24), c.y / TS - 0.03, c.x / TS + (c.dir === 'up' || c.dir === 'down' ? 0.12 : 0.24), c.y / TS + 0.05]);
   const on = P.ph === 'found' ? 1 : smooth(clamp(P.t / 0.12, 0, 1)) * (0.94 + 0.06 * Math.sin(P.t * 37)), hit = (dx, dz) => { let r = R; for (const w of W) { let t0 = 0, t1 = R; for (const [p, q] of [[-dx, ox - w[0]], [dx, w[2] - ox], [-dz, oz - w[1]], [dz, w[3] - oz]]) { if (Math.abs(p) < 1e-9) { if (q < 0) { t0 = 9; break; } continue; } const u = q / p; if (p < 0) t0 = Math.max(t0, u); else t1 = Math.min(t1, u); } if (t0 < t1 && t0 > 0.01) r = Math.min(r, t0 + 0.03); } return r; };
-  const E = []; for (let i = 0; i <= N; i++) { const q = i / N * 2 - 1, a = P.a + q * BEAM_HALF * 1.25, dx = Math.sin(a), dz = Math.cos(a); E.push([dx, dz, hit(dx, dz), Math.pow(Math.max(0, 1 - Math.pow(Math.abs(q), 5)), 1)]); }
+  const E = []; for (let i = 0; i <= N; i++) { const q = i / N * 2 - 1, a = P.a + q * BEAM_HALF * 1.25, dx = Math.sin(a), dz = Math.cos(a) * sg; E.push([dx, dz, hit(dx, dz), Math.pow(Math.max(0, 1 - Math.pow(Math.abs(q), 5)), 1)]); }
   const col = (al, d) => [1, 0.93, 0.72, al * on * Math.pow(Math.max(0, 1 - d / R), 1.1)], A = F.decalAdd, V = F.beams || (F.beams = []), rz = lowK(sc) > 0.5 ? Math.min(h.z1 + 0.25, GL3.camPos[2] - 0.5) : h.z1 + 0.5;   // 空氣中的光不要一路畫到鏡頭前面
   for (let i = 0; i < N; i++) {
     const a = E[i], b = E[i + 1], rm = Math.min(a[2], b[2]); if (rm < 0.05) continue; const M = 4;
     for (let j = 0; j < M; j++) { const d0 = j / M, d1 = (j + 1) / M, q = (e, d) => [ox + e[0] * e[2] * d, 0.005, oz + e[1] * e[2] * d], v = (e, d) => { const C = col(0.62 * e[3], e[2] * d); return [...q(e, d), ...C, 0.5, 0.5]; }; A.push(...v(a, d0), ...v(a, d1), ...v(b, d1), ...v(a, d0), ...v(b, d1), ...v(b, d0)); }
-    if (i % 2 === 0) { const r = Math.min(a[2], Math.max(0.1, (rz - oz) / Math.max(0.2, a[1]))), y = 0.26, v = (d, hh, al) => [ox + a[0] * d, hh, oz + a[1] * d, ...col(al * a[3], d), 0.5, 0.5]; const h1 = Math.min(0.46, 0.12 + r * 0.24); V.push(...v(0.02, y - 0.05, 0.075), ...v(r, 0.02, 0.05), ...v(r, h1, 0.012), ...v(0.02, y - 0.05, 0.075), ...v(r, h1, 0.012), ...v(0.02, y + 0.05, 0.075)); }
+    if (i % 2 === 0) { const r = sg < 0 ? a[2] : Math.min(a[2], Math.max(0.1, (rz - oz) / Math.max(0.2, a[1]))), y = sg < 0 ? 0.4 : 0.26, v = (d, hh, al) => [ox + a[0] * d, hh, oz + a[1] * d, ...col(al * a[3], d), 0.5, 0.5]; const h1 = Math.min(0.46, 0.12 + r * 0.24); V.push(...v(0.02, y - 0.05, 0.075), ...v(r, 0.02, 0.05), ...v(r, h1, 0.012), ...v(0.02, y - 0.05, 0.075), ...v(r, h1, 0.012), ...v(0.02, y + 0.05, 0.075)); }
   }
-  const eye = GL3.camPos, de = Math.atan2(eye[0] - ox, eye[2] - oz) - P.a, fc = lowK(sc) > 0.6 ? Math.exp(-de * de / 0.05) : 0, y = 0.26; glowQuad(F.glow, ox, y, oz + 0.06, 0.12, [1, 0.97, 0.85, on]); glowQuad(F.glow, ox, y, oz + 0.07, 0.3 + 0.24 * fc, [1, 0.9, 0.62, (0.34 + 0.2 * fc) * on]); if (fc > 0.05) glowQuad(F.glow, ox, y, oz + 0.08, 0.95, [1, 0.92, 0.7, 0.16 * fc * on]);
-  Li.push({ x: ox + Math.sin(P.a) * 0.6, y: 0.3, z: oz + Math.cos(P.a) * 0.6, r: 1.7, c: [0.75, 0.66, 0.48], pri: 7 }); if (n.mrig) n.mrig.torchD = [Math.sin(P.a), -0.04, Math.cos(P.a)]; n.lookAng = Math.PI / 2 - P.a * 0.7;
+  const eye = GL3.camPos, de = Math.atan2(eye[0] - ox, eye[2] - oz) - P.a, fc = sg > 0 && lowK(sc) > 0.6 ? Math.exp(-de * de / 0.05) : 0, y = sg < 0 ? 0.4 : 0.26; glowQuad(F.glow, ox, y, oz + 0.06, 0.12, [1, 0.97, 0.85, on]); glowQuad(F.glow, ox, y, oz + 0.07, (sg < 0 ? 0.2 : 0.3) + 0.24 * fc, [1, 0.9, 0.62, (0.34 + 0.2 * fc) * on]); if (fc > 0.05) glowQuad(F.glow, ox, y, oz + 0.08, 0.95, [1, 0.92, 0.7, 0.16 * fc * on]);
+  Li.push({ x: ox + Math.sin(P.a) * 0.6, y: 0.3, z: oz + Math.cos(P.a) * sg * 0.6, r: 1.7, c: [0.75, 0.66, 0.48], pri: 7 }); if (n.mrig) n.mrig.torchD = [Math.sin(P.a), -0.04, Math.cos(P.a) * sg]; if (sg > 0) n.lookAng = Math.PI / 2 - P.a * 0.7;
 }
 // 低鏡頭的時候：地上的視線範圍收起來，畫面四周暗一點
 function lowDress(sc, F, st, env, post) {
@@ -320,7 +320,7 @@ function lowOverlay(sc, g, W, H) {
     g.save(); g.globalAlpha = k * (0.55 + 0.45 * clamp(1 - (d - 2) / 5, 0, 1)); g.translate(x, y); g.rotate(back ? 0 : dx < 0 ? Math.PI / 2 : -Math.PI / 2); g.scale(z, z); for (const q of [-1, 1]) { const on = (s.n % 2 ? 1 : -1) === q; g.save(); g.translate(q * 7, on ? -4 - up * 2 : 4); g.rotate(q * 0.12); for (const [e, col] of [[1.6, 'rgba(20,14,34,0.75)'], [0, n.peek ? '#ffd25a' : '#fff4dc']]) { g.fillStyle = col; g.beginPath(); g.ellipse(0, -3.6, 4.4 + e, 6.8 + e, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(0, 8.4, 3.4 + e, 3.8 + e, 0, 0, TAU); g.fill(); } g.restore(); } g.restore();
   }
   // 看鞋子認人
-  const Q = sc.lowShoe || (sc.lowShoe = { seen: {}, s: null, t: 0 }); if (!Q.s && L.k > 0.95 && sc.mode === 'play') for (const n of P) { const key = peekKey(n), I = PEEKER[key]; if (!I || Q.seen[key]) continue; const [sx, , w] = GL3.project(n.x / TS, 0.12, n.y / TS); if (w < 0.4 || w > 4.6 || sx < 30 || sx > W - 30) continue; Q.seen[key] = 1; Q.s = I.shoe; Q.t = 0; break; }
+  const Q = sc.lowShoe || (sc.lowShoe = { seen: {}, s: null, t: 0 }); if (!Q.s && L.k > 0.95 && sc.mode === 'play') for (const n of P) { const key = peekKey(n), I = PEEKER[key]; if (!I || Q.seen[key] || (n.peek && n.peek.hang)) continue; const [sx, , w] = GL3.project(n.x / TS, 0.12, n.y / TS); if (w < 0.4 || w > 4.6 || sx < 30 || sx > W - 30) continue; Q.seen[key] = 1; Q.s = I.shoe; Q.t = 0; break; }
   if (Q.s) { Q.t += R3.dt; const a = Math.min(1, Q.t / 0.2, (3.4 - Q.t) / 0.3); if (a <= 0) Q.s = null; else { g.save(); g.globalAlpha = a * k; const fs = clamp(W * 0.036, 12, 16), [q1, q2] = Q.s.split('……'); if (W < H && H < 780 && q2) { const x = (W - 78) / 2; CT.strip(g, q1 + '……', x, H * 0.668, fs + 0.5, { rot: 0, max: W - 100 }); if (Q.t > 0.6) CT.strip(g, q2, x, H * 0.668 + fs * 2.3, fs + 0.5, { rot: 0, max: W - 100 }); } else CT.strip(g, Q.s, W / 2, W > H ? H * 0.8 : H * 0.665, fs, { rot: 0, max: W > H ? W - 380 : W - 24 }); g.restore(); } }
   // 認出來了多少
   if (p && c.und && p.peek.ex > 0.02 && p.peek.ph === 'scan') { const [sx, sy] = R3.at(c.x, c.y, 0.5); CM.bar(g, clamp(sx, 50, W - 50), sy - 6, p.peek.ex, p.peek.ex > 0.4); if (p.peek.ex > 0.35) CM.emote(g, clamp(sx, 50, W - 50), sy - 16, p.peek.ex > 0.9 ? 'ex' : 'q', sz); }

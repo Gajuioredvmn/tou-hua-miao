@@ -45,7 +45,7 @@
   // ---------- 鄰居的腳：從上面站進來，鞋子朝外 ----------
   const leg0 = ctLeg;
   ctLeg = function (g, x, y0, y1, w, who, o = {}) {
-    const S = PEOPLE[who] || PEOPLE.lin; if (!S.kit || !use3()) return leg0(g, x, y0, y1, w, who, o); const s = w / 5.7, d = o.dir || 1, lift = o.lift || 0, len = (y1 - y0) / s + 3, yw = 0.5, X = [d * Math.cos(yw), 0, Math.sin(yw)], Z = V3.cross(X, [0, 1, 0]), B = new Float32Array(CG_NB * 12), f = [0, 1.9, 0], hp = [0, Math.max(9, len), 0], kn = V3.add(V3.mix(hp, f, 0.52), X, 0.25), tip = lift > 1 ? 0.3 : 0;
+    const S = lookOf(who) || PEOPLE.lin; if (!S.kit || !use3()) return leg0(g, x, y0, y1, w, who, o); const s = w / 5.7, d = o.dir || 1, lift = o.lift || 0, len = (y1 - y0) / s + 3, yw = 0.5, X = [d * Math.cos(yw), 0, Math.sin(yw)], Z = V3.cross(X, [0, 1, 0]), B = new Float32Array(CG_NB * 12), f = [0, 1.9, 0], hp = [0, Math.max(9, len), 0], kn = V3.add(V3.mix(hp, f, 0.52), X, 0.25), tip = lift > 1 ? 0.3 : 0;
     limbBones(B, BN.leR, hp, kn, f, 5, 13.1, X, false); { const o = (BN.leR + 4) * 12, l = Math.hypot(B[o + 1], B[o + 5], B[o + 9]); for (let r = 0; r < 3; r++) { const v = B[o + r * 4 + 1]; B[o + r * 4 + 3] += -v * 13.1 + v / l * 13.1; B[o + r * 4 + 1] = v / l; } }   // 腿拉長的時候，腳踝那一節不要跟著拉長
     { const c = Math.cos(tip), n = Math.sin(tip); setB(B, BN.foR, [X[0] * c, -n, X[2] * c], V3.cross(Z, [X[0] * c, -n, X[2] * c]), Z, f); }
     const mats = S.mat3 || (S.mat3 = manMats(S)), list = manParts(S, { R: 'rest', L: 'rest' }).filter(p => p.at === BN.leR || p.at === BN.foR); if (o.shadow !== false) { g.fillStyle = 'rgba(20,6,30,0.32)'; g.beginPath(); g.ellipse(x + w * 0.16 * d, y1 + w * 0.1, w * 0.8, w * 0.17, 0, 0, TAU); g.fill(); }

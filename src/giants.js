@@ -36,10 +36,10 @@ function tailTick(sc, dt) {
     T.k = Math.max(0, T.k - dt * 0.7); if (T.k <= 0) T.n = null; if (T.n) T.n.sense = Math.max(0, (T.n.sense || 0) - dt * 0.35); return; }
   T.on = true; if (b.moving && !c.running) c.tailMul = Math.max(1, (b.speed || 26) * 1.14 / 30);   // 跟著他的步子走，不用跑
   T.k = Math.min(1, T.k + dt / TAIL_T * (bd < 0.95 ? 1.25 : 1)); if (c.running) T.k = Math.max(0, T.k - dt * 1.5);
-  if (!sc.tips.tail) { sc.tips.tail = 1; UI.toast('他看不到正後方！貼著他的腳後跟，圈圈滿了就按「摸」', 3600); }
+  if (!sc.tips.tail) { sc.tips.tail = 1; UI.toast(`${heOf(b.key)}看不到正後方！貼著${heOf(b.key)}的腳後跟，圈圈滿了就按「摸」`, 3600); }
   // 越貼越久，他越覺得背後怪怪的
   if (peekDown(b)) return; b.sense = (b.sense || 0) + dt * (b.moving ? 0.5 : 0.34) * (bd < 0.8 ? 1.25 : 1) * (c.running ? 3 : 1) * (0.5 + 0.5 * sc.pawsMult()); if (b.senseAt === undefined) b.senseAt = 0.5 + Math.random() * 0.35;
-  if (b.sense > b.senseAt) { b.sense = 0; b.senseAt = 0.8 + Math.random() * 0.7; if (b.type === 'party') b.hear(c.x, c.y); else if (/route|idle|investigate|look/.test(b.state)) { b.wasState = b.state; b.state = 'glance'; b.gl = { ph: 'tell', t: 0, a: 0 }; b.moving = false; if (!sc.tips.glance) { sc.tips.glance = 1; UI.toast('他停下來抓頭，要回頭了！繞著他的腳躲到另一邊', 3200); } } }
+  if (b.sense > b.senseAt) { b.sense = 0; b.senseAt = 0.8 + Math.random() * 0.7; if (b.type === 'party') b.hear(c.x, c.y); else if (/route|idle|investigate|look/.test(b.state) || (b.state === 'live' && !b.sitK && b.moving)) { b.wasState = b.state; b.state = 'glance'; b.gl = { ph: 'tell', t: 0, a: 0 }; b.moving = false; if (!sc.tips.glance) { sc.tips.glance = 1; UI.toast(`${heOf(b.key)}停下來抓頭，要回頭了！繞著${heOf(b.key)}的腳躲到另一邊`, 3200); } } }
 }
 // 回頭、找東西
 function glanceStep(n, dt, sc) {
@@ -95,7 +95,7 @@ NightScene.prototype.folkShade = function (v) { const L = []; if (this.zone) ret
   const cs = NightScene.prototype.canSee;
   NightScene.prototype.canSee = function (v) {
     if (!cs.call(this, v)) return false; const L = this.folkShade(v); if (!L.length) return true; const c = this.cat, [ex, ey] = v.eye(), dx = c.x - ex, dy = c.y - 4 - ey, d = Math.hypot(dx, dy); if (d < 1 || rayFolk(ex, ey, dx / d, dy / d, d, L) >= d - 1.5) return true;
-    if (!this.tips.shade) { this.tips.shade = 1; UI.toast('有人擋在中間，他看不到你！巨人的影子也能躲', 3400); } this.shadeT = 0.4; return false;
+    if (!this.tips.shade) { this.tips.shade = 1; UI.toast(`有人擋在中間，${heOf(v.key)}看不到你！巨人的影子也能躲`, 3400); } this.shadeT = 0.4; return false;
   };
   const cp = conePoly;
   conePoly = function (map, ox, oy, ang, half, range, occ, n, folk) { if (!folk || !folk.length) return cp(map, ox, oy, ang, half, range, occ, n); const N = 40, P = cp(map, ox, oy, ang, half, range, occ, N); for (let i = 1; i < P.length; i++) { const dx = P[i][0] - ox, dy = P[i][1] - oy, d = Math.hypot(dx, dy) || 1, r = rayFolk(ox, oy, dx / d, dy / d, d, folk); if (r < d) P[i] = [ox + dx / d * r, oy + dy / d * r]; } return P; };
@@ -103,7 +103,7 @@ NightScene.prototype.folkShade = function (v) { const L = []; if (this.zone) ret
 
 // 夜市、校園那些地方也一樣：站在別人後面就看不到
 Zone.prototype.folkShade = function (v) { const L = []; for (const n of this.npcs) if (n !== v && n.kind !== 'win' && !n.hidden && n.x !== undefined && Math.hypot(n.x - v.x, n.y - v.y) > 0.4) L.push([n.x, n.y - 0.12, 0.28]); return L; };
-{ const lo = Zone.prototype.canSee; Zone.prototype.canSee = function (n) { const v = lo.call(this, n); if (!v) return v; const L = this.folkShade(n), ex = n.kind === 'win' ? n.x + 0.5 : n.x, ey = n.kind === 'win' ? n.y + 1.3 : n.y, dx = this.cx - ex, dy = this.cy - ey, d = Math.hypot(dx, dy); if (d < 0.5 || rayFolk(ex, ey, dx / d, dy / d, d, L) >= d - 0.12) return v; if (!this.sc.tips.shade) { this.sc.tips.shade = 1; UI.toast('有人擋在中間，他看不到你！巨人的影子也能躲', 3400); } return 0; }; }
+{ const lo = Zone.prototype.canSee; Zone.prototype.canSee = function (n) { const v = lo.call(this, n); if (!v) return v; const L = this.folkShade(n), ex = n.kind === 'win' ? n.x + 0.5 : n.x, ey = n.kind === 'win' ? n.y + 1.3 : n.y, dx = this.cx - ex, dy = this.cy - ey, d = Math.hypot(dx, dy); if (d < 0.5 || rayFolk(ex, ey, dx / d, dy / d, d, L) >= d - 0.12) return v; if (!this.sc.tips.shade) { this.sc.tips.shade = 1; UI.toast(`有人擋在中間，${heOf(n.key)}看不到你！巨人的影子也能躲`, 3400); } return 0; }; }
 
 // ---------- 畫面 ----------
 // 巨人走在鏡頭和花喵中間的時候變成半透明，不然看不到自己

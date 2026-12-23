@@ -21,7 +21,7 @@ class CastMan {
   }
 }
 // 心情 → 怎麼演。near：貓就在腳邊（蹭腳），可以伸手摸
-const CAST_ALL = {}; const castOf = key => { const c = CAST_ALL[key] || (CAST_ALL[key] = new CastMan(key)); c.melt = 0; c.over = false; return c; };
+const CAST_ALL = {}; const castOf = key => { const c = CAST_ALL[key] || (CAST_ALL[key] = new CastMan(key)); c.melt = 0; c.over = false; c.h.inHome = atHome(); return c; };
 function castMood(ex, near, t) {
   const slow = Math.floor(t * 0.4) % 2; return M_({ neutral: near ? 'doubt hips' : slow ? 'doubt cross' : 'doubt hips', smile: near ? 'smile lean' : 'smile mouth', heart: near ? 'love petcat' : slow ? 'love cheeks' : 'love heart', blush: 'shy scratch', tears: near ? 'moved petcat' : 'moved wipe', happy: near ? 'laugh petcat' : 'laugh clap', angry: 'angry hips', shock: 'shock mouth', phone: 'love phone', meat: 'happy give' }[ex] || 'smile idle');
 }

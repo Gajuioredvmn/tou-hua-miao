@@ -352,6 +352,8 @@ const GL3 = {
   },
   // 只寫深度、不上色：半透明的模型先畫這一次，才不會看到自己裡面的面
   depthOnly(m, canvas, o = {}) { const gl = this.gl; if (!m || !m.n) return; this.upload(m); this.useLit({ off: o.off, scl: o.scl, alphaTest: 0.5 }); this.bindLitAttribs(m.buf); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex(canvas || this.white)); gl.colorMask(false, false, false, false); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.colorMask(true, true, true, true); },
+  // 變淡的家具還是留一圈描邊，才看得出那裡有東西
+  rimOnly(m, canvas, o = {}, al = 0.6) { const gl = this.gl; if (!m || !m.n || this.q === 0) return; this.useLit({ off: o.off, scl: o.scl, alphaTest: 0, alpha: al }); this.blend('alpha'); this.bindLitAttribs(m.buf); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex(canvas || this.white)); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.uniform1f(this.lit.u.uFat, 0.02); gl.uniform1f(this.lit.u.uUnlit, 1); gl.uniform4f(this.lit.u.uTint, 0.05, 0.05, 0.12, 1); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE); gl.uniform1f(this.lit.u.uFat, 0); this.blend(null); },
   // 立牌：list = [{img, v(48 floats), tint, minLight, unlit, alpha}]
   drawSprites(list, o = {}) {
     if (!list.length) return;

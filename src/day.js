@@ -918,6 +918,7 @@ function* dayScript(S, n) {
   }
   // 警戒一顆星以上的鄰居會上門盤問
   { const vo = pickVisit(run); if (vo && !(vo === 'wang' && roseToday)) yield* visitScript(S, vo); }
+  yield* homeGiftScript(S);
   if (n === 2) {
     const cu = S.customer('cust2');
     yield S.walkIn(cu, COUNTER_SPOT2);
@@ -1069,6 +1070,7 @@ function* monthDayScript(S, n) {
   UI.hideDialog();
   yield* gardenMorningScript(S);
   yield* lostFoundScript(S);
+  yield* homeGiftScript(S);
   S.dayStart = S.stock.map(f => f.t);
   yield* chainMorningScript(S, n);
   yield* equipDayScript(S, n);

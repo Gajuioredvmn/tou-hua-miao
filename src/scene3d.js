@@ -489,7 +489,7 @@ DayScene.prototype.render3D = function () {
   if (this.dog) { const d = this.dog, jump = d.barkT > 0 ? Math.abs(Math.sin(d.t * 18)) * 0.12 : 0; pushSprite(F.sprites, ART.dog(d), d.x, d.y + 0.5, { lift: jump }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28); }
   catSprites(F, c, Film.k > 0.3 ? { minLight: [0.8, 0.77, 0.74], unlit: 0.55 } : { minLight: [0.62, 0.58, 0.55] });
   // 情報泡泡：浮在空中，地上有影子告訴你去哪抓
-  for (const b of this.bubbles) {
+  for (const b of this.bubbles) { if (b.type === 'gold' && Film.on) continue;
     const left = b.life - b.t;
     if (left < 2.5 && Math.floor(b.t * 8) % 2 === 0) continue;
     if (b.type === 'cat' && b.blinkT < 0.3 && Math.floor(b.t * 16) % 2 === 0) continue;

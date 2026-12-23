@@ -9,6 +9,26 @@ def union(parts):
     s = S()
     for _, p, _ in parts: s.push(); s.P += p.P; s.pop('+')
     return s
+class G:   # 同時記兩份：S（拿來算顏色、陰影）、方盒（拿來做網格，平的地方才會真的平）
+    def __init__(s): s.S = S(); s.B = []
+    def box(s, c, h, r=0.3, ch=None): s.S.box(c, h, r); s.B.append((np.array(c, float), np.array(h, float), r if ch is None else ch)); return s
+    @property
+    def P(s): return s.S.P
+    def d(s, p): return s.S.d(p)
+def boxquads(c, h, r):   # 倒角方盒：六個大面＋十二條邊＋八個角
+    Q = []; r = min(r * 0.75, *(h * 0.45)); ax = np.eye(3)
+    for a in range(3):
+        b, e = (a + 1) % 3, (a + 2) % 3
+        for q in (-1, 1): n = ax[a] * q; o = c + n * h[a]; u = ax[b] * (h[b] - r); w = ax[e] * (h[e] - r) * q; Q.append(([o - u - w, o + u - w, o + u + w, o - u + w], n))
+        if r > 0.02:
+            for q in (-1, 1):
+                for t in (-1, 1):
+                    n = (ax[b] * q + ax[e] * t) / math.sqrt(2); l = ax[a] * (h[a] - r); p0 = c + ax[b] * q * h[b] + ax[e] * t * (h[e] - r); p1 = c + ax[b] * q * (h[b] - r) + ax[e] * t * h[e]; k = [p0 - l, p0 + l, p1 + l, p1 - l]; Q.append((k if np.cross(k[1] - k[0], k[3] - k[0]) @ n > 0 else k[::-1], n))
+    if r > 0.02:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1): s = np.array([sx, sy, sz], float); k = [c + s * (h - r) + ax[i] * s[i] * r for i in range(3)]; n = s / math.sqrt(3); k = k if np.cross(k[1] - k[0], k[2] - k[0]) @ n > 0 else k[::-1]; Q.append(([k[0], k[1], k[2], k[2]], n))
+    return Q
 # 視角：名稱、看的方向(往哪看)、右、上
 VIEWS = {'z+': ((0, 0, -1), (1, 0, 0), (0, 1, 0)), 'z-': ((0, 0, 1), (-1, 0, 0), (0, 1, 0)), 'x+': ((-1, 0, 0), (0, 0, -1), (0, 1, 0)), 'x-': ((1, 0, 0), (0, 0, 1), (0, 1, 0)), 'y+': ((0, -1, 0), (1, 0, 0), (0, 0, -1)), 'y-': ((0, 1, 0), (1, 0, 0), (0, 0, 1))}
 def noise(h, w, seed, cell):
@@ -39,18 +59,35 @@ def shoot(U, parts, lo, hi, view, ppu, seed=1):
         bl = im.filter(ImageFilter.GaussianBlur(3)); bm = mk.filter(ImageFilter.GaussianBlur(3)); a = np.asarray(bl, np.float32); w = np.asarray(bm, np.float32)[..., None] / 255; src = np.asarray(im, np.float32); ma = np.asarray(mk, np.float32)[..., None] / 255
         im = Image.fromarray(np.clip(np.where(ma > 0.5, src, np.where(w > 0.02, a, src)), 0, 255).astype(np.uint8)); mk = Image.fromarray(((np.asarray(mk) > 127) | (w[..., 0] > 0.3)).astype(np.uint8) * 255)
     return dict(im=im, Z=Z, W=W, H=H, ppu=ppu, c=c, hw=hw, hh=hh, dep=dep, d=d, r=r, u=u)
+def autoatlas(R, n):   # 把每個方向的照片排進一張圖
+    I = sorted(list(R.items()) + [('pal', (n * 12 + 2, 66))], key=lambda e: -e[1][1]); best = None
+    for W in range(max(w for _, (w, _) in I), 1100, 8):
+        x = y = rh = 0; pos = {}; shelves = []
+        for k, (w, h) in I:
+            for sh in shelves:   # 有空位的架子先塞
+                if sh[2] + w <= W and h <= sh[1]: pos[k] = (sh[2], sh[0]); sh[2] += w + 2; break
+            else: y = sum(s[1] + 2 for s in shelves); shelves.append([y, h, w + 2]); pos[k] = (0, y)
+        H = sum(s[1] + 2 for s in shelves); W8, H8 = (W + 7) // 8 * 8, (H + 7) // 8 * 8; a = W8 * H8 * (1 + 0.15 * max(W8 / H8, H8 / W8))
+        if H8 <= 1100 and (best is None or a < best[0]): best = (a, W8, H8, pos)
+    return best[1:]
 def uv_of(V, p): q = p - V['c']; return ((q @ V['r'] + V['hw']) * V['ppu'], (V['hh'] - q @ V['u']) * V['ppu'], q @ V['d'] + V['dep'])
-def bake(name, parts, lo, hi, h, tris, ppu, atlas, paint=None, scale=0.1, q=84, share=None, agg=6.0):
-    lo, hi = np.array(lo, np.float32), np.array(hi, np.float32); U = union(parts); v, n, f = mesh(U, lo - 0.6, hi + 0.6, h, tris, agg=agg); print(name, 'v', len(v), 'f', len(f)); share = share or {}
+def bake(name, parts, lo, hi, h, tris, ppu, atlas, paint=None, scale=0.1, q=84, share=None, agg=6.0, nk=0.55):   # nk：頂點法線跟面差多少以內才用（方方的家具用 0.93，大平面才不會有怪怪的陰影）
+    lo, hi = np.array(lo, np.float32), np.array(hi, np.float32); U = union(parts); share = share or {}; quads = []
+    if any(isinstance(p, G) for _, p, _ in parts):   # 方盒的部分直接用方盒；圓的東西才算等值面
+        for i, (_, p, _) in enumerate(parts):
+            if isinstance(p, G): quads += [(q, m, i) for c, hh, r in p.B for q, m in boxquads(c, hh, r)]
+        rest = [p for p in parts if not isinstance(p[1], G)]; v, n, f = mesh(union(rest), lo - 0.6, hi + 0.6, h, tris, agg=agg) if rest else (np.zeros((0, 3), np.float32), np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32))
+    else: v, n, f = mesh(U, lo - 0.6, hi + 0.6, h, tris, agg=agg)
+    print(name, 'v', len(v), 'f', len(f), '方盒面', len(quads))
     VW = {k: shoot(U, parts, lo, hi, k, p, 3 + i) for i, (k, p) in enumerate(ppu.items())}
     if paint: paint(VW)
-    AW, AH, pos = atlas; img = Image.new('RGB', (AW, AH), (90, 90, 90)); [img.paste(VW[k]['im'], pos[k]) for k in VW]
+    AW, AH, pos = atlas or autoatlas({k: (VW[k]['W'], VW[k]['H']) for k in VW}, len(parts)); img = Image.new('RGB', (AW, AH), (90, 90, 90)); [img.paste(VW[k]['im'], pos[k]) for k in VW]
     # 看不到的面（車斗裡面…）：用色票，深淺＝陰影
     px, py = pos['pal']; cw = 12; ch = 64
     for i, p in enumerate(parts):
         c = rgb(p[2]); [img.paste(tuple(int(255 * x) for x in np.clip(c * (0.42 + 0.58 * (y / (ch - 1)) ** 0.85), 0, 1)), (px + i * cw, py + y, px + (i + 1) * cw, py + y + 1)) for y in range(ch)]
-    A = ao([(U, I34)], (v + n * 0.05).astype(np.float32), n.astype(np.float32), 48, 5.0); D = np.stack([p.d(v.astype(np.float32)) for _, p, _ in parts], 1).argmin(1)
-    fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-9); ax = np.abs(fn).argmax(1); P, N, T = [], [], []; hid = 0
+    A = ao([(U, I34)], (v + n * 0.05).astype(np.float32), n.astype(np.float32), 48, 5.0) if len(v) else []; D = np.stack([p.d(v.astype(np.float32)) for _, p, _ in parts], 1).argmin(1) if len(v) else []
+    fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]) if len(f) else np.zeros((0, 3)); fn = fn / np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-9); ax = np.abs(fn).argmax(1) if len(f) else []; P, N, T = [], [], []; hid = 0
     for i, tri in enumerate(f):
         k = 'xyz'[ax[i]] + ('+' if fn[i, ax[i]] > 0 else '-'); kk = share.get(k, k); ok = kk in VW; uv = []
         if ok:
@@ -70,7 +107,33 @@ def bake(name, parts, lo, hi, h, tris, ppu, atlas, paint=None, scale=0.1, q=84, 
                 if z > s + 0.45 and s < 90: ok = False; break
         if not ok: hid += 1; m = np.bincount(D[tri]).argmax(); uv = [((px + (m + 0.5) * cw) / AW, (py + 1 + (ch - 2.5) * float(np.clip(A[a], 0, 1))) / AH) for a in tri]
         for a, t in zip(tri, uv):
-            nn = n[a] if (n[a] @ fn[i]) > 0.55 else fn[i]; P.append(v[a]); N.append(nn); T.append(t)
+            nn = n[a] if (n[a] @ fn[i]) > nk else fn[i]; P.append(v[a]); N.append(nn); T.append(t)
+    def cell(q, m, i, dep):
+        a = int(np.abs(m).argmax()); k = 'xyz'[a] + ('+' if m[a] > 0 else '-'); kk = share.get(k, k); S5 = [(0, 0), (1, 0), (1, 1), (0, 1), (.5, .5), (.5, .04), (.5, .96), (.04, .5), (.96, .5)]; at = lambda s, t: (q[0] * (1 - s) + q[1] * s) * (1 - t) + (q[3] * (1 - s) + q[2] * s) * t; vis = []
+        if kk in VW:
+            V = VW[kk]
+            for s, t in S5:
+                p = at(min(max(s, 0.02), 0.98), min(max(t, 0.02), 0.98)).astype(np.float32)
+                if kk != k: p[a] = 2 * V['c'][a] - p[a]
+                x, y, z = uv_of(V, p); sz = V['Z'][max(0, int(np.clip(y, 0, V['H'] - 1)) - 1):int(np.clip(y, 0, V['H'] - 1)) + 2, max(0, int(np.clip(x, 0, V['W'] - 1)) - 1):int(np.clip(x, 0, V['W'] - 1)) + 2]; vis.append(z < sz.max() + 0.35 if sz.max() < 90 else z < sz.min() + 0.6)
+        side = max(np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[3] - q[0]))
+        if vis and not all(vis) and any(vis) and dep < 4 and side > 0.7:
+            u, w = np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[3] - q[0]); cu = [0, .5, 1] if u > w * 0.6 else [0, 1]; cw = [0, .5, 1] if w > u * 0.6 else [0, 1]
+            for a0, a1 in zip(cu, cu[1:]):
+                for b0, b1 in zip(cw, cw[1:]): cell([at(a0, b0), at(a1, b0), at(a1, b1), at(a0, b1)], m, i, dep + 1)
+            return
+        T4 = []
+        if vis and sum(vis) >= len(vis) - 1:
+            for p in q:
+                p = np.array(p, np.float32)
+                if kk != k: p[a] = 2 * VW[kk]['c'][a] - p[a]
+                x, y, z = uv_of(VW[kk], p); T4.append(((np.clip(x, 0.5, VW[kk]['W'] - 0.5) + pos[kk][0]) / AW, (np.clip(y, 0.5, VW[kk]['H'] - 0.5) + pos[kk][1]) / AH))
+        else: o = ao([(U, I34)], np.array([np.array(p) * 0.94 + sum(q) / 4 * 0.06 + m * 0.06 for p in q], np.float32), np.array([m] * 4, np.float32), 40, 5.0); T4 = [((px + (i + 0.5) * cw_) / AW, (py + 1 + (ch - 2.5) * float(np.clip(v_, 0, 1))) / AH) for v_ in o]
+        for t in ((0, 1, 2), (0, 2, 3)):
+            if t == (0, 2, 3) and np.allclose(q[2], q[3]): continue
+            for j in t: P.append(np.array(q[j], float)); N.append(m); T.append(T4[j])
+    cw_ = cw
+    for q4, m4, i4 in quads: cell(q4, m4, i4, 0)
     P = np.array(P) * scale; N = np.array(N); T = np.array(T); sc = float(np.abs(P).max()); Pq = np.round(P / sc * 32767).astype('<i2'); Nq = np.round(N * 127).astype('i1'); Uq = np.clip(np.round(T * 65535), 0, 65535).astype('<u2')
     key = np.concatenate([Pq.astype(int), (Nq // 8).astype(int), Uq.astype(int) // 16], 1); _, ix, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1); first = np.full(len(ix), 10 ** 9)
     np.minimum.at(first, inv, np.arange(len(inv))); o = np.argsort(first); r = np.empty_like(o); r[o] = np.arange(len(o)); ix = ix[o]; inv = r[inv]

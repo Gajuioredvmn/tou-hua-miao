@@ -341,10 +341,12 @@ function bellyFrame(t, key) {
 // ---------------------------------------------------------------
 // 鄰居們
 // ---------------------------------------------------------------
+const SHE = new Set(['meiling', 'wang', 'cust1', 'shopB', 'shopC', 'shopE', 'coupleA', 'teacher', 'fishlady', 'aunt', 'aman', 'doumom', 'madam', 'yu', 'fen', 'kidA']), heOf = k => (SHE.has(k) ? '她' : '他');
 const PEOPLE = {
   meiling: { skin: '#f7d1b0', hair: '#4a2e26', hairStyle: 'pony', shirt: '#f28aa0', clothes: 'apron', extra: '#5fb36c', pants: '#3d3f5a', shoes: '#c9405a', blush: true },
   wang: { skin: '#f4cba8', hair: '#6a3f7a', hairStyle: 'perm', shirt: '#e2557f', clothes: 'blouse', pants: '#3a3550', shoes: '#7a2b3b', blush: true, pearls: true, glasses: true },
   lin: { skin: '#eec39e', hair: '#1f1d29', hairStyle: 'short', shirt: '#3f84d6', clothes: 'polo', pants: '#c7a76c', shoes: '#4a3a2a' },
+  ade: { skin: '#eec09a', hair: '#231c24', hairStyle: 'short', shirt: '#8fb0cc', clothes: 'polo', pants: '#5a4a3e', shoes: '#4a3226', blush: true },   // 王太太的先生（年輕時的照片）
   bo: { skin: '#e9b48e', hair: '#d9d9e0', hairStyle: 'bald', shirt: '#f7f7f2', clothes: 'tank', pants: '#3b5fb4', shoes: '#4a7be0', slippers: true, brows: true, flashlight: true },
   chief: { skin: '#eab995', hair: '#c9c9d2', hairStyle: 'cap', cap: '#2f6f4f', shirt: '#8a6a4a', clothes: 'vest', extra: '#d7f23c', pants: '#3a3a4a', shoes: '#2a2a36', flashlight: true },
   patrol: { skin: '#eab995', hair: '#26222e', hairStyle: 'cap', cap: '#2d3b66', shirt: '#2d3b66', clothes: 'vest', extra: '#d7f23c', pants: '#2a2f45', shoes: '#1f1f2a', flashlight: true },

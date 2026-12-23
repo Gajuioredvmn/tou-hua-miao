@@ -131,7 +131,9 @@ const MPROP = {
 const MF = { w: 84, h: 74, base: 63, sc: 1.06 }, MRIGS = new Map(), MCACHE = new Map(); let MAN_PX = 3, MAN_FPS = 15;
 // 下戲的演員：畫布和貼圖馬上還給手機
 function freeRig(r) { if (!r || !r.cv) return; try { const e = GL3.texMap && GL3.texMap.get(r.cv); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(r.cv); } } catch (e) { } r.cv.width = r.cv.height = 1; r.cv = null; r.info = null; }
-function manRigOf(h) { let r = h.mrig; if (r && r.key === h.key) return r; const S = PEOPLE[h.key] || PEOPLE.lin; r = h.temp ? MRIGS.get(h.temp) : null; if (!r) { r = new ManRig(S); r.key = h.key; if (h.temp) MRIGS.set(h.temp, r); } h.mrig = r; return r; }
+// 在自己家裡穿室內拖：同一個人，只換腳上的
+const SLIPPERS = { wang: ['#f7e3ea', '#ef86ab'], lin: ['#5e6c82', '#8ba0bc'] }, HOME_LOOKS = {}, homeLook = key => { if (HOME_LOOKS[key]) return HOME_LOOKS[key]; const P = PEOPLE[key], c = SLIPPERS[key]; if (!P || !P.kit || !c) return P; return (HOME_LOOKS[key] = Object.assign({}, P, { kit: P.kit.filter(p => p[2] !== 'foot').concat([['foot', 'white', 'foot'], ['slip_sole', 'sole', 'foot'], ['slip_strap', 'shoes', 'foot']]), shoes: c[1], pal: Object.assign({}, P.pal, { sole: c[0] }), mat3: null })); }, atHome = () => !!(G.scene && G.scene.zone && G.scene.zone.isHome), lookOf = key => atHome() && homeLook(key) || PEOPLE[key];
+function manRigOf(h) { let r = h.mrig; const hk = h.inHome ? 1 : 0; if (r && r.key === h.key) { if ((r.hk || 0) !== hk) { r.S = (hk && homeLook(h.key)) || PEOPLE[h.key] || PEOPLE.lin; r.hk = hk; r.dT = -9; } return r; } const S = (hk && homeLook(h.key)) || PEOPLE[h.key] || PEOPLE.lin; r = h.temp ? MRIGS.get(h.temp) : null; if (!r) { r = new ManRig(S); r.key = h.key; r.hk = hk; if (h.temp) MRIGS.set(h.temp, r); } h.mrig = r; return r; }
 // 沒有字的時候的嘴巴（頭上有泡泡但不知道在說什麼）
 const mumble = t => Math.max(0, Math.sin(t * 13) * 0.55 + Math.sin(t * 21.7) * 0.4 + 0.12);
 ManRig.prototype.drive = function (h, night) {
