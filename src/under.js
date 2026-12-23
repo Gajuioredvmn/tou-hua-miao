@@ -120,6 +120,7 @@ function hideWatch(sc, dt) {
 function startPeek(sc, n, h, saw) {
   const c = sc.cat, W = sc.hideW; W.n++; W.cool = 99; if (sc.waiting) { sc.stopWait(); }
   let xs = h.spots.slice().sort((a, b) => Math.abs(a * TS - c.x) - Math.abs(b * TS - c.x)), x = saw ? xs[0] : W.n === 1 && h.k === 'truck' ? 11.2 : pick(xs);
+  if (saw && sc.isHome) { const cx = c.x / TS, s = c.dir === 'left' ? 1 : -1, y = (h.z0 - 0.42) * TS; for (const o of [0.62 * s, -0.62 * s, 0.4 * s, -0.4 * s]) { const X = cx + o; if (X > h.x0 + 0.3 && X < h.x1 - 0.3 && !sc.npcSolid(X * TS, y)) { x = X; break; } } }   // 蹲在貓的旁邊，臉才不會被貓擋住
   n.state = 'peek'; n.susp = Math.min(n.susp, 0.3); n.sawAt = undefined; n.peek = { h, x: x * TS, y: (h.z0 - 0.42) * TS, ph: 'go', t: 0, saw, n: 0, ex: 0, lit: 0, a: 0, dir: 1, seen: false, P: PEEKER[peekKey(n)] }; n.goTo([[n.peek.x, n.peek.y]], n.baseSpeed * (saw ? 1.25 : 1)); if (saw) n.setEmote('q', 1);
 }
 const peekSay = (n, s, d = 1.7) => { n.peekSay = { s, t: 0, d }; };
@@ -139,7 +140,7 @@ function peekStep(n, dt, sc) {
   const P = n.peek, c = sc.cat, h = P.h; P.t += dt; const next = ph => { P.ph = ph; P.t = 0; }, south = () => { n.moving = false; if (angDiff(n.ang, Math.PI / 2) > 0.02) { n.ang = angTurn(n.ang, Math.PI / 2, dt * 7); n.turning = 0.16; } n.dir = 'down'; }, mood = (e, p) => { n.mood = { e, p }; n.moodT = 0.3; };
   if (P.ph === 'go') { if (n.stepPath(dt)) { next('stand'); if (Math.hypot(n.x - P.x, n.y - P.y) > 0.5 * TS) { endPeek(sc, n); n.resume(); return; } P.x = n.x; P.y = n.y; } else if (P.t > 9) { endPeek(sc, n); n.resume(); } return; }
   south();
-  if (P.ph === 'stand') { mood('doubt', 'idle'); if (P.t > 0.35 && !P.said) { P.said = 1; peekSay(n, pick(P.P.a), 1.6); SFX.play('q'); } if (P.t > 1.0) { next('kneel'); } }
+  if (P.ph === 'stand') { mood('doubt', 'idle'); if (P.t > 0.35 && !P.said) { P.said = 1; peekSay(n, pick(P.P.a).replace('桌子', { bed: '床', bbench: '椅子', truck: '車子', sofa: '沙發' }[P.h.k] || '桌子'), 1.6); SFX.play('q'); } if (P.t > 1.0) { next('kneel'); } }
   else if (P.ph === 'kneel') {
     mood('doubt', P.t < 0.34 ? 'kneel' : 'under'); if (P.t > 0.2 && !P.thud) { P.thud = 1; SFX.tone(66, 0.12, { type: 'sine', vol: 0.2, to: 40 }); if (sc.cview) sc.cview.sh = Math.max(sc.cview.sh, 0.03); sc.lowDust = { x: n.x / TS, z: n.y / TS + 0.1, t: 0 }; }
     if (P.t > 0.8) { next('scan'); P.lim = 1.1; P.a = c.und === h ? (beamTo(P, c.x / TS) > 0 ? -P.lim : P.lim) : -P.lim; P.dir = -Math.sign(P.a); P.turns = 0; SFX.tone(1900, 0.03, { vol: 0.12, type: 'square' }); if (!sc.tips.peek) { sc.tips.peek = 1; UI.toast(h.k === 'truck' ? '手電筒照進來了！躲到輪子的影子裡' : `${h.name}沒地方擋！趁${heOf(n.key)}蹲著，從另一邊溜出去`, 3400); } }
@@ -331,7 +332,7 @@ function lowTalk(sc, g, W, H) {
   for (const n of peekersOf(sc)) {
     const s = n.peekSay; if (!s) continue; const a = smooth(clamp(Math.min(s.t / 0.16, (s.d - s.t) / 0.14), 0, 1)); if (a <= 0) continue;
     if (k > 0.5) { const [sx, , w] = GL3.project(n.x / TS, 0.5, n.y / TS), x = clamp(w > 0.1 ? sx : W / 2, 112 * sz, W - 112 * sz), y = H * 0.268; CT.bubble(g, s.s, x, y, 17 * sz, clamp(x + (sx - x) * 0.3, 60, W - 60), y - 70, { k: a, right: W - 60 }); }   // 聲音從上面傳下來
-    else { const [sx, sy] = R3.at(n.x, n.y + 0.5, peekDown(n) && n.peek.ph === 'scan' ? 0.75 : 1.85); if (sx > -60 && sx < W + 60 && sy > 60 && sy < H - 120) CT.bubble(g, s.s, clamp(sx, 90 * sz, W - 90 * sz), Math.max(130, sy - 42), 15 * sz, sx, sy, { k: a, right: W - 60 }); }
+    else { const [sx, sy] = sc.headAt && n.at && n.sitK > 0.5 ? sc.headAt(n) : R3.at(n.x, n.y + 0.5, peekDown(n) && n.peek.ph === 'scan' ? 0.75 : n.umbUp ? 2.6 : 1.85); if (sx > -60 && sx < W + 60 && sy > 60 && sy < H - 120) CT.bubble(g, s.s, clamp(sx, 90 * sz, W - 90 * sz), Math.max(130, sy - 42), 15 * sz, sx, sy, { k: a, right: W - 60 }); }
   }
   const w = sc.lowWin; if (w) { w.t += R3.dt; if (w.t > 1.5) sc.lowWin = null; else CT.word(g, w.s || '躲過了！', W / 2, H * 0.355, 40 * sz, { t: w.t, a: clamp((1.5 - w.t) / 0.3, 0, 1), rot: -0.05 }); }
 }

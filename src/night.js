@@ -519,7 +519,7 @@ class NightScene {
     if (this.boTea === 0 && t >= 1470) {
       this.boTea = 1; this.bo.returnInside = false; this.bo.goInside();
     }
-    if (this.boTea === 1 && t >= 1490) {
+    if (this.boTea === 1 && t >= (this.boBack || 1490)) {
       this.boTea = 2; this.bo.appearAt(this.bo.home); this.bo.state = 'idle'; this.bo.resume(); this.sfxNear(this.bo.x, this.bo.y, 'door');
     }
     // 巡守隊
