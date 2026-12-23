@@ -454,7 +454,7 @@ class Zone {
 
   // ================= 畫 =================
   render(g, W, H) {
-    const cs = this.cs = Math.max(24, Math.min(W / 10.4, H / 15.5));
+    const cs = this.cs = Math.max(24, Math.min(W / 9.2, H / 13.7));
     const sc = this.sc, c = sc.cat, vt = this.t, TH = ZONE_THEME[this.def.theme];
     // 相機
     const vw = W / cs, vh = H / cs;

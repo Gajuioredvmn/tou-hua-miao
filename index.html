@@ -10814,7 +10814,7 @@ class NightScene {
       const pref = actor.hidden ? (c.x < 7.5 * TS ? 1 : -1) : (actor.x < c.x ? -1 : 1);
       const cand = [[c.x + pref * 16, c.y], [c.x - pref * 16, c.y], [c.x, c.y + 14], [c.x, c.y - 14], [c.x + pref * 10, c.y + 10]];
       let spot = cand.find(([px, py]) => !this.solid(px, py) && !this.solid(px - 3, py - 3) && !this.solid(px + 3, py - 3));
-      if (!spot) spot = [c.x + pref * 9.4, c.y];
+      if (!spot) spot = [c.x + pref * 8.2, c.y];
       actor.hidden = false; actor.x = spot[0]; actor.y = spot[1];
     }
     if (actor.state !== undefined) { actor.state = 'idle'; actor.path = []; }
@@ -10873,7 +10873,7 @@ class NightScene {
 
     if (cu.move === 'rub' && cu.t < 2.0) {
       // 蹭過去，但不穿牆
-      const tx = a.x + (c.x < a.x ? -8.8 : 8.8), ty = a.y + 1;
+      const tx = a.x + (c.x < a.x ? -7.4 : 7.4), ty = a.y + 1;
       const k = Math.min(1, dt * 6);
       const nx = c.x + (tx - c.x) * k, ny = c.y + (ty - c.y) * k;
       if (!c.hits(this, nx, c.y)) c.x = nx;
@@ -11239,14 +11239,14 @@ class OrangeCat {
     else { this.behT -= dt; if (this.behT <= 0) { this.endBeh(scene, false); this.nextBeh = rnd(1.1, 2.4); } }
     const b = this.beh;
     if (b === 'rub') {
-      const side = this.x < c.x ? -1 : 1, tx = c.x + side * 8.4, ty = c.y + 3.2;
+      const side = this.x < c.x ? -1 : 1, tx = c.x + side * 6.4, ty = c.y + 2.4;
       if (dist(this.x, this.y, tx, ty) > 2) { this.pose = null; this.act = null; return { x: tx, y: ty, sp: 30 }; }
       this.pose = 'rub'; this.dir = side < 0 ? 'right' : 'left';
       if (Math.random() < dt * 0.9) scene.fx.hearts(this.x, this.y - 10, 1);
       return null;
     }
     if (b === 'sniff' && this.sniffPot) {
-      const P = this.sniffPot, tx = P.x + (this.x < P.x ? -9 : 9), ty = P.y + 1;
+      const P = this.sniffPot, tx = P.x + (this.x < P.x ? -7.8 : 7.8), ty = P.y + 1;
       if (dist(this.x, this.y, tx, ty) > 2) { this.pose = null; this.act = null; return { x: tx, y: ty, sp: 28 }; }
       this.pose = 'rub'; this.dir = tx < P.x ? 'right' : 'left';
       return null;
@@ -11388,7 +11388,7 @@ class OrangeCat {
       case 'roll': this.pose = 'belly'; break;
       case 'rub': {
         this.orbA += dt * 2.4;
-        const nx = tx + Math.cos(this.orbA) * 11, ny = ty + 2 + Math.sin(this.orbA) * 5, dx = nx - this.x, dy = ny - this.y;
+        const nx = tx + Math.cos(this.orbA) * 9.4, ny = ty + 2 + Math.sin(this.orbA) * 4.6, dx = nx - this.x, dy = ny - this.y;
         if (!scene.solid(nx, ny)) { this.x = nx; this.y = ny; }
         this.moving = true;
         if (Math.abs(dx) > Math.abs(dy) * 0.8) this.dir = dx < 0 ? 'left' : 'right'; else this.dir = dy < 0 ? 'up' : 'down';
@@ -16419,7 +16419,7 @@ NightScene.prototype.pkSilent = function () { return !!this.run.upg.parkour && t
 // 偷聽時頭上的進度
 function listenOverlay(sc, g) {
   const L = sc.listening; if (!L || !g) return;
-  const c = sc.cat, [sx, sy] = R3.at(c.x, c.y, 1.6 + (c.h || 0) * Math.cos(R3.pitch));
+  const c = sc.cat, [sx, sy] = R3.at(c.x, c.y, 1.35 + (c.h || 0) * Math.cos(R3.pitch));
   g.fillStyle = 'rgba(20,16,40,0.7)'; g.beginPath(); g.arc(sx, sy - 18, 14, 0, TAU); g.fill();
   g.strokeStyle = '#c8b8ff'; g.lineWidth = 3; g.beginPath(); g.arc(sx, sy - 18, 11, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, L.t / (hasSet(sc.run, 'detective') ? 1.2 : 2.4) * (sc.listenMul || 1))); g.stroke();
   CM.text(g, sx, sy - 17, '聽', '#ffffff', 11, 1, { weight: 800 });
@@ -18526,9 +18526,9 @@ NightScene.prototype.render3D = function () {
   const cp = Math.cos(R3.pitch), ch = c.h || 0;
   let fx = c.x, fz = c.y + 1.0 * TS - ch * TS / Math.tan(R3.pitch);
   if (this.cute) { const a = this.cute.actor; fx = (c.x + a.x) / 2; fz = (c.y + a.y) / 2 + 0.25 * TS; R3.cam.tzoom = 0.58; } else R3.cam.tzoom = 1;
-  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 7.2, zmin: 6.9, zmax: 44.6 }, this.map);
+  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 6.4, zmin: 6.3, zmax: 45.2 }, this.map);
   this.snapCam = false;
-  R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.5);
+  R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.3);
   const roofH = p => this.topH(p.x, p.y - 2);
   // ---- 光 ----
   const L = [], S = [];
@@ -18789,12 +18789,12 @@ NightScene.prototype.render3D = function () {
   if (d.state === 'sleep' && Math.floor(d.t * 1.2) % 2 === 0) { const [sx, sy] = R3.at(d.x + 6, d.y, 0.85); CM.emote(g, sx, sy, 'z', sc); }
   nightPlusOverlay(this, g, R3.W, R3.H, sc);
   if (this.orange) {
-    const oc = this.orange, [sx, sy] = R3.at(oc.x, oc.y + 0.5, 0.92 + (oc.h || 0) * cp + (oc.hopZ || 0));
+    const oc = this.orange, [sx, sy] = R3.at(oc.x, oc.y + 0.5, 0.74 + (oc.h || 0) * cp + (oc.hopZ || 0));
     if (oc.emote) CM.emote(g, sx, sy, oc.emote, sc * 0.95);
     else if (oc.state === 'charm' && Math.floor(vt * 2.5) % 2 === 0) CM.emote(g, sx, sy, 'heart', sc * 0.9);
     // 把風：在你身邊畫一個箭頭指向那個人
     if (oc.warn && this.mode === 'play') {
-      const [ex, ey] = oc.warn.v.eye(), [px, py] = R3.at(c.x, c.y + 0.6, 0.55 + ch * cp), [vx, vy] = R3.at(ex, ey + 0.5, 1.3);
+      const [ex, ey] = oc.warn.v.eye(), [px, py] = R3.at(c.x, c.y + 0.6, 0.42 + ch * cp), [vx, vy] = R3.at(ex, ey + 0.5, 1.3);
       const a = Math.atan2(vy - py, vx - px), k = oc.warn.t / 1.8, r = 40 + Math.sin(vt * 14) * 3;
       g.save(); g.translate(px + Math.cos(a) * r, py + Math.sin(a) * r); g.rotate(a); g.globalAlpha = Math.min(1, k * 3);
       g.fillStyle = '#ff9a3a'; g.strokeStyle = CM.ink; g.lineWidth = 3; g.lineJoin = 'round';
@@ -18825,7 +18825,7 @@ NightScene.prototype.render3D = function () {
   }
   if (c.box && this.mode === 'play') {
     // 紙箱還能撐多久
-    const [sx, sy] = R3.at(c.x, c.y + 0.6, 1.05 + ch * cp), k = 1 - c.box.t / (this.boxMax || 15);
+    const [sx, sy] = R3.at(c.x, c.y + 0.6, 0.92 + ch * cp), k = 1 - c.box.t / (this.boxMax || 15);
     g.lineWidth = 4; g.strokeStyle = CM.ink; g.beginPath(); g.arc(sx, sy, 7, 0, 7); g.stroke();
     g.strokeStyle = k > 0.3 ? '#e8c08a' : '#ff7a5a'; g.lineWidth = 2.4; g.beginPath(); g.arc(sx, sy, 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke();
   }
@@ -18861,9 +18861,9 @@ DayScene.prototype.render3D = function () {
   const F = R3.newFrame(), c = this.cat, t = c.t;
   R3.pitch = 0.8;
   const fo = this.focus;
-  if (fo) { R3.cam.tzoom = 0.8; R3.follow(fo.x, fo.z + 0.6, R3.dt, false, { w: 10.6, zmin: 4.2, zmax: 17.2 }, this.map); }
-  else { R3.cam.tzoom = 1; R3.follow(c.x / TS, 9.1 + (c.y / TS - 9.6) * 0.2, R3.dt, false, { w: 10.6, zmin: 8.4, zmax: 10.2, xmax: 9.3 }, this.map); }
-  R3.updateFades(st, c.x / TS, c.y / TS);
+  if (fo) { R3.cam.tzoom = 0.8; R3.follow(fo.x, fo.z + 0.6, R3.dt, false, { w: 9.8, zmin: 4.2, zmax: 17.2 }, this.map); }
+  else { R3.cam.tzoom = 1; R3.follow(c.x / TS, 9.1 + (c.y / TS - 9.6) * 0.2, R3.dt, false, { w: 8.8, zmin: 8.4, zmax: 11.2, xmax: 10.2 }, this.map); }
+  R3.updateFades(st, c.x / TS, c.y / TS, 0.3);
   const eve = this.tint === 'evening';
   // 畫面上的店：剛買的那一項，揭曉前 0.55 秒先畫舊的樣子
   const real = storeOf(this.run), store = Object.assign({}, real);
@@ -19501,7 +19501,7 @@ class Zone {
 
   // ================= 畫 =================
   render(g, W, H) {
-    const cs = this.cs = Math.max(24, Math.min(W / 10.4, H / 15.5));
+    const cs = this.cs = Math.max(24, Math.min(W / 9.2, H / 13.7));
     const sc = this.sc, c = sc.cat, vt = this.t, TH = ZONE_THEME[this.def.theme];
     // 相機
     const vw = W / cs, vh = H / cs;
@@ -22447,9 +22447,9 @@ class Heist {
   }
   // ================= 畫 =================
   render(g, W, H) {
-    const cs = this.cs = Math.max(26, Math.min(W / 8.2, H / 13));
+    const cs = this.cs = Math.max(26, Math.min(W / 7.4, H / 11.8));
     const vw = W / cs, vh = H / cs;
-    const tx = clamp(this.cx - vw / 2, 0, Math.max(0, HE.W - vw)), ty = clamp(this.cy - vh * 0.55, -3, Math.max(-3, HE.G + 1.2 - vh));
+    const tx = clamp(this.cx - vw / 2, 0, Math.max(0, HE.W - vw)), ty = clamp(this.cy - vh * 0.55, -3, Math.max(-3, HE.G + 2.5 - vh));
     if (this.camX === undefined || this.snap) { this.camX = tx; this.camY = ty; this.snap = false; }
     const kk = Math.min(1, (R3.dt || 0.016) * 5); this.camX += (tx - this.camX) * kk; this.camY += (ty - this.camY) * kk;
     const S = (x, y) => [(x - this.camX) * cs, (y - this.camY) * cs];
@@ -24477,7 +24477,7 @@ function moonOverlay(sc, g) {
     for (let r = 0; r < 2; r++) for (let i = 0; i < w.n; i++) { const a = i / w.n * 6.283 + r * 0.1, d = e * w.r * (r ? 0.6 : 1), x = w.x * W + Math.cos(a) * d, y = w.y * H + Math.sin(a) * d + k * k * 26; g.globalAlpha = (1 - k) * 0.95; g.beginPath(); g.arc(x, y, 2.6 * (1 - k) + 0.6, 0, 7); g.fill(); g.globalAlpha *= 0.4; g.beginPath(); g.arc(lerp(w.x * W, x, 0.86), lerp(w.y * H, y, 0.86), 1.6, 0, 7); g.fill(); } g.restore();
   }
   M.works = M.works.filter(w => w.t < 1.5);
-  const [sx, sy] = R3.at(c.x, c.y, (c.h || 0) + 1.35);
+  const [sx, sy] = R3.at(c.x, c.y, (c.h || 0) + 1.12);
   if (M.combo >= 2 && !M.rush) {
     const full = c.carry.length >= sc.capacity() || c.home, k = Math.max(0, M.comboT / moonWindow(sc)), x = clamp(sx + 52, 40, W - 60), y = clamp(sy, 120, H - 160), hot = M.combo >= 8 ? '#ffd45a' : M.combo >= 4 ? '#ff9fcb' : '#ffffff';
     g.lineWidth = 5; g.strokeStyle = 'rgba(18,16,40,0.7)'; g.beginPath(); g.arc(x, y, 15, 0, 7); g.stroke();
@@ -24963,7 +24963,7 @@ function buildExpoStage() {
 Expo.prototype.render3D = function () {
   if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; }
   const st = R3.stages.expo || (R3.stages.expo = buildExpoStage()), F = R3.newFrame(), sc = this.sc, c = sc.cat, t = this.t, S = this.sw, h = this.hall(this.cy);
-  R3.pitch = 0.7; R3.cam.tzoom = 1; R3.follow(this.cx, this.cy - 0.6, R3.dt, !!sc.snapCam || !R3.cam.ready, { w: 8.6, zmin: 5.4, zmax: 40.5 }, { w: EXH.W }); sc.snapCam = false; R3.updateFades(st, this.cx, this.cy, 0.5);
+  R3.pitch = 0.7; R3.cam.tzoom = 1; R3.follow(this.cx, this.cy - 0.6, R3.dt, !!sc.snapCam || !R3.cam.ready, { w: 7.7, zmin: 5.0, zmax: 40.9 }, { w: EXH.W }); sc.snapCam = false; R3.updateFades(st, this.cx, this.cy, 0.5);
   const L = [], B = F.beams || (F.beams = []);
   // 轉盤（地板貼圖跟著轉）
   { const m = new MeshBuilder(), [x, z] = EXH.tc, r = EXH.tr, a = this.ring; if (!st.tab) { m.quad(st.tabTex, [-r, 0, -r], [r, 0, -r], [r, 0, r], [-r, 0, r], [0, 1, 0]); st.tab = m.build()[0].mesh; st.tabSrc = st.tab.data.slice(); }
@@ -25379,7 +25379,8 @@ warmPeople = () => [];
 // ================= 遊戲裡的每一隻貓都換成活的骨架 =================
 // 花喵、橘貓、花喵幫、江湖貓、煤炭、月影分身……以前是一張一張輪流換的圖，現在每隻貓都有自己的骨架，
 // 會自己站起來、坐下、轉頭、瞇眼喵、聞地板、撲通躺下伸懶腰（動作照影片裡那隻貓），動作跟動作之間是連續的。
-const CF = { w: 68, wL: 82, h: 68, base: 43, sc: 0.9 };   // wL：長尾巴的貓要寬一點   // 畫布大小（單位）、腳底那條線、放進場景的大小
+const CF = { w: 68, wL: 82, h: 68, base: 43, sc: 0.675 };   // wL：長尾巴的貓要寬一點   // 畫布大小（單位）、腳底那條線、放進場景的大小
+// sc 決定貓跟人的比例（人是 MF.sc）：坐著大約到人的手肘。以前是 0.9，坐著就有人的一半以上高，太大隻了。小遊戲、漫畫、故事都跟著這個數字走
 let CAT_PX = 3;                                   // 一個單位幾個像素（鏡頭拉近時會變大）
 const CRIGS = new Map(), COATS = new Map(), TAB0 = Object.assign({}, TAB);
 function coatNow() {
@@ -25429,7 +25430,7 @@ CatRig.prototype.drive = function (c) {
     psi = p.psi !== undefined ? p.psi : lie !== undefined ? lie : rest; if (p.turn) opt.turn = p.turn; this.idleN = 0;
   } else if (c.jump) {
     const j = c.jump, k = j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
-    goal = gaitJump(k, {}, j.x1 !== undefined ? Math.hypot(j.x1 - j.x0, (j.y1 || 0) - (j.y0 || 0)) / 0.3375 : 0, (c.hop || 0) / 0.3375 * (j.big ? 1.5 : 1)); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; if (k < 0.2) for (const f of ['dx', 'dy', 'ex', 'ey', 'wd', 'we']) opt.direct[f] = 70; else if (k > 0.55) for (const f of ['ax', 'ay', 'bx', 'by', 'wa', 'wb']) opt.direct[f] = 60; psi = show(head); this.clip = null; this.idleN = 0; this.down = 0;
+    goal = gaitJump(k, {}, j.x1 !== undefined ? Math.hypot(j.x1 - j.x0, (j.y1 || 0) - (j.y0 || 0)) / UPX : 0, (c.hop || 0) / UPX * (j.big ? 1.5 : 1)); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; if (k < 0.2) for (const f of ['dx', 'dy', 'ex', 'ey', 'wd', 'we']) opt.direct[f] = 70; else if (k > 0.55) for (const f of ['ax', 'ay', 'bx', 'by', 'wa', 'wb']) opt.direct[f] = 60; psi = show(head); this.clip = null; this.idleN = 0; this.down = 0;
   } else if (c.pose === 'belly') {
     // 翻肚：從側躺翻上去，在地上左右扭、手腳在空中踩，倒著頭看你
     const t = this.t, w = Math.sin(t * 5.2), w2 = Math.sin(t * 5.2 - 0.9), kn = Math.sin(t * 8.6), kk = Math.sin(t * 3.6); goal = rollPose(-2.75 + w * 0.24, -2.75 - w2 * 0.26, { leg: { a: [kn * 0.7, kn * 1.5, 0], b: [-kn * 0.7, -kn * 1.5, 0], d: [kk * 1.6, -Math.max(0, kk) * 1.3, 0], e: [-kk * 1.6, -Math.max(0, -kk) * 1.3, 0] }, head: [w * 0.12, 0, w2 * 0.16], q: { yc: -w * 0.26, yp: w2 * 0.26, arch: -0.5, pz: 0, cz: 0, tb: 0.15 + Math.max(0, Math.sin(t * 4.1)) * 0.6, ty: Math.sin(t * 4.1) * 0.5, pu: 0.95, lid: 0.03, smile: 0.4 } }); goal.flick = 1; psi = S > 0 ? 0.32 : Math.PI - 0.32; opt.k = 1.25; this.clip = null;
@@ -25496,6 +25497,8 @@ CatRig.prototype.frame = function (gear, coat, o = {}) {
 toonCat = function (c, gear) {
   const g = gear !== undefined ? gear : catGearFor(G.run), coat = coatNow(), r = catRigOf(c, coat); r.long = coat.long; r.drive(c); return r.frame(g, coat);
 };
+// 紙箱：貓變小了，箱子也跟著小一號
+{ const cb = ART.catBox; ART.catBox = function (c) { const a = cb.call(this, c); return a && Object.assign({}, a, { w: a.w * 0.84, h: a.h * 0.84, lift: (a.lift || 0) * 0.84 }); }; }
 ART.fix = function (a) { if (a) { a.lift = -(a.foot || 0); } return a; };
 // 腳的位置比中心線低的時候（躺著、前後腳分開），立牌往鏡頭移一點，才不會插進地板
 pushSprite = function (list, a, xpx, ypx, o = {}) {
@@ -25528,7 +25531,7 @@ catSprites = function (F, c, o = {}) {
   const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5];
   const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });
   if (b && !c.home) F.sil.push(b);
-  shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.78 : clamp(r.wide * 0.98, 0.5, 1.1)) * (1 - hop * 0.35), 0.3 * (1 - hop * 0.35), 1 - hop * 0.4, hw);
+  shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.66 : clamp(r.wide * 0.98, 0.38, 1.1)) * (1 - hop * 0.35), (c.box ? 0.3 : 0.23) * (1 - hop * 0.35), 1 - hop * 0.4, hw);
   if (c.box) return b;
   if (!o.noGear) gearEyeGlow(F, c, lift0);
   if (c.carry.length) mouthFlowers(F, c, r, c.carry.map(f => f.t), hop + lift0);
@@ -25542,15 +25545,15 @@ catSprites = function (F, c, o = {}) {
 // 叼在嘴上的花：跟著嘴巴走，頭轉到哪花就到哪
 function mouthFlowers(F, c, r, items, lift) {
   if (!r || !r.mouth) return; const u = CF.sc / TU, mx = r.mouth[0] * u, my = -r.mouth[1] * u, side = Math.abs(r.faceX) > 0.45, sg = r.faceX < 0 ? -1 : 1, front = r.mouthF > -0.15, dzc = (r.low || 0) * u / Math.max(0.35, Math.sin(GL3.pitch || 0.8));
-  items.forEach((t, i) => { const a = side ? ART.carry(t, sg < 0) : ART.icon(t), ox = (i - (items.length - 1) / 2) * 0.2; pushSprite(F.sprites, a, c.x + (mx + ox * (side ? 0.35 : 1)) * TS, c.y + 0.6 + (dzc + (front ? 0.045 : -0.06) + i * 0.004) * TS, { lift: my + (side ? -0.03 : -0.2) + lift + (i % 2) * 0.05 + (dzc ? (r.low || 0) * u : 0), minLight: [0.45, 0.42, 0.48] }); });
+  items.forEach((t, i) => { const a0 = side ? ART.carry(t, sg < 0) : ART.icon(t), a = a0 && Object.assign({}, a0, { w: a0.w * 0.82, h: a0.h * 0.82, lift: (a0.lift || 0) * 0.82 }), ox = (i - (items.length - 1) / 2) * 0.16; pushSprite(F.sprites, a, c.x + (mx + ox * (side ? 0.35 : 1)) * TS, c.y + 0.6 + (dzc + (front ? 0.045 : -0.06) + i * 0.004) * TS, { lift: my + (side ? -0.025 : -0.16) + lift + (i % 2) * 0.05 + (dzc ? (r.low || 0) * u : 0), minLight: [0.45, 0.42, 0.48] }); });
 }
 gearEyeGlow = function (F, c, lift0) {
   const g = gearNow(), r = c.rig; if (!g || !g.glow || !r || !r.eyes || c.box || c.pose === 'belly' || c.home || !(G.scene && G.scene.kind === 'night')) return;
   const u = CF.sc / TU, kp = 1 / Math.cos(GL3.pitch || 0.9), col = g.glow >= 2 ? [0.95, 1, 0.55] : [0.8, 1, 0.38], tw = 0.82 + 0.18 * Math.sin((c.t || 0) * 3.3), dz = (r.low || 0) * u / Math.max(0.35, Math.sin(GL3.pitch || 0.8)), hop = (c.hop || 0) / TS;
-  for (const [ex, ey, on] of r.eyes) { if (!on) continue; const h = (-ey * u + lift0 + hop + (r.low || 0) * u) * kp, z = (c.y + 0.6) / TS + dz + 0.03; glowQuad(F.glow, c.x / TS + ex * u, h, z, g.glow >= 2 ? 0.05 : 0.042, [col[0], col[1], col[2], 0.9 * tw]); glowQuad(F.glow, c.x / TS + ex * u, h, z + 0.01, g.glow >= 2 ? 0.16 : 0.12, [col[0], col[1], col[2], 0.28 * tw]); }
+  for (const [ex, ey, on] of r.eyes) { if (!on) continue; const h = (-ey * u + lift0 + hop + (r.low || 0) * u) * kp, z = (c.y + 0.6) / TS + dz + 0.03; glowQuad(F.glow, c.x / TS + ex * u, h, z, g.glow >= 2 ? 0.038 : 0.032, [col[0], col[1], col[2], 0.9 * tw]); glowQuad(F.glow, c.x / TS + ex * u, h, z + 0.01, g.glow >= 2 ? 0.12 : 0.09, [col[0], col[1], col[2], 0.28 * tw]); }
 };
 // 平面場景裡嘴巴在哪（格）
-function catMouth(c) { const r = c.rig, u = CF.sc / TU; return r && r.mouth ? [r.mouth[0] * u, -r.mouth[1] * u] : [c.dir === 'left' ? -0.32 : 0.32, 0.6]; }
+function catMouth(c) { const r = c.rig, u = CF.sc / TU; return r && r.mouth ? [r.mouth[0] * u, -r.mouth[1] * u] : [c.dir === 'left' ? -0.24 : 0.24, 0.45]; }
 { const _nf = R3.newFrame; R3.newFrame = function (...a) { CAT_PX = 3; return _nf.apply(this, a); }; }
 // 閒著的小動作交給骨架演，這裡只記時間
 Cat.prototype.updateIdle = function (dt) { if (this.moving || this.jump || this.pose === 'belly' || this.pose === 'meow' || this.pose === 'rub') { this.idleT = 0; this.act = null; this.actT = 0; return; } this.idleT = (this.idleT || 0) + dt; };
@@ -25922,7 +25925,7 @@ function situGear(c) {
   P.useTunnel = function (...a) { propOut(this.cat, 'lamp', 2.4); return ut0.apply(this, a); };
   bribeDog = function (sc, d) { const n = sc.run.cans, r = bd0(sc, d); if (sc.run.cans < n) propOut(sc.cat, 'pack', 2.4); return r; };
   // 晚上那隻貓的解析度跟著鏡頭走（以前固定一小張放大，看起來糊糊的）
-  const nf0 = R3.newFrame; R3.newFrame = function (...a) { const r = nf0.apply(this, a), px = (R3.ppu || 40) * GL3.pr / TU * 1.05; CAT_PX = px > 4.2 ? 6 : px > 3 ? 4.5 : 3.5; return r; };
+  const nf0 = R3.newFrame; R3.newFrame = function (...a) { const r = nf0.apply(this, a), px = (R3.ppu || 40) * GL3.pr / TU * 1.05 * CF.sc / 0.9; CAT_PX = px > 4.2 ? 6 : px > 3 ? 4.5 : 3.5; return r; };
 }
 
 // 老貓攤的定裝照：平常的樣子，或正在用某一招的樣子
@@ -26016,21 +26019,21 @@ CharmCut.prototype.nearK = function () { return this.faceKey && (this.routine ==
 CharmCut.prototype.geo = function (L, T, pw, ph) { const K = ph * 0.71 / 56, nk = this.nearK(); return { K, nk, fy: T + ph * 0.77, q: L + pw * 0.52, X: nk ? L + pw * 0.52 + K * 5.2 : L + pw * 0.77, cx: L + pw * 0.4 }; };
 CharmCut.prototype.castDraw = function (g, L, T, pw, ph) {
   const ex = this.expr(), t = this.t, { K, nk, fy, X } = this.geo(L, T, pw, ph);
-  if (this.faceKey) { const c = this.castM || (this.castM = castOf(this.faceKey)), W = { psi: Math.PI - (nk ? 0.62 : 0.84), look: Math.PI - (nk ? 0.5 : 0.6), lookY: -0.3, mood: castMood(ex === 'blush' && nk ? 'smile' : ex === 'phone' && nk ? 'heart' : ex, !!nk, t) }; this.nx = [X, fy, K]; c.draw(g, X, fy, K, W); c.over = nk && /petcat/.test(W.mood.p); }
+  if (this.faceKey) { const c = this.castM || (this.castM = castOf(this.faceKey)), W = { psi: Math.PI - (nk ? 0.62 : 0.84), look: Math.PI - (nk ? 0.5 : 0.6), lookY: -0.3, mood: castMood(ex === 'blush' && nk ? 'smile' : ex === 'phone' && nk ? 'heart' : ex, !!nk, t) }; this.nx = [X, fy, K]; if (nk && /petcat/.test(W.mood.p) && this.top && c.h.mrig) CAST_HAND = handTo(c.h.mrig, (this.top[0] - X) / K + 2.0, (fy - this.top[1]) / K + 1.9, -3.2); c.draw(g, X, fy, K, W); CAST_HAND = null; c.over = nk && /petcat/.test(W.mood.p); }
   else { const d = toonDog({ dir: 'left', state: 'awake', barkT: t < 0.7 ? 1 : 0, moving: false, t }), sc = ph * 0.36 / (d.img.height / TK), w = d.img.width / TK * sc, h = d.img.height / TK * sc; g.save(); g.translate(X, 0); if (d.flip) g.scale(-1, 1); g.drawImage(d.img, -w / 2, fy - h + 2, w, h); g.restore(); }
   if (ex === 'shock') CM.emote(g, X + pw * 0.05, T + ph * 0.13, 'ex', pw / 280);
 };
 CharmCut.prototype.catDraw = function (g, L, T, pw, ph) {
   const t = this.t, { K, nk, fy, q, cx } = this.geo(L, T, pw, ph), rt = this.routine, sh = (x, w) => { g.fillStyle = 'rgba(40,20,48,0.24)'; g.beginPath(); g.ellipse(x, fy + K * 0.6, w * K, K * 1.3, 0, 0, TAU); g.fill(); };
   if (rt === 'chase') { // 追自己的尾巴：真的在轉圈
-    const a = this.chaseImg(), S = K * CAT_K * TU * 1.02 / CF.sc; sh(cx, 11); g.drawImage(a.img, cx - a.w * S / 2, fy + K * 0.6 - (a.h - a.foot) * S, a.w * S, a.h * S); g.strokeStyle = 'rgba(160,80,20,0.55)'; g.lineWidth = 2.4; for (let i = 0; i < 3; i++) { const r = K * (15 + i * 3), a0 = t * 9 + i * 2; g.beginPath(); g.ellipse(cx, fy - K * 7, r, r * 0.5, 0, a0, a0 + 1.2); g.stroke(); } CM.text(g, cx, T + ph * 0.17, '轉轉轉～', '#fff', Math.round(pw * 0.075), 1, { stroke: '#c46a2a', rot: -0.08 }); return;
+    const a = this.chaseImg(), S = K * CAT_K * TU / CF.sc; sh(cx, 11); g.drawImage(a.img, cx - a.w * S / 2, fy + K * 0.6 - (a.h - a.foot) * S, a.w * S, a.h * S); g.strokeStyle = 'rgba(160,80,20,0.55)'; g.lineWidth = 2.4; for (let i = 0; i < 3; i++) { const r = K * (15 + i * 3), a0 = t * 9 + i * 2; g.beginPath(); g.ellipse(cx, fy - K * 7, r, r * 0.5, 0, a0, a0 + 1.2); g.stroke(); } CM.text(g, cx, T + ph * 0.17, '轉轉轉～', '#fff', Math.round(pw * 0.075), 1, { stroke: '#c46a2a', rot: -0.08 }); return;
   }
-  const put = (ax, ay, s, x, y, fn) => { g.save(); CUTE_DIRECT = g; CUTE_PRE = 'or'; CUTE_AT = null; CUTE_SHADE = 0.34; try { g.translate(x, y); g.scale(s, s); g.translate(-ax, -ay); fn(); const A = CUTE_AT; if (rt === 'gift' && this.gift && A) { const m = A.J.hj(0, -3.3, 7.6); CT.flower(g, this.gift, A.x + m[0] * A.s + 3, A.y + m[1] * A.s - 1, 21, 0.95 + Math.sin(t * 4) * 0.08); } } finally { CUTE_DIRECT = null; CUTE_PRE = ''; CUTE_SHADE = 0; g.restore(); } };
+  const put = (ax, ay, s, x, y, fn) => { g.save(); CUTE_DIRECT = g; CUTE_PRE = 'or'; CUTE_AT = null; CUTE_SHADE = 0.34; try { g.translate(x, y); g.scale(s, s); g.translate(-ax, -ay); fn(); const A = CUTE_AT; if (nk && A) { const p = A.J.hj(0, 7, 0); this.top = [x + s * (A.x + p[0] * A.s - ax), y + s * (A.y + p[1] * A.s - ay)]; } if (rt === 'gift' && this.gift && A) { const m = A.J.hj(0, -3.3, 7.6); CT.flower(g, this.gift, A.x + m[0] * A.s + 3, A.y + m[1] * A.s - 1, 21, 0.95 + Math.sin(t * 4) * 0.08); } } finally { CUTE_DIRECT = null; CUTE_PRE = ''; CUTE_SHADE = 0; g.restore(); } };
   withCat(ORANGE_PAL, orangeGearFor(G.run), () => {
     const lw = LEGS[this.key] ? this.key : 'lin', z = K * CAT_K;
-    if (nk) { const rs = z / 1.2; put(0, 0, rs, q - 75 * rs, fy + K * 0.4 - 61.4 * rs, () => drawRubArt2({ t, v: rt === 'headbutt' ? 1 : 0, r: rt === 'headbutt' ? Math.max(-0.2, Math.sin(t * 9)) : Math.sin(t * 6.5), mood: 'play', cast: 0.95 }, lw, VXR, 4)); }
-    else if (rt === 'roll') { put(44, 45, z * 1.06 / 1.72, cx - K * 1, fy - K * 4.6, () => drawBellyArt2({ t, v: this.v === 1 ? 1 : 0, p: 1, mood: 'play', wigAmp: 1.2, open: 0.2 }, VXR, 4)); }
-    else { put(47, 61.5, z * 1.06 / 1.72, cx, fy + K * 0.4, () => drawMeowArt2(rt === 'gift' ? { t, v: 1, wave: -0.75 + Math.sin(t * 3) * 0.1, open: 0, mood: 'play' } : { t, v: rt === 'maneki' ? 1 : 0, open: Math.max(0, Math.sin(t * 5)) * 0.6, mood: 'play' }, VXR, 4)); }
+    if (nk) { const rs = z / 1.121; put(0, 0, rs, q - 75 * rs, fy + K * 0.4 - 61.4 * rs, () => drawRubArt2({ t, v: rt === 'headbutt' ? 1 : 0, r: rt === 'headbutt' ? Math.max(-0.2, Math.sin(t * 9)) : Math.sin(t * 6.5), mood: 'play', cast: 0.95 }, lw, VXR, 4)); }
+    else if (rt === 'roll') { put(44, 45, z / 1.72, cx - K * 1, fy - K * 4.6, () => drawBellyArt2({ t, v: this.v === 1 ? 1 : 0, p: 1, mood: 'play', wigAmp: 1.2, open: 0.2 }, VXR, 4)); }
+    else { put(47, 61.5, z / 1.72, cx, fy + K * 0.4, () => drawMeowArt2(rt === 'gift' ? { t, v: 1, wave: -0.75 + Math.sin(t * 3) * 0.1, open: 0, mood: 'play' } : { t, v: rt === 'maneki' ? 1 : 0, open: Math.max(0, Math.sin(t * 5)) * 0.6, mood: 'play' }, VXR, 4)); }
   }); this.castOver(g);
 };
 CharmCut.prototype.castOver = function (g) { const c = this.castM; if (!c || !c.over || !c.h.mrig) return; const r = c.h.mrig, [J, q] = r.last || r.solve(), [X, Y, K] = this.nx; g.save(); g.translate(X, Y); g.scale(K, K); drawMan(g, J, q, r.S, { det: 1, ink: 0.9, only: 'L', rig: r, H: r.H, gest: r.g, t: r.t }); g.restore(); };
@@ -26284,8 +26287,8 @@ let CT_GRAIN = null; function ctGrain(g, W, H, a) { if (!CT_GRAIN) { const [c, q
 
 // ---------- 版面：哪裡演戲、哪裡玩 ----------
 let CST_SAFE = null;
-// 花喵跟人的比例：貓坐著大概到人的腰（以前放大到跟人差不多高，很怪）
-const CAT_K = 0.8;
+// 花喵跟人的比例：跟巷子裡一模一樣（CF.sc、MF.sc），不要這裡大、那裡小
+const CAT_K = CF.sc / MF.sc;
 function cuteLay(W, H) {
   if (!CST_SAFE || CST_SAFE.W !== W || CST_SAFE.H !== H) { let t = 0, b = 0; try { const s = getComputedStyle(document.getElementById('ui')); t = parseFloat(s.paddingTop) || 0; b = parseFloat(s.paddingBottom) || 0; } catch (e) { } CST_SAFE = { W, H, t, b }; }
   const top = CST_SAFE.t + 10, bot = H - CST_SAFE.b - 12, land = W > H * 1.05;
@@ -26632,7 +26635,7 @@ CuteGame.prototype.stageCast = function (g, L, over) {
   c.h.hold = null; const dt = clamp(t - c.lt, 0, 0.1); c.lt = t; const done = this.phase === 'result' || this.phase === 'outro', goal = done ? (this.ok ? 1 : 0) : on ? S.pr : 0; c.melt += (goal - c.melt) * Math.min(1, dt * 4); CAST_PAT = null; const A = STAGE_ACT[this.move] || STAGE_ACT.meow; let m = done ? (this.ok ? A[4] : this.faceExpr() === 'shock' ? 'shock mouth' : 'angry hips') : this.phase === 'assist' ? (this.pt > 0.7 ? 'smile mouth' : 'shock mouth') : S.pr > 0.72 ? A[3] : S.pr > 0.4 ? A[2] : S.pr > 0.14 ? A[1] : A[0];
   if (done && this.ok && this.pt > 0.7) { const f = CUTE_FACE_WIN[this.who]; m = near ? 'love petcat' : f === 'phone' ? 'love photo' : f === 'tears' ? 'moved wipe' : f === 'meat' ? 'happy give' : f === 'blush' ? 'shy scratch' : m; } const W = { psi: Math.PI - 0.84, look: Math.PI - 0.62, lookY: -0.3, mood: M_(m) };
   if (S.say && S.sayT < S.sayD - 0.3) W.mouth = 0.35 + 0.35 * Math.sin(t * 19); let X = L.mx, Y = L.fy - 2, K = L.K;
-  if (near) { const s = L.K / 0.98, Z = this.rubZ(); if (kd === 'pet' && on) { const h = this.hand; CAST_PAT = h && h.patting ? Math.sin(Math.min(1, h.t / 0.62) * Math.PI) : 0; W.mood = M_(S.pr < 0.15 ? 'calm petcat' : 'smile petcat'); } W.psi = Math.PI - 0.62; W.look = Math.PI - 0.5; W.lookY = -0.38; S.rs = CAT_K * L.K / 1.2; { const q = (L.x0 + L.x1) / 2 + L.K * 7; S.rx = q - 75 * S.rs; c.over = /petcat/.test(W.mood.p); S.pc = (S.pc || 0) + ((c.over ? 1 : 0) - (S.pc || 0)) * Math.min(1, dt * 5); X = q + (5.2 + c.melt * 3 + S.pc * 5) * L.K; } Y = L.fy + 2; K = Z * s; if (c.over && S.top && c.h.mrig) CAST_HAND = handTo(c.h.mrig, (S.top[0] - X) / K + 2.2, (Y - S.top[1]) / K + 1.9, -3.2); }
+  if (near) { const s = L.K / 0.98, Z = this.rubZ(); if (kd === 'pet' && on) { const h = this.hand; CAST_PAT = h && h.patting ? Math.sin(Math.min(1, h.t / 0.62) * Math.PI) : 0; W.mood = M_(S.pr < 0.15 ? 'calm petcat' : 'smile petcat'); } W.psi = Math.PI - 0.62; W.look = Math.PI - 0.5; W.lookY = -0.38; S.rs = CAT_K * L.K / 1.156; { const q = (L.x0 + L.x1) / 2 + L.K * 7; S.rx = q - 75 * S.rs; c.over = /petcat/.test(W.mood.p); S.pc = (S.pc || 0) + ((c.over ? 1 : 0) - (S.pc || 0)) * Math.min(1, dt * 5); X = q + (4.2 + c.melt * 3 + S.pc * 6) * L.K; } Y = L.fy + 2; K = Z * s; if (c.over && S.top && c.h.mrig) CAST_HAND = handTo(c.h.mrig, (S.top[0] - X) / K + 2.2, (Y - S.top[1]) / K + 1.9, -3.2); }
   else if (kd === 'blink' && on) { W.eo = 1 - CUTE_KIND.blink.lid(this); W.mood = M_('calm lean'); W.cam = 0.45; }
   else if (kd === 'gaze' && on) { W.look = Math.PI - 0.62 - (this.gx || 0) * 1.0; W.lookY = -0.35 * (1 - Math.abs(this.gx || 0)); }
   else if ((kd === 'sparkle' || kd === 'sneak') && on) { W.look = this.look ? Math.PI - 0.6 : 0.4; W.lookY = this.look ? -0.35 : 0.1; if (!this.look) W.mood = M_('think chin'); }
@@ -26644,8 +26647,8 @@ CuteGame.prototype.stageCat = function (g, L, z) {
   const S = this.S, st = this.artState(), am = cuteArtMove(this.move), K = L.K; st.cast = 0; let X = L.cx + K * 2.4, Y = L.fy + K * 3.0, s = 1, a = null; const showRes = this.phase === 'result' || this.phase === 'outro' || this.phase === 'assist', over = am === 'belly' && this.gag === 'over' && showRes ? Math.min(1, this.pt / 0.4) : 0, hop = this.phase === 'result' && this.ok && am !== 'belly' ? Math.abs(Math.sin(this.pt * 8)) * Math.max(0, 1 - this.pt / 1.2) * K * 3 : 0;
   if (this.move === 'maneki') Y -= K * 1.5; const shd = (w, x = X) => { g.fillStyle = 'rgba(24,8,36,0.3)'; g.beginPath(); g.ellipse(x, Y + K * 0.4, w * K, K * 1.7, 0, 0, TAU); g.fill(); }; g.save(); CUTE_DIRECT = g; CUTE_AT = null; CUTE_SHADE = 0.36; try {
     if (am === 'rub') { const rs = S.rs || K; st.cast = this.rubZ(); Y = L.fy + K * 1.6; a = [0, 0]; g.translate(S.rx, L.fy + 2 - 64.6 * rs); g.scale(rs, rs); drawRubArt2(st, this.who, VXR, 4); }
-    else if (am === 'belly') { X = L.cx + K * 3; Y -= K * 5.2; s = CAT_K * 1.04 * K / 1.72; if (over) { shd(13); CUTE_SHADE = 0; } a = [44, 45]; g.translate(X, Y - K * 1.4); if (over) { g.translate(over * K * 9, 0); g.rotate(over * 0.5); } g.scale(s, s); g.translate(-a[0], -a[1]); drawBellyArt2(st, VXR, 4); }
-    else { const v = st.v || 0; [a, s] = v === 1 ? [[47, 61.5], CAT_K / 1.72] : v === 2 ? [[48, 74], CAT_K * 1.04 / 2.3] : [[46, 59.5], CAT_K * 1.08 / 2.4]; s *= K; CUTE_LIFT = hop / s; const q = 1 + S.beatP * 0.05; g.translate(X, Y - hop); g.scale(s * (2 - q), s * q); g.translate(-a[0], -a[1]); drawMeowArt2(st, VXR, 4); }
+    else if (am === 'belly') { X = L.cx + K * 3; Y -= K * 5.2; s = CAT_K * K / 1.72; if (over) { shd(13); CUTE_SHADE = 0; } a = [44, 45]; g.translate(X, Y - K * 1.4); if (over) { g.translate(over * K * 9, 0); g.rotate(over * 0.5); } g.scale(s, s); g.translate(-a[0], -a[1]); drawBellyArt2(st, VXR, 4); }
+    else { const v = st.v || 0; [a, s] = v === 1 ? [[47, 61.5], CAT_K / 1.72] : v === 2 ? [[48, 74], CAT_K / 2.3] : [[46, 59.5], CAT_K / 2.4]; s *= K; CUTE_LIFT = hop / s; const q = 1 + S.beatP * 0.05; g.translate(X, Y - hop); g.scale(s * (2 - q), s * q); g.translate(-a[0], -a[1]); drawMeowArt2(st, VXR, 4); }
   } finally { CUTE_DIRECT = null; CUTE_SHADE = CUTE_LIFT = 0; g.restore(); }
   const A = CUTE_AT; if (A) { const h = catPt(A, 0, 1, 0, z), m = catPt(A, 0, -3.4, 7, z); if (h) S.head = h; if (m) S.mouth = m; S.top = catPt(A, 0, 7, 0, z); } S.soul += ((this.move === 'dead' && this.phase === 'play' ? (this.kind === 'still' ? (this.held ? clamp(this.pt / (this.endT + 0.2), 0.12, 1) : 0) : this.puff > 0 ? 0.1 : clamp(1.15 - this.air, 0.1, 1)) : this.move === 'dead' && this.gag === 'gasp' && showRes ? 1 : 0) - S.soul) * Math.min(1, S.dt * 5);
   // 贏了：頭上戴花環（畫圈圈那一局編出來的）
@@ -26656,7 +26659,7 @@ function cuteWreath(g, x, y, r, t, p, F, sq = 1) { g.save(); g.translate(x, y); 
 // ---------- 橘貓救場 ----------
 CuteGame.prototype.stageOrange = function (g, L, t) {
   const K = L.K; if (this.phase === 'assist') { // 從左邊跳進來，擋在花喵前面
-    const k = clamp((this.pt - 0.25) / 0.45, 0, 1), x = lerp(L.x0 - K * 20, L.x0 + (L.x1 - L.x0) * 0.42, smooth(k)), y = L.fy + K * 4.4 - Math.sin(k * Math.PI) * K * 15, s = K * CAT_K * 1.04 / 1.72; if (k <= 0) return; withCat(ORANGE_PAL, orangeGearFor(G.run), () => { g.save(); CUTE_DIRECT = g; CUTE_PRE = 'or'; CUTE_SHADE = 0.36; CUTE_LIFT = (L.fy + K * 4.4 - y) / s; try { g.translate(x, y); g.scale(s, s); g.translate(-47, -61.5); drawMeowArt2({ t, v: 1, open: this.pt > 0.8 && this.pt < 1.5 ? 0.6 : 0, mood: 'play', wave: k < 1 ? 0.9 : Math.sin(t * 10) }, VXR, 4); } finally { CUTE_DIRECT = null; CUTE_PRE = ''; CUTE_SHADE = CUTE_LIFT = 0; g.restore(); } });
+    const k = clamp((this.pt - 0.25) / 0.45, 0, 1), x = lerp(L.x0 - K * 20, L.x0 + (L.x1 - L.x0) * 0.42, smooth(k)), y = L.fy + K * 4.4 - Math.sin(k * Math.PI) * K * 15, s = K * CAT_K / 1.72; if (k <= 0) return; withCat(ORANGE_PAL, orangeGearFor(G.run), () => { g.save(); CUTE_DIRECT = g; CUTE_PRE = 'or'; CUTE_SHADE = 0.36; CUTE_LIFT = (L.fy + K * 4.4 - y) / s; try { g.translate(x, y); g.scale(s, s); g.translate(-47, -61.5); drawMeowArt2({ t, v: 1, open: this.pt > 0.8 && this.pt < 1.5 ? 0.6 : 0, mood: 'play', wave: k < 1 ? 0.9 : Math.sin(t * 10) }, VXR, 4); } finally { CUTE_DIRECT = null; CUTE_PRE = ''; CUTE_SHADE = CUTE_LIFT = 0; g.restore(); } });
     if (this.pt > 0.75) CT.bubble(g, '交給我！', x + K * 3, y - K * 36, clamp(K * 3.6, 14, 20), x + K * 1, y - K * 26, { k: smooth(clamp((this.pt - 0.75) / 0.18, 0, 1)), W: L.x1, fill: '#fff0d8', col: '#b4500e' }); return;
   }
   // 救過以後：在舞台邊邊探頭幫你加油
@@ -27025,7 +27028,7 @@ function* opShow(S) {
     // 沒事沒事：瞇眼喵
     opPose(S, 'sit', { cam: 0.9 }, 1.4); yield 0.55; opPose(S, 'sit', Object.assign({ cam: 0.9 }, BIGMEOW), 1.7); opSay(S, '喵～'); yield 0.7; opPose(S, 'sit', Object.assign({ cam: 0.85 }, WIDE), 1.2); yield 0.9;
     // 前腳搭上花盆聞一聞
-    yield* opGo(S, P.px - 0.98, P.cz + 0.02, 22); opPose(S, 'reach', { np: 0.86 }, 0.9, 0.2); yield 0.75;
+    yield* opGo(S, P.px - 0.735, P.cz + 0.01, 22); opPose(S, 'reach', { np: 0.86 }, 0.9, 0.2); yield 0.75;
     opPose(S, 'reach', { np: 0.62, hp: -0.25, nl: 9.2, sniff: 1, eo: 0.35, lid: 0.35 }, 0.9, 0.2); yield 1.5;
     // 叼走
     opPose(S, 'reach', { np: 0.55, hp: -0.3, nl: 9.8, mo: 0.8, eo: 0.6 }, 1.5, 0.2); yield 0.24; S.pot.avail = false; c.carry = [{ t: S.pot.t }]; S.burst = 0.0001; opPose(S, 'reach', { np: 1.0, hp: 0.08 }, 1.5, 0.2); yield 0.5;
@@ -27054,7 +27057,7 @@ function* opShow(S) {
     if (this.cap) { this.cap.k += dt; if (this.cap.k > this.cap.dur) this.cap = null; }
     if (this.pot && this.pot.pop > 0 && this.pot.pop < 1) this.pot.pop = Math.min(1, this.pot.pop + dt * 2.4);
     this.petals3 = this.petals3 || []; if (Math.random() < dt * 3.2) this.petals3.push({ x: rnd(-40, R3.W || 400), y: -10, vx: rnd(10, 30), vy: rnd(26, 50), c: Math.random() < 0.7 ? '#ff9fbb' : '#fff6f0', ph: rnd(0, 6), s: rnd(0.7, 1.35) });
-    if (this.burst) { this.burst = 0; const p = this.pot, col = (FLOWERS[p.t] || {}).col || '#ff9fbb'; for (let i = 0; i < 14; i++) this.bits.push({ x: p.x / TS + rnd(-0.2, 0.2), y: rnd(0.8, 1.2), z: p.y / TS + 0.1, vx: rnd(-1, 1), vy: rnd(0.4, 1.7), c: col, t: 0, ph: rnd(0, 6) }); }
+    if (this.burst) { this.burst = 0; const p = this.pot, col = (FLOWERS[p.t] || {}).col || '#ff9fbb'; for (let i = 0; i < 14; i++) this.bits.push({ x: p.x / TS + rnd(-0.2, 0.2), y: rnd(0.6, 0.92), z: p.y / TS + 0.1, vx: rnd(-1, 1), vy: rnd(0.4, 1.7), c: col, t: 0, ph: rnd(0, 6) }); }
     for (const p of this.petals3) { p.ph += dt * 2.5; p.x += (p.vx + Math.sin(p.ph) * 14) * dt; p.y += p.vy * dt; } this.petals3 = this.petals3.filter(p => p.y < (R3.H || 900) + 20);
     this.bits = (this.bits || []).filter(b => { b.t += dt; b.vy -= 2.2 * dt; b.vy = Math.max(b.vy, -0.7); b.x += (b.vx * Math.exp(-b.t * 1.5) + Math.sin(b.ph + b.t * 5) * 0.15) * dt; b.y = Math.max(0.02, b.y + b.vy * dt); return b.t < 3.2; });
     Cam.follow(7.5 * TS, 8 * TS, this.map, dt, false);
@@ -27064,7 +27067,7 @@ TitleScene.prototype.render3D = function () {
   const st = R3.stage('night'); if (!st) { R3.blank(); R3.ovBegin(); return; }
   const F = R3.newFrame(), t = this.t, c = this.cat; this.bits = this.bits || [];
   // 鏡頭：一開始遠一點，慢慢推近；跟著貓輕輕晃
-  const asp = Math.min(1, GL3.cssW / GL3.cssH), push = smooth(clamp(t / 7, 0, 1)), W = lerp(6.0, 4.1, push), dist = (W / 2) / (Math.tan(R3.fov / 2) * asp), tx = clamp(c.x / TS, 5.6, 9.2); this.cx = this.cx === undefined ? 7.2 : this.cx + (lerp(7.1, tx, 0.4) - this.cx) * Math.min(1, R3.dt * 1.6);
+  const asp = Math.min(1, GL3.cssW / GL3.cssH), push = smooth(clamp(t / 7, 0, 1)), W = lerp(4.9, 3.35, push), dist = (W / 2) / (Math.tan(R3.fov / 2) * asp), tx = clamp(c.x / TS, 5.6, 9.2); this.cx = this.cx === undefined ? 7.2 : this.cx + (lerp(7.1, tx, 0.4) - this.cx) * Math.min(1, R3.dt * 1.6);
   R3.pitch = 0.15; R3.follow(7.5, 8, R3.dt, true, { w: 8.6, zmin: 7.2, zmax: 45 }, G.maps.night); const vh = W / asp;
   GL3.camera(this.cx + Math.sin(t * 0.23) * 0.06, vh * 0.17 + Math.sin(t * 0.31) * 0.03, 7.6, dist, R3.pitch, R3.fov); R3.cam.x = this.cx; R3.cam.z = 9;
   CAT_PX = 8;
@@ -27073,7 +27076,7 @@ TitleScene.prototype.render3D = function () {
   L.push({ x: 7.5, y: 1.25, z: 5.75, r: 3.4, c: [1.1, 0.58, 0.72], pri: 0.6 }, { x: 7.4, y: 2.6, z: 10.2, r: 5.2, c: [0.85, 0.72, 0.62], pri: 3 });
   for (const p of this.pots) { if (Math.abs(p.y / TS - 7) < 5 && p.x / TS > 5.6 && p.x / TS < 9.6) continue; pushSprite(F.sprites, ART.pot(p, this.potCtx), p.x, p.y + 0.5); shadowAt(F, p.x, p.y + 0.4, 0.7, 0.28); }
   const P = this.pot;
-  if (P) { const k = P.pop > 0 && P.pop < 1 ? 1 + Math.sin(P.pop * Math.PI * 2.2) * 0.14 * (1 - P.pop) : 1, a = Object.assign({}, ART.pot({ t: P.t, avail: P.avail }, this.potCtx)); a.w *= 1.12; a.h *= 1.12 * k; a.lift *= 1.12; pushSprite(F.sprites, a, P.x, P.y, { minLight: [0.42, 0.4, 0.46] }); shadowAt(F, P.x, P.y, 0.85, 0.3); if (P.avail) glowQuad(F.glow, P.x / TS, 1.0, P.y / TS + 0.05, 0.8, [1, 0.85, 0.7, 0.14 + 0.05 * Math.sin(t * 2)]); }
+  if (P) { const k = P.pop > 0 && P.pop < 1 ? 1 + Math.sin(P.pop * Math.PI * 2.2) * 0.14 * (1 - P.pop) : 1, a = Object.assign({}, ART.pot({ t: P.t, avail: P.avail }, this.potCtx)); a.w *= 0.84; a.h *= 0.84 * k; a.lift *= 0.84; pushSprite(F.sprites, a, P.x, P.y, { minLight: [0.42, 0.4, 0.46] }); shadowAt(F, P.x, P.y, 0.64, 0.24); if (P.avail) glowQuad(F.glow, P.x / TS, 0.76, P.y / TS + 0.05, 0.62, [1, 0.85, 0.7, 0.14 + 0.05 * Math.sin(t * 2)]); }
   catSprites(F, c, { minLight: [0.68, 0.64, 0.66] });
   for (const b of st.bushes) { const a = ART.bush(b.k); F.bushes.push(billboard(a.img, b.x, b.z, a.w * b.s, a.h * b.s, { flip: b.flip, lift: a.lift * b.s })); }
   for (const l of st.lamps) { glowQuad(F.glow, l.x, l.y - 0.08, l.z + 0.15, 1.1, [1, 0.75, 0.42, 0.5]); glowQuad(F.glow, l.x, l.y - 0.08, l.z + 0.16, 0.28, [1, 0.95, 0.8, 0.95]); }
@@ -27084,7 +27087,7 @@ TitleScene.prototype.render3D = function () {
   R3.render(st, F, Object.assign({}, NIGHT_ENV, { points: R3.pickLights(L, NPL), spots: [] }), Object.assign({}, NIGHT_POST, { vig: 0.42 }));
   const g = R3.ovBegin(); if (!g) return;
   for (const p of this.petals3 || []) { g.save(); g.translate(p.x, p.y); g.rotate(p.ph); g.scale(p.s || 1, p.s || 1); g.fillStyle = p.c; g.beginPath(); g.ellipse(0, 0, 4.5, 2.6, 0, 0, 7); g.fill(); g.restore(); }
-  if (this.cap && c.rig) { const q = this.cap, k = Math.min(1, q.k / 0.16), out = clamp((q.dur - q.k) / 0.2, 0, 1), [sx, sy] = GL3.project(c.x / TS + (c.rig.faceX > 0 ? 0.5 : -0.5), 1.62, c.y / TS); CM.text(g, sx + 10, sy - 6 - k * 8, q.t, '#fff6e8', q.t === '！' ? 46 : 30, out, { rot: 0.08, stroke: '#24160d' }); }
+  if (this.cap && c.rig) { const q = this.cap, k = Math.min(1, q.k / 0.16), out = clamp((q.dur - q.k) / 0.2, 0, 1), [sx, sy] = GL3.project(c.x / TS + (c.rig.faceX > 0 ? 0.38 : -0.38), 1.22, c.y / TS); CM.text(g, sx + 10, sy - 6 - k * 8, q.t, '#fff6e8', q.t === '！' ? 46 : 30, out, { rot: 0.08, stroke: '#24160d' }); }
 };
 // ---------- 標題字：手寫感的三個字，喵字長耳朵和短尾巴 ----------
 function drawLogo(cv, t) {
@@ -27123,6 +27126,8 @@ UI.title = function (onStart, save, onContinue) {
 // 台詞是電影字幕，一句一句浮出來。點一下看下一句；右上角可以跳過。
 // 有重點的話，泡泡會等這段戲演完、鏡頭回到店裡才冒出來，不會邊看戲邊手忙腳亂。
 const capTone = c => { const n = parseInt(c.slice(1), 16); let r = [n >> 16, n >> 8 & 255, n & 255]; for (let i = 0; i < 14 && r[0] * 0.3 + r[1] * 0.59 + r[2] * 0.11 < 188; i++) r = r.map(v => v + (255 - v) * 0.14); return `rgb(${r.map(Math.round)})`; };
+// 拍貓的特寫用長鏡頭（從遠一點的地方拉近拍）：貓就在鏡頭前面的話，後面的人會顯得很小、貓變得跟人一樣大
+const CAT_LENS = 0.3;
 const Film = {
   k: 0, on: false, t: 0, gap: 0, L: null, n: 0, cam: null, tgt: null, sc: null, cast: new Map(), el: null, skipAll: false, tapped: false, bubbles: [], catN: 0, bar: 0.17, voice: true,
   ui() {
@@ -27163,10 +27168,10 @@ const Film = {
   // 站在櫃台後面的人：鏡頭放低會被櫃台擋住，拍戲的時候讓她站高一點
   upOf(h) { return this.sc && this.sc.kind === 'day' && h.y / TS < 7.15 && h.x / TS > 8.9 && h.x / TS < 14.1 ? 0.36 : 0; },
   aim(name) { // 鏡頭要擺哪：回傳 {x, y(看的高度), z, vh(畫面高), p(俯角)}
-    const L = this.L || this.last, asp = GL3.cssW / GL3.cssH, V = (w, h) => Math.max(w / asp, h); if (!L) return this.tgt; const A = L.who ? this.headOf(L.who) : null, B = L.ls ? this.headOf(L.ls) : null, c = this.sc.cat, cs = this.sc.catScale || 1; const S = L.o && L.o.at3;
+    const L = this.L || this.last, asp = GL3.cssW / GL3.cssH, V = (w, h) => Math.max(w / asp, h); if (!L) return this.tgt; const A = L.who ? this.headOf(L.who) : null, B = L.ls ? this.headOf(L.ls) : null, c = this.sc.cat, cs = (this.sc.catScale || 1) * CF.sc / 0.9; const S = L.o && L.o.at3;
     if (typeof name === 'object') { const vh = V(name.w, name.h || name.w * 0.95); return { x: name.x, y: name.y, z: name.z, vh, p: name.p === undefined ? 0.16 : name.p }; }
-    if (name === 'cat' && c) { const s = cs, vh = V(1.75 * s, 1.5 * s); return { x: c.x / TS, y: 0.62 * s - 0.06 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: 0.16 }; }
-    if (name === 'catface' && c) { const s = cs, vh = V(1.05 * s, 1.0 * s); return { x: c.x / TS + (c.rig ? c.rig.faceX * 0.15 : 0), y: 0.82 * s - 0.08 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: 0.1 }; }
+    if (name === 'cat' && c) { const s = cs, vh = V(1.75 * s, 1.5 * s); return { x: c.x / TS, y: 0.62 * s - 0.06 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: this.sc.kind === 'day' ? 0.3 : 0.14, fv: CAT_LENS }; }
+    if (name === 'catface' && c) { const s = cs, vh = V(1.05 * s, 1.0 * s); return { x: c.x / TS + (c.rig ? c.rig.faceX * 0.15 : 0), y: 0.82 * s - 0.08 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: this.sc.kind === 'day' ? 0.26 : 0.1, fv: CAT_LENS }; }
     if (name === 'withcat' && c && A) { const s = A[3], x0 = Math.min(A[0], c.x / TS), x1 = Math.max(A[0], c.x / TS), vh = V((x1 - x0) + 1.75 * s, 2.5 * s); return { x: (x0 + x1) / 2, y: A[1] - 0.17 * vh, z: Math.max(A[2], c.y / TS), vh, p: 0.17 }; }
     if (!A) return this.tgt; const dir = B ? Math.sign(B[0] - A[0]) || 1 : 0;
     if (name === 'two' && B) { const s = Math.max(A[3], B[3]), vh = V(Math.abs(B[0] - A[0]) + 1.95 * s, 2.7 * s); return { x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2 - 0.13 * vh, z: Math.max(A[2], B[2]) - Math.abs(A[2] - B[2]) * 0.35, vh, p: 0.2 }; }
@@ -27191,7 +27196,7 @@ const Film = {
     } else { this.gap += dt; if (this.gap > 0.45 && (!this.keep || !this.sc.play)) { const f = this.onEnd; this.end(); if (f) f(); return; } }
     this.stage(L || this.last); this.catWatch(L || this.last);
     // 鏡頭：慢慢推近、輕輕晃
-    this.shotT = (this.shotT || 0) + dt; const T = this.aim(this.shot || 'sp'); if (T) { const g = Object.assign({}, T), push = 1 - Math.min(0.09, this.shotT * 0.018); g.vh *= push; g.x += Math.sin(this.t * 0.5) * 0.012 * T.vh; g.y += Math.sin(this.t * 0.37 + 1) * 0.008 * T.vh; if (!this.tgt || this.cutNow) { this.tgt = g; this.cv = {}; this.cutNow = false; } else { const v = this.cv || (this.cv = {}), w = 5.2, n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; for (const k of ['x', 'y', 'z', 'vh', 'p']) for (let i = 0; i < n; i++) { v[k] = (v[k] || 0) + (w * w * (g[k] - this.tgt[k]) - 1.9 * w * (v[k] || 0)) * h; this.tgt[k] += v[k] * h; } } }
+    this.shotT = (this.shotT || 0) + dt; const T = this.aim(this.shot || 'sp'); if (T) { const g = Object.assign({}, T, { fv: T.fv || R3.fov }), push = 1 - Math.min(0.09, this.shotT * 0.018); g.vh *= push; g.x += Math.sin(this.t * 0.5) * 0.012 * T.vh; g.y += Math.sin(this.t * 0.37 + 1) * 0.008 * T.vh; if (!this.tgt || this.cutNow) { this.tgt = g; this.cv = {}; this.cutNow = false; } else { const v = this.cv || (this.cv = {}), w = 5.2, n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; for (const k of ['x', 'y', 'z', 'vh', 'p', 'fv']) for (let i = 0; i < n; i++) { v[k] = (v[k] || 0) + (w * w * (g[k] - this.tgt[k]) - 1.9 * w * (v[k] || 0)) * h; this.tgt[k] += v[k] * h; } } }
   },
   // 走位：兩個人都稍微朝向鏡頭（像舞台劇），眼睛看著對方
   stage(L) {
@@ -27208,12 +27213,12 @@ const Film = {
   frontZ() { let z = -99; for (const h of this.cast.keys()) z = Math.max(z, h.y / TS); const L = this.L || this.last; if (this.zf !== undefined && this.zf !== null) z = Math.max(z, this.zf); if (this.sc.kind === 'day' && L && ((L.who && this.upOf(L.who)) || (L.ls && this.upOf(L.ls)))) z = Math.max(z, 8.0); if ((this.shot === 'cat' || this.shot === 'catface' || this.shot === 'withcat') && this.sc.cat) z = Math.max(z, this.sc.cat.y / TS + 0.4); return z; },
   // 蓋過遊戲鏡頭：從俯視慢慢降下來
   camera() {
-    const e = smooth(clamp(this.k, 0, 1)), T = this.tgt; if (!T || e <= 0.0005) return; const G0 = GL3.target, d0 = GL3.dist, p0 = GL3.pitch, fv = R3.fov, p = lerp(p0, T.p, e), d1 = (T.vh / 2) / Math.tan(fv / 2), d = Math.exp(lerp(Math.log(d0), Math.log(d1), e)), y1 = T.y / Math.cos(T.p);
+    const e = smooth(clamp(this.k, 0, 1)), T = this.tgt; if (!T || e <= 0.0005) return; const G0 = GL3.target, d0 = GL3.dist, p0 = GL3.pitch, fv = lerp(R3.fov, T.fv || R3.fov, e), p = lerp(p0, T.p, e), d1 = (T.vh / 2) / Math.tan(fv / 2), d = Math.exp(lerp(Math.log(d0), Math.log(d1), e)), y1 = T.y / Math.cos(T.p);
     R3.pitch = p; GL3.camera(lerp(G0[0], T.x, e), lerp(G0[1], y1, e), lerp(G0[2], T.z, e), d, p, fv);
     // 擋在鏡頭前面的東西（玻璃櫥窗、門口的盆栽）用近平面切掉；切到的地板剛好在字幕底下
     const h = lerp(G0[1], y1, e) + Math.sin(p) * d, tn = Math.tan(fv / 2) * (1 - this.bar * 2) , fl = h / (Math.sin(p) + Math.cos(p) * tn), fz = this.frontZ() - T.z, near = Math.max(0.5, lerp(d * 0.2, Math.min(fl * 0.985, d - Math.max(0, fz) - 0.95), e)); GL3.P = M4.persp(fv, GL3.aspect, near, d * 3 + 60); GL3.VP = M4.mul(GL3.P, GL3.V); R3.ppu = GL3.cssH / (2 * Math.tan(fv / 2) * d);
     // 人和貓的解析度跟著鏡頭走
-    const px = R3.ppu * GL3.pr / TU * 1.05; if (e > 0.3) { CAT_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; MAN_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; }
+    const px = R3.ppu * GL3.pr / TU * 1.05; if (e > 0.3) { const cp = px * CF.sc / 0.9; CAT_PX = cp > 5.5 ? 8 : cp > 3.6 ? 5.5 : 3.6; MAN_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; }
   },
 };
 // 演戲的時候搖桿、方向鍵都不會動到貓
@@ -27246,6 +27251,8 @@ const Film = {
   };
   const _s = setScene; setScene = function (...a) { Film.keep = false; Film.zf = null; if (Film.on) Film.end(); Film.k = 0; Film.bubbles.length = 0; document.body.classList.remove('folkon', 'cuteon', 'cuteplay'); if (Film.el) Film.el.querySelectorAll('.fopt, .fpaper, .fflash').forEach(x => x.remove()); return _s.apply(this, a); };
 }
+// 拍貓的特寫：貓前面的東西（櫥窗邊的桌子、門口的盆栽）不要擋住鏡頭
+{ const rr = R3.render; R3.render = function (st, F, ...a) { const c = Film.k > 0.3 && /^cat/.test(String(Film.shot)) && Film.sc && Film.sc.cat; if (c) { const z = c.y / TS + 0.7, ok = q => !(q.z > z); for (const k of ['sprites', 'bushes', 'over']) if (F[k]) F[k] = F[k].filter(ok); } return rr.call(this, st, F, ...a); }; }
 // 字幕條：遊戲中的短句（不用演的那種）也不放大頭照了
 UI.say = function (name, text, o = {}) { this.dialogEl.hidden = false; this.setText(this.dNameEl, 'dname', name); this.setText(this.dTextEl, 'dtext', text); this.dialogEl.classList.toggle('dim', !!o.dim); this.dialogEl.classList.toggle('intel', !!o.intel && !o.dim); clearTimeout(this.dialogTimer); if (o.auto) this.dialogTimer = setTimeout(() => this.hideDialog(), o.auto * 1000); };
 
@@ -27287,7 +27294,7 @@ function drawTownSky(st, F, dark) { // 天空跟著鏡頭走：永遠在很遠�
 // ================= 街坊故事：六位居民、二十四段小電影 =================
 // 以前是一張卡片加半身像；現在點了居民，鏡頭會降到街上，花喵走過去坐下，故事就在那裡演出來。
 // 引號裡的是說出口的話（嘴巴會動），引號外的是旁白；別的角色也會上場。選項是大按鈕，選了就接著演。
-const FS = 0.78, FSC = 0.66;
+const FS = 0.78, FSC = FS;
 Object.assign(PEOPLE, {
   aman: { skin: '#f3cdb0', hair: '#3a2420', hairStyle: 'pony', shirt: '#e8a05a', clothes: 'blouse', pants: '#5a4a3a', shoes: '#8a4a3a', blush: true },
   libboy: { skin: '#efc6a2', hair: '#2a2430', hairStyle: 'short', shirt: '#7aa2c8', clothes: 'polo', pants: '#3a4a6a', shoes: '#f4f4f0', glasses: true },
@@ -27568,7 +27575,8 @@ class GiftCut {
   const up0 = CuteCut.prototype.update; CuteCut.prototype.update = function (dt) { const d = up0.call(this, dt); if (R3.on && this.t > 0.2 && this.t < this.dur - 0.3) CATV.hum(0.5); if (d) ctFree(); return d; };
   CuteCut.prototype.render3D = function (g, W, H) {
     const t = this.t, L = cuteLay(W, H), kin = clamp(t / 0.24, 0, 1), kout = clamp((t - (this.dur - 0.25)) / 0.25, 0, 1), z = R3.dpr || 1, pw = Math.min(W - 34, 420, (H - 150) * 1.05), ph = pw * 0.86, sx = L.x0, sw = L.x1 - L.x0, sh = Math.min(L.front - L.top, sw * ph / pw), sy = L.front - sh, k = pw / sw; g.save(); g.fillStyle = `rgba(20,8,34,${0.46 * Math.min(kin, 1 - kout)})`; g.fillRect(0, 0, W, H); g.translate(W / 2, H * 0.42 + (1 - smooth(kin)) * H * 0.7 - smooth(kout) * H * 0.7); g.rotate(-0.03 + (1 - kin) * 0.16 + kout * -0.12); g.fillStyle = 'rgba(10,4,24,0.4)'; g.fillRect(-pw / 2 - 6, -ph / 2 - 3, pw + 24, ph + 62); CT.box(g, -pw / 2 - 12, -ph / 2 - 12, pw + 24, ph + 62, 5, '#fffaf0', 4); g.save(); g.beginPath(); g.rect(-pw / 2, -ph / 2, pw, ph); g.clip(); const im = ctBackdrop('belly', L), q = im.width / L.W; g.drawImage(im, sx * q, sy * q, sw * q, sh * q, -pw / 2, -ph / 2, pw, ph);
-    g.translate(-pw / 2, -ph / 2); g.scale(k, k); g.translate(-sx, -sy); const K = L.K, S = { x: L.mx - K * 17, y: L.fy - K * 1.6 }, m = this.man || (this.man = castOf(this.who)); m.h.hold = null; m.draw(g, L.mx - K * 2, L.fy - 2, K, { psi: Math.PI - 0.7, look: Math.PI - 0.5, lookY: -0.4, mood: M_(t < 0.5 ? 'smile lean' : t < 1.5 ? 'love petcat' : 'laugh cheeks') }); g.save(); CUTE_DIRECT = g; CUTE_PRE = 'cc'; CUTE_SHADE = 0.36; try { const s = CAT_K * 1.04 * K / 1.72; g.translate(S.x, S.y); g.scale(s, s); g.translate(-44, -45); drawBellyArt2({ t, v: 1, p: smooth(clamp((t - 0.15) / 0.5, 0, 1)), mood: t > 0.8 ? 'happy' : 'play', wigAmp: 1.2, open: 0.2 }, VXR, 4); } finally { CUTE_DIRECT = null; CUTE_PRE = ''; CUTE_SHADE = 0; g.restore(); }
+    g.translate(-pw / 2, -ph / 2); g.scale(k, k); g.translate(-sx, -sy); const K = L.K, S = { x: L.mx - K * 19.5, y: L.fy + K * 0.6 }, m = this.man || (this.man = castOf(this.who)); const mX = L.mx - K * 2, mY = L.fy - 2, md = t < 0.5 ? 'smile lean' : t < 1.7 ? 'love petcat' : 'laugh cheeks', pet = /petcat/.test(md); m.h.hold = null; if (pet && this.chest && m.h.mrig) CAST_HAND = handTo(m.h.mrig, (this.chest[0] - mX) / K, (mY - this.chest[1]) / K + 1.2, -3.2); m.draw(g, mX, mY, K, { psi: Math.PI - 0.7, look: Math.PI - 0.5, lookY: -0.4, mood: M_(md) }); CAST_HAND = null; g.save(); CUTE_DIRECT = g; CUTE_PRE = 'cc'; CUTE_SHADE = 0.36; try { const s = CAT_K * K / 1.72; g.translate(S.x, S.y); g.scale(s, s); g.translate(-44, -45); CUTE_AT = null; drawBellyArt2({ t, v: 1, p: smooth(clamp((t - 0.15) / 0.5, 0, 1)), mood: t > 0.8 ? 'happy' : 'play', wigAmp: 1.2, open: 0.2 }, VXR, 4); const A = CUTE_AT; if (A) { const c = A.J.pj(A.J.C); let b = null, d = 1e9; for (const e of A.J.sp) { const q = Math.hypot(e.x - c[0], e.y - c[1]); if (q < d) { d = q; b = e; } } if (b) this.chest = [S.x + s * (A.x + b.x * A.s - 44), S.y + s * (A.y + (b.y - b.r) * A.s - 45)]; } } finally { CUTE_DIRECT = null; CUTE_PRE = ''; CUTE_SHADE = 0; g.restore(); }
+    if (pet && m.h.mrig) { const r = m.h.mrig, [J, q] = r.last || r.solve(); g.save(); g.translate(mX, mY); g.scale(K, K); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'L', rig: r, H: r.H, gest: r.g, t: r.t }); g.restore(); }   // 摸貓的那隻手在貓的前面
     if (t > 0.6) for (let i = 0; i < 5; i++) { const u = ((t - 0.6) * 0.7 + i / 5) % 1; CT.heart(g, S.x + (i - 2) * K * 7 + Math.sin(u * 6 + i) * 6, S.y - K * (13 + u * 26), K * (1.5 + (i % 2) * 0.5) * Math.sin(u * Math.PI), '#ff6d9a', 2.6); } if (t > 0.35) CT.word(g, '咕嚕咕嚕～', (L.x0 + L.x1) / 2 - K * 13, L.fy - K * 41, K * 6.4, { t: t - 0.35, wob: 1, rot: -0.05 }); g.restore(); CT.ink2(g, '被客人摸得好舒服', 0, ph / 2 + 25, 17, '#8a4a5e'); for (const s of [-1, 1]) { g.save(); g.translate(s * pw * 0.42, -ph / 2 - 11); g.rotate(s * 0.4); g.fillStyle = 'rgba(255,190,205,0.85)'; g.fillRect(-26, -9, 52, 18); g.restore(); } g.restore();
   };
 }
@@ -27749,7 +27757,7 @@ const NBG = {
 };
 NBG.home = NBG.nb; NBG.street = NBG.nb;
 // 網子：竹竿、鐵圈、網袋
-function nabNet(g, x0, y0, x, y, r, t) { g.strokeStyle = CT.ink; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r * 0.9); g.stroke(); g.strokeStyle = '#c89a5a'; g.lineWidth = 4; g.stroke(); const P = [[-r, 0], [-r * 0.94, r * 1.0], [-r * 0.4, r * 1.72], [r * 0.4, r * 1.72], [r * 0.94, r * 1.0], [r, 0]].map(([a, b]) => [x + a + Math.sin(t * 6 + b) * 1.6, y - r * 0.7 + b]); g.save(); curvePath(g, P, false); g.closePath(); g.fillStyle = 'rgba(236,246,255,0.18)'; g.fill(); g.clip(); g.strokeStyle = 'rgba(244,250,255,0.78)'; g.lineWidth = 1.7; for (let i = -12; i < 13; i++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + i * 13 - r * 2 * s, y - r * 0.8); g.lineTo(x + i * 13 + r * 2 * s, y + r * 1.4); g.stroke(); } g.restore(); curvePath(g, P, false); g.strokeStyle = 'rgba(244,250,255,0.9)'; g.lineWidth = 2.4; g.stroke(); g.strokeStyle = CT.ink; g.lineWidth = 8; g.beginPath(); g.ellipse(x, y - r * 0.7, r, r * 0.26, 0, 0, TAU); g.stroke(); g.strokeStyle = '#d8dce8'; g.lineWidth = 4; g.stroke(); }
+function nabNet(g, x0, y0, x, y, r, t) { g.strokeStyle = CT.ink; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y - r * 0.9); g.stroke(); g.strokeStyle = '#c89a5a'; g.lineWidth = 4; g.stroke(); const P = [[-r, 0], [-r * 0.94, r * 1.0], [-r * 0.4, r * 1.72], [r * 0.4, r * 1.72], [r * 0.94, r * 1.0], [r, 0]].map(([a, b]) => [x + a + Math.sin(t * 6 + b) * 1.6, y - r * 0.7 + b]); g.save(); curvePath(g, P, false); g.closePath(); g.fillStyle = 'rgba(236,246,255,0.18)'; g.fill(); g.clip(); g.strokeStyle = 'rgba(244,250,255,0.55)'; g.lineWidth = clamp(r * 0.028, 1.1, 1.7); const d = r * 0.27; for (let i = -12; i < 13; i++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + i * d - r * 2 * s, y - r * 0.8); g.lineTo(x + i * d + r * 2 * s, y + r * 1.4); g.stroke(); } g.restore(); curvePath(g, P, false); g.strokeStyle = 'rgba(244,250,255,0.9)'; g.lineWidth = 2.4; g.stroke(); g.strokeStyle = CT.ink; g.lineWidth = 8; g.beginPath(); g.ellipse(x, y - r * 0.7, r, r * 0.26, 0, 0, TAU); g.stroke(); g.strokeStyle = '#d8dce8'; g.lineWidth = 4; g.stroke(); }
 class NabCut {
   // 每一格的人各用一副骨架（同時在畫面上演不同的動作）
   actor(id, key) { return this.men[id] || (this.men[id] = new CastMan(key || (PEOPLE[this.o.who] ? this.o.who : 'lin'))); }
@@ -27773,19 +27781,19 @@ class NabCut {
   stamp(g, w, h, t) { const L = this.lost; if (!L.length || t < 0.42) return; const k = clamp((t - 0.42) / 0.16, 0, 1), u = Math.min(h * 0.155, w * 0.35 / (L.length + 0.7)), bw = u * (L.length + 0.7), x = w - bw / 2 - 12, y = h * 0.2; g.save(); g.translate(x, y); g.rotate(0.05); g.scale(smooth(k), smooth(k)); g.fillStyle = 'rgba(16,6,30,0.35)'; g.fillRect(-bw / 2 + 3, -u * 0.72 + 5, bw, u * 1.5); CT.box(g, -bw / 2, -u * 0.75, bw, u * 1.5, 3, '#fff8e8', 3); L.forEach((f, i) => CT.flower(g, f, (i - (L.length - 1) / 2) * u, -u * 0.03, u * 1.34)); g.restore(); if (t > 0.66) { const q = clamp((t - 0.66) / 0.1, 0, 1), z = lerp(2.4, 1, q), v = clamp(h * 0.1, 13, 24); g.save(); g.translate(x + bw / 2 - v * 0.9, y + u * 0.72 + v * 0.1); g.rotate(-0.16); g.scale(z, z); g.globalAlpha = q; CT.box(g, -v * 1.24, -v * 0.64, v * 2.48, v * 1.28, 4, '#fff4e4', 3.4, '#d8303a'); CT.ink2(g, this.o.place === 'home' ? '還我' : '沒收', 0, 1, v * 0.92, '#d8303a'); g.restore(); } }
   // ---- 第一格：抓到！----
   grab(g, w, h, t) {
-    const net = this.o.end === 'run', fy = h * 0.87, K = Math.min(h * 0.78 / 55, w * (net ? 0.0106 : 0.0136)), s = K * CAT_K * 1.12, m = this.actor('a'), X1 = w * 0.67, cx = X1 - K * (net ? 27 : 22.5), X = lerp(w * 1.25, X1, 1 - Math.pow(1 - clamp(t / 0.24, 0, 1), 3)), hop = t < 0.42 ? Math.abs(Math.sin(t / 0.42 * Math.PI)) * h * 0.12 : 0, held = t > 0.3; g.drawImage(this.back(this.o.place, w, h, fy, 0), 0, 0, w, h); this.lines(g, cx, fy - h * 0.34, w, h, 0.17); m.h.hold = null; m.h.moving = false;
+    const net = this.o.end === 'run', fy = h * 0.87, K = Math.min(h * 0.78 / 55, w * (net ? 0.0106 : 0.0136)), s = K * CAT_K, m = this.actor('a'), X1 = w * 0.67, cx = X1 - K * (net ? 27 : 22.5), X = lerp(w * 1.25, X1, 1 - Math.pow(1 - clamp(t / 0.24, 0, 1), 3)), hop = t < 0.42 ? Math.abs(Math.sin(t / 0.42 * Math.PI)) * h * 0.12 : 0, held = t > 0.3; g.drawImage(this.back(this.o.place, w, h, fy, 0), 0, 0, w, h); this.lines(g, cx, fy - h * 0.34, w, h, 0.17); m.h.hold = null; m.h.moving = false;
     // 抓住那一下的放射線（畫在人和貓後面，不會擋到臉）
     if (!net && t > 0.26) { const b = clamp((t - 0.26) / 0.12, 0, 1), bx = X - K * 16, by = fy - K * 24; g.lineCap = 'round'; for (const [lw, c] of [[K * 2.6, CT.ink], [K * 1.2, '#ffe27a']]) { g.strokeStyle = c; g.lineWidth = lw; for (let i = 0; i < 7; i++) { const a2 = Math.PI * (1.08 + i * 0.14), r0 = K * (11 + b * 3 + (t < 0.7 ? Math.sin(t * 40 + i) : 0)), r1 = r0 + K * (i % 2 ? 4 : 6.4) * b; g.beginPath(); g.moveTo(bx + Math.cos(a2) * r0, by + Math.sin(a2) * r0); g.lineTo(bx + Math.cos(a2) * r1, by + Math.sin(a2) * r1); g.stroke(); } } }
     // 沒網子的時候：花喵想往左邊跑，屁股被一把抓住，四隻腳在半空中划（臉朝外，看得到牠的表情）
-    const F = { eo: 1.25, lid: 0, pu: 0.28, mo: t < 0.5 ? 0.8 : 0.3, puff: 1, er: 0.7, el: 0.7, ef: 0.3 }, Q = net ? cposeQ('hiss', Object.assign({ py: 16, cam: 0.7, ty: Math.sin(t * 34) * 0.4 }, F)) : Object.assign({}, CAT_REST, gaitRun(t * 2.6), F, { cam: 0.62, np: 0.95, tb: 1.2, ty: Math.sin(t * 34) * 0.4 }), lift = held && !net ? K * 6 * smooth(clamp((t - 0.3) / 0.12, 0, 1)) : 0; this.cat(g, 'gr', Q, net ? 0.5 : Math.PI - 0.5, cx + (held ? Math.sin(t * 60) * 1.2 : 0), fy - Math.max(hop, lift), s, { shade: 0.36, lift: Math.max(hop, lift) }); m.draw(g, X, fy, K, { psi: Math.PI - 0.45, look: Math.PI - 0.4, lookY: -0.5, mood: M_(net ? 'angry net' : 'angry grab'), mouth: 0.5 + 0.5 * Math.sin(t * 20) });
+    const F = { eo: 1.25, lid: 0, pu: 0.28, mo: t < 0.5 ? 0.8 : 0.3, puff: 1, er: 0.7, el: 0.7, ef: 0.3 }, Q = net ? cposeQ('loaf', Object.assign({ cam: 0.9, np: 1.0, hr: Math.sin(t * 30) * 0.05 }, F)) : Object.assign({}, CAT_REST, gaitRun(t * 2.6), F, { cam: 0.62, np: 0.95, tb: 1.2, ty: Math.sin(t * 34) * 0.4 }), lift = held && !net ? K * 6 * smooth(clamp((t - 0.3) / 0.12, 0, 1)) : 0; this.cat(g, 'gr', Q, net ? 1.3 : Math.PI - 0.5, cx + (net ? s * 4.5 : 0) + (held ? Math.sin(t * 60) * 1.2 : 0), fy - Math.max(hop, lift), s, { shade: 0.36, lift: Math.max(hop, lift) }); m.draw(g, X, fy, K, { psi: Math.PI - 0.45, look: Math.PI - 0.4, lookY: -0.5, mood: M_(net ? 'angry net' : 'angry grab'), mouth: 0.5 + 0.5 * Math.sin(t * 20) });
     if (net) { const k = smooth(clamp((t - 0.16) / 0.14, 0, 1)); nabNet(g, X - K * 12, fy - K * 30, lerp(X - K * 10, cx + s * 4.5, k), lerp(fy - K * 58, fy - s * 17.5, k), s * 17.5, t); } CT.word(g, net ? '罩住了！' : '抓到了！', Math.max(w * 0.3, Math.min(h * 0.17, w * 0.18) * 2.6), h * 0.17, Math.min(h * 0.17, w * 0.18), { t: t - 0.24, rot: -0.07, col: ['#fff6c8', '#ffb23a'], out: '#d8303a' });
   }
   // ---- 第二格：拎著走 ----
   carry(g, w, h, t) {
     const fy = h * 0.89, K = Math.min(h * 0.8, w * 0.94) / 55, m = this.actor('b'), net = this.o.end === 'run', X = w * 0.2 + Math.min(1, t / 1.1) * w * 0.05, z = R3.dpr || 1; g.drawImage(this.back(this.o.place, w, h, fy, 1), 0, 0, w, h); const H = m.h, hook = this.hook || (this.hook = { hand: 1, id: 'nab', at: [0, 0], draw(gg, p) { this.at = [p[0], p[1]]; } }); H.hold = hook; H.moving = true; this.shadow(g, X + K * 15, fy, K * 9); const bob = 0; m.draw(g, X, fy + bob, K, { psi: 0.42, look: 0.5, lookY: 0.02, mood: M_(net ? 'happy net' : this.o.place === 'home' ? 'doubt scruff' : 'angry scruff'), mouth: t > 0.2 && t < 0.9 ? Math.max(0, Math.sin(t * 17)) : 0 }); H.moving = false; const hx = X + hook.at[0] * K, hy = fy + hook.at[1] * K, sw = Math.sin(t * 5.2) * 0.13;
     // 被拎著：身體長長一條，手手垂著
-    const s = K * CAT_K * 1.08; if (!net) { const Q = cposeQ('stand', { px: -1.6, py: 3.4, cx: 0.8, cy: 19.8, arch: 0.4, belly: 1.1, np: 0.72, nl: 6.0, hp: -0.12, ax: 7.6, ay: 11.6 + Math.sin(t * 5) * 0.6, az: 2.4, bx: 7.0, by: 11.0 - Math.sin(t * 5) * 0.6, bz: -2.4, dx: 4.2, dy: -4.6 + Math.sin(t * 5 + 1) * 0.7, dz: 2.8, ex: 2.8, ey: -5.4 - Math.sin(t * 5 + 1) * 0.7, ez: -2.8, hf: 0.1, pf: 0.8, ph: 0.8, tb: -1.1, ty: Math.sin(t * 4) * 0.5, tk: 0.3, cam: 0.72, eo: 1.15, lid: 0, pu: 1, er: 0.7, el: 0.7, ef: 0.35, arc: 0 }); const ox = hx + s * 4.3, oy = hy + s * 25.9; g.save(); g.translate(hx, hy); g.rotate(sw); g.translate(-hx, -hy); this.cat(g, 'cy', Q, 0.5, ox, oy, s, { k: 3 }); g.restore(); const o = M_('calm idle'); g.save(); g.translate(X, fy); g.scale(K, K); if (H.mrig) { const r = H.mrig, [J, q] = r.last || r.solve(); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'R', rig: r, H: r.H, gest: r.g, t: r.t }); } g.restore(); }
-    else { const r = K * 13; g.save(); g.translate(hx, hy); g.rotate(sw * 0.6); g.translate(-hx, -hy); const nx = hx + K * 13, ny = hy + K * 6; this.cat(g, 'cy', cposeQ('loaf', { cam: 0.85, eo: 1.2, lid: 0, pu: 0.3, mo: Math.max(0, Math.sin(t * 9)) * 0.7, np: 0.9, er: 0.6, el: 0.6 }), 0.7, nx - K * 3.4, ny + r * 0.92, K * 0.92); nabNet(g, hx - K * 6, hy + K * 6, nx, ny, r, t); g.restore(); }
+    const s = K * CAT_K; if (!net) { const Q = cposeQ('stand', { px: -1.6, py: 3.4, cx: 0.8, cy: 19.8, arch: 0.4, belly: 1.1, np: 0.72, nl: 6.0, hp: -0.12, ax: 7.6, ay: 11.6 + Math.sin(t * 5) * 0.6, az: 2.4, bx: 7.0, by: 11.0 - Math.sin(t * 5) * 0.6, bz: -2.4, dx: 4.2, dy: -4.6 + Math.sin(t * 5 + 1) * 0.7, dz: 2.8, ex: 2.8, ey: -5.4 - Math.sin(t * 5 + 1) * 0.7, ez: -2.8, hf: 0.1, pf: 0.8, ph: 0.8, tb: -1.1, ty: Math.sin(t * 4) * 0.5, tk: 0.3, cam: 0.72, eo: 1.15, lid: 0, pu: 1, er: 0.7, el: 0.7, ef: 0.35, arc: 0 }); const ox = hx + s * 4.3, oy = hy + s * 25.9; g.save(); g.translate(hx, hy); g.rotate(sw); g.translate(-hx, -hy); this.cat(g, 'cy', Q, 0.5, ox, oy, s, { k: 3 }); g.restore(); const o = M_('calm idle'); g.save(); g.translate(X, fy); g.scale(K, K); if (H.mrig) { const r = H.mrig, [J, q] = r.last || r.solve(); drawMan(g, J, q, r.S, { det: 2, ink: 0.8, only: 'R', rig: r, H: r.H, gest: r.g, t: r.t }); } g.restore(); }
+    else { const r = K * 10.6; g.save(); g.translate(hx, hy); g.rotate(sw * 0.6); g.translate(-hx, -hy); const nx = hx + K * 11, ny = hy + K * 6.4; this.cat(g, 'cy', cposeQ('loaf', { cam: 0.85, eo: 1.2, lid: 0, pu: 0.3, mo: Math.max(0, Math.sin(t * 9)) * 0.7, np: 0.9, er: 0.6, el: 0.6 }), 1.25, nx, ny + r * 0.9, K * CAT_K); nabNet(g, hx - K * 6, hy + K * 6, nx, ny, r, t); g.restore(); }
     if (t > 0.16) CT.bubble(g, this.line, w * 0.76, h * (this.lost.length && !net ? 0.58 : 0.4), clamp(Math.min(h * 0.072, w * 0.042), 11, 17), X + K * 7, fy - K * 34, { k: smooth(clamp((t - 0.16) / 0.15, 0, 1)), W: w, spike: this.o.place !== 'home' }); if (!net) this.stamp(g, w, h, t); CT.word(g, net ? '晃～晃～' : '拎～', net ? Math.min(w * 0.72, w - h * 0.27 - 12) : w * 0.55, h * 0.17, h * 0.13, { t: t - 0.3, rot: -0.1, wob: 1, col: ['#ffffff', '#c8d8ff'], out: '#4a5aa8' });
   }
   fly(x0, y0, x1, y1, u, up) { return [lerp(x0, x1, u), lerp(y0, y1, u) - Math.sin(u * Math.PI) * up]; }
@@ -27816,7 +27824,7 @@ class NabCut {
   }
   // ---- 最後一格：抱回花店，交給美玲 ----
   shop(g, w, h, t, dt) {
-    const fy = h * 0.89, K = h * 0.76 / 55, s = K * CAT_K * 1.12, m = this.actor('c'), X = w * 0.82, M = this.actor('m', 'meiling'); g.drawImage(this.back('shop', w, h, fy, 2), 0, 0, w, h); m.h.hold = null; m.h.moving = false; const d = clamp(t / 0.34, 0, 1), cx = w * 0.56, cy = fy + 1; M.h.hold = null; M.h.moving = false; M.draw(g, w * 0.2, fy, K, { psi: 0.42, look: 0.4, lookY: t > 0.4 && t < 1.2 ? -0.25 : 0, mood: M_(t < 0.34 ? 'shock mouth' : 'sad bow'), mouth: t > 0.45 && t < 1.3 ? Math.max(0, Math.sin(t * 18)) : 0 }); m.draw(g, X, fy, K, { psi: Math.PI - 0.42, look: Math.PI - 0.4, lookY: t < 0.4 ? -0.5 : 0, mood: M_(t < 0.42 ? 'doubt putdown' : this.o.mild ? 'smile hips' : 'angry hips') }); this.cat(g, 'sp', cposeQ('sit', { eo: 1.08, lid: 0.06, pu: 0.95, cam: 1, np: 1.12, er: 0.45, el: 0.45, ef: 0.2, hr: Math.sin(t * 2.2) * 0.1, gx: Math.sin(t * 1.9) > 0 ? 0.6 : -0.6 }), 1.35, cx, cy - (1 - smooth(d)) * h * 0.24, s, { shade: 0.36, lift: (1 - smooth(d)) * h * 0.24 });
+    const fy = h * 0.89, K = h * 0.76 / 55, s = K * CAT_K, m = this.actor('c'), X = w * 0.82, M = this.actor('m', 'meiling'); g.drawImage(this.back('shop', w, h, fy, 2), 0, 0, w, h); m.h.hold = null; m.h.moving = false; const d = clamp(t / 0.34, 0, 1), cx = w * 0.56, cy = fy + 1; M.h.hold = null; M.h.moving = false; M.draw(g, w * 0.2, fy, K, { psi: 0.42, look: 0.4, lookY: t > 0.4 && t < 1.2 ? -0.25 : 0, mood: M_(t < 0.34 ? 'shock mouth' : 'sad bow'), mouth: t > 0.45 && t < 1.3 ? Math.max(0, Math.sin(t * 18)) : 0 }); m.draw(g, X, fy, K, { psi: Math.PI - 0.42, look: Math.PI - 0.4, lookY: t < 0.4 ? -0.5 : 0, mood: M_(t < 0.42 ? 'doubt putdown' : this.o.mild ? 'smile hips' : 'angry hips') }); this.cat(g, 'sp', cposeQ('sit', { eo: 1.08, lid: 0.06, pu: 0.95, cam: 1, np: 1.12, er: 0.45, el: 0.45, ef: 0.2, hr: Math.sin(t * 2.2) * 0.1, gx: Math.sin(t * 1.9) > 0 ? 0.6 : -0.6 }), 1.35, cx, cy - (1 - smooth(d)) * h * 0.24, s, { shade: 0.36, lift: (1 - smooth(d)) * h * 0.24 });
     if (t > 0.42) CT.bubble(g, this.mei, w * 0.3, h * 0.13, clamp(h * 0.062, 12, 17), w * 0.24, fy - K * 47, { k: smooth(clamp((t - 0.42) / 0.15, 0, 1)), W: w }); if (t > 0.5) cuteDrop(g, w * 0.2 + K * 9, fy - K * 46 + ((t * 0.8) % 1) * K * 6, K * 0.44); if (t > 0.7) CM.emote(g, X + K * 6, fy - K * 53, 'anger', K * 0.34);
   }
 }
@@ -28734,7 +28742,7 @@ MUSIC.start();
 // 每個角色在地上佔一個橢圓：[左右半寬, 前後半深]（格）。貓側著走的時候比較長，正面、背面比較窄。
 const BODY_SZ = {
   man: () => [0.31, 0.19],
-  cat: o => o.box ? [0.46, 0.26] : o.pose === 'belly' ? [0.55, 0.26] : o.dir === 'left' || o.dir === 'right' ? [0.44, 0.15] : [0.21, 0.32],
+  cat: o => o.box ? [0.39, 0.22] : o.pose === 'belly' ? [0.42, 0.2] : o.dir === 'left' || o.dir === 'right' ? [0.33, 0.12] : [0.16, 0.24],
   dog: o => o.state === 'sleep' ? [0.42, 0.24] : o.dir === 'left' || o.dir === 'right' ? [0.42, 0.16] : [0.24, 0.3],
 };
 // a 要移動多少，才剛好貼在 b 的邊上（一樣的單位）；沒碰到就是 null。S：一格是多少
@@ -28884,6 +28892,15 @@ if (typeof Expo !== 'undefined') {
     const L = this.g.map(g => bodyRec(g, 'man')), z = this, q = { get x() { return z.cx; }, set x(v) { z.cx = v; }, get y() { return z.cy; }, set y(v) { z.cy = v; }, dir: c.dir, bodyOff: c.bodyOff, bodyStuck: c.bodyStuck }, free = (x, y) => !this.solid(x, y);
     if (c.moving) { bodyCat(q, L, 1, dt, free, Math.hypot(this.cx - x0, this.cy - y0) < 1 ? [x0, y0] : null); c.bodyOff = q.bodyOff; c.bodyStuck = q.bodyStuck; c.x = this.cx * TS; c.y = this.cy * TS; }
     const C = bodyRec(q, 'cat'); for (const m of L) if (m.o.moving) bodyWalk(m, L.concat(C), 1, dt, 1.35, free);
+  };
+}
+// ---------- 屋頂任務：側面看的關卡。撞到保全會被擋住，他馬上就會發現你；要過去就用跳的、爬的，或躲起來等他走過去 ----------
+if (typeof Heist !== 'undefined') {
+  const up = Heist.prototype.update;
+  Heist.prototype.update = function (dt) {
+    const r = up.call(this, dt), g = !this.leaving && this.watch ? this.watch.find(w => w.kind === 'guard') : null; if (!g) return r;
+    const d = this.cx - g.x, R = 0.56; if (this.cy < g.y - 1.1 || Math.abs(d) >= R || this.hidden() || this.cat.inv > 0) { this.gSide = Math.sign(d) || 1; return r; }
+    const s = this.gSide || Math.sign(d) || 1; this.cx = g.x + s * R; if (this.vx * s < 0) this.vx = 0; if (g.state !== 'chase') { g.s = (g.s || 0) + dt * 4; if (g.s >= 1) g.s = 1.1; } return r;
   };
 }
 // ---------- 貓貼著牆 ----------

@@ -4,6 +4,8 @@
 // 台詞是電影字幕，一句一句浮出來。點一下看下一句；右上角可以跳過。
 // 有重點的話，泡泡會等這段戲演完、鏡頭回到店裡才冒出來，不會邊看戲邊手忙腳亂。
 const capTone = c => { const n = parseInt(c.slice(1), 16); let r = [n >> 16, n >> 8 & 255, n & 255]; for (let i = 0; i < 14 && r[0] * 0.3 + r[1] * 0.59 + r[2] * 0.11 < 188; i++) r = r.map(v => v + (255 - v) * 0.14); return `rgb(${r.map(Math.round)})`; };
+// 拍貓的特寫用長鏡頭（從遠一點的地方拉近拍）：貓就在鏡頭前面的話，後面的人會顯得很小、貓變得跟人一樣大
+const CAT_LENS = 0.3;
 const Film = {
   k: 0, on: false, t: 0, gap: 0, L: null, n: 0, cam: null, tgt: null, sc: null, cast: new Map(), el: null, skipAll: false, tapped: false, bubbles: [], catN: 0, bar: 0.17, voice: true,
   ui() {
@@ -44,10 +46,10 @@ const Film = {
   // 站在櫃台後面的人：鏡頭放低會被櫃台擋住，拍戲的時候讓她站高一點
   upOf(h) { return this.sc && this.sc.kind === 'day' && h.y / TS < 7.15 && h.x / TS > 8.9 && h.x / TS < 14.1 ? 0.36 : 0; },
   aim(name) { // 鏡頭要擺哪：回傳 {x, y(看的高度), z, vh(畫面高), p(俯角)}
-    const L = this.L || this.last, asp = GL3.cssW / GL3.cssH, V = (w, h) => Math.max(w / asp, h); if (!L) return this.tgt; const A = L.who ? this.headOf(L.who) : null, B = L.ls ? this.headOf(L.ls) : null, c = this.sc.cat, cs = this.sc.catScale || 1; const S = L.o && L.o.at3;
+    const L = this.L || this.last, asp = GL3.cssW / GL3.cssH, V = (w, h) => Math.max(w / asp, h); if (!L) return this.tgt; const A = L.who ? this.headOf(L.who) : null, B = L.ls ? this.headOf(L.ls) : null, c = this.sc.cat, cs = (this.sc.catScale || 1) * CF.sc / 0.9; const S = L.o && L.o.at3;
     if (typeof name === 'object') { const vh = V(name.w, name.h || name.w * 0.95); return { x: name.x, y: name.y, z: name.z, vh, p: name.p === undefined ? 0.16 : name.p }; }
-    if (name === 'cat' && c) { const s = cs, vh = V(1.75 * s, 1.5 * s); return { x: c.x / TS, y: 0.62 * s - 0.06 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: 0.16 }; }
-    if (name === 'catface' && c) { const s = cs, vh = V(1.05 * s, 1.0 * s); return { x: c.x / TS + (c.rig ? c.rig.faceX * 0.15 : 0), y: 0.82 * s - 0.08 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: 0.1 }; }
+    if (name === 'cat' && c) { const s = cs, vh = V(1.75 * s, 1.5 * s); return { x: c.x / TS, y: 0.62 * s - 0.06 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: this.sc.kind === 'day' ? 0.3 : 0.14, fv: CAT_LENS }; }
+    if (name === 'catface' && c) { const s = cs, vh = V(1.05 * s, 1.0 * s); return { x: c.x / TS + (c.rig ? c.rig.faceX * 0.15 : 0), y: 0.82 * s - 0.08 * vh + (c.h || 0), z: c.y / TS + 0.05, vh, p: this.sc.kind === 'day' ? 0.26 : 0.1, fv: CAT_LENS }; }
     if (name === 'withcat' && c && A) { const s = A[3], x0 = Math.min(A[0], c.x / TS), x1 = Math.max(A[0], c.x / TS), vh = V((x1 - x0) + 1.75 * s, 2.5 * s); return { x: (x0 + x1) / 2, y: A[1] - 0.17 * vh, z: Math.max(A[2], c.y / TS), vh, p: 0.17 }; }
     if (!A) return this.tgt; const dir = B ? Math.sign(B[0] - A[0]) || 1 : 0;
     if (name === 'two' && B) { const s = Math.max(A[3], B[3]), vh = V(Math.abs(B[0] - A[0]) + 1.95 * s, 2.7 * s); return { x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2 - 0.13 * vh, z: Math.max(A[2], B[2]) - Math.abs(A[2] - B[2]) * 0.35, vh, p: 0.2 }; }
@@ -72,7 +74,7 @@ const Film = {
     } else { this.gap += dt; if (this.gap > 0.45 && (!this.keep || !this.sc.play)) { const f = this.onEnd; this.end(); if (f) f(); return; } }
     this.stage(L || this.last); this.catWatch(L || this.last);
     // 鏡頭：慢慢推近、輕輕晃
-    this.shotT = (this.shotT || 0) + dt; const T = this.aim(this.shot || 'sp'); if (T) { const g = Object.assign({}, T), push = 1 - Math.min(0.09, this.shotT * 0.018); g.vh *= push; g.x += Math.sin(this.t * 0.5) * 0.012 * T.vh; g.y += Math.sin(this.t * 0.37 + 1) * 0.008 * T.vh; if (!this.tgt || this.cutNow) { this.tgt = g; this.cv = {}; this.cutNow = false; } else { const v = this.cv || (this.cv = {}), w = 5.2, n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; for (const k of ['x', 'y', 'z', 'vh', 'p']) for (let i = 0; i < n; i++) { v[k] = (v[k] || 0) + (w * w * (g[k] - this.tgt[k]) - 1.9 * w * (v[k] || 0)) * h; this.tgt[k] += v[k] * h; } } }
+    this.shotT = (this.shotT || 0) + dt; const T = this.aim(this.shot || 'sp'); if (T) { const g = Object.assign({}, T, { fv: T.fv || R3.fov }), push = 1 - Math.min(0.09, this.shotT * 0.018); g.vh *= push; g.x += Math.sin(this.t * 0.5) * 0.012 * T.vh; g.y += Math.sin(this.t * 0.37 + 1) * 0.008 * T.vh; if (!this.tgt || this.cutNow) { this.tgt = g; this.cv = {}; this.cutNow = false; } else { const v = this.cv || (this.cv = {}), w = 5.2, n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; for (const k of ['x', 'y', 'z', 'vh', 'p', 'fv']) for (let i = 0; i < n; i++) { v[k] = (v[k] || 0) + (w * w * (g[k] - this.tgt[k]) - 1.9 * w * (v[k] || 0)) * h; this.tgt[k] += v[k] * h; } } }
   },
   // 走位：兩個人都稍微朝向鏡頭（像舞台劇），眼睛看著對方
   stage(L) {
@@ -89,12 +91,12 @@ const Film = {
   frontZ() { let z = -99; for (const h of this.cast.keys()) z = Math.max(z, h.y / TS); const L = this.L || this.last; if (this.zf !== undefined && this.zf !== null) z = Math.max(z, this.zf); if (this.sc.kind === 'day' && L && ((L.who && this.upOf(L.who)) || (L.ls && this.upOf(L.ls)))) z = Math.max(z, 8.0); if ((this.shot === 'cat' || this.shot === 'catface' || this.shot === 'withcat') && this.sc.cat) z = Math.max(z, this.sc.cat.y / TS + 0.4); return z; },
   // 蓋過遊戲鏡頭：從俯視慢慢降下來
   camera() {
-    const e = smooth(clamp(this.k, 0, 1)), T = this.tgt; if (!T || e <= 0.0005) return; const G0 = GL3.target, d0 = GL3.dist, p0 = GL3.pitch, fv = R3.fov, p = lerp(p0, T.p, e), d1 = (T.vh / 2) / Math.tan(fv / 2), d = Math.exp(lerp(Math.log(d0), Math.log(d1), e)), y1 = T.y / Math.cos(T.p);
+    const e = smooth(clamp(this.k, 0, 1)), T = this.tgt; if (!T || e <= 0.0005) return; const G0 = GL3.target, d0 = GL3.dist, p0 = GL3.pitch, fv = lerp(R3.fov, T.fv || R3.fov, e), p = lerp(p0, T.p, e), d1 = (T.vh / 2) / Math.tan(fv / 2), d = Math.exp(lerp(Math.log(d0), Math.log(d1), e)), y1 = T.y / Math.cos(T.p);
     R3.pitch = p; GL3.camera(lerp(G0[0], T.x, e), lerp(G0[1], y1, e), lerp(G0[2], T.z, e), d, p, fv);
     // 擋在鏡頭前面的東西（玻璃櫥窗、門口的盆栽）用近平面切掉；切到的地板剛好在字幕底下
     const h = lerp(G0[1], y1, e) + Math.sin(p) * d, tn = Math.tan(fv / 2) * (1 - this.bar * 2) , fl = h / (Math.sin(p) + Math.cos(p) * tn), fz = this.frontZ() - T.z, near = Math.max(0.5, lerp(d * 0.2, Math.min(fl * 0.985, d - Math.max(0, fz) - 0.95), e)); GL3.P = M4.persp(fv, GL3.aspect, near, d * 3 + 60); GL3.VP = M4.mul(GL3.P, GL3.V); R3.ppu = GL3.cssH / (2 * Math.tan(fv / 2) * d);
     // 人和貓的解析度跟著鏡頭走
-    const px = R3.ppu * GL3.pr / TU * 1.05; if (e > 0.3) { CAT_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; MAN_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; }
+    const px = R3.ppu * GL3.pr / TU * 1.05; if (e > 0.3) { const cp = px * CF.sc / 0.9; CAT_PX = cp > 5.5 ? 8 : cp > 3.6 ? 5.5 : 3.6; MAN_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; }
   },
 };
 // 演戲的時候搖桿、方向鍵都不會動到貓
@@ -127,5 +129,7 @@ const Film = {
   };
   const _s = setScene; setScene = function (...a) { Film.keep = false; Film.zf = null; if (Film.on) Film.end(); Film.k = 0; Film.bubbles.length = 0; document.body.classList.remove('folkon', 'cuteon', 'cuteplay'); if (Film.el) Film.el.querySelectorAll('.fopt, .fpaper, .fflash').forEach(x => x.remove()); return _s.apply(this, a); };
 }
+// 拍貓的特寫：貓前面的東西（櫥窗邊的桌子、門口的盆栽）不要擋住鏡頭
+{ const rr = R3.render; R3.render = function (st, F, ...a) { const c = Film.k > 0.3 && /^cat/.test(String(Film.shot)) && Film.sc && Film.sc.cat; if (c) { const z = c.y / TS + 0.7, ok = q => !(q.z > z); for (const k of ['sprites', 'bushes', 'over']) if (F[k]) F[k] = F[k].filter(ok); } return rr.call(this, st, F, ...a); }; }
 // 字幕條：遊戲中的短句（不用演的那種）也不放大頭照了
 UI.say = function (name, text, o = {}) { this.dialogEl.hidden = false; this.setText(this.dNameEl, 'dname', name); this.setText(this.dTextEl, 'dtext', text); this.dialogEl.classList.toggle('dim', !!o.dim); this.dialogEl.classList.toggle('intel', !!o.intel && !o.dim); clearTimeout(this.dialogTimer); if (o.auto) this.dialogTimer = setTimeout(() => this.hideDialog(), o.auto * 1000); };

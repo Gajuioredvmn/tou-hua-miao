@@ -1,7 +1,7 @@
 // ================= 街坊故事：六位居民、二十四段小電影 =================
 // 以前是一張卡片加半身像；現在點了居民，鏡頭會降到街上，花喵走過去坐下，故事就在那裡演出來。
 // 引號裡的是說出口的話（嘴巴會動），引號外的是旁白；別的角色也會上場。選項是大按鈕，選了就接著演。
-const FS = 0.78, FSC = 0.66;
+const FS = 0.78, FSC = FS;
 Object.assign(PEOPLE, {
   aman: { skin: '#f3cdb0', hair: '#3a2420', hairStyle: 'pony', shirt: '#e8a05a', clothes: 'blouse', pants: '#5a4a3a', shoes: '#8a4a3a', blush: true },
   libboy: { skin: '#efc6a2', hair: '#2a2430', hairStyle: 'short', shirt: '#7aa2c8', clothes: 'polo', pants: '#3a4a6a', shoes: '#f4f4f0', glasses: true },

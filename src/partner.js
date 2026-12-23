@@ -118,14 +118,14 @@ class OrangeCat {
     else { this.behT -= dt; if (this.behT <= 0) { this.endBeh(scene, false); this.nextBeh = rnd(1.1, 2.4); } }
     const b = this.beh;
     if (b === 'rub') {
-      const side = this.x < c.x ? -1 : 1, tx = c.x + side * 8.4, ty = c.y + 3.2;
+      const side = this.x < c.x ? -1 : 1, tx = c.x + side * 6.4, ty = c.y + 2.4;
       if (dist(this.x, this.y, tx, ty) > 2) { this.pose = null; this.act = null; return { x: tx, y: ty, sp: 30 }; }
       this.pose = 'rub'; this.dir = side < 0 ? 'right' : 'left';
       if (Math.random() < dt * 0.9) scene.fx.hearts(this.x, this.y - 10, 1);
       return null;
     }
     if (b === 'sniff' && this.sniffPot) {
-      const P = this.sniffPot, tx = P.x + (this.x < P.x ? -9 : 9), ty = P.y + 1;
+      const P = this.sniffPot, tx = P.x + (this.x < P.x ? -7.8 : 7.8), ty = P.y + 1;
       if (dist(this.x, this.y, tx, ty) > 2) { this.pose = null; this.act = null; return { x: tx, y: ty, sp: 28 }; }
       this.pose = 'rub'; this.dir = tx < P.x ? 'right' : 'left';
       return null;
@@ -267,7 +267,7 @@ class OrangeCat {
       case 'roll': this.pose = 'belly'; break;
       case 'rub': {
         this.orbA += dt * 2.4;
-        const nx = tx + Math.cos(this.orbA) * 11, ny = ty + 2 + Math.sin(this.orbA) * 5, dx = nx - this.x, dy = ny - this.y;
+        const nx = tx + Math.cos(this.orbA) * 9.4, ny = ty + 2 + Math.sin(this.orbA) * 4.6, dx = nx - this.x, dy = ny - this.y;
         if (!scene.solid(nx, ny)) { this.x = nx; this.y = ny; }
         this.moving = true;
         if (Math.abs(dx) > Math.abs(dy) * 0.8) this.dir = dx < 0 ? 'left' : 'right'; else this.dir = dy < 0 ? 'up' : 'down';

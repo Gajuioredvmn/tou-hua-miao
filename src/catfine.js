@@ -253,7 +253,7 @@ function situGear(c) {
   P.useTunnel = function (...a) { propOut(this.cat, 'lamp', 2.4); return ut0.apply(this, a); };
   bribeDog = function (sc, d) { const n = sc.run.cans, r = bd0(sc, d); if (sc.run.cans < n) propOut(sc.cat, 'pack', 2.4); return r; };
   // 晚上那隻貓的解析度跟著鏡頭走（以前固定一小張放大，看起來糊糊的）
-  const nf0 = R3.newFrame; R3.newFrame = function (...a) { const r = nf0.apply(this, a), px = (R3.ppu || 40) * GL3.pr / TU * 1.05; CAT_PX = px > 4.2 ? 6 : px > 3 ? 4.5 : 3.5; return r; };
+  const nf0 = R3.newFrame; R3.newFrame = function (...a) { const r = nf0.apply(this, a), px = (R3.ppu || 40) * GL3.pr / TU * 1.05 * CF.sc / 0.9; CAT_PX = px > 4.2 ? 6 : px > 3 ? 4.5 : 3.5; return r; };
 }
 
 // 老貓攤的定裝照：平常的樣子，或正在用某一招的樣子

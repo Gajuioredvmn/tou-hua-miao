@@ -2,7 +2,7 @@
 // 每個角色在地上佔一個橢圓：[左右半寬, 前後半深]（格）。貓側著走的時候比較長，正面、背面比較窄。
 const BODY_SZ = {
   man: () => [0.31, 0.19],
-  cat: o => o.box ? [0.46, 0.26] : o.pose === 'belly' ? [0.55, 0.26] : o.dir === 'left' || o.dir === 'right' ? [0.44, 0.15] : [0.21, 0.32],
+  cat: o => o.box ? [0.39, 0.22] : o.pose === 'belly' ? [0.42, 0.2] : o.dir === 'left' || o.dir === 'right' ? [0.33, 0.12] : [0.16, 0.24],
   dog: o => o.state === 'sleep' ? [0.42, 0.24] : o.dir === 'left' || o.dir === 'right' ? [0.42, 0.16] : [0.24, 0.3],
 };
 // a 要移動多少，才剛好貼在 b 的邊上（一樣的單位）；沒碰到就是 null。S：一格是多少
@@ -152,6 +152,15 @@ if (typeof Expo !== 'undefined') {
     const L = this.g.map(g => bodyRec(g, 'man')), z = this, q = { get x() { return z.cx; }, set x(v) { z.cx = v; }, get y() { return z.cy; }, set y(v) { z.cy = v; }, dir: c.dir, bodyOff: c.bodyOff, bodyStuck: c.bodyStuck }, free = (x, y) => !this.solid(x, y);
     if (c.moving) { bodyCat(q, L, 1, dt, free, Math.hypot(this.cx - x0, this.cy - y0) < 1 ? [x0, y0] : null); c.bodyOff = q.bodyOff; c.bodyStuck = q.bodyStuck; c.x = this.cx * TS; c.y = this.cy * TS; }
     const C = bodyRec(q, 'cat'); for (const m of L) if (m.o.moving) bodyWalk(m, L.concat(C), 1, dt, 1.35, free);
+  };
+}
+// ---------- 屋頂任務：側面看的關卡。撞到保全會被擋住，他馬上就會發現你；要過去就用跳的、爬的，或躲起來等他走過去 ----------
+if (typeof Heist !== 'undefined') {
+  const up = Heist.prototype.update;
+  Heist.prototype.update = function (dt) {
+    const r = up.call(this, dt), g = !this.leaving && this.watch ? this.watch.find(w => w.kind === 'guard') : null; if (!g) return r;
+    const d = this.cx - g.x, R = 0.56; if (this.cy < g.y - 1.1 || Math.abs(d) >= R || this.hidden() || this.cat.inv > 0) { this.gSide = Math.sign(d) || 1; return r; }
+    const s = this.gSide || Math.sign(d) || 1; this.cx = g.x + s * R; if (this.vx * s < 0) this.vx = 0; if (g.state !== 'chase') { g.s = (g.s || 0) + dt * 4; if (g.s >= 1) g.s = 1.1; } return r;
   };
 }
 // ---------- 貓貼著牆 ----------

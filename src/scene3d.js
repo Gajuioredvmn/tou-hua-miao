@@ -69,9 +69,9 @@ NightScene.prototype.render3D = function () {
   const cp = Math.cos(R3.pitch), ch = c.h || 0;
   let fx = c.x, fz = c.y + 1.0 * TS - ch * TS / Math.tan(R3.pitch);
   if (this.cute) { const a = this.cute.actor; fx = (c.x + a.x) / 2; fz = (c.y + a.y) / 2 + 0.25 * TS; R3.cam.tzoom = 0.58; } else R3.cam.tzoom = 1;
-  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 7.2, zmin: 6.9, zmax: 44.6 }, this.map);
+  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 6.4, zmin: 6.3, zmax: 45.2 }, this.map);
   this.snapCam = false;
-  R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.5);
+  R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.3);
   const roofH = p => this.topH(p.x, p.y - 2);
   // ---- 光 ----
   const L = [], S = [];
@@ -332,12 +332,12 @@ NightScene.prototype.render3D = function () {
   if (d.state === 'sleep' && Math.floor(d.t * 1.2) % 2 === 0) { const [sx, sy] = R3.at(d.x + 6, d.y, 0.85); CM.emote(g, sx, sy, 'z', sc); }
   nightPlusOverlay(this, g, R3.W, R3.H, sc);
   if (this.orange) {
-    const oc = this.orange, [sx, sy] = R3.at(oc.x, oc.y + 0.5, 0.92 + (oc.h || 0) * cp + (oc.hopZ || 0));
+    const oc = this.orange, [sx, sy] = R3.at(oc.x, oc.y + 0.5, 0.74 + (oc.h || 0) * cp + (oc.hopZ || 0));
     if (oc.emote) CM.emote(g, sx, sy, oc.emote, sc * 0.95);
     else if (oc.state === 'charm' && Math.floor(vt * 2.5) % 2 === 0) CM.emote(g, sx, sy, 'heart', sc * 0.9);
     // 把風：在你身邊畫一個箭頭指向那個人
     if (oc.warn && this.mode === 'play') {
-      const [ex, ey] = oc.warn.v.eye(), [px, py] = R3.at(c.x, c.y + 0.6, 0.55 + ch * cp), [vx, vy] = R3.at(ex, ey + 0.5, 1.3);
+      const [ex, ey] = oc.warn.v.eye(), [px, py] = R3.at(c.x, c.y + 0.6, 0.42 + ch * cp), [vx, vy] = R3.at(ex, ey + 0.5, 1.3);
       const a = Math.atan2(vy - py, vx - px), k = oc.warn.t / 1.8, r = 40 + Math.sin(vt * 14) * 3;
       g.save(); g.translate(px + Math.cos(a) * r, py + Math.sin(a) * r); g.rotate(a); g.globalAlpha = Math.min(1, k * 3);
       g.fillStyle = '#ff9a3a'; g.strokeStyle = CM.ink; g.lineWidth = 3; g.lineJoin = 'round';
@@ -368,7 +368,7 @@ NightScene.prototype.render3D = function () {
   }
   if (c.box && this.mode === 'play') {
     // 紙箱還能撐多久
-    const [sx, sy] = R3.at(c.x, c.y + 0.6, 1.05 + ch * cp), k = 1 - c.box.t / (this.boxMax || 15);
+    const [sx, sy] = R3.at(c.x, c.y + 0.6, 0.92 + ch * cp), k = 1 - c.box.t / (this.boxMax || 15);
     g.lineWidth = 4; g.strokeStyle = CM.ink; g.beginPath(); g.arc(sx, sy, 7, 0, 7); g.stroke();
     g.strokeStyle = k > 0.3 ? '#e8c08a' : '#ff7a5a'; g.lineWidth = 2.4; g.beginPath(); g.arc(sx, sy, 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke();
   }
@@ -404,9 +404,9 @@ DayScene.prototype.render3D = function () {
   const F = R3.newFrame(), c = this.cat, t = c.t;
   R3.pitch = 0.8;
   const fo = this.focus;
-  if (fo) { R3.cam.tzoom = 0.8; R3.follow(fo.x, fo.z + 0.6, R3.dt, false, { w: 10.6, zmin: 4.2, zmax: 17.2 }, this.map); }
-  else { R3.cam.tzoom = 1; R3.follow(c.x / TS, 9.1 + (c.y / TS - 9.6) * 0.2, R3.dt, false, { w: 10.6, zmin: 8.4, zmax: 10.2, xmax: 9.3 }, this.map); }
-  R3.updateFades(st, c.x / TS, c.y / TS);
+  if (fo) { R3.cam.tzoom = 0.8; R3.follow(fo.x, fo.z + 0.6, R3.dt, false, { w: 9.8, zmin: 4.2, zmax: 17.2 }, this.map); }
+  else { R3.cam.tzoom = 1; R3.follow(c.x / TS, 9.1 + (c.y / TS - 9.6) * 0.2, R3.dt, false, { w: 8.8, zmin: 8.4, zmax: 11.2, xmax: 10.2 }, this.map); }
+  R3.updateFades(st, c.x / TS, c.y / TS, 0.3);
   const eve = this.tint === 'evening';
   // 畫面上的店：剛買的那一項，揭曉前 0.55 秒先畫舊的樣子
   const real = storeOf(this.run), store = Object.assign({}, real);

@@ -135,8 +135,8 @@ let CT_GRAIN = null; function ctGrain(g, W, H, a) { if (!CT_GRAIN) { const [c, q
 
 // ---------- 版面：哪裡演戲、哪裡玩 ----------
 let CST_SAFE = null;
-// 花喵跟人的比例：貓坐著大概到人的腰（以前放大到跟人差不多高，很怪）
-const CAT_K = 0.8;
+// 花喵跟人的比例：跟巷子裡一模一樣（CF.sc、MF.sc），不要這裡大、那裡小
+const CAT_K = CF.sc / MF.sc;
 function cuteLay(W, H) {
   if (!CST_SAFE || CST_SAFE.W !== W || CST_SAFE.H !== H) { let t = 0, b = 0; try { const s = getComputedStyle(document.getElementById('ui')); t = parseFloat(s.paddingTop) || 0; b = parseFloat(s.paddingBottom) || 0; } catch (e) { } CST_SAFE = { W, H, t, b }; }
   const top = CST_SAFE.t + 10, bot = H - CST_SAFE.b - 12, land = W > H * 1.05;
