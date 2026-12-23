@@ -29,6 +29,7 @@ function catIdleNext(r, c) {
 const ACT_CLIP = { sleep: ['sleep', { breathe: 1 }], curl: ['curl', { breathe: 1 }], lick: ['groom', { lick: 1 }], groom: ['groom', { lick: 1 }], yawn: ['loaf', { mo: 1.9, eo: 0.02, arc: -0.4, hp: 0.42, np: 1.05, er: 0.8, el: 0.8, ef: 0.1 }], meow: ['sit', Object.assign({ cam: 0.85 }, BIGMEOW)], lookL: ['loaf', { look: -0.9 }], lookR: ['loaf', { look: 0.9 }], stretch: ['bow', {}] };
 const GAIT_FEET = ['ax', 'ay', 'bx', 'by', 'dx', 'dy', 'ex', 'ey', 'az', 'bz', 'dz', 'ez', 'wa', 'wb', 'wd', 'we'], GAIT_BODY = ['py', 'cy', 'px', 'cx', 'arch', 'pz', 'cz', 'rp', 'rc', 'yp', 'yc', 'kp', 'np', 'ny'];
 const UPX = CF.sc / TU * TS;   // 骨架的一個單位在地圖上是幾個像素
+const RISE = cposeQ('loaf', { cx: 5.4, cy: 7.6, py: 5.4, np: 0.85, ax: 9.2, bx: 8.6, az: 2.4, bz: -2.4, tb: 0.1, ty: 0.5 }), RISE_KEYS = ['px', 'py', 'pz', 'cx', 'cy', 'cz', 'arch', 'fat', 'belly', 'rp', 'rc', 'yp', 'yc', 'kp', 'np', 'nl', 'hr', 'hp', 'ax', 'ay', 'az', 'bx', 'by', 'bz', 'dx', 'dy', 'dz', 'ex', 'ey', 'ez', 'pf', 'ph', 'hf', 'tb', 'ty', 'tk'];
 CatRig.prototype.drive = function (c) {
   const now = performance.now() / 1000; let dt = c.live ? Math.min(0.1, now - (this.wall === undefined ? now : this.wall)) : c.t - (this.lastCT === undefined ? c.t : this.lastCT);
   const fresh = this.lastCT === undefined || Math.abs(dt) > 1.2 || (this.owner && c.keep && this.owner !== c.keep); this.wall = now; this.lastCT = c.t; if (dt < 0 || dt > 1.2) dt = 0; dt = Math.min(dt, 0.12);
@@ -48,7 +49,7 @@ CatRig.prototype.drive = function (c) {
     psi = p.psi !== undefined ? p.psi : rest; if (p.turn) opt.turn = p.turn; this.idleN = 0;
   } else if (c.jump) {
     const j = c.jump, k = j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
-    goal = gaitJump(k); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; psi = show(head); this.clip = null; this.idleN = 0; this.down = 0;
+    goal = gaitJump(k, {}, j.x1 !== undefined ? Math.hypot(j.x1 - j.x0, (j.y1 || 0) - (j.y0 || 0)) / 0.3375 : 0, (c.hop || 0) / 0.3375 * (j.big ? 1.5 : 1)); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; if (k < 0.2) for (const f of ['dx', 'dy', 'ex', 'ey', 'wd', 'we']) opt.direct[f] = 70; else if (k > 0.55) for (const f of ['ax', 'ay', 'bx', 'by', 'wa', 'wb']) opt.direct[f] = 60; psi = show(head); this.clip = null; this.idleN = 0; this.down = 0;
   } else if (c.pose === 'belly') {
     const t = this.t; goal = cposeQ('belly', { rp: -2.5 + Math.sin(t * 5.2) * 0.22, rc: -2.4 + Math.sin(t * 5.2 + 0.5) * 0.24, yp: Math.sin(t * 5.2) * 0.2, yc: -Math.sin(t * 5.2) * 0.22, hr: -2.3 + Math.sin(t * 5.2 + 0.9) * 0.16, ay: 11 + Math.sin(t * 9) * 1.2, by: 8.8 - Math.sin(t * 9) * 1.2, dy: 11.2 + Math.sin(t * 7) * 1.1, ey: 7 - Math.sin(t * 7) * 1.1, flick: 1 }); psi = S > 0 ? 0.35 : Math.PI - 0.35; opt.k = 1.25; this.clip = null;
   } else if (c.pose === 'meow') {
@@ -78,6 +79,13 @@ CatRig.prototype.drive = function (c) {
   if (c.jump) this.air = 1; else if (this.air) { this.air = 0; this.landT = 0.3; } if (this.landT > 0) { const u = 1 - this.landT / 0.3, k = Math.sin(Math.min(1, u * 1.6 + 0.12) * Math.PI) * (1 - u * 0.4); this.landT -= dt; if (k > 0) { goal.cy = (goal.cy === undefined ? 14 : goal.cy) - 3.4 * k; goal.py = (goal.py === undefined ? 14 : goal.py) - 1.4 * Math.max(0, k - 0.2); goal.arch = (goal.arch || 0.75) + 1.5 * k; goal.np = (goal.np === undefined ? 0.8 : goal.np) + 0.16 * k; } }
   if (!c.moving) this.mv = Math.max(0, (this.mv || 0) - dt * 6);
   if (c.spin !== undefined) { psi = undefined; opt.psi = undefined; this.psi = wrapA(c.spin); this.vpsi = 0; this.turnRate = 0; this.sph = (this.sph || 0) + dt * 3.4; goal = gaitSpin(this.sph); opt.moving = true; opt.direct = opt.direct || {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 40; }
+  // 從躺著爬起來：先翻成趴著、兩手撐住地板，胸口起來、屁股再起來（不會一下子彈起來）
+  if (opt.moving || fresh || !goal) this.rise = 0;
+  else {
+    const m = (o, d) => Math.max(Math.abs(o.rp || 0), Math.abs(o.rc || 0)), up = m(goal) < 0.45 && (goal.cy === undefined ? 14 : goal.cy) > 8.6;
+    if (!up) this.rise = 0; else if (m(this.q) > 0.6 && !(this.rise > 0)) this.rise = 0.6;
+    if (this.rise > 0) { this.rise -= dt; const u = smooth(clamp((0.32 - this.rise) / 0.32, 0, 1)); for (const k of RISE_KEYS) goal[k] = lerp(RISE[k] === undefined ? CAT_REST[k] : RISE[k], goal[k] === undefined ? CAT_REST[k] : goal[k], u); opt.k = Math.max(opt.k || 1, 1.2); }
+  }
   // 往左躺的時候整個身體要反過來翻（肚子一直朝著鏡頭）
   if (psi !== undefined && Math.cos(psi) < 0) for (const k of ['rp', 'rc', 'hr', 'ny', 'hy', 'ty', 'yp', 'yc']) if (goal[k]) goal[k] = -goal[k];
   if (psi !== undefined && Math.cos(psi) < 0 && (goal.th || 0.35) > 0.45) mirrorLegs(goal);

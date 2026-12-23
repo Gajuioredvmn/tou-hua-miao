@@ -99,7 +99,8 @@ function catSolve(q, psi, th) {
     // 有踩在地上、撐著體重的那一邊肩膀（屁股）比較高，伸出去的那一邊往前滑、往下掉——貓走路肩胛骨一上一下就是這樣來的
     const load = clamp(1 - ty / 1.6, 0, 1), sl = q.sl || 0;
     if (front) {
-      const s0 = V3.add(V3.add(V3.add(C, S, sd * 2.75), Do, -1.5), Tg, 0.5), ex = V3.dot(V3.sub(paw, s0), F), sh = V3.add(V3.add(s0, Tg, clamp(ex * 0.17, -1.8, 1.8) * act), Do, act * (sl * load * 0.9 - (1 - load) * (0.9 + sl * 0.5) - Math.min(1, Math.abs(ex) / 10) * 0.3 * load)), pole = V3.add(V3.mul(T, -1), Do, -0.35);
+      const s0 = V3.add(V3.add(V3.add(C, S, sd * 2.75), Do, -1.5 + clamp((8.2 - q.cy) * 0.55, 0, 1.8) * clamp(1.6 - Math.abs(q.rc) * 2, 0, 1)), Tg, 0.5),   // 趴低的時候肩胛骨往上頂，手肘才不會陷進地板
+        ex = V3.dot(V3.sub(paw, s0), F), sh = V3.add(V3.add(s0, Tg, clamp(ex * 0.17, -1.8, 1.8) * act), Do, act * (sl * load * 0.9 - (1 - load) * (0.9 + sl * 0.5) - Math.min(1, Math.abs(ex) / 10) * 0.3 * load)), pole = V3.add(V3.mul(T, -1), Do, -0.35);
       const dl = V3.norm(V3.sub(paw, sh)), wrist = V3.mix(V3.add(V3.add(paw, F, -0.75 * cw + 1.5 * sw), Y, 0.75 * sw + 1.5 * cw), V3.add(paw, dl, -1.9), lm), fd = V3.norm(V3.mix(Fw, V3.norm(V3.sub(paw, wrist)), lm)), el = ikJoint(sh, wrist, 5.7, 5.6, pole);
       return { front, sd, scap: [clamp(ex * 0.17, -1.8, 1.8) * act, act * (load * (0.35 + sl * 1.5) - (1 - load) * (0.25 + sl * 0.5))], root: sh, pts: [[sh, 3.1], [el, 2.05], [wrist, 1.4], [paw, 1.5]], paw, fd, lm, near: V3.dot(V3.add(V3.add(V3.mul(S, sd * 2.75), T, 1.5), Do, -2.2 * lm), J.V) };
     }

@@ -37,7 +37,7 @@ function* opShow(S) {
     n++; c.x = 2.4 * TS; c.y = 8.5 * TS; yield* opGo(S, 6.5, 7.95, 25); c.dir = 'right';
     S.pot = { t: OP_FLOWERS[n % OP_FLOWERS.length], avail: true, x: P.px * TS, y: P.pz * TS, pop: 0.0001 };
     yield* opClip(S, 'flop'); yield* opClip(S, 'roll'); yield* opClip(S, 'sideLook');
-    c.play = null; opPose(S, 'bow', {}, 0.9, 0.25); yield 1.4;
+    yield* opClip(S, 'stretch');
     c.x = c.x; n = n; S.loop = true;
   }
 }
