@@ -85,7 +85,7 @@ msShop('rose', {
     if (!o.pot) return false; const c = hm.cat; o.gone = o.used = true; hm.pots.push({ o, x0: o.x, z0: o.z, t: 0 }); hm.pawT = 0.42; c.dir = 'right'; c.play = { n: 'reach', o: { ay: 9, cam: 0 }, k: 1.7, psi: 0.25 }; SFX.tone(300, 0.08, { to: 210, vol: 0.08, type: 'triangle' }); return true;
   },
   mems: hm => [
-    { id: 'first', x: 6.0, z: 1.15, h: 0, r: 0.85, title: '第一束紅玫瑰', text: ['牆上的捧花，早就乾掉了。日期是十二年前的六月。', '新郎沒有來。她抱著花，自己走路回家。', '隔天，用那束花開了這家店。'], draw: rsFirst },
+    { id: 'first', x: 6.0, z: 1.15, h: 0, r: 0.85, title: '第一束紅玫瑰', text: ['牆上的捧花，早就乾掉了。日期是十二年前。', '新郎沒有來。她抱著花，自己走路回家。', '隔天，用那束花開了這家店。'], draw: rsFirst },
     { id: 'door', x: 3.35, z: 5.95, h: 0, r: 0.75, title: '門框下面的抓痕', text: ['密密麻麻，都是小貓的爪子抓的。', '那是刺刺被關在外面的那個晚上。', 'Rose 姐沒有補。她說：「我知道那種感覺。」'], draw: rsDoor },
   ],
   init(hm) { hm.rec = { on: true, t: 27, len: 38 }; hm.load = 0; hm.lift = 0; hm.pots = []; hm.trail = []; hm.pal.put(2.7, 12.75, 0, 'left'); hm.rose = new RoseAtShop(hm); hm.folk.push(hm.rose); },
@@ -160,7 +160,7 @@ Object.assign(MUSIC.M, {
 // 回憶的圖：牆上那束乾掉的捧花
 function rsFirst(g, w, h, t) {
   const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#7a2438'); l.addColorStop(1, '#3a101e'); g.fillStyle = l; g.fillRect(0, 0, w, h); CT.glow(g, w * 0.5, h * 0.42, h * 0.75, '#ffd8a0', 0.4); const im = ctSprig('rose'), z = h * 0.62; g.save(); g.translate(w / 2, h * 0.47); g.rotate(Math.sin(t * 0.9) * 0.02); for (const [x, r, s] of [[-0.3, 0.55, 0.86], [0.3, -0.55, 0.86], [-0.16, 0.28, 0.95], [0.16, -0.28, 0.95], [0, 0, 1]]) { g.save(); g.translate(x * h * 0.42, 0); g.rotate(Math.PI + r); g.globalAlpha = 0.94; const ww = z * s * im.width / im.height; g.drawImage(im, -ww / 2, -z * s * 0.5, ww, z * s); g.restore(); } g.fillStyle = 'rgba(120,70,50,0.34)'; g.globalCompositeOperation = 'source-atop'; g.restore(); g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgba(226,190,150,0.55)'; g.fillRect(0, 0, w, h); g.restore();
-  g.save(); g.translate(w / 2, h * 0.2); g.fillStyle = '#efe2c8'; g.strokeStyle = CT.ink; g.lineWidth = 2.5; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * h * 0.12, -h * 0.1, s * h * 0.17, h * 0.01); g.quadraticCurveTo(s * h * 0.1, h * 0.06, 0, 0); g.fill(); g.stroke(); } g.restore(); g.save(); g.translate(w * 0.8, h * 0.8); g.rotate(0.06); g.fillStyle = '#fff6e2'; g.fillRect(-w * 0.13, -h * 0.09, w * 0.26, h * 0.18); g.fillStyle = '#7a3040'; g.font = `700 ${h * 0.068}px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('六月十二日', 0, 0); g.restore();
+  g.save(); g.translate(w / 2, h * 0.2); g.fillStyle = '#efe2c8'; g.strokeStyle = CT.ink; g.lineWidth = 2.5; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * h * 0.12, -h * 0.1, s * h * 0.17, h * 0.01); g.quadraticCurveTo(s * h * 0.1, h * 0.06, 0, 0); g.fill(); g.stroke(); } g.restore(); g.save(); g.translate(w * 0.8, h * 0.8); g.rotate(0.06); g.fillStyle = '#fff6e2'; g.fillRect(-w * 0.155, -h * 0.09, w * 0.31, h * 0.18); g.fillStyle = '#7a3040'; g.font = `700 ${h * 0.068}px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('六月十二日', 0, 0); g.restore();
 }
 // 門框下面的抓痕、關在門外的小貓
 function rsDoor(g, w, h, t) {

@@ -316,7 +316,7 @@ class CatRig {
   }
   // 尾巴一節帶一節：根部先動，尾尖最後才跟上
   whip(dt) { const q = this.q; if (!this.tU) { this.tU = Array(7).fill(q.tb); this.tL = Array(7).fill(q.ty); } this.tU[0] = q.tb; this.tL[0] = q.ty; const a = 1 - Math.exp(-dt * 17); for (let i = 1; i < 7; i++) { this.tU[i] += (this.tU[i - 1] - this.tU[i]) * a; this.tL[i] += (this.tL[i - 1] - this.tL[i]) * a; } }
-  pose() { const q = Object.assign({}, this.q, { hk: this.hk }), r = clamp((this.turnRate || 0) * 0.05, -0.55, 0.55); q.ny += r; q.yc += r * 0.45; q.yp -= r * 0.3; if (this.tU) { q.tU = this.tU; q.tL = this.tL.map((v, i) => v - r * (0.5 + i * 0.12)); } else q.ty -= r; return q; }   // 轉彎：頭先轉、胸口跟著、屁股最後
+  pose() { const q = Object.assign({}, this.q, { hk: this.hk }), r = clamp((this.turnRate || 0) * 0.056, -0.66, 0.66); q.ny += r; q.yc += r * 0.56; q.yp -= r * 0.4; if (this.tU) { q.tU = this.tU; q.tL = this.tL.map((v, i) => v - r * (0.5 + i * 0.12)); } else q.ty -= r; return q; }   // 轉彎：頭先轉、胸口跟著、屁股最後
   // reach：手（腳）要剛好碰到臉上的某個地方，先算出頭在哪，再把手擺過去
   solve() {
     const q = this.pose(); let J = catSolve(q, this.psi, q.th); const r = this.reach;
