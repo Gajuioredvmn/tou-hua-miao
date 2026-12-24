@@ -334,7 +334,7 @@ function lowTalk(sc, g, W, H) {
   for (const n of peekersOf(sc)) {
     const s = n.peekSay; if (!s) continue; const a = smooth(clamp(Math.min(s.t / 0.16, (s.d - s.t) / 0.14), 0, 1)); if (a <= 0) continue;
     if (k > 0.5) { const [sx, , w] = GL3.project(n.x / TS, 0.5, n.y / TS), x = clamp(w > 0.1 ? sx : W / 2, 112 * sz, W - 112 * sz), y = H * 0.268; CT.bubble(g, s.s, x, y, 17 * sz, clamp(x + (sx - x) * 0.3, 60, W - 60), y - 70, { k: a, right: W - 60 }); }   // 聲音從上面傳下來
-    else { const [sx, sy] = sc.headAt && n.at && n.sitK > 0.5 ? sc.headAt(n) : R3.at(n.x, n.y + 0.5, peekDown(n) && n.peek.ph === 'scan' ? 0.75 : n.umbUp ? 2.6 : 1.85); if (sx > -60 && sx < W + 60 && sy > 60 && sy < H - 120) CT.bubble(g, s.s, clamp(sx, 90 * sz, W - 90 * sz), Math.max(130, sy - 42), 15 * sz, sx, sy, { k: a, right: W - 60 }); }
+    else { const [sx, sy] = sc.headAt && n.at && n.sitK > 0.5 ? sc.headAt(n) : R3.at(n.x, n.y + 0.5, peekDown(n) && n.peek.ph === 'scan' ? 0.75 : n.umbUp ? 2.6 : 1.85); const wd = W > H; if (sx > -60 && sx < W + 60 && sy > (wd ? -50 : 60) && sy < H - (wd ? 60 : 120)) CT.bubble(g, s.s, clamp(sx, 90 * sz, W - 90 * sz), Math.max(wd ? 92 : 130, sy - 42), 15 * sz, sx, sy, { k: a, right: W - 60 }); }
   }
   const w = sc.lowWin; if (w) { w.t += R3.dt; if (w.t > 1.5) sc.lowWin = null; else CT.word(g, w.s || '躲過了！', W / 2, H * 0.355, 40 * sz, { t: w.t, a: clamp((1.5 - w.t) / 0.3, 0, 1), rot: -0.05 }); }
 }

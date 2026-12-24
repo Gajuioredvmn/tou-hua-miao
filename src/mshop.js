@@ -204,7 +204,7 @@ function msCover(hm) { const c = hm.cat; if ((c.h || 0) > 0.4 || c.jump) return 
 
 // ================= 走屋脊的短片（去的時候、帶著花回來的時候） =================
 class MsTrip {
-  constructor(sc, id, kind, res) { this.ms = 1; this.sc = sc; this.id = id; this.kind = kind; this.R = res; this.M = msM(id); this.D = MSHOP[id]; this.t = 0; this.done = false; this.dur = kind === 'go' ? 5.4 : 999; this.out = 0; this.st = 0; this.fx = new CuteFx(); this.C = {}; }
+  constructor(sc, id, kind, res) { this.ms = 1; this.sc = sc; this.id = id; this.kind = kind; this.R = res; this.M = msM(id); this.D = MSHOP[id]; this.t = 0; this.done = false; this.dur = kind === 'go' ? 5.4 : 999; this.out = 0; this.st = 0; this.fx = new CuteFx(); this.C = {}; this.pt = kind === 'go' && id === 'saint' && partyOn(sc.run); }
   input(type) { if (!/^(down|key|tap|press)$/.test(type)) return; if (this.kind === 'go') { if (this.t > 0.5 && !this.out) this.out = this.t; } else if (this.t < 2.7) this.t = 2.7; else if (this.t > 3.1 && !this.out) this.out = this.t; }
   update(dt) {
     const t0 = this.t; this.t += dt; const t = this.t; if (this.kind === 'go') { if (Math.floor(t * 5.2) !== Math.floor(t0 * 5.2)) SFX.noise(0.03, { vol: 0.035, freq: 900 }); for (const g of this.gaps || []) if (t0 < g && t >= g) SFX.play('jump'); if (!this.out && t > this.dur - 0.35) this.out = t; }
@@ -267,10 +267,10 @@ class MsTrip {
     } this.fx.draw(g, R3.dt);
   }
   title(g, W, H, z, wd) {
-    const t = this.t, M = this.M, D = this.D, fs = clamp(W * (wd ? 0.026 : 0.043), 14, 20); if (t < 3.0) CT.strip(g, this.id === 'saint' ? `跟著${msCat(this.id)}，跑到屋頂的上面、再上面……` : `跟著${msCat(this.id)}，跑過好幾排屋頂……`, W / 2, H * (wd ? 0.16 : 0.13), fs, { k: smooth(clamp((t - 0.3) / 0.2, 0, 1)) * (1 - smooth(clamp((t - 2.75) / 0.2, 0, 1))) + 0.001 }); if (t < 3.0) return;
+    const t = this.t, M = this.M, D = this.D, fs = clamp(W * (wd ? 0.026 : 0.043), 14, 20); if (t < 3.0) CT.strip(g, this.pt ? `跟著${msCat(this.id)}，再往上跑一次……` : this.id === 'saint' ? `跟著${msCat(this.id)}，跑到屋頂的上面、再上面……` : `跟著${msCat(this.id)}，跑過好幾排屋頂……`, W / 2, H * (wd ? 0.16 : 0.13), fs, { k: smooth(clamp((t - 0.3) / 0.2, 0, 1)) * (1 - smooth(clamp((t - 2.75) / 0.2, 0, 1))) + 0.001 }); if (t < 3.0) return;
     // 店的招牌掉下來，晃兩下
     const u = clamp((t - 3.0) / 0.5, 0, 1), y = H * (wd ? 0.3 : 0.27), sw = Math.sin((t - 3) * 7) * 0.05 * Math.exp(-(t - 3) * 2), bw = Math.min(W * 0.8, 360 * Math.max(1, z)), bh = bw * 0.36; g.save(); g.translate(W / 2, -10); g.rotate(sw); g.translate(0, y * (1 - Math.pow(1 - u, 3)) - (1 - u) * bh); g.strokeStyle = CT.ink; g.lineWidth = 5; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * bw * 0.36, -bh / 2); g.lineTo(s * bw * 0.36, -H); g.stroke(); }
-    CT.glow(g, 0, 0, bw * 0.75, M.col, 0.5); CT.box(g, -bw / 2, -bh / 2, bw, bh, 12, shade(M.col, -0.45), 5); CT.box(g, -bw / 2 + 9, -bh / 2 + 9, bw - 18, bh - 18, 7, '#fff6e2', 3); const n = D.name; CT.ink2(g, n, 0, -bh * 0.1, Math.min(bw * 0.12, (bw - 46) / n.length), shade(M.col, -0.55)); CT.ink2(g, D.motto, 0, bh * 0.22, clamp(bw * 0.045, 12, 17), '#7a5a5a', { weight: 700 }); g.restore();
+    CT.glow(g, 0, 0, bw * 0.75, M.col, 0.5); CT.box(g, -bw / 2, -bh / 2, bw, bh, 12, shade(M.col, -0.45), 5); CT.box(g, -bw / 2 + 9, -bh / 2 + 9, bw - 18, bh - 18, 7, '#fff6e2', 3); const n = this.pt ? '賞花會' : D.name; CT.ink2(g, n, 0, -bh * 0.1, Math.min(bw * 0.12, (bw - 46) / n.length), shade(M.col, -0.55)); CT.ink2(g, this.pt ? '今晚，不偷花' : D.motto, 0, bh * 0.22, clamp(bw * 0.045, 12, 17), '#7a5a5a', { weight: 700 }); g.restore();
   }
   // 回來：坐在屋脊上看月亮
   sit2(g, W, H, ry, S, z, wd) {
@@ -297,7 +297,7 @@ function msEnter(sc, id) {
   const D = MSHOP[id]; if (!D || sc.zone) return; const c = sc.cat; sc.mode = 'homefade';
   UI.fade(() => MDL.only(D.id).then(() => {
     if (G.scene !== sc || sc.mode !== 'homefade') return; const hm = new MsHome(sc, D), g = D.gate; hm.S.n++; hm.MS.n++; sc.zone = hm; sc.mode = 'zone'; const z0 = Math.min(g.z + 0.5, hm.L - 0.2); Object.assign(c, { box: null, pose: null, top: false, h: 0, hidden: false, home: false, und: null, play: null, climb: null, inv: 1.6, dir: 'up', x: g.x * TS, y: z0 * TS, jump: { x0: g.x * TS, y0: z0 * TS, x1: (g.x + (g.in ? g.in[0] : 0)) * TS, y1: (g.z + (g.in ? g.in[1] : -0.55)) * TS, t: 0, dur: 0.42, h0: 0, h1: 0, top: false, hopPx: 5 } }); hm.flap = 0.8; sc.snapCam = true; R3.cam.ready = false; if (D.enter) D.enter(hm, sc);
-    UI.banner(D.name); const hi = typeof D.hello === 'function' ? D.hello(hm) : D.hello; setTimeout(() => { if (sc.zone === hm && hi) UI.toast(hi, 5200); }, 1300);
+    UI.banner(hm.pt ? '賞花會' : D.name); const hi = typeof D.hello === 'function' ? D.hello(hm) : D.hello; setTimeout(() => { if (sc.zone === hm && hi) UI.toast(hi, 5200); }, 1300);
   }));
 }
 {
@@ -308,7 +308,7 @@ function msEnter(sc, id) {
     if (this.msBack && this.mode === 'play' && !this.zone && !this.cute) { const R = this.msBack; this.msBack = null; if (this.msg) { this.msg.off = true; this.msg = null; } msCut(this, new MsTrip(this, R.id, 'back', R), () => { if (R.first) UI.toast(`${FLOWERS[R.t].name}放上「鎮店花台」了！　${msN(this.run)}/10`, 3600); checkAchievements(this.run); }); return; }
     if (this.kind === 'night' && !this.msg0 && this.mode === 'play' && !this.zone && R3.on) { this.msg0 = 1; const id = msTonight(this.run); if (id) { const g = this.msg = new MsPal(this, id); g.put(MS_POST.x, MS_POST.z, 0, 'right'); g.t = 3; this.msgT = 0; } }
     const r = up.call(this, dt), g = this.msg; if (g && !this.zone && this.mode === 'play') {
-      g.update(Math.min(dt, 0.05)); this.msgT += dt; const d = Math.hypot(this.cat.x - g.oc.x, this.cat.y - g.oc.y) / TS; if (this.msgT > 7 && !g.said) { g.said = 1; if (d < 7) UI.toast(`${g.name}坐在花店旁邊，一直看著你。牠好像想帶你去一個地方……`, 4200); } if (d < 2.6 && !(g.callT > g.t)) { g.callT = g.t + 6; g.say(this.run.ms && msGot(this.run, g.id) ? '喵！（再去一次？）' : '喵！（跟我來！）', 2.4); }
+      g.update(Math.min(dt, 0.05)); this.msgT += dt; const d = Math.hypot(this.cat.x - g.oc.x, this.cat.y - g.oc.y) / TS; if (this.msgT > 7 && !g.said) { g.said = 1; if (d < 7) UI.toast(`${g.name}坐在花店旁邊，一直看著你。牠好像想帶你去一個地方……`, 4200); } if (d < 2.6 && !(g.callT > g.t)) { g.callT = g.t + 6; g.say(partyOn(this.run) && g.id === 'saint' ? '（……今晚，大家都在。）' : this.run.ms && msGot(this.run, g.id) ? '喵！（再去一次？）' : '喵！（跟我來！）', 2.4); }
     } return r;
   };
   P.findTarget = function () { ft.call(this); const g = this.msg, c = this.cat; if (!g || this.mode !== 'play' || this.zone || c.top || c.jump || c.und || c.carry.length) return; if (Math.hypot(c.x - g.oc.x, c.y - g.oc.y) / TS > 1.15) return; this.target = { kind: 'ms', ref: { x: g.oc.x, y: g.oc.y } }; UI.setAction('跟牠走'); };

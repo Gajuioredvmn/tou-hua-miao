@@ -150,8 +150,8 @@ class CharGL {
   // 毛色貼圖：一種花色送一次；還沒畫好就先送簡單的，畫好了再換上去。太久沒用的丟掉
   coatTex(c) {
     const gl = this.gl; let e = this.T.get(c.key); if (e) { this.T.delete(c.key); this.T.set(c.key, e); if (e.full) return e.t; }
-    let cv = c.ready(c.main ? this.coatN : Math.min(1024, this.coatN)); const full = !!cv; if (!cv) { if (e) return e.t; cv = c.quick(); }
-    if (!e) { e = { t: gl.createTexture() }; this.T.set(c.key, e); if (this.T.size > this.coatMax) { const [k, o] = this.T.entries().next().value; gl.deleteTexture(o.t); this.T.delete(k); } }
+    let cv = c.ready(c.main ? this.coatN : Math.min(this.coatS || 1024, this.coatN)); const full = !!cv; if (!cv) { if (e) return e.t; cv = c.quick(); }
+    if (!e) { e = { t: gl.createTexture() }; this.T.set(c.key, e); while (this.T.size > this.coatMax) { const [k, o] = this.T.entries().next().value; gl.deleteTexture(o.t); this.T.delete(k); } }
     e.full = full; gl.bindTexture(gl.TEXTURE_2D, e.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D); this.texP(true); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); cv.width = cv.height = 1; return e.t;
   }
   // 臉：表情沒變就不用重畫、重傳。f = { own 誰的臉, key 表情, paint(寬) }
@@ -193,4 +193,4 @@ class CharGL {
     gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.bindRenderbuffer(gl.RENDERBUFFER, m.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, m.c); gl.bindRenderbuffer(gl.RENDERBUFFER, m.d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, m.d); return m;
   }
 }
-const CG_LINE = [0.16, 0.08, 0.12, 0.45], CG = new CharGL(), CGW = new CharGL({ shN: 512, coatN: 1024, coatMax: 10, faceN: 256, faceMax: 24 });   // CG：疊在上面的 2D 畫面；CGW：3D 場景裡
+const CG_LINE = [0.16, 0.08, 0.12, 0.45], CG = new CharGL(), CGW = new CharGL({ shN: 512, coatN: 1024, coatMax: 10, coatS: 1024, faceN: 256, faceMax: 32 });   // CG：疊在上面的 2D 畫面；CGW：3D 場景裡

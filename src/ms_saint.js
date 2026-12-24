@@ -20,7 +20,7 @@ const spShut = (T, u) => { const [a, b, c, d] = T; return u < a ? 0 : u < a + b 
 class SaintAtShop extends MsMaster {
   constructor(hm) { super(hm, { x: SGE.seat.fx * TS, y: SGE.seat.fz * TS, dir: 'down', speed: 13, range: 3, half: 0.4 }); this.blind = true; this.deaf = 1e9; this.ang = SGE.seat.ang; this.at = SGE.seat; this.sitK = 1; this.wantSit = true; }
   hearHome() { } goSee() { } spot() { }
-  update(dt, hm) { super.update(dt, hm); this.blind = true; const e = hm.sit ? hm.sit.sage : this.nap || 0; const s = this.sitK > 0.5 && this.at, a = Math.atan2(hm.cat.y - 2 - SGE.seat.z * TS, hm.cat.x - SGE.seat.x * TS); this.film = { eo: Math.max(0.02, 1 - e), psi: s ? 2.42 : undefined, look: s ? 2.42 + clamp(wrapA(a - 2.42), -1.1, 0.75) : undefined, lookY: s ? -0.2 : 0, up: 0, k: 1 }; }
+  update(dt, hm) { super.update(dt, hm); this.blind = true; const e = hm.sit ? hm.sit.sage : this.nap || 0; const s = this.sitK > 0.5 && this.at, a = Math.atan2(hm.cat.y - 2 - SGE.seat.z * TS, hm.cat.x - SGE.seat.x * TS); this.film = { eo: Math.max(0.02, 1 - e), psi: s ? 2.05 : undefined, look: s ? 2.05 + clamp(wrapA(a - 2.05), -1.1, 0.6) : undefined, lookY: s ? -0.15 : 0, up: 0, k: 1 }; }
   *life(hm) {
     if (!hm.hi) { hm.hi = 1; yield* this.wait(1.4, () => this.feel('calm', 'hearsit')); this.talk(hm.MS.got ? '……又來了。坐。' : '……來了。', 2.0); yield* this.wait(2.6, () => this.feel('smile', 'hearsit')); if (!hm.MS.got) this.talk('樹下，有個位子。', 2.4); }
     for (;;) { if (hm.missed) { hm.missed = null; this.talk('……拿去吧。', 1.8); } yield* this.wait(3, dt => { this.feel(hm.sit ? 'tender' : 'calm', 'hearsit'); if (!hm.sit) { this.nt = (this.nt || 0) + dt; this.nap = spShut([2.4, 1.3, 1.2, 1.3], this.nt % 7); } else this.nap = 0; }); }
@@ -89,28 +89,29 @@ Object.assign(MsHome.prototype, {
 
 msShop('saint', {
   name: '一枝春', motto: '江南無所有，聊贈一枝春', W: SGE.W, L: SGE.L, gate: { x: 1.45, z: 12.12 }, panel: ['#7a8a5a', '#4a5a3a', '#26301e'], slow: 0.03,
-  hello: hm => (hm.MS.got ? '雲還是一樣白。他好像，一直都坐在那裡' : '雲的上面，有一間小茅屋，和一棵好老的梅樹。……樹上一朵花都沒有'),
+  hello: hm => (hm.pt ? '梅樹上掛著燈籠。每一個樹墩上，都坐著人……每一個人，都帶了貓' : hm.MS.got ? '雲還是一樣白。他好像，一直都坐在那裡' : '雲的上面，有一間小茅屋，和一棵好老的梅樹。……樹上一朵花都沒有'),
   rooms: [{ id: 'top', name: '雲上', z0: 0, z1: 12.6 }], walls: [], shots: { top: { x: 4.4, z0: 7.0 } },
   stuff: hm => [
     { id: 'tree', model: { k: 'stree', x: SGE.tree.x, z: SGE.tree.z }, name: '老梅樹', x0: SGE.tree.x - 0.42, z0: SGE.tree.z - 0.36, x1: SGE.tree.x + 0.38, z1: SGE.tree.z + 0.34, y0: 0, y1: 2.6, vis: [] }, { id: 'hut', model: { k: 'shut', x: 1.72, z: 1.5 }, name: '茅屋', x0: 0.4, z0: 0.6, x1: 3.0, z1: 2.36, y0: 0, y1: 1.9, vis: [] },
     { id: 'st0', model: { k: 'sstump', x: SGE.sage.x, z: SGE.sage.z }, name: '樹墩', soft: 1, block: 1, x0: SGE.sage.x - 0.32, z0: SGE.sage.z - 0.3, x1: SGE.sage.x + 0.32, z1: SGE.sage.z + 0.3, y0: 0, y1: 0.39, vis: [] }, { id: 'stc', model: { k: 'sstump', x: SGE.cat.x, z: SGE.cat.z, r: 0.6 }, name: '第十一個樹墩', x0: SGE.cat.x - 0.33, z0: SGE.cat.z - 0.31, x1: SGE.cat.x + 0.33, z1: SGE.cat.z + 0.31, y0: 0, y1: SGE.cat.h, vis: [] },
     ...SGE.stumps.map(([x, z], i) => ({ id: 'su' + i, model: { k: 'sstump', x, z, r: i % 6 }, name: '樹墩', x0: x - 0.32, z0: z - 0.3, x1: x + 0.32, z1: z + 0.3, y0: 0, y1: 0.41, top: 1, vis: [] })), { id: 'spond', nodraw: 1, name: '小水池', x0: SGE.pond.x - 0.82, z0: SGE.pond.z - 0.5, x1: SGE.pond.x + 0.86, z1: SGE.pond.z + 0.5, y0: -0.2, y1: 0.01, vis: [] },
+    ...(partyOn(hm.run) ? [{ id: 'feast', model: { k: 'sfeast', x: PTY.mat.x, z: PTY.mat.z }, name: '野餐', x0: PTY.mat.x - 0.94, z0: PTY.mat.z - 0.56, x1: PTY.mat.x + 0.94, z1: PTY.mat.z + 0.56, y0: 0, y1: 0.2, vis: [] }] : []),
   ],
   flowers: hm => [
-    { id: 'king', king: 1, re: -1, t: 'onespring', x: SGE.king.x, z: SGE.king.z, h: SGE.king.h, vase: 'none', reach: 9, r: 1.6, fresh: 1.6, mk: 0.5 },
-    { id: 'sp1', t: 'camellia', x: 0.55, z: 3.05, h: 0, vase: 'pot', sx: 1.0, sz: 3.45, fresh: 1.4 }, { id: 'sp2', t: 'iris', x: 8.05, z: 8.0, h: 0, vase: 'pot', sx: 7.6, sz: 7.9, fresh: 1.4 },
+    { id: 'king', king: 1, re: -1, t: 'onespring', x: SGE.king.x, z: SGE.king.z, h: SGE.king.h, vase: 'none', reach: 9, r: 1.6, fresh: 1.6, mk: 0.5 }, ...(partyOn(hm.run) ? [] : [
+    { id: 'sp1', t: 'camellia', x: 0.55, z: 3.05, h: 0, vase: 'pot', sx: 1.0, sz: 3.45, fresh: 1.4 }, { id: 'sp2', t: 'iris', x: 8.05, z: 8.0, h: 0, vase: 'pot', sx: 7.6, sz: 7.9, fresh: 1.4 }]),
   ],
   toys: hm => [],
   mems: hm => [
     { id: 'mail', x: 1.5, z: 2.85, h: 0, r: 0.85, title: '門口的十封信', text: ['信箱裡，每年都會有十封信。', '寄信的人都不一樣，寫的都是同一句話：', '「老師，我的店，今天也開著。」'], draw: spMail },
     { id: 'seat', x: 2.15, z: 5.0, h: 0, r: 0.72, title: '第十一個樹墩', text: ['樹下有十一個樹墩。十個，坐過他的學生。', '最後一個，五十年來一直空著。', '上面刻著：「留給不請自來的。」'], draw: spSeat },
   ],
-  start(hm) { hm.wdr = []; hm.flow = []; hm.leaf = []; hm.sw = [0, 0, 0, 0]; hm.spI = 0; hm.bud = 0; hm.bloom = 0; hm.cutK = 0; hm.leafOn = 0; hm.inBox = 0; },
-  init(hm) { hm.loud = 0.3; const k = hm.king; k.avail = false; k.hid = 1; hm.pal.put(1.05, 7.95, 0, 'right'); hm.sai = new SaintAtShop(hm); hm.folk.push(hm.sai); hm.spT = 0; },
+  start(hm) { hm.wdr = []; hm.flow = []; hm.leaf = []; hm.sw = [0, 0, 0, 0]; hm.spI = 0; hm.bud = 0; hm.bloom = 0; hm.cutK = 0; hm.leafOn = 0; hm.inBox = 0; hm.pt = 0; if (hm.pals) partyStart(hm); },
+  init(hm) { hm.loud = 0.3; const k = hm.king; k.avail = false; k.hid = 1; hm.spT = 0; if (partyOn(hm.run)) { partyInit(hm); return; } hm.pal.put(1.05, 7.95, 0, 'right'); hm.sai = new SaintAtShop(hm); hm.folk.push(hm.sai); hm.spT = 0; },
   see: () => 0, takeSay: '這一枝，不是偷來的。……是等來的',
-  bye(hm) { if (hm.sit) { hm.sit.end(); hm.sit = null; } },
+  bye(hm) { if (hm.pt && typeof CGW !== 'undefined') { CGW.coatMax = 10; CGW.coatS = 1024; } if (hm.pt) C3LV = hm.lv0; if (hm.sit) { hm.sit.end(); hm.sit = null; } },
   tick(hm, dt) {
-    const c = hm.cat, S = hm.sit; hm.spT += dt; const on = S || hm.spOn, i = hm.spDone ? 3 : hm.spI; if (S) hm.spOn = 1; for (let j = 0; j < 4; j++) { const w = on && j === i ? 1 : 0; hm.sw[j] += clamp(w - hm.sw[j], -dt / 2.2, dt / 2.2); }
+    const c = hm.cat, S = hm.sit; hm.spT += dt; if (hm.pt) partyTick(hm, dt); const on = S || hm.spOn || hm.pt, i = hm.pt ? 0 : hm.spDone ? 3 : hm.spI; if (S) hm.spOn = 1; for (let j = 0; j < 4; j++) { const w = on && j === i ? 1 : 0; hm.sw[j] += clamp(w - hm.sw[j], -dt / 2.2, dt / 2.2); }
     if (hm.bud > 0) hm.bud = Math.min(1, hm.bud + dt / 1.8); if (hm.bloom > 0) hm.bloom = Math.min(1, hm.bloom + dt / 3.6);
     for (const f of hm.flow) f.t += dt / 1.7; hm.flow = hm.flow.filter(f => f.t < 1); for (const d of hm.wdr) { d.t += dt; d.vy -= 6.5 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; } hm.wdr = hm.wdr.filter(d => d.t < 2 && d.y > 0);
     // 落葉、雪、花瓣
@@ -123,12 +124,12 @@ msShop('saint', {
     if (hm.bx && hm.bx.on === 2 && !hm.inBox && !hm.bx.own && S && S.i === 3 && !S.tp && S.st === 'sit' && !hm.pal.script) { hm.bx.own = 1; const P = hm.pal; P.run((function* () { yield* P.hold(0.5); yield* P.leap(SGE.box.x, SGE.box.z, 0.07, { dur: 0.5 }); P.say('（……暖。）', 1.8); })()); P.home = p => { if (!p.oc.play || p.oc.play.clip !== 'boxIdle' || p.oc.play.done) p.oc.play = { clip: 'boxIdle', psi: 1.05 }; }; }
     if (hm.spLeft) hm.spLeft += dt; if (hm.spLeft > 5.5 && !hm.pal.script && !hm.spBye) { hm.spBye = 1; hm.pal.say('（……春天，拿好了。）', 3.0); }
   },
-  spots: hm => (hm.spDone || hm.sit || hm.sai.sitK < 0.9 ? [] : [{ kind: 'sit', label: '坐下', x: SGE.cat.x, z: SGE.cat.z + 0.1, h: 0, r: 1.0, mk: 0.85 }]),
-  use(hm, k) { if (k !== 'sit') return; hm.tr = { k: 'sit0', t: 0, g: null, tick(h, dt) { if (!this.g) { this.g = spHop(h, SGE.cat.x, SGE.cat.z, SGE.cat.h); this.g.next(); } if (this.g.next(dt).done) h.tr = new SpringSit(h); } }; },
+  spots: hm => (hm.pt ? partySpots(hm) : hm.spDone || hm.sit || hm.sai.sitK < 0.9 ? [] : [{ kind: 'sit', label: '坐下', x: SGE.cat.x, z: SGE.cat.z + 0.1, h: 0, r: 1.0, mk: 0.85 }]),
+  use(hm, k, o) { if (hm.pt) { partyUse(hm, k, o); return; } if (k !== 'sit') return; hm.tr = { k: 'sit0', t: 0, g: null, tick(h, dt) { if (!this.g) { this.g = spHop(h, SGE.cat.x, SGE.cat.z, SGE.cat.h); this.g.next(); } if (this.g.next(dt).done) h.tr = new SpringSit(h); } }; },
   skills(hm, L) { if (hm.tr) L.length = 0; },
-  tips: hm => (hm.spDone ? ['（……花開的時候，沒有人在趕。）'] : ['（……）', '（坐。）', '（他閉眼睛，你就閉眼睛。慢慢的。）', '（跑出來的按鈕，都是假的。……按了也很好玩。）', '（花不是偷來的，是等來的。）']),
-  song: hm => (hm.bloom > 0 ? 'mssaint2' : 'mssaint'),
-  visit: [['……好香。', 0, 'tender nod'], ['一、一枝春前輩？！', 1, 'shock bow'], '那棵樹，五十年沒開過花了。', ['咦？可是您說過，花不是用偷的……', 1, 'doubt think'], '牠沒有偷。牠坐在樹下，陪我坐了一年。', ['一年？！牠昨天晚上才出門的耶？', 1, 'shock mouth'], '呵。……貓的一個晚上，很長的。', '這條巷子的春天，以後就放在妳店裡了。'],
+  tips: hm => (hm.pt ? ['（……今晚，不用偷。）', '（每個人，都想摸你一下。去。）', '（你的位子，在那裡。）'] : hm.spDone ? ['（……花開的時候，沒有人在趕。）'] : ['（……）', '（坐。）', '（他閉眼睛，你就閉眼睛。慢慢的。）', '（跑出來的按鈕，都是假的。……按了也很好玩。）', '（花不是偷來的，是等來的。）']),
+  song: hm => (hm.pt ? 'mshana' : hm.bloom > 0 ? 'mssaint2' : 'mssaint'),
+  visit: [['……好香。', 0, 'tender nod'], ['一、一枝春前輩？！', 1, 'shock bow'], '那棵樹，五十年沒開過花了。', ['咦？可是您說過，花不是用偷的……', 1, 'doubt think'], '牠沒有偷。牠坐在樹下，陪我坐了一年。', ['一年？！牠昨天晚上才出門的耶？', 1, 'shock mouth'], '呵。……貓的一個晚上，很長的。', '這條巷子的春天，以後就放在妳店裡了。', ['……今晚，叫牠再上來一趟。花，要大家一起看。', 0, 'smile nod']],
 });
 MUSIC.M.mssaint = { bpm: 46, ch: [[50, 57, 62, 64], [45, 52, 57, 62], [47, 54, 59, 62], [43, 50, 57, 59]], sc: [74, 76, 78, 81, 83, 86], d: 0.2, w: 'sine', v: 0.036, pad: 0.022 };
 MUSIC.M.mssaint2 = { bpm: 66, ch: [[50, 57, 62, 66], [55, 59, 62, 69], [47, 54, 62, 66], [57, 61, 64, 69]], sc: [74, 78, 81, 83, 86, 90, 93], d: 0.5, w: 'sine', v: 0.04, pad: 0.024 };
