@@ -259,7 +259,7 @@ class MsTrip {
   run2(g, W, H, ry, S, cam, z) {
     const t = this.t, L = this.segs; const gap = X => { let u = 0; for (let i = 1; i < L.length; i++) { const a = (L[i - 1][0] + L[i - 1][1]) * W, b = L[i][0] * W, c = (a + b) / 2, r = (b - a) / 2 + 44 * z, d = (X - c) / r; if (Math.abs(d) < 1) u = Math.max(u, 1 - d * d); } return u; };
     if (!this.gaps) this.gaps = L.slice(1).map((s, i) => ((L[i][0] + L[i][1]) * W - 40 * z - W * 0.36) / (W * 1.02));
-    for (const [who, x] of [['p', W * 0.66 + Math.sin(t * 1.3) * W * 0.02], ['c', W * 0.33 + Math.sin(t * 1.1 + 1) * W * 0.02]]) {
+    for (const [who, x] of [['p', W * (W > H ? 0.66 : 0.73) + Math.sin(t * 1.3) * W * 0.015], ['c', W * (W > H ? 0.33 : 0.25) + Math.sin(t * 1.1 + 1) * W * 0.015]]) {
       const u = gap(cam + x), y = ry - u * 62 * z, Q = Object.assign(u > 0.08 ? Object.assign({}, CAT_REST, gaitRun(0.42 + u * 0.05)) : gaitRun(t * 2.7 + (who === 'p' ? 0.3 : 0)), { eo: 1.05, lid: 0.05, er: 0.6, el: 0.6, cam: who === 'c' ? 0.3 : 0.2, smile: 0.4 }); g.fillStyle = `rgba(16,8,36,${0.36 * (1 - u)})`; g.beginPath(); g.ellipse(x, ry + 3, 34 * z, 5 * z, 0, 0, 7); g.fill();
       const f = () => this.mc(g, who, Q, 0.22, x, y, S * (who === 'p' ? 1 + (RV[this.id].fat || 0) * 0.06 : 1), { k: 3, walk: 1, shade: 0.24 }); if (who === 'p') this.pal(f); else f(); if (u < 0.05 && Math.random() < R3.dt * 14) this.fx.add({ k: 'puff', x: x - 24 * z, y: ry, vx: -60 - Math.random() * 60, vy: -10 - Math.random() * 20, life: 0.5, s: 3 + Math.random() * 4, c: 'rgba(220,214,246,0.55)' });
     } this.fx.draw(g, R3.dt);
@@ -303,7 +303,7 @@ function msEnter(sc, id) {
   P.update = function (dt) {
     const n = this.nab; if (n && n.ms) { n.update(Math.min(dt, 0.05)); if (n.done) { this.nab = null; n.cb(); } return; }
     if (this.zone && this.zone.ms && this.time > this.end - 6) this.time = this.end - 6;   // 在高手的店裡，天不會突然亮
-    if (this.msBack && this.mode === 'play' && !this.zone && !this.cute) { const R = this.msBack; this.msBack = null; if (this.msg) { this.msg.off = true; this.msg = null; } msCut(this, new MsTrip(this, R.id, 'back', R), () => { if (R.first) UI.toast(`${FLOWERS[R.t].name}放上「鎮店牆」了！　${msN(this.run)}/10`, 3600); }); return; }
+    if (this.msBack && this.mode === 'play' && !this.zone && !this.cute) { const R = this.msBack; this.msBack = null; if (this.msg) { this.msg.off = true; this.msg = null; } msCut(this, new MsTrip(this, R.id, 'back', R), () => { if (R.first) UI.toast(`${FLOWERS[R.t].name}放上「鎮店花台」了！　${msN(this.run)}/10`, 3600); checkAchievements(this.run); }); return; }
     if (this.kind === 'night' && !this.msg0 && this.mode === 'play' && !this.zone && R3.on) { this.msg0 = 1; const id = msTonight(this.run); if (id) { const g = this.msg = new MsPal(this, id); g.put(MS_POST.x, MS_POST.z, 0, 'right'); g.t = 3; this.msgT = 0; } }
     const r = up.call(this, dt), g = this.msg; if (g && !this.zone && this.mode === 'play') {
       g.update(Math.min(dt, 0.05)); this.msgT += dt; const d = Math.hypot(this.cat.x - g.oc.x, this.cat.y - g.oc.y) / TS; if (this.msgT > 7 && !g.said) { g.said = 1; if (d < 7) UI.toast(`${g.name}坐在花店旁邊，一直看著你。牠好像想帶你去一個地方……`, 4200); } if (d < 2.6 && !(g.callT > g.t)) { g.callT = g.t + 6; g.say(this.run.ms && msGot(this.run, g.id) ? '喵！（再去一次？）' : '喵！（跟我來！）', 2.4); }
@@ -322,5 +322,5 @@ function* msMorning(S) {
   UI.banner(`${M.name}來了`); yield wait(0.9); const w = S.customer('m_' + id); yield S.walkIn(w, COUNTER_SPOT2); Film.keep = true; S.play = 1; try { for (const q of D.visit) { const [text, me, md] = typeof q === 'string' ? [q, 0, D.moods && D.moods[D.visit.indexOf(q)]] : q; yield S.line(me ? S.meiling : w, me ? '美玲' : M.name, text, { mood: md ? M_(md) : undefined, listener: me ? w : S.meiling }); } } finally { Film.keep = false; S.play = 0; } Film.L = null; Film.end(); UI.hideDialog(); yield until(() => !Film.on && Film.k < 0.3); S.cat.pose = 'meow'; S.fx.hearts(S.cat.x, S.cat.y - 10, 6); SFX.play('heart'); CATV.say('mew'); yield wait(1.0); S.cat.pose = null; UI.hideDialog(); UI.toast(`從今天起，每天早上都多一枝${fl}可以賣`, 4200); SFX.play('chime'); yield S.walkOut(w); if (on) S.startShop(); return true;
 }
 { const h0 = homeGiftScript; homeGiftScript = function* (S) { const r = yield* msMorning(S); if (r) return true; return yield* h0(S); }; }
-// 每天早上：鎮店牆上有的花，各多一枝可以賣
+// 每天早上：鎮店花台上有的花，各多一枝可以賣
 { const gn = gradeNight; gradeNight = function (run, res, R) { const r = gn(run, res, R); if (run.stock && run.ms) for (const k of MS_IDS) if (msGot(run, k)) run.stock.push({ t: MS_FLOWER[k], fresh: 1.2, owner: 'public', ms: 1 }); return r; }; }

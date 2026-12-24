@@ -158,7 +158,7 @@ function expDecor3D(sc, F) {
   if (lv >= 2) for (const [x, z, k] of PATIO_TABLES) { pushSprite(F.sprites, ART.fix(toonUmbrellaTable(k)), x * TS, z * TS); shadowAt(F, x * TS, z * TS, 1.4, 0.4); }
   if (lv >= 3) { pushSprite(F.sprites, ART.fix(toonFlowerArch()), 6.5 * TS, 3.15 * TS, { minLight: [0.65, 0.6, 0.6] }); glowQuad(F.glow, 6.5, 2.05, 3.2, 0.5, [1, 0.45, 0.7, 0.25]); }
   if (lv >= 4) {
-    for (const [x, z] of [[5.2, 8.2], [10.4, 11.6]]) {
+    for (const [x, z] of [[8.1, 6.3], [10.4, 11.6]]) {
       pushSprite(F.sprites, ART.fix(toonChandelier()), x * TS, z * TS, { lift: 2.0 * cpd, unlit: true });
       glowQuad(F.glow, x, 2.0, z + 0.05, 0.9, [1, 0.85, 0.55, 0.28 + 0.04 * Math.sin(t * 2 + x)]);
     }
@@ -168,7 +168,7 @@ function expDecor3D(sc, F) {
 }
 function expLights(sc, L) {
   const lv = expLv(sc.run);
-  if (lv >= 4) for (const [x, z] of [[5.2, 8.2], [10.4, 11.6]]) L.push({ x, y: 2.0, z, r: 4.2, c: [1.0, 0.8, 0.5] });
+  if (lv >= 4) for (const [x, z] of [[8.1, 6.3], [10.4, 11.6]]) L.push({ x, y: 2.0, z, r: 4.2, c: [1.0, 0.8, 0.5] });
 }
 // ---------- 夜晚：花店門口 ----------
 function expNight3D(sc, F, L) {

@@ -406,6 +406,7 @@ DayScene.prototype.render3D = function () {
   R3.pitch = 0.66;   // 貓的視角：以前是從天花板往下看，現在低一點，人和櫃台看起來比較高
   const fo = this.focus;
   if (fo) { R3.cam.tzoom = 0.8; R3.follow(fo.x, fo.z + 0.6, R3.dt, false, { w: 9.8, zmin: 4.2, zmax: 17.2 }, this.map); }
+  else if (this.close) { R3.cam.tzoom = 0.52; R3.follow(this.close.x, this.close.z, R3.dt, false, { w: 5.9, zmin: 4.2, zmax: 17.2 }, this.map); }
   else { R3.cam.tzoom = 1; R3.follow(c.x / TS, 9.3 + (c.y / TS - 9.3) * 0.45, R3.dt, false, { w: 5.9, zmin: 7.0, zmax: 14.0, xmax: 12.0 }, this.map); }
   R3.updateFades(st, c.x / TS, c.y / TS, 0.3);
   const eve = this.tint === 'evening';
@@ -545,7 +546,7 @@ DayScene.prototype.render3D = function () {
     if (p.emote) CM.emote(g, sx, sy - (p.bubble ? 18 : 0), p.emote, sc * 1.05);
   }
   if (this.dog && this.dog.emote) { const d = this.dog; const [sx, sy] = R3.at(d.x, d.y + 0.5, 1.0); CM.emote(g, sx, sy, d.emote, sc); }
-  if (this.target && this.target.kind === 'knock') { const r = this.target.ref; const [sx, sy] = R3.at(r.x, r.y + 0.5, 1.15); CM.marker(g, sx, sy, t); }
+  if (this.target && (this.target.kind === 'knock' || this.target.mk)) { const r = this.target.ref; const [sx, sy] = R3.at(r.x, r.y + 0.5, this.target.mk || 1.15); CM.marker(g, sx, sy, t); }
   this.fx.draw3D(g);
   // 揭曉：大大的升級名稱＋效果
   if (fo && fo.t > 0.55) {

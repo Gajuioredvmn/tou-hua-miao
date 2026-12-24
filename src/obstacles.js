@@ -451,7 +451,8 @@ function equipDecor3D(sc, F) {
   for (const e of EQUIPS) {
     if (!eqHas(run, e.id)) continue;
     const lift = { aircon: 1.6, shutter: 1.5, wedding: 0.2, tourist: 0.3, class2: 0.9, heater: 1.6 }[e.id] || 0;
-    pushSprite(F.sprites, ART.fix(toonEquip(e.id)), e.spot[0] * TS, e.spot[1] * TS, { lift: lift * cpd, minLight: [0.7, 0.66, 0.62] });
+    const sp = e.id === 'wedding' && ksOn(run) ? [4.85, 4.3] : e.spot;   // 有鎮店花台：婚禮花拱門就架在花台後面
+    pushSprite(F.sprites, ART.fix(toonEquip(e.id)), sp[0] * TS, sp[1] * TS, { lift: lift * cpd, minLight: [0.7, 0.66, 0.62] });
     if (e.id === 'heater') glowQuad(F.glow, e.spot[0], 2.2, e.spot[1], 0.9, [1, 0.6, 0.3, 0.2]);
   }
 }

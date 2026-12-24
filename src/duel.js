@@ -419,7 +419,7 @@ function duelBookHTML(run) {
   const r = duelRankOf(run);
   return `<p class="lead">第二個月起，風雲榜上的高手每個月來一位。打敗他就換你坐他的位子，還能學到他的獨門秘笈。</p>
     <div class="bk-goal ${r === 1 ? 'done' : ''}">美玲花店：<b>${esc(duelTitle(run))}</b>${D.beaten >= MASTERS.length ? `　擂台守住 ${D.arena.wins} 次${D.arena.lost ? '（天下第一被搶走了，下個月搶回來）' : ''}` : ''}</div>
-    <ul class="du-list">${rows}</ul>${R3.on ? rvBookHTML(run) : ''}${jhBookHTML(run)}`;
+    <ul class="du-list">${rows}</ul>${R3.on && (run.ms || msOpen(run, 'ji')) ? `<h3>溜進高手的花店</h3>${msWallHTML(run)}` : ''}${R3.on ? rvBookHTML(run) : ''}${jhBookHTML(run)}`;
 }
 // 喵技能頁的提醒
 function duelNoteHTML(run) {
