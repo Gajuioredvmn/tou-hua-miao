@@ -53,7 +53,7 @@ class HomeDuo {
   *go(x, z, sp = 66, lim = 14) { this.route(x, z); let re = 0; for (let k = 0; k < lim && !this.brk;) { const dt = yield; k += dt; re += dt; if (this.step(dt, sp)) break; if (re > 1.1) { re = 0; if (Math.hypot(x - this.X, z - this.Z) > 1) this.route(x, z); } } this.oc.moving = this.oc.running = false; return Math.hypot(x - this.X, z - this.Z) < 0.5; }
   *leap(x, z, h, o = {}) {
     // 你剛好在牠要跳上去的地方：等你讓開；一直不讓就算了（體力還你）
-    { const q = this.hm.cat, on = () => Math.abs((q.h || 0) - h) < 0.36 && Math.hypot(q.x / TS - x, q.y / TS - z) < 0.62 && !this.hm.hs; if (h > 0.12 && on()) { let k = 0; this.say('借過一下～', 1.6); this.sit({ np: 1.1, eo: 1 }, this.face3(x, z)); while (k < 5 && on() && !this.brk) k += yield; if (on()) { if (this.busy() && !this.brk) this.hm.sc.oranges++; this.brk = 1; return; } } }
+    { const q = this.hm.cat, on = () => Math.abs((q.h || 0) - h) < 0.36 && Math.hypot(q.x / TS - x, q.y / TS - z) < 0.62 && !this.hm.hs; if (h > 0.12 && on()) { let k = 0; this.say(this.hm.rv === this ? '讓開！' : '借過一下～', 1.6); this.sit({ np: 1.1, eo: 1 }, this.face3(x, z)); while (k < 5 && on() && !this.brk) k += yield; if (on()) { if (this.busy() && !this.brk) this.hm.sc.oranges++; this.brk = 1; return; } } }
     const c = this.oc, X = this.X, Z = this.Z, d = Math.hypot(x - X, z - Z), h0 = c.h || 0, up = h - h0; c.moving = c.running = false; if (Math.abs(x - X) > 0.05 || Math.abs(z - Z) > 0.05) c.dir = dirOf(x - X, z - Z); if (!o.now) { c.play = { n: 'crouch', k: 3, o: { np: 0.5 }, psi: this.face3(x, z) }; yield* this.wait(0.2); } c.play = null;
     const dur = o.dur || clamp(0.3 + d * 0.1 + Math.abs(up) * 0.12, 0.3, 0.62), hop = o.top || (5 + d * 3 + Math.max(0, up) * 3) / TS; c.jump = { x0: c.x, y0: c.y, x1: x * TS, y1: z * TS, t: 0, dur }; if (this.near()) SFX.tone(420, 0.08, { vol: 0.05, type: 'triangle', to: 620 });
     for (let k = 0; k < 1;) { const dt = yield, j = c.jump; if (!j) break; j.t += dt; k = Math.min(1, j.t / dur); c.x = lerp(j.x0, j.x1, k); c.y = lerp(j.y0, j.y1, k); c.h = lerp(h0, h, smooth(k)); c.hopZ = Math.sin(k * Math.PI) * hop; }
@@ -202,7 +202,7 @@ class HomeDuo {
 
   // ---------- 下指令 ----------
   open() {
-    const hm = this.hm, sc = hm.sc; if (this.ask || hm.card || hm.scn || sc.mode !== 'zone' || hm.fading || hm.left) return; if (!this.on || this.job === 'enter') { SFX.play('nope'); return; }
+    const hm = this.hm, sc = hm.sc; if (this.ask || hm.card || hm.cine || (hm.tr && hm.tr.k === 'tug') || hm.scn || sc.mode !== 'zone' || hm.fading || hm.left) return; if (!this.on || this.job === 'enter') { SFX.play('nope'); return; }
     if (this.job === 'moon' && !this.moon) this.end(); if (this.job && !this.busy()) { if (this.job === 'hop') return; SFX.play('nope'); UI.toast('橘貓正在趕過來', 1500); return; }
     if (this.job) { this.sheet([{ id: 'back', name: '叫牠回來', desc: '馬上停下來，回到你身邊', ok: true }], () => { this.recall(); }, { title: this.left > 0 ? `橘貓正在幫忙（還有 ${Math.ceil(this.left)} 秒）` : '橘貓正在忙', note: '叫回來的話，那個人也會回去做自己的事。' }); return; }
     if (sc.oranges <= 0) { SFX.play('nope'); UI.toast('橘貓累了，今晚不想再出動了', 1900); return; }
@@ -282,7 +282,7 @@ function duoEnter(hm, sc) { const oc = sc.orange; if (!oc || !R3.on) return; hm.
 }
 // 畫出來
 HomeDuo.prototype.draw = function (F, L, vis, cp) {
-  const o = this.oc, hm = this.hm; if (this.off || this.fl !== hm.floor || !vis(this.Z) || this.al < 0.04) return; const hop = o.hopZ || 0, lift = (o.h || 0) * cp + hop, pa = pawAlpha(hm, o), al = this.al < 0.98 ? this.al : pa, b = pushSprite(F.sprites, ART.orange(o), o.x, o.y + 0.55, { lift, minLight: [0.52, 0.46, 0.44], alpha: al });
+  const o = this.oc, hm = this.hm; if (this.off || this.fl !== hm.floor || !vis(this.Z) || this.al < 0.04) return; const hop = o.hopZ || 0, lift = (o.h || 0) * cp + hop, pa = pawAlpha(hm, o), al = this.al < 0.98 ? this.al : pa, b = pushSprite(F.sprites, ART.orange(o), o.x, o.y + 0.55, { lift, minLight: [0.52, 0.46, 0.44], alpha: al, tint: this.soot > 0 ? [0.52, 0.48, 0.52] : undefined });
   if (b && al === undefined) F.sil.push(b); const r = o.rig; shadowAt(F, o.x + (r ? r.midx * TS * 0.6 : 0), o.y + 0.6, (r ? clamp(r.wide * 0.98, 0.5 * CZ, 1.1) : 0.6) * (1 - hop * 0.35), 0.3 * CZ * (1 - hop * 0.35), 1 - hop * 0.4, o.h || 0);
   const items = o.carry.map(f => f.t); if (items.length && r) mouthFlowers(F, o, r, items, lift); if (this.mouth && r && r.mouth) { const u = CF.sc / TU, A = homeToy(this.mouth), sg = r.faceX < 0 ? -1 : 1; pushSprite(F.sprites, A, o.x + r.mouth[0] * u * TS, o.y + 0.6 + 0.06 * TS, { lift: -r.mouth[1] * u - 0.1 + lift, flip: sg < 0, minLight: [0.5, 0.46, 0.5] }); }
   if (this.drawX) this.drawX(F, vis, cp);
@@ -293,12 +293,12 @@ HomeDuo.prototype.over = function (g, W, H, s) {
 };
 // ---------- 按鈕：橘貓的臉 ----------
 function duoBtn(hm) {
-  let b = duoBtn.el; if (!b) {
+  let b = duoBtn.el; if (!hm && duoBtn.rv) { duoBtn.rv = 0; document.body.classList.remove('rvtrk', 'rvcut', 'hrcine', 'hriai'); } if (!b) {
     if (!hm) return; b = duoBtn.el = document.createElement('button'); b.type = 'button'; b.id = 'btn-oc'; b.hidden = true; b.innerHTML = '<canvas width="116" height="116"></canvas><i></i><span></span>'; b.setAttribute('aria-label', '叫橘貓幫忙');
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SFX.init(); SFX.resume(); const h = G.scene && G.scene.zone; if (h && h.duo) h.duo.open(); });
     window.addEventListener('keydown', e => { const h = G.scene && G.scene.zone; if ((e.key === 'g' || e.key === 'G') && h && h.duo && !UI.modalOpen && !h.duo.ask) h.duo.open(); }); document.getElementById('btn-act').closest('#safe').appendChild(b);
   }
-  const D = hm && hm.duo, sc = hm && hm.sc, show = !!D && D.on && sc.mode === 'zone' && sc.zone === hm && !hm.card && !D.ask && !UI.modalOpen; if (b.hidden === show) b.hidden = !show; if (!show) return;
+  const D = hm && hm.duo, sc = hm && hm.sc, show = !!D && D.on && sc.mode === 'zone' && sc.zone === hm && !hm.card && !hm.cine && !(hm.tr && hm.tr.k === 'tug') && !D.ask && !UI.modalOpen; if (b.hidden === show) b.hidden = !show; if (!show) return;
   const busy = D.busy(), k = busy && D.T ? D.left / D.T : 0, en = sc.oranges, key = [busy ? 1 : 0, en, Math.round(k * 50), Math.floor(D.t * 2) % 9 === 0 ? 1 : 0].join(); if (b.__k === key) return; b.__k = key; b.style.setProperty('--k', k.toFixed(3)); b.classList.toggle('busy', busy); b.classList.toggle('tired', !busy && en <= 0); b.lastChild.textContent = '●'.repeat(Math.max(0, en)); const g = b.firstChild.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 116, 116); g.save(); g.translate(58, 66); cuteHead(g, 0, 0, busy ? 0.1 : 0, busy || key.endsWith('1'), 2.5, ORANGE_HEAD); g.restore(); if (!g.getImageData(58, 62, 1, 1).data[3]) b.__k = '';   // 貓的臉還沒準備好：下一格再畫
 }
 document.addEventListener('visibilitychange', () => { if (duoBtn.el && (!G.scene || !G.scene.zone)) duoBtn.el.hidden = true; });

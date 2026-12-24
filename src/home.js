@@ -315,7 +315,7 @@ function homeEnter(sc, id) {
   const D = HOMES[id]; if (!D || sc.zone) return; const c = sc.cat; sc.mode = 'homefade'; Input.release(); UI.setAction(null); UI.setSkills([]); UI.setWait(false, false); SFX.play('door');
   UI.fade(() => MDL.only(D.id).then(() => {
     if (G.scene !== sc || sc.mode !== 'homefade') return; const hm = new Home(sc, D), g = D.gate; hm.S.n++; sc.zone = hm; sc.mode = 'zone'; if (sc.waiting) sc.stopWait(); Object.assign(c, { box: null, pose: null, top: false, h: 0, hidden: false, home: false, und: null, play: null, climb: null, inv: 1.6, dir: 'up', x: g.x * TS, y: (hm.L - 0.2) * TS, jump: { x0: g.x * TS, y0: (hm.L - 0.15) * TS, x1: g.x * TS, y1: (g.z - 0.55) * TS, t: 0, dur: 0.42, h0: 0, h1: 0, top: false, hopPx: 4 } }); hm.flap = 0.8; sc.snapCam = true; R3.cam.ready = false;
-    if (D.enter) D.enter(hm, sc); duoEnter(hm, sc); UI.banner(D.name); if (hm.S.n === 1 && D.hello) setTimeout(() => { if (sc.zone === hm) UI.toast(typeof D.hello === 'function' ? D.hello(hm) : D.hello, 4600); }, 1300); if (typeof homePrewarm === 'function') homePrewarm(D);
+    if (D.enter) D.enter(hm, sc); duoEnter(hm, sc); rvEnter(hm, sc); UI.banner(D.name); if (hm.S.n === 1 && D.hello) setTimeout(() => { if (sc.zone === hm) UI.toast(typeof D.hello === 'function' ? D.hello(hm) : D.hello, 4600); }, 1300); if (typeof homePrewarm === 'function') homePrewarm(D);
   }));
 }
 {
@@ -326,7 +326,7 @@ function homeEnter(sc, id) {
     const hm = inHome(this); if (this.mode === 'homefade') { UI.nightHud(this); moonBtn(this); return; } if (!hm || this.nab) return up.call(this, dt);
     if (this.mode === 'play' && !this.cute) { if (hm.cu && hm.cu.ok) { hm.cu = null; this.mode = 'zone'; } else { const c = this.cat; hm.leave({ kicked: true }); Object.assign(c, { x: 7.5 * TS, y: 5.9 * TS, dir: 'down', inv: 2 }); this.snapCam = true; return up.call(this, dt); } }
     if (this.mode !== 'zone') return up.call(this, dt);
-    this.fx.update(dt); if (!hm.card && !(hm.duo && hm.duo.ask)) this.time += dt * MIN_PER_SEC * (hm.D.slow || 0.36); if (this.time >= this.end) { const c = this.cat; this.zone = null; this.mode = 'play'; Object.assign(c, { top: false, h: 0, jump: null, und: null, play: null, climb: null }); this.finish(true); return; }
+    this.fx.update(dt); if (!hm.card && !hm.cine && !(hm.duo && hm.duo.ask)) this.time += dt * MIN_PER_SEC * (hm.D.slow || 0.36); if (this.time >= this.end) { const c = this.cat; this.zone = null; this.mode = 'play'; Object.assign(c, { top: false, h: 0, jump: null, und: null, play: null, climb: null }); this.finish(true); return; }
     hm.update(dt); UI.nightHud(this); moonBtn(this);
   };
   const hatchAt = (sc, x, y) => { const A = HOMES.mansion.alley, X = x / TS - A.x, Z = y / TS - A.dz; return X > -0.72 && X < 0.72 && Z > -0.86 && Z < 0.1 && R3.on && sc.kind === 'night' && homeReady(sc.run) && MDL.has('hatch'); };   // 花園裡通到地窖的木門：走不過去，要繞

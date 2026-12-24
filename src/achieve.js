@@ -28,7 +28,7 @@ function gradeHTML(G2) {
 // 晚上的小統計累加到整局
 function accumNightStats(run, st) {
   const S = run.stats;
-  for (const k of ['bridges', 'calls', 'tunnels', 'knocks', 'tucked', 'rides', 'dognap', 'tiger', 'climbs', 'climbTop', 'drawers', 'nests', 'quilts', 'cuddle', 'tops', 'veil', 'boo', 'chand', 'lift', 'chute', 'cloche', 'dome', 'crown', 'piano', 'bells', 'duo', 'tag', 'ocRobo', 'ocPiano', 'ocHome', 'photos']) S[k] = (S[k] || 0) + (st[k] || 0);
+  for (const k of ['bridges', 'calls', 'tunnels', 'knocks', 'tucked', 'rides', 'dognap', 'tiger', 'climbs', 'climbTop', 'drawers', 'nests', 'quilts', 'cuddle', 'tops', 'veil', 'boo', 'chand', 'lift', 'chute', 'cloche', 'dome', 'crown', 'piano', 'bells', 'duo', 'tag', 'ocRobo', 'ocPiano', 'ocHome', 'photos', 'rvWin', 'rvEvict', 'rvTug', 'rvTug3', 'rvStatue', 'rvPounce', 'rvBlock', 'rvTrick', 'rvIaiWin', 'rvBomb', 'rvCan', 'rvSoot', 'rvPoke', 'rvHush', 'rvBlame', 'rvMata', 'rvRam', 'rvRacket', 'rvDoor', 'rvLate']) S[k] = (S[k] || 0) + (st[k] || 0);
   S.maxCombo = Math.max(S.maxCombo || 0, st.maxCombo || 0);
 }
 

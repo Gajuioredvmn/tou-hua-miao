@@ -102,6 +102,7 @@ CatRig.prototype.drive = function (c) {
   if (psi !== undefined && Math.cos(psi) < 0 && (goal.th || 0.35) > 0.45) mirrorLegs(goal);
   if ((goal.th || 0) > 0.45 && R3.on && GL3.pitch) goal.th = clamp(GL3.pitch + 0.1, 0.26, 0.62);   // 躺著的時候，看下去的角度要跟場景的鏡頭一樣，身體才貼得住地板
   if (this.thO !== undefined && (goal.th === undefined ? 0.35 : goal.th) < 0.45) goal.th = this.thO;   // 鏡頭降到地上的時候，貓也要用平平的角度畫
+  if (c.fatK) { goal.fat = (goal.fat === undefined ? 1 : goal.fat) * c.fatK; goal.belly = (goal.belly === undefined ? 1 : goal.belly) * (1 + (c.fatK - 1) * 0.5); }
   if (fresh) { this.snap(goal, psi); this.owner = c.keep; }
   else if (dt > 0) this.step(dt, goal, Object.assign(opt, { psi }));
   this.dt = dt; return this;

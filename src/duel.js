@@ -164,6 +164,7 @@ function masterPower(run, M, ri, cur) {
   if (cur && cur.arena) k *= 1.1 + 0.05 * (D.arena.wins || 0);
   else k *= Math.max(0.85, 1 - 0.05 * (D.losses[M.id] || 0));   // 輸過的話對手會手下留情一點
   k *= 1 + 0.065 * masterLv(run, M, cur);   // 越後面的高手，花藝功力越深
+  if (cur && !cur.arena) k *= rvDuelK(cur);   // 店貓在別人家搶花的輸贏
   k *= 1 - 0.03 * floraSk(run, 'fame');      // 名氣：對手會緊張
   return Math.round(ev.value * 1.3 * k / 10);
 }
@@ -353,7 +354,7 @@ function duelUI(S, M, c, cb) {
     const R = M.rounds[st.r], mp = masterPower(run, M, st.r, c);
     const head = `<p class="eyebrow">${c.arena ? '擂台' : '花藝論劍'}${M.rounds.length > 1 ? `・第${NUM[st.r + 1]}招（三招兩勝）` : '・一招定勝負'}</p>
       <h2>${esc(R.t)}</h2><p class="du-q">${esc(R.c.d)}</p>
-      <p class="du-lv">美玲 花藝 Lv.${floraLv(run)}・${esc(M.name)} 花藝 Lv.${masterLv(run, M, c)}</p>
+      <p class="du-lv">美玲 花藝 Lv.${floraLv(run)}・${esc(M.name)} 花藝 Lv.${masterLv(run, M, c)}</p>${rvDuelNote(M, c)}
       <div class="du-score"><span>美玲</span><b class="px">${st.win}</b><i>：</i><b class="px">${st.lose}</b><span>${esc(M.name)}</span></div>`;
     if (st.phase === 'show') {
       const L = st.last;
@@ -418,7 +419,7 @@ function duelBookHTML(run) {
   const r = duelRankOf(run);
   return `<p class="lead">第二個月起，風雲榜上的高手每個月來一位。打敗他就換你坐他的位子，還能學到他的獨門秘笈。</p>
     <div class="bk-goal ${r === 1 ? 'done' : ''}">美玲花店：<b>${esc(duelTitle(run))}</b>${D.beaten >= MASTERS.length ? `　擂台守住 ${D.arena.wins} 次${D.arena.lost ? '（天下第一被搶走了，下個月搶回來）' : ''}` : ''}</div>
-    <ul class="du-list">${rows}</ul>${jhBookHTML(run)}`;
+    <ul class="du-list">${rows}</ul>${R3.on ? rvBookHTML(run) : ''}${jhBookHTML(run)}`;
 }
 // 喵技能頁的提醒
 function duelNoteHTML(run) {
