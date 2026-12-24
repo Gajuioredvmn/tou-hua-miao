@@ -113,7 +113,7 @@ class MsHome extends Home {
   capacity() { const o = this.target && this.target.o; return this.sc.capacity() + (o && o.king ? 1 : 0); }   // 鎮店花不佔嘴巴的位子
   get king() { return this.flowers.find(f => f.king); }
   get kingOn() { return this.cat.carry.some(f => f.pot && f.pot.king); }
-  seen(n) { if (this.D.cover && this.D.cover(this, n)) return 0; return super.seen(n); }
+  seen(n) { if (this.D.cover && this.D.cover(this, n)) return 0; if (this.D.see) { const v = this.D.see(this, n); if (v !== undefined) return v; } return super.seen(n); }
   caught(n) { this.spotN++; super.caught(n); }
   passOut() { if (this.kingOn) this.kingOut = true; super.passOut(); }
   findTarget() {
@@ -159,7 +159,7 @@ function msShop(id, D) {
 // 鎮店花不在畫面裡的時候：邊邊有一個小箭頭指著它
 function msKingMark(hm, g, W, H) {
   const k = hm.king; if (!k || !k.avail || hm.card || lowK(hm) > 0.4 || hm.sc.mode !== 'zone' || hm.cine) return; const [x, y] = GL3.project(k.x, k.h + 0.5, k.z), m = 34, y0 = 150, y1 = H - 210; if (x > 8 && x < W - 8 && y > 74 && y < H - 60) return;
-  const cx = W / 2, cy = H / 2, a = Math.atan2(y - cy, x - cx), ex = clamp(x, m, W - m), ey = clamp(y, y0, y1), p = 0.5 + 0.5 * Math.sin(hm.t * 3); g.save(); g.globalAlpha = 0.86; g.translate(ex, ey); g.fillStyle = 'rgba(24,14,40,0.62)'; g.beginPath(); g.arc(0, 0, 21, 0, 7); g.fill(); g.strokeStyle = `rgba(255,214,110,${0.6 + p * 0.4})`; g.lineWidth = 2.5; g.stroke(); CT.flower(g, k.t, 0, 2, 30, 0); g.rotate(a); g.fillStyle = '#ffd66e'; g.beginPath(); g.moveTo(31 + p * 3, 0); g.lineTo(23 + p * 3, -6); g.lineTo(23 + p * 3, 6); g.closePath(); g.fill(); g.restore();
+  const cx = W / 2, cy = H / 2, a = Math.atan2(y - cy, x - cx), ex = clamp(x, m, W - m), ey = clamp(y, ex > W - 92 ? 184 : y0, y1), p = 0.5 + 0.5 * Math.sin(hm.t * 3); g.save(); g.globalAlpha = 0.86; g.translate(ex, ey); g.fillStyle = 'rgba(24,14,40,0.62)'; g.beginPath(); g.arc(0, 0, 21, 0, 7); g.fill(); g.strokeStyle = `rgba(255,214,110,${0.6 + p * 0.4})`; g.lineWidth = 2.5; g.stroke(); CT.flower(g, k.t, 0, 2, 30, 0); g.rotate(a); g.fillStyle = '#ffd66e'; g.beginPath(); g.moveTo(31 + p * 3, 0); g.lineTo(23 + p * 3, -6); g.lineTo(23 + p * 3, 6); g.closePath(); g.fill(); g.restore();
 }
 
 // ================= 主人 =================
