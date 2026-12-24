@@ -121,8 +121,7 @@ def karch():   # 拍照背景：乾燥花拱門
     for i in range(46):
         u=i/45; t=u*(14*2+31.4); x,y=(-10,t) if t<14 else ((10,14-(t-45.4)) if t>45.4 else (-math.cos((t-14)/10)*10,14+math.sin((t-14)/10)*10)); P.append((x+(R.rand()-0.5)*1.8,max(0.8,y+(R.rand()-0.5)*1.4),(R.rand()-0.4)*1.8))
     G5=[S() for _ in range(4)]; [G5[R.randint(4)].ell(p,(1.35+R.rand()*0.7,)*3) for p in P]; g=S()
-    for i in range(26): p=P[R.randint(46)]; d=np.array([p[0]*0.09,0.55+R.rand()*0.6,0.3+R.rand()*0.4]); d/=np.linalg.norm(d); q=np.array(p); g.rod(q,q+d*3.9,0.8,0.2)
-    return bake('karch',[('a',a,'#f4e6dc'),('g0',G5[0],'#ffb8cc'),('g1',G5[1],'#ffe0b8'),('g2',G5[2],'#f28aa8'),('g3',G5[3],'#d8c4f0'),('g',g,'#e8d0a8')],(-13,0,-3.4),(13,27.5,4.4),0.24,3000,{'z+':11,'x+':7,'y+':6},None,None,share={'z-':'z+','x-':'x+'})
+    return bake('karch',[('a',a,'#f4e6dc'),('g0',G5[0],'#ffb8cc'),('g1',G5[1],'#ffe0b8'),('g2',G5[2],'#f28aa8'),('g3',G5[3],'#d8c4f0')],(-13,0,-3.4),(13,27.5,4.4),0.24,2600,{'z+':11,'x+':7,'y+':6},None,None,share={'z-':'z+','x-':'x+'})
 def krack():   # 掛滿衣服的架子：底下躲得進去
     f=S(); [f.rod((x,0.6,0),(x,17.0,0),0.42,0.42) for x in (-9.4,9.4)]; f.rod((-9.8,17.0,0),(9.8,17.0,0),0.44,0.44); [f.rod((x,0.7,-3),(x,0.7,3),0.42,0.42) for x in (-9.4,9.4)]; w=S(); [w.ell((x,0.35,z),(0.4,0.4,0.4)) for x in (-9.4,9.4) for z in (-2.9,2.9)]; C=['#ffd2e0','#ffffff','#f28aa8','#ffe6a8','#c8d8ff','#f4b8d0','#fff0f4']; p=[]
     for i,c in enumerate(C): q=S(); x=-7.6+i*2.5; q.box((x,11.2,0),(0.95,4.6+(i%3)*0.5,2.9),0.7); q.box((x,15.4,0),(0.6,1.0,2.3),0.5,k=0.5); p.append(('c%d'%i,q,c))

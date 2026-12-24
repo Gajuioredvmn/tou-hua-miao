@@ -93,7 +93,8 @@ class MsPal extends StaffCat {
   *hold(t, f) { while (t > 0) { const dt = yield; t -= dt; if (f && f(dt, t) === false) return; } }
   run(g) { this.script = g; g.next(); }
   update(dt) {
-    const S = this.S, c = this.oc; SfCat.prototype.update.call(this, dt); if (this.bub && (this.bub.t += dt) > this.bub.d) this.bub = null;
+    const S = this.S, c = this.oc; SfCat.prototype.update.call(this, dt); if (S.folk && !this.J && (c.h || 0) < 0.3 && this.P.length) for (const n of S.folk) { if (n.hidden) continue; const dx = (c.x - n.x) / TS, dz = (c.y - n.y) / TS * 1.2, d = Math.hypot(dx, dz) || 0.01; if (d < 0.44) { const k = (0.44 - d) * TS / d; c.x += dx * k; c.y += (dz || 0.1) * k; } }   // 從人的腳邊繞過去
+    if (this.bub && (this.bub.t += dt) > this.bub.d) this.bub = null;
     if (this.script) { if (this.script.next(dt).done) this.script = null; return; } if (this.J || this.P.length) return; if (this.home) { this.home(this, dt); return; }
     const d = Math.hypot(S.cat.x - c.x, S.cat.y - c.y) / TS, look = clamp((S.cat.x - c.x) / TS * 0.8, -1, 1), t = this.t; if (d < 2.6 && (S.cat.h || 0) < 1.2) { c.play = { n: 'sit', o: { look, eo: 1, smile: this.id === 'rose' ? 0 : 0.5, lid: this.id === 'rose' ? 0.35 : 0.05, mo: this.bub && this.bub.t < 0.5 ? 0.6 * Math.sin(Math.min(1, this.bub.t * 2) * Math.PI) : 0 }, k: 1.3 }; this.clipA = null; return; }
     const a = Math.floor(t / 7) % 3, clip = ['look', this.id === 'gui' || this.id === 'peony' ? 'loafLook' : 'groom', 'look2'][a]; if (this.clipA !== a || !c.play || c.play.done || !c.play.clip) { this.clipA = a; c.play = { clip }; }
@@ -144,8 +145,8 @@ function msShop(id, D) {
   const M = msM(id), B = MS_B[id] = { init: D.init, tick: D.tick, draw: D.draw, over: D.overlay, use: D.use, sk: D.skills, take: D.onTake };
   Object.assign(D, {
     id: 's_' + id, mid: id, owner: 'public', who: M.name, outName: '巷子', slow: D.slow || 0.16, alley: { x: MS_POST.x, z: MS_POST.z, dz: MS_POST.z, out: MS_POST.out },
-    init(hm) { hm.pal = new MsPal(hm, id); if (B.init) B.init(hm); }, tick(hm, dt) { hm.pal.update(dt); if (hm.kingT > 0) hm.kingT += dt; if (B.tick) B.tick(hm, dt); },
-    draw(hm, st, F, L, vis) { if (B.draw) B.draw(hm, st, F, L, vis); if (vis(hm.pal.Z)) hm.pal.draw(F); const k = hm.king; if (k && k.avail && vis(k.z)) { const p = 0.5 + 0.5 * Math.sin(hm.t * 2.2); glowQuad(F.glow, k.x, k.h + 0.5, k.z + 0.05, 0.95, [1, 0.86, 0.5, 0.16 + p * 0.1]); } },
+    init(hm) { hm.pal = new MsPal(hm, id); const k = hm.flowers.find(f => f.king); if (k && !k.own) k.own = 2; if (B.init) B.init(hm); }, tick(hm, dt) { hm.pal.update(dt); if (hm.kingT > 0) hm.kingT += dt; if (B.tick) B.tick(hm, dt); },
+    draw(hm, st, F, L, vis) { if (B.draw) B.draw(hm, st, F, L, vis); if (vis(hm.pal.Z)) hm.pal.draw(F); const k = hm.king; if (k && k.own === 2 && vis(k.z)) { const A = homeVase(k.t, k.vase, true), q = (k.avail ? 1.34 : 1.12) * (k.big || 1); pushSprite(F.sprites, Object.assign({}, A, { w: A.w * q, h: A.h * q, lift: (A.lift || 0) * q }), k.x * TS, k.z * TS, { lift: k.h * Math.cos(R3.pitch), minLight: [0.5, 0.46, 0.5], alpha: k.on && hm.fd[k.on] < 0.9 ? Math.max(0.34, hm.fd[k.on]) : undefined }); shadowAt(F, k.x * TS, k.z * TS, 0.42, 0.2, 0.8, k.h); if (k.avail) for (let i = 0; i < 3; i++) { const u = (hm.t * 0.45 + i / 3) % 1; glowQuad(F.glow, k.x + Math.sin(i * 2.6 + hm.t * 0.6) * 0.3, k.h + 0.3 + u * 0.7, k.z + 0.08, 0.09, [1, 0.92, 0.6, 0.85 * Math.sin(u * Math.PI)]); } } if (k && k.avail && vis(k.z)) { const p = 0.5 + 0.5 * Math.sin(hm.t * 2.2); glowQuad(F.glow, k.x, k.h + 0.5, k.z + 0.05, 0.95, [1, 0.86, 0.5, 0.16 + p * 0.1]); } },
     overlay(hm, g, W, H) { if (B.over) B.over(hm, g, W, H); if (lowK(hm) < 0.5) hm.pal.over(g, W, H); msKingMark(hm, g, W, H); },
     skills(hm, L) { if (B.sk) B.sk(hm, L); if (!hm.palUsed && !hm.pal.off && D.help && !(D.helpNo && D.helpNo(hm))) L.push({ id: 'pal', label: `找${hm.pal.name}`, n: '' }); },
     use(hm, k, o) { if (B.use) B.use(hm, k, o); },
@@ -318,7 +319,7 @@ function msEnter(sc, id) {
 // say：[台詞, 誰說（0 主人、1 美玲）, 表情動作]
 function* msMorning(S) {
   const run = S.run, A = run.ms, id = A && A.gift; if (!id || !MSHOP[id] || !MSHOP[id].visit) return false; A.gift = null; const D = MSHOP[id], M = msM(id), fl = FLOWERS[MS_FLOWER[id]].name, on = S.shopOn; S.shopOn = false; { let w = 0; yield { update: dt => { w += dt; return w > 5 || !S.shoppers.length; } }; }
-  UI.banner(`${M.name}來了`); yield wait(0.9); const w = S.customer('m_' + id); yield S.walkIn(w, COUNTER_SPOT2); yield* S.talk(w, M.name, D.visit.map(q => (typeof q === 'string' ? [q] : q))); S.cat.pose = 'meow'; S.fx.hearts(S.cat.x, S.cat.y - 10, 6); SFX.play('heart'); CATV.say('mew'); yield wait(1.0); S.cat.pose = null; UI.hideDialog(); UI.toast(`從今天起，每天早上都多一枝${fl}可以賣`, 4200); SFX.play('chime'); yield S.walkOut(w); if (on) S.startShop(); return true;
+  UI.banner(`${M.name}來了`); yield wait(0.9); const w = S.customer('m_' + id); yield S.walkIn(w, COUNTER_SPOT2); Film.keep = true; S.play = 1; try { for (const q of D.visit) { const [text, me, md] = typeof q === 'string' ? [q, 0, D.moods && D.moods[D.visit.indexOf(q)]] : q; yield S.line(me ? S.meiling : w, me ? '美玲' : M.name, text, { mood: md ? M_(md) : undefined, listener: me ? w : S.meiling }); } } finally { Film.keep = false; S.play = 0; } Film.L = null; Film.end(); UI.hideDialog(); yield until(() => !Film.on && Film.k < 0.3); S.cat.pose = 'meow'; S.fx.hearts(S.cat.x, S.cat.y - 10, 6); SFX.play('heart'); CATV.say('mew'); yield wait(1.0); S.cat.pose = null; UI.hideDialog(); UI.toast(`從今天起，每天早上都多一枝${fl}可以賣`, 4200); SFX.play('chime'); yield S.walkOut(w); if (on) S.startShop(); return true;
 }
 { const h0 = homeGiftScript; homeGiftScript = function* (S) { const r = yield* msMorning(S); if (r) return true; return yield* h0(S); }; }
 // 每天早上：鎮店牆上有的花，各多一枝可以賣

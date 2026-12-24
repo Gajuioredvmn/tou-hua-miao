@@ -182,7 +182,7 @@ class Home {
     const c = this.cat; let b = null, bd = 1; const put = (k, o, r) => { const d = this.near(o, r); if (d < bd) { bd = d; b = { kind: k, o }; } };
     if (this.doll) { this.target = null; UI.setAction(null); this.skills(); return; } if (this.hs) { this.js = null; hsTarget(this); return; }
     if (!c.jump) {
-      for (const f of this.flowers) if (f.avail && !(f.lock && f.lock(this))) put('flower', f, 0.95);
+      for (const f of this.flowers) if (f.avail && !(f.lock && f.lock(this))) put('flower', f, f.r || 0.95);
       for (const o of this.toys) if (!o.gone) put('push', o, o.pr || 0.75);
       for (const m of this.mems) if (!m.need || m.need(this)) put('look', m, (m.r || 0.9) * (this.S.mem[m.id] ? 0.66 : 1));
       for (const s of this.D.spots ? this.D.spots(this) : []) put(s.kind, s, s.r || 0.9);
