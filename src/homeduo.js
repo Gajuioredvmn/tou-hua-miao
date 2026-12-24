@@ -293,6 +293,7 @@ HomeDuo.prototype.over = function (g, W, H, s) {
 };
 // ---------- 按鈕：橘貓的臉 ----------
 function duoBtn(hm) {
+  if (duoBtn.ms !== !!(hm && hm.ms)) { duoBtn.ms = !!(hm && hm.ms); document.body.classList.toggle('msm', duoBtn.ms); }
   let b = duoBtn.el; if (!hm && duoBtn.rv) { duoBtn.rv = 0; document.body.classList.remove('rvtrk', 'rvcut', 'hrcine', 'hriai'); } if (!b) {
     if (!hm) return; b = duoBtn.el = document.createElement('button'); b.type = 'button'; b.id = 'btn-oc'; b.hidden = true; b.innerHTML = '<canvas width="116" height="116"></canvas><i></i><span></span>'; b.setAttribute('aria-label', '叫橘貓幫忙');
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SFX.init(); SFX.resume(); const h = G.scene && G.scene.zone; if (h && h.duo) h.duo.open(); });

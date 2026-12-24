@@ -41,7 +41,7 @@ function buildHomeStage(D, fi = 0) {
     if (!o) q(0, r.z0, W, r.z1); else { const a = Math.max(r.z0, o.z0), b = Math.min(r.z1, o.z1); q(0, r.z0, W, a); q(0, a, o.x0, b); q(o.x1, a, W, b); q(0, b, W, r.z1); }   // 樓梯口：地板挖一個洞
   });
   if (fl.yard) { const e = OX || 2, c = hmCv(W + e * 2, 7, fl.yard, 64); gm.quad(c, [-e, OX ? 0 : -0.02, fl.z1], [W + e, OX ? 0 : -0.02, fl.z1], [W + e, OX ? 0 : -0.02, fl.z1 + 7], [-e, OX ? 0 : -0.02, fl.z1 + 7], [0, 1, 0]); } st.ground = gm.build();
-  const cap = { img: paintFlat('#f1e7d6') }, black = paintFlat('#0b0912'); black.__gain = 0.2;
+  const cap = { img: paintFlat(A.cap || '#f1e7d6') }, black = paintFlat('#0b0912'); black.__gain = 0.2;
   // 北邊的牆（最裡面那一面）跟每一道隔間牆：都是一整片畫，門口留空
   const wall = (z, d0, d1, i, fn) => {
     const m = new MeshBuilder(), art = hmCv(W, H, (g, w, h) => { (fn || A.wall[i])(g, w, h); hmEdge(g, w, h, 0.16, 0.3, 0.34, 0.34, 0.55); }), t = 0.09, q = (x0, x1, y0, y1) => { if (x1 - x0 < 0.02) return; m.box(x0, y0, z - t, x1, y1, z + t, { front: { img: art, uv: [x0 / W, 1 - y1 / H, x1 / W, 1 - y0 / H] }, left: cap, right: cap, top: cap }); };
@@ -167,7 +167,7 @@ Home.prototype.drawHang = function (n, F) {
 Home.prototype.coneDraw = function (n, F, al) {
   if (this.scn && n.gat) return;
   if (n.hidden || n.blind || !n.active() || peekDown(n) || (n.y > (this.floor.z1 + 0.1) * TS && !n.torchOut) || this.fl(n.y / TS) !== this.floor) return; const [ex, eh, ez] = n.eye3(), R = n.range / TS * (n.spk || 1), hot = n.susp > 0.35, N = n.torchOut ? 104 : 44, half = n.half, col = hot ? [1, 0.36, 0.26] : n.torchOut ? [1, 0.9, 0.62] : [1, 0.84, 0.46], A = F.decalAdd, a0 = (n.torchOut ? 0.62 : hot ? 0.42 : 0.3) * al; if (R < 0.5) return; if (this.zN > ez + 0.3 && this.zN > ez + R) return;
-  const VB = n.torchOut && this.visT || this.vis, ray = b => sightRay(VB, ex, eh, ez, b, R), near = (L, k, v) => { let b = v, bd = Math.max(0.34, v * 0.12); for (const I of L) { const d = Math.abs(I[k] - v); if (d < bd) { bd = d; b = I[k]; } } return b; }; let r1 = ray(n.ang - half);   // 每一片的兩邊各算一次，光的邊邊才不會一階一階
+  const VB = n.torchOut && this.visT || this.vis, nr = n.nearR || 0, ray = b => { const L = sightRay(VB, ex, eh, ez, b, R); return nr ? L.filter(I => I[1] > nr + 0.02).map(I => [Math.max(I[0], nr), I[1]]) : L; }, near = (L, k, v) => { let b = v, bd = Math.max(0.34, v * 0.12); for (const I of L) { const d = Math.abs(I[k] - v); if (d < bd) { bd = d; b = I[k]; } } return b; }; let r1 = ray(n.ang - half);   // 每一片的兩邊各算一次，光的邊邊才不會一階一階
   for (let i = 0; i < N; i++) {
     const u0 = i / N * 2 - 1, u1 = (i + 1) / N * 2 - 1, b0 = n.ang + u0 * half, b1 = n.ang + u1 * half, um = (u0 + u1) / 2, e = Math.pow(1 - Math.pow(Math.abs(um), 6), 1), c0 = Math.cos(b0), s0 = Math.sin(b0), c1 = Math.cos(b1), s1 = Math.sin(b1);
     const r0 = r1; r1 = ray(b1); for (const [p, q] of ray((b0 + b1) / 2)) { const pa = near(r0, 0, p), pb = near(r1, 0, p), qa = near(r0, 1, q), qb = near(r1, 1, q), f = d => a0 * e * (0.35 + 0.65 * (1 - d / R)), P = (c, s, d, al2) => [ex + c * d, 0.021, ez + s * d, col[0], col[1], col[2], al2, 0, 0]; A.push(...P(c0, s0, pa, f(pa)), ...P(c0, s0, qa, f(qa)), ...P(c1, s1, qb, f(qb)), ...P(c0, s0, pa, f(pa)), ...P(c1, s1, qb, f(qb)), ...P(c1, s1, pb, f(pb))); if (q > R - 0.03) { const w = 0.055; A.push(...P(c0, s0, q - w, 0), ...P(c0, s0, q, a0 * 2.2), ...P(c1, s1, q, a0 * 2.2), ...P(c0, s0, q - w, 0), ...P(c1, s1, q, a0 * 2.2), ...P(c1, s1, q - w, 0)); } }

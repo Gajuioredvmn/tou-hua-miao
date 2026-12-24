@@ -74,7 +74,7 @@ class Home {
   // ---------- 看得到嗎 ----------
   see3(ex, eh, ez, x, h, z) { for (const q of this.vis) if (segHit3(ex, eh, ez, x, h, z, q)) return false; return true; }
   seen(n) {
-    const c = this.cat; if (c.inv > 0 || c.jump || c.und || n.blind || !n.active() || peekDown(n) || this.held || (this.doll && !(n.susp > 0.35))) return 0; const [ex, eh, ez] = n.eye3(), X = c.x / TS, Z = c.y / TS - 0.12, h = c.h || 0, d = Math.hypot(X - ex, Z - ez), R = n.range / TS * (n.spk || 1); if (d > R) return 0; if (this.hs) { const v = hsSeen(this, n); if (v !== undefined) return v; }
+    const c = this.cat; if (c.inv > 0 || c.jump || c.und || n.blind || !n.active() || peekDown(n) || this.held || (this.doll && !(n.susp > 0.35))) return 0; const [ex, eh, ez] = n.eye3(), X = c.x / TS, Z = c.y / TS - 0.12, h = c.h || 0, d = Math.hypot(X - ex, Z - ez), R = n.range / TS * (n.spk || 1); if (d > R || (n.nearR && d < n.nearR && !(n.susp > 0.8))) return 0; if (this.hs) { const v = hsSeen(this, n); if (v !== undefined) return v; }
     const up = h + 0.34 - eh; if (up > 0.3 && (up > d * 0.62 || (h > 1.8 && hasCombo(this.run, 'beam'))) && !(n.at && n.at.lie && n.sitK > 0.5)) return 0; if (this.cloak && !c.moving && this.cloak.mv < 0.2 && this.cloak.amp > 0.8) return 0;   // 爬得夠高：人不會抬頭看那麼高
    
     if (angDiff(Math.atan2(Z - ez, X - ex), n.ang) > n.half) return 0; let k = 0; for (const y of [0.16, 0.42]) if (this.see3(ex, eh, ez, X, h + y, Z)) k += 0.5; return k;
@@ -114,6 +114,7 @@ class Home {
       const low = !c.top && !c.jump && (c.h || 0) < 0.3, B = this.bodies(), CB = bodyRec(c, 'cat'), PB = low ? B.concat(qs ? [qo] : [], this.posts.filter(p => Math.abs(p.o.x - c.x) < 20 && Math.abs(p.o.y - c.y) < 20)) : B; CB.main = true; if (low && c.moving) bodyCat(c, PB, TS, dt, (x, y) => !c.hits(this, x, y), was); if (low && !c.moving && c.pose !== 'belly') for (const b of PB) bodySlip(CB, b, TS, 40 * dt, (x, y) => !c.hits(this, x, y)); if (low) bodySqueeze(c, B, TS, dt);
       const free = (x, y) => !this.npcSolid(x, y) && !this.npcSolid(x - 3.4, y) && !this.npcSolid(x + 3.4, y); for (const m of B) if (m.o.bodyAside) bodyAside(m, TS, dt, free, B);
       const OC = qo ? [Object.assign(qo, { yields: !qs && !(Q.cush > 0) })] : []; if (low) for (const m of B) if (m.o.moving && m.o.path && m.o.path.length) { m.o.bodyAim = null; bodyWalk(m, B.concat(CB, OC), TS, dt, m.o.speed || 26, free); }
+      if (low) this.stepAside(B, dt);
       // 保險：被人擠、被抽屜推，剛好卡進家具一點點的時候，慢慢滑出來
       if (!c.jump && !c.top && !c.und && !lead && c.hits(this, c.x, c.y)) { this.inT = (this.inT || 0) + dt; if (this.inT > 0.1) { let b = null; for (let r = 0.5; r <= 16 && !b; r += 0.5) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; if (!c.hits(this, c.x + Math.cos(a) * r, c.y + Math.sin(a) * r)) { b = [Math.cos(a), Math.sin(a), r]; break; } } if (b) { const m = Math.min(b[2], 36 * dt); c.x += b[0] * m; c.y += b[1] * m; } } } else this.inT = 0;
     }
@@ -121,6 +122,17 @@ class Home {
     for (const n of this.folk) n.update(dt, this); if (this.sc.mode !== 'zone') return;
     hideWatch(this, dt); this.detect(dt); if (this.sc.mode !== 'zone') return;
     this.fallTick(dt); this.findTarget();
+  }
+  // 有人要從貓站的地方走過去，窄窄的繞不開：貓自己跳到旁邊讓他過（不然兩個就卡在那裡）
+  stepAside(B, dt) {
+    const c = this.cat; if (this.asideT > 0) this.asideT -= dt;
+    for (const m of B) {
+      const n = m.o; if (!n.path || !n.path.length || (n.state !== 'live' && !n.nearR)) { n.jamT = 0; n.jx = undefined; continue; } const mv = n.jx === undefined ? 99 : Math.hypot(n.x - n.jx, n.y - n.jy); n.jx = n.x; n.jy = n.y; n.jamT = mv < (n.speed || 26) * dt * 0.35 ? (n.jamT || 0) + dt : Math.max(0, (n.jamT || 0) - dt * 2); if (n.jamT < 0.3 || this.asideT > 0 || c.jump || c.und) continue;
+      const X = c.x / TS, Z = c.y / TS, NX = n.x / TS, NZ = n.y / TS; if (Math.hypot(X - NX, Z - NZ) > 0.95) continue; const h = Math.atan2(n.path[0][1] - n.y, n.path[0][0] - n.x), sd = Math.sin(Math.atan2(Z - NZ, X - NX) - h) >= 0 ? 1 : -1; let b = null;
+      for (const r of [0.55, 0.75, 1.0, 1.3]) { for (const a of [1.57, 1.2, 2.0, 0.8, 2.5]) { for (const s of [sd, -sd]) { const x = X + Math.cos(h + a * s) * r, z = Z + Math.sin(h + a * s) * r, off = Math.abs((x - NX) * -Math.sin(h) + (z - NZ) * Math.cos(h)); if (off < 0.5 || c.hits(this, x * TS, z * TS) || this.wallBetween(X, Z, x, z) || c.hits(this, (x + X) / 2 * TS, (z + Z) / 2 * TS)) continue; b = [x, z]; break; } if (b) break; } if (b) break; }
+      if (!b) for (const r of [1.0, 1.4]) { const x = NX - Math.cos(h) * r, z = NZ - Math.sin(h) * r; if (!c.hits(this, x * TS, z * TS) && !this.wallBetween(X, Z, x, z)) { b = [x, z]; break; } }
+      if (b) { this.asideT = 1; n.jamT = 0; this.hopTo(b[0], b[1], 0, { quiet: true }); return; }
+    }
   }
   // 被當成布偶抱著走：不能動，一動就穿幫
   heldTick(dt) {
@@ -155,7 +167,7 @@ class Home {
     const c = this.cat, V = Input.vector(); if (V.mag < 0.3) { this.edgeT = 0; return; } const r = 0.42, X = c.x / TS, Z = c.y / TS, fx = X + V.x * r, fz = Z + V.y * r; if (this.platAt(fx, fz, c.h, 0)) { this.edgeT = 0; return; }
     const cur = this.platAt(X, Z, c.h, 0.1), rail = cur && cur.rail; this.edgeT = (this.edgeT || 0) + dt; if (cur && cur.step) { if (this.hopStep(V, 0.05)) return; if (this.edgeT < 0.5) return; } if (rail && Math.abs(V.y) < Math.abs(V.x) * 1.3 && this.platAt(X + Math.sign(V.x) * r, Z, c.h, 0.02)) { this.edgeT = 0; return; } if (this.edgeT < (c.h > 1.5 ? 0.24 : 0.16)) return;   // 窄窄的桿子上：沿著走的時候不會不小心掉下去
     if (c.h > 1.5) { const j = this.jumpSpot(); if (j && Math.abs(j.h - c.h) < 0.62 && Math.hypot(j.x - X, j.z - Z) < 1.5 && angDiff(Math.atan2(j.z - Z, j.x - X), Math.atan2(V.y, V.x)) < 0.75) { this.edgeT = 0; this.jl = null; this.hopTo(j.x, j.z, j.h); return; } }   // 在高處往旁邊的櫃子走：直接跳過去
-    const s = this.dropSpot(V.x, V.y); if (s) { this.edgeT = 0; this.hopTo(s[0], s[1], s[2]); }
+    const s = this.dropSpot(V.x, V.y); if (s && !(this.D.dropOk && !this.D.dropOk(this, s))) { this.edgeT = 0; this.hopTo(s[0], s[1], s[2]); }
   }
   // 踏腳石：往下一顆推，自己就跳過去；站在地上往石頭走，也會自己踩上去
   hopStep(V, wait) { const c = this.cat, j = V.mag > 0.3 ? this.jumpSpot() : null, X = c.x / TS, Z = c.y / TS; if (!j || !(j.p.step || (this.platAt(X, Z, c.h || 0, 0.1) || {}).step) || Math.abs(j.h - (c.h || 0)) > 0.5 || angDiff(Math.atan2(j.z - Z, j.x - X), Math.atan2(V.y, V.x)) > 0.72 || (!c.top && Math.hypot(j.x - X, j.z - Z) > 0.86)) { this.stepT = 0; return false; } this.stepT = (this.stepT || 0) + R3.dt0; if (this.stepT < wait) return false; this.stepT = 0; this.edgeT = 0; this.jl = null; this.hopTo(j.x, j.z, j.h); return true; }
