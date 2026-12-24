@@ -49,7 +49,7 @@ const signs3 = q => q.tear > 0.1 || q.sweat > 0.1 || q.vein > 0.1 || q.star > 0.
   const dm0 = drawMan;
   drawMan = function (g, J, q, S, o = {}) {
     if (!S.kit || !use3()) return dm0(g, J, q, S, o);
-    const rig = o.rig || CUR_RIG; for (const k in ITEM3) if (o.item === MITEM[k]) o = Object.assign({}, o, { item: null, it3: k }); const M = man3(J, q, S, o, rig), bx = manBox(J); if (S.hairStyle === 'pony') bx.add(J.pj(J.H)[0], J.pj(J.H)[1] + 4, 19); const box = bx.clip(-46, -78, 46, 16), all = M.list, part = (list, face) => blit3(g, box, 16, Object.assign({}, M, { list, face }));
+    const rig = o.rig || CUR_RIG; for (const k in ITEM3) if (o.item === MITEM[k]) o = Object.assign({}, o, { item: null, it3: k }); const M = man3(J, q, S, o, rig), bx = manBox(J); if (S.hairStyle === 'pony') bx.add(J.pj(J.H)[0], J.pj(J.H)[1] + 4, 19); if (S.hatR) bx.add(J.pj(J.H)[0], J.pj(J.H)[1], S.hatR); const box = bx.clip(-46, -78, 46, 16), all = M.list, part = (list, face) => blit3(g, box, 16, Object.assign({}, M, { list, face }));
     const armOf = L => p => L ? p.at >= BN.arL && p.at <= BN.haL : p.at >= BN.arR && p.at <= BN.haR; if (o.only) { part(all.filter(armOf(o.only === 'L')), null); return; }
     part(all, M.face); const it = o.item; if (it) { const A = J.arms[it.hand > 0 ? 1 : 0], h = J.pj(A.h), e = J.pj(A.e), far = A.z < -1.5; it.draw(g, h, e, far); if (!far) part(all.filter(p => p.at === (it.hand > 0 ? BN.haR : BN.haL)), null); }
     if (o.prop) o.prop(g, J, 'body'); manSigns(g, J, q, S, { ink: CM.ink, I: o.ink || 0.8, det: 2, t: o.t }); if (o.prop) o.prop(g, J, 'top');

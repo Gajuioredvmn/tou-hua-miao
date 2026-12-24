@@ -120,7 +120,7 @@ HomeRival.prototype.option = function () {
 // ---------- 今晚會不會來、誰來 ----------
 function rvPlan(hm, sc) {
   const run = hm.run, R = hrOf(run), N = run.nightIdx || 0, id = hm.D.id, vis = Object.values(run.homes || {}).reduce((a, h) => a + (h.n || 0), 0), never = !Object.keys(R.met).length; if (!R3.on || !homeReady(run) || sc.raid || R.last === N || sc.end - sc.time < 55 || vis < 2 || (hm.S.n < 2 && vis < 4)) return null;
-  const L = Object.keys(RV).filter(k => RV[k].at.home === id && hm.flowers.some(f => f.id === RV[k].at.pot && (f.on === undefined || hm.fur[f.on])) && (!RV[k].ok || RV[k].ok(hm))); if (!L.length) return null; const gap = N - (R.last === undefined ? -9 : R.last), p = never ? 1 : !hm.S.rv ? 0.9 : gap <= 1 ? 0.45 : 0.8; if (Math.random() > p) return null;
+  const L = Object.keys(RV).filter(k => RV[k].at.home === id && hm.flowers.some(f => f.id === RV[k].at.pot && (f.on === undefined || hm.fur[f.on])) && (!RV[k].ok || RV[k].ok(hm)) && (run.staff || {}).off !== k); if (!L.length) return null; const gap = N - (R.last === undefined ? -9 : R.last), p = never ? 1 : !hm.S.rv ? 0.9 : gap <= 1 ? 0.45 : 0.8; if (Math.random() > p) return null;
   const D = run.duel && run.duel.cur, cur = D && !D.done && D.m === (run.month || 1) && MASTERS[D.i] ? MASTERS[D.i].id : null; if (cur && L.includes(cur) && Math.random() < 0.7) return cur; const nw = L.filter(k => !R.met[k]); if (nw.length) return nw[0]; const w = L.map(k => 1 / (1 + (R.win[k] || 0))), S = w.reduce((a, b) => a + b, 0); let r = Math.random() * S; for (let i = 0; i < L.length; i++) if ((r -= w[i]) <= 0) return L[i]; return L[0];
 }
 function rvEnter(hm, sc, force) { const id = force || rvPlan(hm, sc); if (!id) return null; hm.rv = new HomeRival(hm, id); return hm.rv; }

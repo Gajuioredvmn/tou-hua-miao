@@ -157,7 +157,7 @@ function nightBodies(sc) {
   const up = DayScene.prototype.update;
   DayScene.prototype.update = function (dt) {
     const c = this.cat, was = [c.x, c.y]; up.call(this, dt); if (!this.people || !(dt > 0)) return; const low = !c.bed && !c.jump && (c.h || 0) < 0.3;
-    const P = this.people.filter(p => !p.hidden).map(p => bodyRec(p, 'man')), hit = (x, y) => !c.hits(this, x, y); if (this.dog) P.push(bodyRec(this.dog, 'dog'));
+    const P = this.people.filter(p => !p.hidden).map(p => bodyRec(p, 'man')), hit = (x, y) => !c.hits(this, x, y); if (this.dog) P.push(bodyRec(this.dog, 'dog')); { const a = this.staff; if (a && !a.off && !a.J && (a.oc.h || 0) < 0.3 && !(a.nose > 0) && (a.up || 0) < 0.1) P.push(bodyRec(a.oc, 'cat')); }   // 來上班的店貓也佔位子
     // 店裡人多路窄：客人會先繞開花喵，花喵也會讓路給要去櫃台的客人
     if (low && c.moving) bodyCat(c, P, TS, dt, hit, was); const C = bodyRec(c, 'cat'); C.yields = true; if (low && !c.moving && c.pose !== 'belly') for (const b of P) bodySlip(C, b, TS, 60 * dt, hit); if (low) bodySqueeze(c, P, TS, dt); for (const m of P) if (m.o.bodyAside) bodyAside(m, TS, dt, (x, y) => !this.solid(x, y) && !this.solid(x - 4.2, y) && !this.solid(x + 4.2, y), P);
     const free = (x, y) => !this.solid(x, y) && !this.solid(x - 4.2, y) && !this.solid(x + 4.2, y); for (const m of P) if (m.o.moving && m.o.path && m.o.path.length) bodyWalk(m, low ? P.concat(C) : P, TS, dt, m.o.speed || 26, free);

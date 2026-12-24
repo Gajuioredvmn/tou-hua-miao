@@ -608,7 +608,7 @@ function shopDecor3D(sc, F, st, store) {
   if (d >= 3) {
     lit(U.worktable); lit(U.rug, { alphaTest: 0.5 });
     F.lit.push({ mesh: U.chalk, img: chalkTex(sc), o: {} });
-    for (const p of U.gold) F.blend.push({ mesh: p.mesh, img: p.img, o: { alphaTest: 0.02 } });
+    for (const p of U.gold) F.blend.push({ gold: 1, mesh: p.mesh, img: p.img, o: { alphaTest: 0.02 } });
     const top = 0.85 * cpd;
     pushSprite(F.sprites, ART.fix(toonKraftRoll()), 1.66 * TS, 11.85 * TS, { lift: top });
     pushSprite(F.sprites, ART.fix(toonRibbons()), 1.66 * TS, 13.75 * TS, { lift: top });

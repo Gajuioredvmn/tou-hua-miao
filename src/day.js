@@ -919,6 +919,7 @@ function* dayScript(S, n) {
   // 警戒一顆星以上的鄰居會上門盤問
   { const vo = pickVisit(run); if (vo && !(vo === 'wang' && roseToday)) yield* visitScript(S, vo); }
   yield* homeGiftScript(S);
+  yield* staffScript(S, n);   // 搶輸花喵的店貓，今天來上班
   if (n === 2) {
     const cu = S.customer('cust2');
     yield S.walkIn(cu, COUNTER_SPOT2);
@@ -937,6 +938,7 @@ function* dayScript(S, n) {
   S.tint = 'evening';
   UI.banner('傍晚');
   yield wait(0.8);
+  yield* staffPickup(S);
   if (S.daySales > 0) yield S.say(`今天賣了 ${money(S.daySales)}！` + ['', '', '花喵，賞你罐罐。', '店好像越來越有樣子了。', '明天就要繳房租了……'][n]);
   else yield S.say(['', '', '今天一朵花都沒賣……花喵，罐罐還是給你。', '今天沒花可賣……', '明天就要繳房租了……'][n] || '花喵，罐罐給你。');
   UI.hideDialog();
@@ -1071,6 +1073,7 @@ function* monthDayScript(S, n) {
   yield* gardenMorningScript(S);
   yield* lostFoundScript(S);
   yield* homeGiftScript(S);
+  yield* staffScript(S, n);
   S.dayStart = S.stock.map(f => f.t);
   yield* chainMorningScript(S, n);
   yield* equipDayScript(S, n);
@@ -1096,6 +1099,7 @@ function* monthDayScript(S, n) {
   S.tint = 'evening';
   UI.banner('傍晚');
   yield wait(0.8);
+  yield* staffPickup(S);
   if (chr) { const d = Math.round(chr.after - chr.before); UI.toast(`對面的花漾：今天市佔率 ${Math.round(chr.after)}%（${d >= 0 ? '+' : ''}${d}）${chr.parts.filter(p => p[1] && p[0] > 0).slice(0, 3).map(p => p[1]).join('、')}`, 3400); yield wait(0.6); }
   if (rpr) { const r0 = rpr.revs[0]; UI.toast(`口碑 ${rpr.delta >= 0 ? '+' : ''}${rpr.delta}${rpr.after > rpr.before ? `・升到 Lv.${rpr.after}！` : ''}　${r0 ? `${'★'.repeat(r0.s)}「${r0.text}」` : ''}`, 3800); yield wait(0.6); }
   const tuition = classIncome(run) + regularDaily(run) + catCornerIncome(run);

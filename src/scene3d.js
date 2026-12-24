@@ -451,8 +451,9 @@ DayScene.prototype.render3D = function () {
   }
   if (decor >= 1 && st.up.stand1) lit(st.up.stand1); if (decor >= 2 && st.up.pot2) lit(st.up.pot2);
   // 店門口：停著的機車（買了外送機車就換成載花的那台）、門邊的盆栽
-  if (MDL.has('delivery')) { const al = fresh('scooter') && fadeIn('scooter') < 1 ? fadeIn('scooter') : undefined; MDL.draw(F, store.scooter ? 'delivery' : 'scooter', 11.6, 0, 18.4, store.scooter ? 1.4 : 1.25, 0.12, { alpha: al }); }
-  else pushSprite(F.sprites, store.scooter ? ART.delivery() : ART.obj({ k: 'scooter', x: 1, y: 0 }), 11.6 * TS, 18.6 * TS, { alpha: fresh('scooter') && fadeIn('scooter') < 1 ? fadeIn('scooter') : undefined }); shadowAt(F, 11.6 * TS, 18.6 * TS, 1.3, 0.34);
+  const street = this.job && this.job.D.street && this.job.ck > 0.3;   // 桂圓在門口攬客的時候，機車先騎去送貨
+  if (street) { /* 空著 */ } else if (MDL.has('delivery')) { const al = fresh('scooter') && fadeIn('scooter') < 1 ? fadeIn('scooter') : undefined; MDL.draw(F, store.scooter ? 'delivery' : 'scooter', 11.6, 0, 18.4, store.scooter ? 1.4 : 1.25, 0.12, { alpha: al }); }
+  else pushSprite(F.sprites, store.scooter ? ART.delivery() : ART.obj({ k: 'scooter', x: 1, y: 0 }), 11.6 * TS, 18.6 * TS, { alpha: fresh('scooter') && fadeIn('scooter') < 1 ? fadeIn('scooter') : undefined }); if (!street) shadowAt(F, 11.6 * TS, 18.6 * TS, 1.3, 0.34);
   const upPts = [];
   if (store.lights >= 1) {
     for (const p of st.up.lights1) F.lit.push({ mesh: p.mesh, img: p.img, o: {} });
@@ -479,7 +480,7 @@ DayScene.prototype.render3D = function () {
   // 收銀機：叮！
   if (this.regPop > 0) glowQuad(F.glow, 12.45, 1.45, 7.6, 0.5 + (0.3 - this.regPop), [1, 0.85, 0.35, this.regPop * 2]);
   pushSprite(F.sprites, ART.pot({ t: 'bougain', avail: true }, null), 5.6 * TS, 17.55 * TS); shadowAt(F, 5.6 * TS, 17.5 * TS, 0.7, 0.26);
-  pushSprite(F.sprites, ART.pot({ t: 'periwinkle', avail: true }, null), 9.4 * TS, 17.55 * TS); shadowAt(F, 9.4 * TS, 17.5 * TS, 0.7, 0.26);
+  { const px = (store.expand || 0) >= 2 ? 4.55 : 9.4; pushSprite(F.sprites, ART.pot({ t: 'periwinkle', avail: true }, null), px * TS, 17.55 * TS); shadowAt(F, px * TS, 17.5 * TS, 0.7, 0.26); }   // 門口擺了陽傘桌，花盆就挪到另一邊
   for (const p of this.people) if (!p.hidden) {
     pushSprite(F.sprites, ART.human(p), p.x, p.y + 0.5, p.film ? { minLight: [0.8, 0.77, 0.74], unlit: 0.62 } : { minLight: [0.66, 0.62, 0.58] }); shadowAt(F, p.x, p.y + 0.5, 0.7, 0.28);
     if (p.shop && p.shop.carry) { const side = p.dir === 'left' ? -1 : 1; p.shop.carry.slice(0, 2).forEach((f, i) => pushSprite(F.sprites, ART.icon(f.t), p.x + side * (4.5 + i * 2.2), p.y + 1.2 + i * 0.1, { lift: 0.62 + i * 0.08 })); }
