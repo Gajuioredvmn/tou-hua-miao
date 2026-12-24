@@ -68,4 +68,6 @@ ACH.push(
   { id: 'ms10', name: '十大高手都認識我', desc: '十枝鎮店花都叼回來', c: r => msN(r) >= 10, cans: 160, title: '花道神偷' },
   { id: 'ms3s', name: '來無影去無蹤', desc: '在一家高手的店裡拿滿三顆星', c: r => MS_IDS.some(k => msStar(r, k) >= 3), cans: 20 },
   { id: 'ms30', name: '三十顆星', desc: '十家高手的店都拿滿三顆星', c: r => MS_IDS.every(k => msStar(r, k) >= 3), cans: 200, title: '夜裡的傳說' },
+  { id: 'msgag', name: '貓就是貓', desc: '在一枝春的樹下，四個很想按的按鈕全部按過', c: r => (r.stats.spGag || 0) === 15, cans: 25 },
+  { id: 'mshold', name: '難得忍住', desc: '陪一枝春坐完四個季節，一個按鈕都沒有按', c: r => (r.stats.spYear || 0) >= 1, cans: 25, title: '坐得住的貓' },
 );
