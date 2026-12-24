@@ -81,7 +81,7 @@ msArt('lin', {
     // 他看不清楚的範圍
     if (!k.blind && !k.hidden && k.state !== 'away' && !(k.sitK > 0.5) && lowK(hm) < 0.5) { const q = lyRing(0), a = hm.lyClose() < LY.near ? 1 : 0.62; F.blend.push({ mesh: q.mesh, img: q.img, o: { off: [k.x / TS, 0.022, k.y / TS], scl: [LY.near, 1, LY.near], alpha: a * (0.85 + 0.15 * Math.sin(t * 2)) } }); }
     // 水花、飼料
-    for (const d of hm.drops) if (d.t < 3) glowQuad(F.soft, d.x, Math.max(0.02, d.y), d.z, d.c ? 0.026 : 0.036, d.c ? [0.8, 0.6, 0.3, 1] : [0.82, 0.94, 1, 0.9]);
+    for (const d of hm.wdr) if (d.t < 3) glowQuad(F.soft, d.x, Math.max(0.02, d.y), d.z, d.c ? 0.026 : 0.036, d.c ? [0.8, 0.6, 0.3, 1] : [0.82, 0.94, 1, 0.9]);
     // 霧：一直都有薄薄一層，噴霧的時候整片都白
     { const f = hm.fog, n = 20; for (let i = 0; i < n; i++) { const x = ((i * 2.17 + t * (0.1 + i % 4 * 0.03)) % 11) - 1.2, z = 1.8 + (i * 0.618 % 1) * 8.4, y = 0.25 + (i % 3) * 0.24, a = (0.035 + 0.24 * f) * (0.7 + 0.3 * Math.sin(t * 0.6 + i)); if (vis(z)) glowQuad(F.soft, x, y, z, 1.25 + (i % 4) * 0.22, [0.86, 0.92, 0.98, a]); } if (hm.fogOn > 0) for (let i = 0; i < 7; i++) { const u = (t * 1.1 + i / 7) % 1; glowQuad(F.soft, LY.pipe.x + 0.26 + u * 0.8, 0.62 + u * 0.3, LY.pipe.z + 0.05 - u * 0.5, 0.08 + u * 0.4, [0.94, 0.98, 1, 0.55 * (1 - u)]); } } void cp;
   },

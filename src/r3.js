@@ -91,7 +91,7 @@ const R3 = {
     if (env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => m.sh && !(m.o.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.shOn = false;
     gl.begin(env);
     if (st.sky) for (const p of st.sky) gl.drawMesh(p.mesh, p.img, { unlit: 1, alphaTest: 0 });
-    for (const p of st.ground) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 });
+    for (const p of st.ground) if (p.al === undefined) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 }); else if (p.al > 0.01) gl.drawMesh(p.mesh, p.img, { alphaTest: 0, blend: 'alpha', alpha: p.al });   // al：慢慢變出來的地面（四季）
     for (const b of st.blocks) if (b.fade > 0.97) for (const p of b.meshes) gl.drawMesh(p.mesh, p.img, { alphaTest: 0.5 });
     for (const p of st.statics) gl.drawMesh(p.mesh, p.img, { alphaTest: 0.5 });
     if (F.lit.length) for (const m of F.lit) gl.drawMesh(m.mesh, m.img, m.o || {});

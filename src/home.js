@@ -192,7 +192,7 @@ class Home {
   // ---------- 旁邊有什麼 ----------
   near(o, r = 0.95) { const c = this.cat, h = o.h || 0; if (h - (c.h || 0) > (o.reach || 0.5) || h - (c.h || 0) < -0.45) return 99; return Math.hypot(o.x - c.x / TS, (o.z - c.y / TS) * 0.9) / r; }
   findTarget() {
-    if (this.tr) { this.target = null; this.js = null; UI.setAction(null); UI.setSkills(this.tr.sk ? this.tr.sk() : []); UI.setWait(false, false); return; }
+    if (this.tr) { this.target = null; this.js = null; UI.setAction(this.tr.label || null); UI.setSkills(this.tr.sk ? this.tr.sk() : []); UI.setWait(false, false); return; }
     const c = this.cat; let b = null, bd = 1; const put = (k, o, r) => { const d = this.near(o, r); if (d < bd) { bd = d; b = { kind: k, o }; } };
     if (this.doll) { this.target = null; UI.setAction(null); this.skills(); return; } if (this.hs) { this.js = null; hsTarget(this); return; }
     if (!c.jump) {
