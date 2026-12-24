@@ -65,7 +65,7 @@ class LinAtHome extends HomeFolk {
   }
   // 帶小柴散步
   *walkies(hm) {
-    hm.walked = true; const d = hm.dogN, g = hm.D.gate; if (this.sitK > 0) yield* this.rise(); this.talk('小柴，散步囉！', 2); if (d.hidden) { d.begin((function* () { for (;;) yield; })(), 'lead'); yield* this.goOut(hm); yield* this.gone1(hm); return; } d.begin(d.ready(hm, g.x + 0.75, hm.L - 1.75), 'lead'); yield* this.go(g.x, hm.L - 1.0); for (let k = 0; k < 4 && d.moving; ) k += yield; yield* this.turn(Math.atan2(d.y - this.y, d.x - this.x)); yield* this.wait(1.7, () => this.feel('happy', 'leash')); SFX.tone(1900, 0.05, { vol: 0.1 });
+    hm.walked = true; const d = hm.dogN, g = hm.D.gate, q = hm.drw.find(q => q.id === 'l2'); if (this.at === hm.desk && this.sitK > 0.5 && q && q.open < 0.1) { q.set(hm, 1, { own: 1 }); this.talk('……再等等吧。', 2.2); yield* this.wait(2.4, dt => { this.seatStep(dt); this.ang = angTurn(this.ang, -Math.PI / 2 - 0.7, dt * 5); this.dir = angToDir(this.ang); this.eyeTo(0.3, 1.2); this.feel('tender', 'spinsit'); }); this.half = this.half0; this.range = this.range0; } else if (q && q.open < 0.1) { if (this.sitK > 0) yield* this.rise(); yield* this.go(q.fx, q.fz, 1); yield* this.turn(Math.atan2(q.z - q.fz, q.x - q.fx)); if (q.open < 0.1) q.set(hm, 1, { own: 1 }); this.talk('……再等等吧。', 2.2); yield* this.wait(2.3, () => { this.feel('tender', 'give'); this.half = 0.32; this.range = 1.3 * TS; }); this.half = this.half0; this.range = this.range0; } if (this.sitK > 0) yield* this.rise(); this.talk('小柴，散步囉！', 2); if (d.hidden) { d.begin((function* () { for (;;) yield; })(), 'lead'); yield* this.goOut(hm); yield* this.gone1(hm); return; } d.begin(d.ready(hm, g.x + 0.75, hm.L - 1.75), 'lead'); yield* this.go(g.x, hm.L - 1.0); for (let k = 0; k < 4 && d.moving; ) k += yield; yield* this.turn(Math.atan2(d.y - this.y, d.x - this.x)); yield* this.wait(1.7, () => this.feel('happy', 'leash')); SFX.tone(1900, 0.05, { vol: 0.1 });
     d.begin(d.out(hm, g.x + 0.4), 'lead'); yield* this.goOut(hm); yield* this.gone1(hm);
   }
   *gone1(hm) {
@@ -122,7 +122,8 @@ HOMES.lin = {
     { id: 'desk', model: { k: 'desk', x: 2.0, z: 0.64 }, name: '書桌', x0: 0.7, z0: 0.22, x1: 3.3, z1: 1.04, y0: 0, y1: 0.95, top: 1 },
     { id: 'mon', model: { k: 'monitor2', x: 1.95, y: 0.95, z: 0.56 }, name: '螢幕', soft: 1, x0: 0.9, z0: 0.34, x1: 3.0, z1: 0.46, y0: 0.95, y1: 1.9, stand: [0.92, 0.28, 2.98, 0.5, 0.9, 1.9] },
     { id: 'chair', name: '椅子', x0: 1.66, z0: 1.3, x1: 2.34, z1: 1.96, y0: 0, y1: 0.55, top: 1, vis: [[1.72, 0.55, 1.8, 2.28, 1.28, 1.92]] },
-    { id: 'books', model: { k: 'bookcase', x: 4.35, z: 0.34 }, name: '書架', x0: 3.72, z0: 0.12, x1: 4.98, z1: 0.56, y0: 0, y1: 2.3 },
+    { id: 'books', model: { k: 'bookcase', x: 4.35, z: 0.34 }, name: '書架', x0: 3.72, z0: 0.12, x1: 4.98, z1: 0.56, y0: 0, y1: 2.3, top: 1, plat: { x0: 3.78, x1: 4.92, z0: 0.14, z1: 0.54 } },
+    { id: 'rod', name: '窗簾桿', soft: 1, rail: 2, x0: 5.12, z0: 0.08, x1: 8.02, z1: 0.38, y0: 2.54, y1: 2.6, top: 1, vis: [], railTip: '站在窗簾桿上！慢慢走沒有聲音，用跑的環子會喀啦喀啦響' },
     { id: 'bed', model: { k: 'lbed', x: 6.62, z: 2.5 }, name: '床', x0: 5.1, z0: 1.48, x1: 8.25, z1: 3.52, y0: 0, y1: 0.63, top: 1, plat: { x0: 5.15, x1: 7.95, z0: 1.52, z1: 3.5 }, vis: [[5.1, 0, 1.48, 8.15, 0.63, 3.52], [8.1, 0, 1.48, 8.3, 1.2, 3.52]] },
     { id: 'night', model: { k: 'nstand', x: 7.9, z: 4.1 }, name: '床頭櫃', x0: 7.6, z0: 3.8, x1: 8.2, z1: 4.4, y0: 0, y1: 0.72 },
     { id: 'carton', model: { k: 'carton', x: 5.42, z: 4.86 }, name: '紙箱', x0: 5.04, z0: 4.54, x1: 5.8, z1: 5.18, y0: 0, y1: 0.5, vis: [[5.04, 0, 4.54, 5.8, 0.46, 5.18]] },
@@ -130,11 +131,27 @@ HOMES.lin = {
   flowers: hm => [
     { id: 'desk', on: 'desk', t: 'chamomile', x: 3.12, z: 0.5, h: 0.95, vase: 'mug', sx: 3.0, sz: 1.8 }, { id: 'night', on: 'night', t: 'lavender', x: 8.04, z: 4.2, h: 0.72, vase: 'glass', sx: 7.3, sz: 4.9 }, { id: 'island', on: 'island', t: 'tulip', x: 1.5, z: 8.86, h: 1.0, vase: 'glass', sx: 1.9, sz: 7.7 },
     { id: 'side', on: 'side', t: 'sunflower', x: 6.4, z: 6.36, h: 0.62, vase: 'white', sx: 6.4, sz: 7.2 }, { id: 'shelf', on: 'shelfB', t: 'catflower', x: 6.5, z: 6.26, h: 1.95, vase: 'pot', sx: 6.6, sz: 7.2 },
+    { id: 'top', on: 'books', t: 'flytrap', x: 3.98, z: 0.34, h: 2.3, vase: 'pot', sx: 4.3, sz: 1.5, fresh: 1.35 },
   ],
   toys: hm => [
     { id: 'treat', on: 'island', x: 2.32, z: 8.9, h: 1.0, reach: 0.4, word: '嘩啦！', r: 7, art: 'treat', treat: 1, say: '餅乾罐怎麼倒了？小柴！' }, { id: 'cup', on: 'counter', x: 1.72, z: 6.6, h: 0.97, reach: 0.4, word: '匡啷！', r: 8, art: 'mugn' }, { id: 'fig', on: 'desk', x: 0.92, z: 0.66, h: 0.95, reach: 0.4, word: '叩！', r: 6, art: 'fig', snd: 'soft', say: '我的公仔！' },
     { id: 'pad', on: 'tea', x: 2.38, z: 13.74, h: 0.6, reach: 0.4, word: '叩！', r: 5.5, art: 'remote2', snd: 'soft' }, { id: 'cupw', on: 'shelfA', x: 5.55, z: 6.26, h: 1.42, reach: 0.4, word: '鏗鏘！', r: 9, snd: 'metal', art: 'cupw', say: '小柴的冠軍獎盃！' },
   ],
+  topTip: ['書櫃最上面有一盆……捕蠅草？窗戶旁邊的窗簾爬得上去', '書櫃最上面有一盆捕蠅草，牠的燈有一條電線垂到書桌上……'],
+  flee: [[2.35, 12.9], [4.2, 4.6]],
+  cloths: hm => [{ id: 'cl', pat: 'linen', x0: 5.22, x1: 5.74, y0: 0.07, y1: 2.5, z: 0.25, n: 4, amp: 0.05, top: 'rod' }, { id: 'cr', pat: 'linen', x0: 7.34, x1: 7.9, y0: 0.07, y1: 2.5, z: 0.25, n: 4, amp: 0.05, ph: 2.4, top: 'rod' }],
+  drawers: hm => { const D = { furn: 'desk', g: 'desk', x: 1.0, z: 1.035, hw: 0.245, lx: -1.0, tex: ['desk', 160, 210, 157], col: '#e4e8ea', fx: 1.0, fz: 2.0 }, B = { furn: 'bed', z: 3.516, y: 0.22, ly: 0.22, hw: 0.475, hh: 0.155, tex: ['lbed', 140, 214, 423], col: '#c99a63', L: 0.42, fill: 0.1, kz: 0.03 }; return [
+    Object.assign({ id: 'l1', y: 0.735, ly: 0.735, hh: 0.115, art: 'cables', L: 0.24 }, D), Object.assign({ id: 'l2', y: 0.49, ly: 0.49, hh: 0.115, art: 'collar', sec: 'collar', L: 0.31 }, D), Object.assign({ id: 'l3', y: 0.19, ly: 0.19, hh: 0.165, art: 'socks', L: 0.38 }, D),
+    { id: 'l4', furn: 'night', g: 'n', x: 7.9, y: 0.51, z: 4.41, hw: 0.24, hh: 0.1, lx: 0, ly: 0.51, tex: ['nstand', 180, 56, 230], col: '#a56a44', art: 'laser', gift: 'laser', L: 0.28, fx: 7.3, fz: 5.2 },
+    Object.assign({ id: 'l5', g: 'b1', x: 5.61, lx: -1.01, art: 'socks', big: 1, fx: 6.2, fz: 4.4 }, B), Object.assign({ id: 'l6', g: 'b2', x: 6.62, lx: 0, art: 'treats', fx: 6.2, fz: 4.5 }, B, { L: 0.36 }),
+  ]; },
+  quilts: hm => [{ id: 'q', on: 'bed', x0: 5.12, x1: 7.3, z0: 1.48, z1: 3.5, h: 0.63, off: [6.62, 2.5], k: h => (quiltOn(h, h.quilts[0]) ? 'lquiltb' : 'lquilt'), tex: [150, 234, 162], who: h => h.lin.at === h.bed && h.lin.sitK > 0.5, body: [5.72, 2.6, 8.0, 3.4], feet: [5.48, 3.02], mem: { id: 'rabbit', x: 6.5, z: 1.94 }, drop: { x: 6.42, z: 4.12, h: 0, art: 'rabbit', say: '他翻了個身……有東西從棉被裡掉到地上了' }, doors: [{ x: 7.36, z: 2.0, dx: -1, dz: 0 }, { x: 7.36, z: 2.9, dx: -1, dz: 0, free: h => !quiltOn(h, h.quilts[0]) }, { x: 5.18, z: 2.05, dx: 1, dz: 0 }, { x: 6.1, z: 3.46, dx: 0, dz: -1, free: h => !quiltOn(h, h.quilts[0]) }] }],
+  secrets: hm => [
+    { id: 'collar', title: '還沒拆的項圈', text: ['抽屜裡，有一個還沒拆封的貓項圈。', '收據是三年前的。', '名牌上面，什麼都還沒刻。'], draw: (g, w, h, t) => hmCardCollar(g, w, h, t), again: '項圈還是沒有拆。名牌還是空白的。' },
+    { id: 'rabbit', title: '縫過三次的兔子', text: ['耳朵縫過三次的布偶兔子。', '小柴早就不玩了。', '是他自己，要抱著才睡得著。'], draw: (g, w, h, t) => hmCardRabbit(g, w, h, t) },
+  ],
+  // 出門散步以後：書桌的抽屜他忘了關
+  after(hm) { if (hm.walked || hm.out) { const d = hm.drw.find(d => d.id === 'l2'); if (d) { d.open = d.want = 1; d.own = 1; } } },
   mems: hm => [
     { id: 'books', x: 4.72, z: 0.72, h: 0.5, reach: 0.65, r: 0.72, title: '藏在後面的書', text: ['《狗狗訓練》的後面，藏著一本', '《第一次養貓就上手》，', '裡面貼滿了便利貼。'], draw: (g, w, h, t) => hmCardBooks(g, w, h, t) },
     { id: 'web', x: 2.62, z: 0.82, h: 0.95, reach: 0.35, r: 0.62, need: () => !(hm.lin.at === hm.desk && hm.lin.sitK > 0.2), title: '沒關掉的網頁', text: ['是收容所的領養網頁。', '同一隻貓的照片，', '他已經看過三十七次了。'], draw: (g, w, h, t) => hmCardWeb(g, w, h, t) },
@@ -150,18 +167,20 @@ HOMES.lin = {
   },
   tick(hm, dt) {
     const c = hm.cat, w = hm.lin, d = hm.dogN; if (hm.vid) { hm.vid.t += dt; if (hm.vid.t > 2) hm.vid = null; } if (w.at === hm.desk && w.sitK > 0.5) hm.chairA = w.ang; else hm.chairA = angTurn(hm.chairA, -Math.PI / 2 + 0.5, dt * 1.5);
+    linLump(hm, dt);
     // 踩到會叫的玩具
     for (const o of hm.squeaks) { if (o.cool > 0) o.cool -= dt; if (!c.top && !c.jump && !hm.ride && c.moving && !(o.cool > 0) && Math.hypot(c.x / TS - o.x, c.y / TS - o.z) < 0.24) hmStepToy(hm, o, 0); }
     if (hm.typeT > 0) { hm.typeT -= dt; if (hm.typeT <= 0) { [1318, 1568].forEach((f, i) => SFX.tone(f, 0.12, { delay: i * 0.13, vol: 0.11, type: 'sine' })); if (!w.gone && !hm.sleeping) hm.sentMsg = 1; } }
     if (hm.nap) { hm.nap.t += dt; const N = hm.nap; if (N.t > 1.2 && Math.random() < dt * 0.9) hm.fx.hearts(c.x, c.y - 8, 1); if (N.t > 0.5) CATV.hum(0.28); if (!hm.doll) { hm.nap = null; } else if (N.t > 5 && !N.done) { N.done = 1; hm.napped = 1; hm.stats.dognap = (hm.stats.dognap || 0) + 1; hm.run.cans += 2; addBond(hm.run, 'lin', 1); UI.toast(w.gone || hm.sleeping ? '跟小柴擠在一起，好暖。罐罐 +2' : '（喀嚓）林先生偷偷拍了一張照片。罐罐 +2', 3200); if (!w.gone && !hm.sleeping) { SFX.noise(0.03, { vol: 0.2, freq: 4200 }); setTimeout(() => SFX.noise(0.04, { vol: 0.16, freq: 2600 }), 80); } } }
   },
   onNoise(hm, x, y, r, src) { if (src === 'obj' && r >= 6 && hm.voice && hm.voice.cool <= 0 && hm.room(y / TS).id === 'live') { hm.voice.cool = 9; setTimeout(() => { if (homeLive() === hm) hm.voice.say('聽到奇怪的聲音。需要幫您報警嗎？', 3, '#ffb0a0'); }, 900); } },
+  onTake(hm, f) { hm.missed = f; if (f.id === 'top') hsTook(hm, f); },
   onCrash(hm, f) { const d = hm.dogN; if (f.o.treat && !d.hidden && d.mode !== 'lead') { d.begin(d.eat(hm, f.x, f.z), 'eat'); UI.toast('餅乾撒了一地！小柴忙著吃，不會理你', 2800); } },
   camCaught(hm, cam) { hm.lastCam = [hm.cat.x, hm.cat.y]; hm.rush = 5.5; hm.rushed = 1; SFX.play('ex'); vibrate([60, 40, 60]); if (hm.voice) hm.voice.say('（林先生）小柴？……等等，那不是小柴！', 3.6, '#ffb0a0'); UI.toast('被寵物攝影機拍到了！他要衝回來了', 3200); },
   bumps: hm => [[1.0, 0.72, 1.24, 0.9, 5]].concat(hm.lin.at === hm.bed && hm.lin.sitK > 0.3 ? [[5.5, 2.55, 7.95, 3.45, 0.63]] : []).concat(hm.lin.at === hm.couch && hm.lin.sitK > 0.3 ? [[2.02, 11.35, 2.68, 12.28, 0.68]] : []).concat(hm.lin.at === hm.desk && hm.lin.sitK > 0.3 ? [[1.6, 1.25, 2.4, 2.0, 0.55]] : []).concat([[2.35, 8.62, 3.0, 9.05, 1.0], [2.65, 6.15, 3.2, 6.6, 0.97], [2.35, 6.15, 2.65, 6.5, 0.97], [7.0, 6.2, 7.4, 6.6, 0.62], [7.78, 6.1, 8.06, 6.42, 1.95], [7.72, 3.85, 8.16, 4.1, 0.72]]),
   spots(hm) {
     const L = [], c = hm.cat, r = hm.robo, d = hm.dogN, w = hm.lin; if (!hm.ride && !hm.mount && r.rest <= 0) L.push({ kind: 'ride', label: '坐上去', x: r.x, z: r.z, h: 0, r: 0.8 }); if (hm.voice && hm.voice.cool <= 0) L.push({ kind: 'speak', label: '喵一聲', x: hm.voice.x, z: hm.voice.z, h: 0.62, reach: 0.66, r: 0.82 });
-    if (!hm.cam.turned) L.push({ kind: 'cam', label: '轉過去', x: 7.92, z: 6.26, h: 1.95, reach: 0.4, r: 0.75 }); if (!hm.typed && !(w.at === hm.desk && w.sitK > 0.2)) L.push({ kind: 'keys', label: '踩鍵盤', x: 1.9, z: 0.82, h: 0.95, reach: 0.3, r: 0.5 }); if (d.mode === 'nosey' && !d.bopped && c.und) L.push({ kind: 'bop', label: '拍鼻子', x: d.x / TS, z: d.y / TS, h: 0, r: 1.7, low: 1 });
+    if (!hm.cam.turned) L.push({ kind: 'cam', label: '轉過去', x: 7.92, z: 6.26, h: 1.95, reach: 0.4, r: 0.75 }); if (!hm.typed && !(w.at === hm.desk && w.sitK > 0.2)) L.push({ kind: 'keys', label: '踩鍵盤', x: 1.9, z: 0.82, h: 0.95, reach: 0.3, r: 0.5 }); { const f = hm.flowers.find(f => f.id === 'top'); if (f && f.avail && f.on === 'books' && !hm.fallF) L.push({ kind: 'wire', label: '扯電線', x: 3.2, z: 0.84, h: 0.95, reach: 0.4, r: 0.8 }); } if (d.mode === 'nosey' && !d.bopped && c.und) L.push({ kind: 'bop', label: '拍鼻子', x: d.x / TS, z: d.y / TS, h: 0, r: 1.7, low: 1 });
     if (d.friend && !d.hidden && d.state === 'sleep' && !hm.napped) L.push({ kind: 'nap', label: '一起睡', x: d.x / TS - 0.62, z: d.y / TS + 0.42, h: 0, r: 0.75 }); if (!hm.doll) for (const o of hm.squeaks) if (d.mode !== 'toy') L.push({ kind: 'squeak', label: '踩玩具', x: o.x, z: o.z, h: 0, r: 0.5, o }); L.push({ kind: 'box', label: '鑽進紙箱', x: 5.42, z: 5.06, h: 0, r: 0.85, px: 5.42, pz: 4.88, ph: 0.06 });
     if (hm.mems.every(m => hm.S.mem[m.id]) && !hm.S.gift && c.carry.length) L.push({ kind: 'offer', label: '放一朵花', x: 4.72, z: 0.75, h: 0.5, reach: 0.65, r: 0.9 }); return L;
   },
@@ -169,11 +188,12 @@ HOMES.lin = {
     const c = hm.cat, d = hm.dogN; if (k === 'ride') { hm.rideOn(hm.robo); hm.stats.rides = (hm.stats.rides || 0) + 1; return; } if (k === 'speak') { hm.voice.meow(); return; } if (k === 'bop') { d.bop(hm); return; } if (k === 'squeak') { hmStepToy(hm, o.o, 1); return; }
     if (k === 'cam') { hm.cam.turned = true; hm.cam.on = false; c.play = { n: 'reach', o: { ay: 9, cam: 0 }, k: 1.7, psi: 0.3 }; hm.pawT = 0.4; SFX.tone(420, 0.12, { to: 300, vol: 0.12, type: 'triangle' }); UI.toast('把攝影機轉去看牆壁了', 2200); hm.stats.camTurn = (hm.stats.camTurn || 0) + 1; return; }
     if (k === 'keys') { hm.typed = 1; hm.typeT = 3.4; c.play = { n: 'knead', k: 2 }; hm.pawT = 1.4; for (let i = 0; i < 9; i++) SFX.tone(1900 + Math.random() * 700, 0.02, { delay: i * 0.13, vol: 0.05, type: 'square' }); hm.msg = 1; UI.toast('傳出去了：「ㄇㄧㄠㄇㄧㄠㄇㄧㄠㄇㄧㄠ」', 2800); return; }
+    if (k === 'wire') { hm.pawT = 0.8; c.dir = 'right'; c.play = { n: 'rear', k: 2.2, psi: 0.3, o: { ay: 26, by: 21, cam: 0 } }; clawSfx(hm); hsKnockTop(hm, [[0, 3.98, 2.3, 0.34], [0.45, 3.72, 2.34, 0.42], [1, 3.51, 0, 0.98]], '我的捕蠅草！'); return; }
     if (k === 'nap') { const s = { x: d.x / TS - 0.6, z: d.y / TS + 0.36, h: 0 }; hm.nap = { t: 0 }; hm.lieDown(s, 'sleep'); return; }
     if (k === 'box') { hm.lieDown({ x: o.px, z: o.pz, h: o.ph, box: 'carton' }, 'box'); return; }
     if (k === 'offer') { const f = c.carry.pop(); hm.S.gift = 1; hm.S.giftT = f.t; hm.S.giftN = hm.run.nightIdx || 0; SFX.play('heart'); hm.fx.hearts(o.x * TS, o.z * TS, 6); addBond(hm.run, 'lin', 3); UI.toast(`把${FLOWERS[f.t].name}放在那本書上面。明天早上，林先生會看到的`, 3600); }
   },
-  onTake(hm, f) { hm.missed = f; },
+  saveTop(hm, n, f) { hsSave(hm, n, f, { x: 2.74, z: 0.74, h: 0.95, on: 'desk', vase: 'mug', sx: 2.8, sz: 1.9 }, '還好，根沒有斷……先放桌上。'); },
   // 鑽出去的時候：巷子裡的林先生、小柴要跟屋子裡的一樣
   exit(hm, sc) {
     const L = sc.lin, d = sc.dog, q = hm.dogN, lw = !!sc.linWalked; if (!L || !d) return; if (hm.walked) sc.linWalked = true;

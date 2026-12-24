@@ -26,7 +26,8 @@ class HomeDog extends Dog {
   face(x, y) { const dx = x - this.x, dy = y - this.y; this.ang = Math.atan2(dy, dx); this.dir = Math.abs(dx) > Math.abs(dy) * 0.8 ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'; }
   // 聞不聞得到
   smell(dt) {
-    const hm = this.hm, c = hm.cat, d = hmDist(this, c), same = hm.room(c.y / TS) === hm.room(this.y / TS), fr = c.carry.filter(f => FLOWERS[f.t].fragrant).length; let R = (1.55 + c.carry.length * 0.3 + fr * 0.9) * this.keen; if (!same) R *= 0.5; if (hm.ride) R *= 0.55; if ((c.h || 0) > 0.8) R *= 0.7;
+    const hm = this.hm, c = hm.cat, d = hmDist(this, c), same = hm.room(c.y / TS) === hm.room(this.y / TS), fr = c.carry.filter(f => FLOWERS[f.t].fragrant).length; let R = (1.55 + c.carry.length * 0.3 + fr * 0.9) * this.keen; if (!same) R *= 0.5; if (hm.ride) R *= 0.55; if ((c.h || 0) > 0.8) R *= 0.7; if (hm.hs) R *= hm.hs.k === 'quilt' || hm.hs.k === 'nest' ? 0.45 : 0.8; if (giftOn(hm.run, 'scent')) R *= 0.22;   // 噴了香水
+   
     if (c.inv > 0 || hm.held || hm.nap || d > R) this.nose = Math.max(0, this.nose - dt * 0.35); else this.nose += dt * (0.3 + 0.75 * (1 - d / R)) * (0.45 + 0.55 * hm.pawsMult()); return this.nose >= 1;
   }
   bark(hm) { this.barkT = 1.1; this.emote = 'ex'; this.emoteT = 1.1; this.cool = 4; SFX.play('bark'); vibrate([30, 40, 30]); hm.noise(this.x, this.y, 10 * TS, 'dog'); if (!hm.tips.hdog) { hm.tips.hdog = 1; UI.toast('小柴在叫！林先生要過來看了。跑遠一點，牠就聞不到了', 3400); } }
@@ -63,6 +64,13 @@ class HomeDog extends Dog {
   *greet(hm) {
     this.mode = 'greet'; const c = hm.cat; let t = 0, re = 0, n = 0; while (t < 9) { const dt = yield; t += dt; re -= dt; const d = hmDist(this, c); if (re <= 0) { re = 0.5; this.toward(c.x / TS, c.y / TS); } this.step(dt, 34, 0.85); if (d < 1.0 && !n) { n = 1; this.moving = false; this.face(c.x, c.y); yield* this.lick(hm); } if (d > 5) break; if (n && t > 6) break; } this.moving = false; this.nose = 0; this.keen = 0.2; this.keenT = 25;
   }
+  // 棉被裡有東西在動：以為是玩具，撲在床邊聞；不動的話牠就覺得無聊了
+  *pounce(hm) {
+    this.mode = 'pounce'; const H = hm.hs, q = H && H.q; if (!q) return; this.emote = 'heart'; this.emoteT = 1.2; yield* this.go(clamp(H.x, q.x0 + 0.3, q.x1 - 0.1), 3.98, 46); this.moving = false; let still = 0, mv = 0, n = 0, bk = 0; if (!hm.tips.pounce) { hm.tips.pounce = 1; UI.toast(this.friend ? '小柴以為棉被裡有玩具！' : '小柴以為棉被裡有玩具！不要動，牠就會覺得無聊', 3200); }
+    while (hm.hs && hm.hs.k === 'quilt' && n < 9) { const dt = yield; n += dt; const L = hm.hs; if (!L || L.k !== 'quilt') break; const go = L.mv > 0.35; still = go ? 0 : still + dt; if (go) mv += dt; bk -= dt; this.face(L.x * TS, L.z * TS); this.dir = 'up'; this.pl = { n: 'bow', o: { ty: Math.sin(this.t * 19) * 0.8, tb: 0.7, mo: 0.4, smile: 1, cy: 8 + Math.abs(Math.sin(this.t * 6)) * 3 }, psi: -Math.PI / 2 + 0.3 }; if (go && bk <= 0) { bk = 0.8; SFX.tone(420, 0.07, { to: 300, vol: 0.1, type: 'triangle' }); hm.fx.text(this.x, this.y - 16, '汪？', '#ffe2a8', 0.7); } if (still > 1.7) break; if (mv > 2.4 && !this.friend) { this.pl = null; yield* this.found(hm); return; } } this.pl = null; this.emote = 'dots'; this.emoteT = 1.2; yield* this.wait(0.9); this.nose = 0; this.keen = 0.4; this.keenT = 14; hm.lumpC = hm.t + 9; yield* this.go(this.bed.x, this.bed.z, 26);
+  }
+  // 追雷射筆的紅點
+  *dotRun(hm) { this.mode = 'toy'; this.emote = 'ex'; this.emoteT = 1; this.nose = 0; let k = 0, re = 0; while (hm.dot && k < 11) { const dt = yield; k += dt; re -= dt; const D = hm.dot; if (!D) break; if (re <= 0) { re = 0.22; this.toward(D.x, D.z); } const at = Math.hypot(this.x / TS - D.x, this.y / TS - D.z); if (at < 0.42) { this.moving = false; this.face(D.x * TS, D.z * TS); this.pl = { n: 'bow', o: { ty: Math.sin(this.t * 22) * 0.9, tb: 0.8, smile: 1, cy: 7.6 }, psi: this.dir === 'left' ? Math.PI - 0.5 : 0.5 }; D.hit = (D.hit || 0) + dt; } else { this.pl = null; this.step(dt, 58, 0.3); } } this.pl = null; this.moving = false; this.emote = 'q'; this.emoteT = 1.2; yield* this.wait(1.4); this.keen = 0.35; this.keenT = 20; }
   // 掉在地上的零食
   *eat(hm, x, z, T = 11) { this.emote = 'heart'; this.emoteT = 1.4; yield* this.go(clamp(x, 0.6, hm.W - 0.6), clamp(z + 0.15, 0.6, hm.L - 0.6), 48); let cr = 0; yield* this.wait(T, dt => { cr -= dt; if (cr <= 0) { cr = 0.24; SFX.noise(0.04, { vol: 0.07, freq: 2600 }); } this.pl = { n: 'sniffStand', o: { np: -0.72, hp: -0.7 + Math.sin(this.t * 14) * 0.08, cy: 10.8, py: 13.8, mo: 0.2 + 0.2 * Math.sin(this.t * 14), tb: 0.6, ty: Math.sin(this.t * 13) * 0.55 } }; }); this.pl = null; this.nose = 0; this.keen = 0.4; this.keenT = 18; }
   // 會叫的玩具：叼著跑來跑去

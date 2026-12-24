@@ -39,7 +39,7 @@ class WangAtHome extends HomeFolk {
     const a = Math.PI / 2 + (S[2] ? Math.sin(tt * 0.95) * 1.12 : Math.sin(tt * 0.6) * 0.07); this.ang = angTurn(this.ang, a, dt * 3); this.lookAng = this.ang;
     if (k === 'show') this.feel(Math.sin(tt * 0.35) > 0.2 ? 'smile' : 'calm', 'sofa'); else if (k === 'peak') this.feel('shock', 'sofalean'); else if (k === 'cry') this.feel('cry', 'sofacry'); else if (k === 'wrestle') this.feel('laugh', 'sofalean'); else this.feel('think', Math.sin(tt * 0.95) > 0.75 ? 'sofaphone' : 'sofa');
   }
-  leaveSeat() { this.lookAng = undefined; this.wantSit = false; if (this.hm.sleeping) { this.hm.sleeping = false; } }
+  leaveSeat() { this.lookAng = undefined; this.wantSit = false; if (this.hm.stick) { this.hm.stick = null; this.umbUp = false; const f = this.hm.flowers.find(f => f.on === 'air'); if (f) Object.assign(f, { x: 2.8, z: 0.5, h: 1.0, on: 'dress' }); } if (this.hm.sleeping) { this.hm.sleeping = false; } }
   resume() { super.resume(); this.lookAng = undefined; }
   // 中秋夜：她在外面烤肉，中間會跑回來拿東西，烤完才回家睡覺
   *party(hm) {
@@ -69,7 +69,8 @@ class WangAtHome extends HomeFolk {
   *errand(hm) {
     const k = hm.trip % 3 === 2 ? 'photo' : 'fridge'; this.talk(k === 'fridge' ? pick(['廣告了，去倒杯水。', '冰箱好像還有仙草……']) : '去跟老頭子說一下劇情。', 1.8);
     if (k === 'fridge') { yield* this.go(5.95, 6.95); yield* this.turn(-Math.PI / 2); hm.open = 1; SFX.play('door'); yield* this.wait(2.6, () => { this.feel('think', 'idle'); this.half = 0.4; this.range = 1.4 * TS; }); this.half = this.half0; this.range = this.range0; hm.open = 0; yield* this.turn(Math.PI / 2); yield* this.wait(2.0, () => this.feel('happy', 'drink')); }
-    else { yield* this.go(2.1, 1.35); yield* this.turn(-Math.PI / 2); this.talk(pick(['老頭子，今天演到他們相認了……', '你要是在，一定會說這齣很假。', '玫瑰又開了喔，你有看到嗎？']), 3.2); yield* this.wait(4.2, () => { this.feel('tender', 'photo2'); this.half = 0.34; this.range = 1.5 * TS; }); this.half = this.half0; this.range = this.range0; }
+    else { yield* this.go(2.1, 1.35); yield* this.turn(-Math.PI / 2); this.talk(pick(['老頭子，今天演到他們相認了……', '你要是在，一定會說這齣很假。', '玫瑰又開了喔，你有看到嗎？']), 3.2); yield* this.wait(4.2, () => { this.feel('tender', 'photo2'); this.half = 0.34; this.range = 1.5 * TS; }); const d = hm.drw.find(q => q.id === 'w1'); if (d && d.open < 0.1) { d.set(hm, 1, { own: 1 }); this.talk('票根我都還留著喔……', 2.4); yield* this.wait(2.6, () => { this.feel('tender', 'photo2'); this.half = 0.34; this.range = 1.5 * TS; }); }   // 看完就回去看電視，抽屜忘了關
+      this.half = this.half0; this.range = this.range0; }
   }
   // 廣告演完了：趕快回去坐好
   *back(hm) { if (hm.tv.on && hm.tv.k !== 'ad') { this.talk(pick(['啊，開始了開始了！', '等一下，先不要演！']), 1.5); yield* this.go(hm.seat.fx, hm.seat.fz, 1.45); } }
@@ -83,7 +84,15 @@ class WangAtHome extends HomeFolk {
     hm.held = { n: this, t: 0 }; hm.doll.said = 1; SFX.play('heart'); CATV.purrOnce(0.5, 1.4); this.talk('嗯？這隻……好暖和喔。', 2.2); UI.toast('千萬不要動！她以為你是布偶，要抱你去睡覺', 3600); hm.stats.tucked = (hm.stats.tucked || 0) + 1; yield* this.wait(1.6);
   }
   putDown(hm) { const c = hm.cat, x = 6.3, z = 1.92; hm.held = null; Object.assign(c, { x: x * TS, y: z * TS, h: 0.8, top: true, jump: null, dir: 'down', moving: false }); hm.doll = { s: { x, z, h: 0.8 }, t: 0, said: 1, done: 1 }; hm.snapCam = false; }
-  *toBed(hm) { yield* this.go(hm.bed.fx, hm.bed.fz); hm.lampOn = 1; SFX.play('light'); yield* this.turn(-Math.PI / 2); yield* this.wait(0.7, () => this.feel('sleepy', 'stretch')); }
+  // 兩天澆一次水：睡前用撐衣桿把衣櫃上的跳舞蘭勾下來，放在梳妝台上（忘了放回去）
+  *water(hm) {
+    const f = hm.flowers.find(f => f.id === 'top'); hm.watered = 1; if (!f || !f.avail || f.on !== 'ward') return; yield* this.go(1.95, 1.75); yield* this.turn(-2.72); this.talk('小黃，該喝水囉。', 2.2);
+    const S = hm.stick = { n: this, b: [f.x, f.h + 0.86, f.z], k: 0 }, hand = () => { this.umbUp = true; S.b = [f.x, f.h + 0.86, f.z + 0.02]; }, K = [[0, 0.5, 2.6, 0.5], [0.14, 0.52, 2.74, 0.55], [0.34, 0.75, 2.7, 1.24], [0.74, 2.6, 1.4, 1.24], [0.9, 2.8, 1.14, 0.85], [1, 2.8, 1.0, 0.5]], at = (u, i) => { for (let j = 0; j < K.length - 1; j++) if (u <= K[j + 1][0]) { const q = smooth((u - K[j][0]) / (K[j + 1][0] - K[j][0])); return lerp(K[j][i], K[j + 1][i], q); } return K[K.length - 1][i]; };
+    yield* this.wait(1.0, (d, t) => { this.feel('calm', 'idle'); hand(); S.k = smooth(1 - t); if (!f.avail) return false; }); SFX.tone(1500, 0.05, { vol: 0.05, type: 'triangle' });
+    if (f.avail) { f.on = 'air'; yield* this.wait(2.8, (d, t) => { if (!f.avail) return false; const u = 1 - t / 2.8; this.feel('calm', 'idle'); f.x = at(u, 1); f.h = at(u, 2); f.z = at(u, 3); hand(); this.ang = angTurn(this.ang, u < 0.5 ? -2.72 : -0.42, d * 5); this.dir = angToDir(this.ang); }); if (f.avail) { Object.assign(f, { x: 2.8, z: 0.5, h: 1.0, on: 'dress', sx: 2.3, sz: 1.5 }); SFX.tone(300, 0.06, { vol: 0.08, type: 'triangle' }); } }
+    hm.stick = null; this.umbUp = false; if (!f.avail) return; yield* this.go(2.3, 1.45); yield* this.turn(-Math.PI / 2 + 0.3); for (let i = 0; i < 6; i++) SFX.noise(0.12, { vol: 0.03, freq: 2600, delay: i * 0.2 }); yield* this.wait(1.7, () => { this.feel('tender', 'give'); this.half = 0.34; this.range = 1.3 * TS; if (Math.random() < 0.3) hm.drips = (hm.drips || []).concat([{ x: f.x + rnd(-0.1, 0.1), y: 1.7, z: 0.56, t: 0 }]); }); this.half = this.half0; this.range = this.range0; this.talk('明天再掛回去就好……', 2);
+  }
+  *toBed(hm) { if (hm.waterN && !hm.watered && !hm.held) yield* this.water(hm); yield* this.go(hm.bed.fx, hm.bed.fz); hm.lampOn = 1; SFX.play('light'); yield* this.turn(-Math.PI / 2); yield* this.wait(0.7, () => this.feel('sleepy', 'stretch')); }
   // 倒掛下來看床底下、沙發底下
   hearHome(x, y, r, src, hm) {
     if (this.y > (hm.L - 0.3) * TS) return; if (!this.active() || this.state === 'alert') return; if (this.peek) { this.hear(x, y, hm); return; }
@@ -125,16 +134,37 @@ HOMES.wang = {
     { id: 'sill', name: '窗台', soft: 1, x0: 4.55, z0: 0.08, x1: 6.05, z1: 0.42, y0: 1.06, y1: 1.16, top: 1 },
     { id: 'dress', model: { k: 'dresser', x: 2.88, z: 0.44 }, name: '梳妝台', x0: 2.0, z0: 0.12, x1: 3.75, z1: 0.76, y0: 0, y1: 1.0, top: 1 },
     { id: 'stool', model: { k: 'vstool', x: 2.88, z: 1.24 }, name: '化妝椅', x0: 2.62, z0: 1.02, x1: 3.14, z1: 1.46, y0: 0, y1: 0.55, top: 1 },
-    { id: 'ward', model: { k: 'wardrobe', x: 0.88, z: 0.54 }, name: '衣櫃', x0: 0.14, z0: 0.12, x1: 1.62, z1: 0.95, y0: 0, y1: 2.6 },
+    { id: 'ward', model: { k: 'wardrobe', x: 0.88, z: 0.54 }, name: '衣櫃', x0: 0.14, z0: 0.12, x1: 1.62, z1: 0.95, y0: 0, y1: 2.6, top: 1, plat: { x0: 0.2, x1: 1.56, z0: 0.2, z1: 0.92 } },
+    { id: 'pelmet', name: '窗簾盒', soft: 1, rail: 1, x0: 3.88, z0: 0.05, x1: 6.74, z1: 0.37, y0: 2.42, y1: 2.6, top: 1, vis: [] },
+    { id: 'hatsh', name: '帽子層板', soft: 1, x0: 2.04, z0: 0.08, x1: 3.7, z1: 0.46, y0: 2.06, y1: 2.14, top: 1, vis: [] },
     { id: 'bench', model: { k: 'toybench', x: 0.47, z: 2.95, r: Math.PI / 2 }, name: '娃娃角', x0: 0.14, z0: 2.0, x1: 0.8, z1: 3.9, y0: 0, y1: 0.34, top: 1 },
+  ],
+  // 抽屜：[模型, 一格幾個點, 原點 x, 原點 y] 是前板在貼圖上的位置
+  drawers: hm => { const D = { furn: 'dress', z: 0.75, tex: ['dresser', 200, 180, 430], col: '#a8694a' }; return [
+    Object.assign({ id: 'w1', g: 'l', x: 2.29, y: 0.54, hw: 0.25, hh: 0.085, lx: -0.59, ly: 0.54, art: 'tickets', sec: 'ticket', fx: 2.15, fz: 1.42 }, D), Object.assign({ id: 'w2', g: 'r', x: 3.47, y: 0.54, hw: 0.25, hh: 0.085, lx: 0.59, ly: 0.54, art: 'perfume', gift: 'scent', fx: 3.6, fz: 1.42 }, D), Object.assign({ id: 'w3', g: 'm', x: 2.88, y: 0.79, hw: 0.27, hh: 0.08, lx: 0, ly: 0.79, art: 'bags', fx: 2.15, fz: 1.42, L: 0.3 }, D),
+    { id: 'w4', furn: 'ward', g: 'w', x: 1.24, y: 0.29, z: 0.94, hw: 0.335, hh: 0.13, lx: 0.36, ly: 0.29, tex: ['wardrobe', 160, 124, 422.4], col: '#a06a4a', art: 'clothes', big: 1, L: 0.46, fill: 0.1, fx: 1.3, fz: 1.95 },
+  ]; },
+  topTip: ['衣櫃上面有一盆跳舞蘭！窗簾旁邊的布，爪子勾得住……', '衣櫃上面有一盆跳舞蘭，好高。她兩天澆一次水，睡前會自己拿下來……'],
+  flee: [[3.3, 10.1], [5.4, 13.2]],
+  quilts: hm => [{ id: 'q', on: 'bed', x0: 4.34, x1: 6.56, z0: 1.38, z1: 3.42, h: 0.8, off: [5.85, 2.4], k: h => (quiltOn(h, h.quilts[0]) ? 'quiltb' : 'quilt'), tex: [160, 250, 174], who: h => h.wang.at === h.bed && h.wang.sitK > 0.5, body: [4.98, 2.5, 7.2, 3.3], feet: [4.72, 2.95], mem: { id: 'sweater', x: 5.7, z: 1.86 }, drop: { x: 5.2, z: 3.52, h: 0.42, art: 'sleeve', say: '她翻了個身……棉被邊邊露出一截袖子' }, doors: [{ x: 6.62, z: 1.9, dx: -1, dz: 0 }, { x: 6.62, z: 2.8, dx: -1, dz: 0, free: h => !quiltOn(h, h.quilts[0]) }, { x: 4.4, z: 2.0, dx: 1, dz: 0 }, { x: 5.4, z: 3.42, dx: 0, dz: -1, free: h => !quiltOn(h, h.quilts[0]) }] }],
+  secrets: hm => [
+    { id: 'ticket', title: '一疊電影票根', text: ['每一場都是兩張，位子連在一起。', '最後一場，是七年前的中秋。', '背面寫著：「下次換妳選片。」'], draw: (g, w, h, t) => hmCardTicket(g, w, h, t), again: '票根還是疊得整整齊齊的。' },
+    { id: 'sweater', title: '棉被裡的毛衣', text: ['棉被底下，鋪著一件男生的舊毛衣。', '袖口補過三次，洗得很乾淨。', '她每天晚上都挨著它睡。'], draw: (g, w, h, t) => hmCardSweater(g, w, h, t) },
+  ],
+  cloths: hm => [
+    { id: 'cl', pat: 'lilac', x0: 3.98, x1: 4.54, y0: 0.07, y1: 2.45, z: 0.25, n: 4.5, amp: 0.05, top: 'pelmet' }, { id: 'cr', pat: 'lilac', x0: 6.1, x1: 6.66, y0: 0.07, y1: 2.45, z: 0.25, n: 4.5, amp: 0.05, ph: 2.2, top: 'pelmet' },
+    { id: 'n1', pat: 'indigo', look: 1, door: -1, wz: 5.4, x0: 0.75, x1: 1.31, y0: 0.88, y1: 2.35, z: 5.46, n: 2.5, amp: 0.022, nx: 18, ny: 12, full: 1.15 }, { id: 'n2', pat: 'indigo', look: 1, door: 1, seed: 8, wz: 5.4, x0: 1.29, x1: 1.85, y0: 0.88, y1: 2.35, z: 5.46, n: 2.5, amp: 0.022, ph: 2, nx: 18, ny: 12, full: 1.15 },
+    { id: 'b1', pat: 'beads', look: 1, door: -1, wz: 11, x0: 5.95, x1: 6.5, y0: 0.9, y1: 2.35, z: 11.05, n: 1, amp: 0.004, nx: 16, ny: 12, full: 1 }, { id: 'b2', pat: 'beads', look: 1, door: 1, wz: 11, x0: 6.5, x1: 7.05, y0: 0.9, y1: 2.35, z: 11.05, n: 1, amp: 0.004, nx: 16, ny: 12, full: 1 },
   ],
   flowers: hm => [
     { id: 'tv', on: 'tvcab', t: 'carnation', x: 4.66, z: 15.86, h: 0.62, reach: 0.75, sx: 4.7, sz: 14.95, vase: 'glass' }, { id: 'table', on: 'table', t: 'lisianthus', x: 3.75, z: 8.5, h: 0.98, vase: 'white', sx: 4.6, sz: 9.75 }, { id: 'sink', on: 'counter', t: 'jasmine', x: 2.55, z: 5.8, h: 1.12, vase: 'mug', sx: 2.6, sz: 6.65 },
     { id: 'sill', on: 'sill', t: 'orchid', x: 5.72, z: 0.26, h: 1.16, vase: 'pot', sx: 5.4, sz: 3.95 }, { id: 'fridge', on: 'fridge', t: 'hydrangea', x: 5.72, z: 5.85, h: 2.25, vase: 'white', sx: 5.95, sz: 6.95 },
-  ].concat([]),
+    { id: 'top', on: 'ward', t: 'oncidium', x: 0.5, z: 0.5, h: 2.6, vase: 'hoop', sx: 1.2, sz: 1.9, fresh: 1.35 },
+  ],
   toys: hm => [
     { id: 'cup', on: 'tea', x: 4.32, z: 13.72, h: 0.67, reach: 0.4, word: '匡啷！', r: 7.5, art: 'cup' }, { id: 'glasses', on: 'tea', x: 2.95, z: 14.12, h: 0.67, reach: 0.4, word: '啪！', r: 5, art: 'glasses', snd: 'soft' }, { id: 'kettle', on: 'counter', x: 4.55, z: 5.95, h: 1.12, reach: 0.4, word: '鏗鏘鏘！', r: 9.5, snd: 'metal', art: 'kettle' }, { id: 'sticks', on: 'table', x: 2.92, z: 8.28, h: 0.98, reach: 0.4, word: '嘩啦啦！', r: 8, art: 'sticks', say: '哎唷，筷子怎麼掉了一地？' },
     { id: 'clock', on: 'night', x: 7.0, z: 0.82, h: 0.72, reach: 0.4, word: '鈴鈴鈴！', r: 9, snd: 'metal', art: 'clock' }, { id: 'powder', on: 'dress', x: 3.45, z: 0.5, h: 1.0, reach: 0.4, word: '啪！', r: 6.5, art: 'powder' },
+    { id: 'hatb', on: 'hatsh', x: 2.44, z: 0.21, h: 2.14, reach: 0.4, word: '咚！', r: 6, art: 'hatbox', snd: 'soft', say: '帽盒怎麼掉下來了？' }, { id: 'coatb', on: 'ward', x: 1.34, z: 0.32, h: 2.6, reach: 0.4, pr: 0.45, word: '咚隆！', r: 9, art: 'coatbox', snd: 'soft', say: '冬天的衣服怎麼掉了一地？' },
   ],
   mems: hm => [
     { id: 'flap', gate: 1, need: () => false, x: 1.35, z: 16.7, h: 0, title: '貓門背面的字', text: ['貓門內側刻著歪歪的字。', '原來這扇貓門是她先生做的，', '他一直都想養一隻貓。'], draw: (g, w, h, t) => hmCardFlap(g, w, h, t) },
@@ -146,6 +176,7 @@ HOMES.wang = {
     const out = (hm.sc.party || []).some(p => p.key === 'wang' && !p.hidden), dark = hm.event === 'outage'; hm.dark = dark; if (dark) hm.bedAt = 0; const tvOn = !out && hm.time < hm.bedAt; hm.out = out;
     const tv = hm.tv = { on: tvOn, k: tvOn ? 'show' : 'off', t: 7, n: 0, i: 0, lt: 0, line: '', go(k, t) { this.k = k; this.t = t; this.n++; this.lt = 0; if (k === 'ad') [784, 988, 1175, 988].forEach((f, i) => SFX.tone(f, 0.12, { delay: i * 0.11, vol: 0.05, type: 'triangle' })); if (k === 'peak') [147, 139, 131].forEach((f, i) => SFX.tone(f, 0.6, { delay: i * 0.32, vol: 0.07, type: 'sawtooth' })); if (k === 'cry') [659, 587, 523, 494].forEach((f, i) => SFX.tone(f, 0.5, { delay: i * 0.4, vol: 0.05, type: 'sine' })); } };
     const w = hm.wang = new WangAtHome(hm); hm.folk.push(w); if (out) { hm.bedAt = 1500; w.hidden = true; w.state = 'live'; w.x = 1.35 * TS; w.y = 19 * TS; w.script = w.party(hm); w.script.next(); } else if (tv.on) { w.at = hm.seat; w.sitK = 1; w.wantSit = true; } else { w.at = hm.bed; w.sitK = 1; w.wantSit = true; w.x = hm.bed.fx * TS; w.y = hm.bed.fz * TS; hm.sleeping = true; w.script = w.sleep(hm); w.script.next(); }
+    hm.waterN = (hm.run.nightIdx || 0) % 2 === 1 && !dark; const top = hm.flowers.find(f => f.id === 'top'); if (top && hm.sleeping && hm.waterN) { hm.watered = 1; Object.assign(top, { x: 2.8, z: 0.5, h: 1.0, on: 'dress', sx: 2.3, sz: 1.5 }); }
   },
   tick(hm, dt) {
     const tv = hm.tv; if (tv.on) { tv.t -= dt; tv.lt -= dt; if (tv.lt <= 0) { tv.lt = 3.4; const L = TV_LINES[tv.k] || []; tv.line = L[tv.i++ % L.length] || ''; } if (tv.t <= 0) { const q = TV_NEXT[tv.k]; tv.go(q[0], q[1] + (tv.k === 'ad' ? rnd(0, 3) : 0)); } }
@@ -161,7 +192,7 @@ HOMES.wang = {
     if (k === 'remote') { SFX.tone(1200, 0.05, { vol: 0.1, type: 'square' }); c.play = { n: 'reach', o: { ay: 3, cam: 0 }, k: 1.7, psi: 0.3 }; hm.pawT = 0.4; const tv = hm.tv; tv.lost = (tv.lost || 0) + 1; tv.go('wrestle', 7); hm.wang.talk(pick(['欸？摔角？……好好看喔。', '咦？怎麼跳到這台？', '哎唷這個好精彩！']), 2); if (!hm.tips.remote) { hm.tips.remote = 1; UI.toast('轉台了！她看得入迷，趁現在。等一下她會來找遙控器', 3400); } return; }
     if (k === 'offer') { const f = c.carry.pop(); hm.S.gift = 1; hm.S.giftT = f.t; hm.S.giftN = hm.run.nightIdx || 0; SFX.play('heart'); hm.fx.hearts(o.x * TS, o.z * TS, 6); addBond(hm.run, 'wang', 3); UI.toast(`把${FLOWERS[f.t].name}放在照片旁邊。明天早上，王太太會看到的`, 3600); }
   },
-  onTake(hm, f) { hm.missed = f; },
+  onTake(hm, f) { hm.missed = f; if (f.id === 'top') hsTook(hm, f); },
   *thanks(S, H) {
     const run = S.run, fl = FLOWERS[H.giftT] ? FLOWERS[H.giftT].name : '花'; UI.banner('照片旁邊的花'); yield wait(1.1); const w = S.customer('wang'); yield S.walkIn(w, COUNTER_SPOT2);
     yield* S.talk(w, '王太太', [['美玲……我跟妳說一件事，妳不要笑我。'], [`昨天晚上，我先生的照片旁邊，多了一朵${fl}。`], ['門窗都鎖得好好的，只有他釘的那扇貓門是開的。'], ['那扇門他釘了二十幾年，一直說，說不定哪天會有貓來……']]);

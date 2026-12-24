@@ -140,7 +140,8 @@ def bake(name, parts, lo, hi, h, tris, ppu, atlas, paint=None, scale=0.1, q=84, 
     b = io.BytesIO(); img.save(b, 'JPEG', quality=q, optimize=True); img.save('/home/claude/props/%s.png' % name); e = lambda a: base64.b64encode(a.tobytes()).decode(); d = dict(s=sc, nv=len(ix), p=e(Pq[ix]), n=e(Nq[ix]), u=e(Uq[ix]), i=e(inv.astype('<u2')), t=base64.b64encode(b.getvalue()).decode())
     print('  頂點', len(ix), '看不到的面', hid, '/', len(f), '貼圖', len(b.getvalue()) // 1024, 'KB 全部', len(json.dumps(d)) // 1024, 'KB  s=', round(sc, 4)); return d
 class Pen:   # 直接用模型的座標在某一面上畫
-    def __init__(s, V, ax=(0, 1)): s.V = V; s.K = 3; s.im = V['im'].resize((V['W'] * 3, V['H'] * 3), Image.LANCZOS).convert('RGBA'); s.o = Image.new('RGBA', s.im.size, (0, 0, 0, 0)); s.g = ImageDraw.Draw(s.o)
+    def __init__(s, V, ax=(0, 1)): s.V = V; s.K = 3; s.im = V['im'].resize((V['W'] * 3, V['H'] * 3), Image.LANCZOS).convert('RGBA'); s.o = Image.new('RGBA', s.im.size, (0, 0, 0, 0)); s.g = ImageDraw.Draw(s.o); s.cl = None
+    def clip(s, x0=None, y0=None, x1=None, y1=None): A = s.p(x0, y0) if x0 is not None else None; B = s.p(x1, y1) if A else None; s.cl = None if not A else (int(min(A[0], B[0])), int(min(A[1], B[1])), int(max(A[0], B[0])), int(max(A[1], B[1])))   # 只畫在這一塊裡面
     def p(s, a, b): V = s.V; r = V['r']; c = V['c']; i = int(np.abs(r).argmax()); j = int(np.abs(V['u']).argmax()); return (((a - c[i]) * r[i] + V['hw']) * V['ppu'] * s.K, (V['hh'] - (b - c[j]) * V['u'][j]) * V['ppu'] * s.K)
     def poly(s, pts, col, a=255): s._add(lambda g: g.polygon([s.p(*q) for q in pts], fill=s.c(col, a)))
     def line(s, pts, col, w, a=255): L = [s.p(*q) for q in pts]; ww = max(1, int(w * s.V['ppu'] * s.K)); s._add(lambda g: (g.line(L, fill=s.c(col, a), width=ww, joint='curve'), [g.ellipse((x - ww / 2, y - ww / 2, x + ww / 2, y + ww / 2), fill=s.c(col, a)) for x, y in (L[0], L[-1])]))
@@ -148,6 +149,9 @@ class Pen:   # 直接用模型的座標在某一面上畫
     def dot(s, x, y, r, col, a=255): c = s.p(x, y); k = r * s.V['ppu'] * s.K; s._add(lambda g: g.ellipse((c[0] - k, c[1] - k, c[0] + k, c[1] + k), fill=s.c(col, a)))
     def text(s, x, y, t, size, col, sp=0, stroke=None): k = s.V['ppu'] * s.K; f = ImageFont.truetype(FONT, int(size * k), index=3); c = s.p(x, y); s._add(lambda g: g.text(c, t, font=f, fill=s.c(col, 255), anchor='mm', stroke_width=int(stroke[1] * k) if stroke else 0, stroke_fill=s.c(stroke[0], 255) if stroke else None))
     def c(s, col, a): v = (rgb(col) * 255).astype(int); return (int(v[0]), int(v[1]), int(v[2]), int(a))
-    def _add(s, fn): o = Image.new('RGBA', s.im.size, (0, 0, 0, 0)); fn(ImageDraw.Draw(o)); s.o = Image.alpha_composite(s.o, o)
+    def _add(s, fn):
+        o = Image.new('RGBA', s.im.size, (0, 0, 0, 0)); fn(ImageDraw.Draw(o))
+        if s.cl: m = Image.new('RGBA', o.size, (0, 0, 0, 0)); m.paste(o.crop(s.cl), s.cl[:2]); o = m
+        s.o = Image.alpha_composite(s.o, o)
     def done(s, mul=True):   # 畫上去的東西也吃到原本的陰影
         b = np.asarray(s.im.convert('RGB'), np.float32) / 255; o = np.asarray(s.o, np.float32) / 255; a = o[..., 3:]; s.V['im'] = Image.fromarray((np.clip(b * (1 - a) + o[..., :3] * a, 0, 1) * 255).astype(np.uint8)).resize((s.V['W'], s.V['H']), Image.LANCZOS)

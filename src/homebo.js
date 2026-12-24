@@ -68,11 +68,16 @@ class BoAtHome extends HomeFolk {
   *tea(hm) {
     hm.tead = true; if (this.at !== hm.chair) { yield* this.sit(hm.chair); this.talk('呼……腳好痠。', 1.9); yield* this.wait(3.2, dt => { this.seatStep(dt); this.feel('calm', 'sipback'); this.lookAround(dt, 0.35); }); this.talk('坐一下就好，坐一下……', 2); yield* this.wait(2.6, dt => { this.seatStep(dt); this.feel('sleepy', 'recline'); this.lookAround(dt, 0.2); }); }
     hm.napping = true; this.sn = 0; let t = 0; while (hm.time < hm.wakeAt) {
-      this.blind = true; const dt = yield; this.seatStep(dt); t += dt; const p = t % 4.4; this.loud = p > 0.35 && p < 2.55; this.sn = this.loud ? Math.sin((p - 0.35) / 2.2 * Math.PI) : 0; this.ang = 0; this.dir = 'right'; this.feel('sleepy', 'snore');
+      this.blind = true; const dt = yield; this.seatStep(dt); if (hm.deep > 0) { this.wakeUp = null; this.stir = 0; hm.wakeAt = Math.max(hm.wakeAt, hm.time + 1.5); } t += dt; const p = t % 4.4; this.loud = p > 0.35 && p < 2.55; this.sn = this.loud ? Math.sin((p - 0.35) / 2.2 * Math.PI) : 0; this.ang = 0; this.dir = 'right'; this.feel('sleepy', 'snore');
       if (this.loud && !this.lw) { SFX.tone(82, 1.9, { vol: hm.musT > 0 ? 0.05 : 0.1, type: 'sawtooth', to: 64 }); SFX.noise(1.9, { vol: 0.035, freq: 300 }); if (!hm.tips.snore) { hm.tips.snore = 1; UI.toast('阿伯睡著了！打呼打得正大聲的時候，跑跑跳跳都聽不到；安靜的時候要輕輕走', 4200); } } this.lw = this.loud;
       if (this.wakeUp) { yield* this.stirred(hm); t = 0; }
     }
     this.blind = false; this.loud = false; this.sn = 0; hm.napping = false; this.setEmote('ex', 1); this.talk('啊！睡著了……曇花、曇花開了沒？', 2.4); yield* this.wait(1.7, dt => { this.seatStep(dt); this.feel('shock', 'recline'); this.lookAround(dt, 0.7); }); yield* this.leaveHouse(hm);
+  }
+  // 坐下來之前，先去和室看一下種子、拍拍阿虎睡過的棉被
+  *visit(hm) {
+    if (hm.visited) return; hm.visited = 1; const d = hm.drw.find(q => q.id === 'b3'); yield* this.go(6.55, 6.6); yield* this.go(6.55, 5.0); yield* this.go(1.8, 1.95); yield* this.turn(-Math.PI / 2); this.talk('這些種子，還會不會發芽啊……', 2.6); if (d && d.open < 0.1) d.set(hm, 1, { own: 1 }); yield* this.wait(3.0, () => { this.feel('tender', 'photo2'); this.half = 0.34; this.range = 1.5 * TS; });
+    yield* this.go(5.3, 4.25); yield* this.turn(-Math.PI / 2); this.talk('阿虎，晚安。', 2.2); yield* this.wait(2.2, (dt, t) => { this.feel('tender', 'give'); this.half = 0.34; this.range = 1.5 * TS; if (t < 1.1) hsQuiltFall(hm); }); this.half = this.half0; this.range = this.range0; yield* this.go(6.55, 5.0); yield* this.go(6.55, 6.6);
   }
   lookAround(dt, k) { this.dir = 'right'; this.ang = 0.25 + Math.sin(this.t * 1.3) * k * 1.6; this.half = 0.5; this.range = 3.6 * TS; this.lookAng = this.ang; }
   *stirred(hm) { const w = this.wakeUp; this.wakeUp = null; this.loud = false; this.sn = 0; this.setEmote('q', 1.2); SFX.play('q'); yield* this.wait(0.75, () => this.feel('doubt', 'recline')); this.blind = false; this.half = 0.55; this.range = 4.4 * TS; this.talk(pick(this.T.woke), 1.8); const a = clamp(wrapA(Math.atan2(w[1] / TS - 11.2, w[0] / TS - 4.98)), -1.9, 1.9); yield* this.wait(3.8, (d, t) => { this.feel('doubt', 'recline'); this.ang = a + Math.sin((3.8 - t) * 1.7) * 0.75; this.lookAng = this.ang; }); this.lookAng = undefined; this.talk(this.T.dream, 1.6); yield* this.wait(1.2, () => this.feel('sleepy', 'recline')); this.stir = 0; }
@@ -81,7 +86,7 @@ class BoAtHome extends HomeFolk {
     for (;;) {
       if (this.side === 'in') { if (hm.missed && !hm.napping) { const f = hm.missed; hm.missed = null; yield* this.missing(hm, f); } if (hm.time >= BO_TEA && hm.time < hm.wakeAt - 2 && !hm.tiger && !hm.quiet) { yield* this.tea(hm); continue; } yield* this.leaveHouse(hm); continue; }
       if (this.want) { const w = this.want; this.want = null; yield* this.check(hm, w); continue; }
-      if (hm.time >= BO_TEA && hm.time < hm.wakeAt - 6 && !hm.tead) { this.talk('腳好痠，進去坐一下好了。', 2); yield* this.enter(hm); if (yield* this.tiger(hm)) continue; if (hm.missed) { const f = hm.missed; hm.missed = null; yield* this.missing(hm, f); } yield* this.tea(hm); continue; }
+      if (hm.time >= BO_TEA && hm.time < hm.wakeAt - 6 && !hm.tead) { this.talk('腳好痠，進去坐一下好了。', 2); yield* this.enter(hm); if (yield* this.tiger(hm)) continue; if (hm.missed) { const f = hm.missed; hm.missed = null; yield* this.missing(hm, f); } yield* this.visit(hm); yield* this.tea(hm); continue; }
       yield* this.lap(hm);
     }
   }
@@ -120,16 +125,33 @@ HOMES.bo = {
     { id: 'bed', model: { k: 'bobed', x: 6.3, z: 2.5 }, name: '床', x0: 4.7, z0: 1.46, x1: 7.92, z1: 3.54, y0: 0.5, y1: 0.64, top: 1, plat: { x0: 5.74, x1: 7.7, z0: 1.54, z1: 3.5 }, stand: [4.86, 1.62, 5.66, 3.36, 0.6, 0.96], vis: [[4.7, 0.5, 1.46, 7.92, 0.64, 3.54], [7.8, 0.5, 1.46, 7.95, 1.04, 3.54], [4.86, 0.6, 1.62, 5.66, 0.95, 3.36]], legs: [[4.81, 1.59, 0.07, 0.07], [7.79, 1.59, 0.07, 0.07], [4.81, 3.41, 0.07, 0.07], [7.79, 3.41, 0.07, 0.07]], hide: { cz: 2.75, back: 1.5, spots: [5.5, 6.8], tip: '床底下！阿虎以前一定也躲過這裡' } },
     { id: 'tansu', model: { k: 'tansu', x: 1.75, z: 0.56 }, name: '五斗櫃', x0: 0.77, z0: 0.26, x1: 2.73, z1: 0.87, y0: 0, y1: 1.07, top: 1 },
     { id: 'trunk', model: { k: 'trunk', x: 3.3, z: 0.62 }, name: '皮箱', x0: 2.88, z0: 0.32, x1: 3.72, z1: 0.94, y0: 0, y1: 0.455, top: 1 },
+    { id: 'lintel', name: '門上的層板', soft: 1, wz: 5.8, x0: 5.5, z0: 5.9, x1: 8.24, z1: 6.24, y0: 2.5, y1: 2.6, top: 1, vis: [] },
     { id: 'chabu', model: { k: 'chabu', x: 2.0, z: 3.3 }, name: '矮桌', x0: 1.24, z0: 2.86, x1: 2.76, z1: 3.74, y0: 0, y1: 0.37, top: 1 },
   ],
   flowers: hm => [
     { id: 'orchid', on: 'os3', t: 'orchid', x: 8.0, z: 8.72, h: 1.15, vase: 'pot', sx: 6.55, sz: 8.9 }, { id: 'osm', on: 'tansu', t: 'osmanthus', x: 1.76, z: 0.42, h: 1.07, vase: 'white', sx: 1.8, sz: 1.6 }, { id: 'mag', on: 'basen', t: 'magnolia', x: 2.42, z: 7.3, h: 0.745, vase: 'glass', sx: 2.6, sz: 8.5 },
     { id: 'calla', on: 'radiocab', t: 'calla', x: 0.44, z: 8.86, h: 0.745, vase: 'white', sx: 1.5, sz: 8.9 }, { id: 'tan', t: 'tanhua', x: 4.18, z: 0.8, h: 0, vase: 'pot', open: [1440, 1530], sx: 4.25, sz: 1.75 },
+    { id: 'top', on: 'lintel', t: 'damolan', x: 7.84, z: 6.06, h: 2.6, vase: 'dragon', sx: 7.0, sz: 6.75, fresh: 1.35 },
   ],
   toys: hm => [
     { id: 'cup', on: 'sidet', x: 3.61, z: 12.27, h: 0.54, reach: 0.65, word: '匡啷！', r: 7.5, art: 'cupo', say: '我的茶！' }, { id: 'specs', on: 'sidet', x: 3.89, z: 12.47, h: 0.54, reach: 0.65, word: '叩！', r: 5.5, art: 'glasses', snd: 'soft', say: '我的眼鏡怎麼在地上？' },
-    { id: 'tin', on: 'basen', x: 3.42, z: 7.5, h: 0.745, reach: 0.5, word: '匡！', r: 11, art: 'tin', snd: 'metal', say: '針線盒怎麼掉了？' }, { id: 'cupw', on: 'tansu', x: 2.42, z: 0.52, h: 1.07, reach: 0.4, word: '鏗鏘！', r: 9, art: 'cupw', snd: 'metal', say: '我的蘭展獎盃！' },
+    { id: 'tin', on: 'basen', x: 3.42, z: 7.5, h: 0.745, reach: 0.5, word: '匡！', r: 11, art: 'tin', snd: 'metal', say: '針線盒怎麼掉了？' }, { id: 'cupw', on: 'tansu', x: 2.42, z: 0.52, h: 1.07, reach: 0.4, word: '鏗鏘！', r: 9, art: 'cupw', snd: 'metal', say: '我的蘭展獎盃！' }, { id: 'gourd', on: 'lintel', x: 7.16, z: 6.0, h: 2.6, reach: 0.4, word: '叩囉囉！', r: 8, art: 'gourd', snd: 'soft', say: '葫蘆怎麼滾下來了？' },
   ],
+  topTip: ['門上面的層板，放著一盆達摩蘭！花布門簾勾得住爪子……', '門上面的層板，放著一盆達摩蘭。牆上那個掛鐘半夜敲十二下，整面牆都會抖……'],
+  flee: [[3.2, 9.6], [2.6, 4.6]],
+  cloths: hm => [{ id: 'n1', pat: 'hakka', door: -1, wz: 5.8, seed: 3, x0: 5.98, x1: 6.56, y0: 0.58, y1: 2.46, z: 6.0, n: 2.6, amp: 0.03, nx: 24, ny: 16, full: 1.15, top: 'lintel', bow: 4.4 }, { id: 'n2', pat: 'hakka', door: 1, wz: 5.8, seed: 9, x0: 6.54, x1: 7.12, y0: 0.58, y1: 2.46, z: 6.0, n: 2.6, amp: 0.03, ph: 2.1, nx: 24, ny: 16, full: 1.15, top: 'lintel', bow: 4.4 }],
+  drawers: hm => { const D = { furn: 'tansu', z: 0.87, tex: ['tansu', 150, 150, 162], col: '#8a5434', fx: 1.75, fz: 1.95, kz: 0.03 }; return [
+    Object.assign({ id: 'b1', g: 'L', x: 1.28, lx: -0.47, y: 0.87, ly: 0.87, hw: 0.44, hh: 0.115, art: 'specs', gift: 'specs', L: 0.26 }, D), Object.assign({ id: 'b2', g: 'R', x: 2.22, lx: 0.47, y: 0.87, ly: 0.87, hw: 0.44, hh: 0.115, art: 'moth', L: 0.26 }, D),
+    Object.assign({ id: 'b3', g: 'L', x: 1.75, lx: 0, y: 0.575, ly: 0.575, hw: 0.91, hh: 0.135, art: 'seeds', sec: 'seeds', L: 0.33 }, D), Object.assign({ id: 'b4', g: 'R', x: 1.75, lx: 0, y: 0.255, ly: 0.255, hw: 0.91, hh: 0.135, art: 'clothes', big: 1, L: 0.42, fill: 0.1 }, D),
+  ]; },
+  lap: hm => (hm.napping && hm.bo.sitK > 0.95 ? { x: 5.76, z: 11.24, h: 0.41, psi: 0.5 } : null),   // 藤椅的腳靠：他腳邊剛好空一塊
+  quilts: hm => [{ id: 'q', on: 'bed', x0: 4.88, x1: 5.64, z0: 1.5, z1: 3.32, h: 0.64, off: [6.3, 2.5], k: () => 'bobed', edge: [4.86, 5.62, 1.5, 3.32], tex: [120, 194, 125], mem: { id: 'fur', x: 5.28, z: 2.95 }, feet: [0, 0], body: [0, 0, 0, 0], drop: { x: 5.35, z: 3.98, h: 0, art: 'tuft', say: '阿伯拍了拍棉被……有一撮毛飄下來了' }, doors: [{ x: 5.78, z: 2.05, dx: -1, dz: 0 }, { x: 5.78, z: 2.85, dx: -1, dz: 0 }] }],
+  secrets: hm => [
+    { id: 'seeds', title: '三十年前的種子', text: ['一包一包的種子，都寫著日期。', '全部是溫室還在的那一年。', '最後一包寫著：「等我再有一間溫室。」'], draw: (g, w, h, t) => hmCardSeeds(g, w, h, t), again: '種子還是排得整整齊齊的。' },
+    { id: 'fur', title: '沒有洗的那一角', text: ['摺好的棉被裡，夾著一小撮貓毛。', '是虎斑色的，用紅線綁著。', '這一角，他九年來都沒有洗。'], draw: (g, w, h, t) => hmCardFur(g, w, h, t) },
+  ],
+  after(hm) { const w = hm.bo; if (w.side === 'in' || hm.tead) { const d = hm.drw.find(d => d.id === 'b3'); if (d) { d.open = d.want = 1; d.own = 1; } hsQuiltFall(hm); } if (hm.time >= 1452) boTopEdge(hm, 1); },
+  saveTop(hm, n, f) { hsSave(hm, n, f, { x: 3.0, z: 7.4, h: 0.745, on: 'basen', vase: 'white', sx: 3.2, sz: 8.6 }, '我的達摩！……還好，根還在。'); },
   mems: hm => [
     { id: 'jar', x: 2.46, z: 3.12, h: 0.37, r: 0.98, title: '玻璃罐', text: ['一朵一朵乾掉的花。', '標籤寫著「阿虎帶回來的」。', '最上面那朵，是九年前的春天。'], draw: (g, w, h, t) => hmCardJar(g, w, h, t) },
     { id: 'photo', x: 1.12, z: 0.5, h: 1.07, reach: 0.45, r: 0.78, title: '三十年前的溫室', text: ['年輕的阿伯站在自己的溫室前面，', '曇花、蘭花、桂花，滿滿的。', '腳邊蹲著一隻小小的虎斑。'], draw: (g, w, h, t) => hmCardGreen(g, w, h, t) },
@@ -142,11 +164,11 @@ HOMES.bo = {
     const w = hm.bo = new BoAtHome(hm); hm.folk.push(w); if (sc.boTea === 1 || (!sc.bo && t >= BO_TEA && t < hm.wakeAt)) { w.side = 'in'; w.torchOut = false; w.at = hm.chair; w.sitK = 1; w.wantSit = true; w.x = hm.chair.fx * TS; w.y = hm.chair.fz * TS; w.ang = 0; w.dir = 'right'; hm.tead = true; } else { if (t >= BO_TEA && sc.boTea === 2) hm.tead = true; w.place('S', 0.9 + Math.random() * 2.2); }
   },
   tick(hm, dt) {
-    const c = hm.cat, w = hm.bo, X = c.x / TS, Z = c.y / TS, t = hm.time;
+    const c = hm.cat, w = hm.bo, X = c.x / TS, Z = c.y / TS, t = hm.time; boTopTick(hm, dt); if (giftOn(hm.run, 'noSpecs')) w.spk = 0.68;
     // 嘎吱
     for (const b of hm.boards) { if (b.cool > 0) b.cool -= dt; b.y += ((b.on ? 1 : 0) - b.y) * Math.min(1, dt * 12); b.on = !c.top && !c.jump && Math.abs(X - b.x) < b.l && Math.abs(Z - b.z) < BO_BH; if (b.on && c.moving && b.cool <= 0) { b.cool = 1.1; const r = (c.running ? 7 : 4.6) * (0.62 + 0.38 * hm.pawsMult()); SFX.tone(210, 0.17, { vol: 0.12, type: 'sawtooth', to: 130 }); SFX.tone(150, 0.12, { vol: 0.09, type: 'sawtooth', delay: 0.12, to: 190 }); hm.fx.text(b.x * TS, b.z * TS - 6, '嘎吱', '#ffd9a0', 0.9); hm.noise(c.x, c.y, r * TS, 'board'); hm.stats.creak = (hm.stats.creak || 0) + 1; if (!hm.tips.creak) { hm.tips.creak = 1; UI.toast('老地板會叫！顏色比較淺的那幾塊要繞開，或是跳過去', 3600); } } }
     // 掛鐘：整點、半點會敲
-    const k = Math.floor(t / 30); if (k !== hm.lastBell) { hm.lastBell = k; const h = Math.floor(k / 2) % 12; hm.bellN = k % 2 ? 1 : h || 12; hm.bellK = 0.2; if (hm.bellN > 5) UI.toast(`半夜${hm.bellN === 12 ? '十二' : hm.bellN}點了！鐘響的時候，踩地板也聽不到`, 3600); } if (hm.bellT > 0) hm.bellT -= dt; if (hm.bellN > 0) { hm.bellK -= dt; if (hm.bellK <= 0) { hm.bellK = 0.98; hm.bellN--; hm.bellT = 1.25; hm.swing = 1; SFX.tone(311, 1.5, { vol: 0.13, type: 'sine', to: 308 }); SFX.tone(622, 0.8, { vol: 0.05, type: 'sine' }); SFX.tone(155, 1.8, { vol: 0.09, type: 'triangle' }); hm.fx.ring(5.05 * TS, 5.95 * TS, 3.2 * TS, 'rgba(255,226,150,0.55)', 0.9); hm.fx.text(5.05 * TS, 5.95 * TS, '噹——', '#ffe6a8', 0.9, 2.0); } }
+    const k = Math.floor(t / 30); if (k !== hm.lastBell) { hm.lastBell = k; const h = Math.floor(k / 2) % 12; hm.bellN = k % 2 ? 1 : h || 12; hm.bellK = 0.2; if (hm.bellN > 5) UI.toast(`半夜${hm.bellN === 12 ? '十二' : hm.bellN}點了！鐘響的時候，踩地板也聽不到`, 3600); } if (hm.bellT > 0) hm.bellT -= dt; if (hm.bellN > 0) { hm.bellK -= dt; if (hm.bellK <= 0) { hm.bellK = 0.98; hm.bellN--; hm.bellT = 1.25; hm.swing = 1; if (Math.abs(t - 1440) < 12) boTopSlide(hm); SFX.tone(311, 1.5, { vol: 0.13, type: 'sine', to: 308 }); SFX.tone(622, 0.8, { vol: 0.05, type: 'sine' }); SFX.tone(155, 1.8, { vol: 0.09, type: 'triangle' }); hm.fx.ring(5.05 * TS, 5.95 * TS, 3.2 * TS, 'rgba(255,226,150,0.55)', 0.9); hm.fx.text(5.05 * TS, 5.95 * TS, '噹——', '#ffe6a8', 0.9, 2.0); } }
     if (t > 1436 && t < 1440 && !hm.tips.bell12) { hm.tips.bell12 = 1; UI.toast('快十二點了。牆上那個老掛鐘，等一下會敲十二下……', 3600); }
     // 曇花：十二點開
     for (const f of hm.flowers) if (f.open && f.base === undefined) f.base = f.avail; for (const f of hm.flowers) if (f.open) { const o = f.base && !f.taken && t >= f.open[0] && t < f.open[1]; if (o && !f.avail && t < f.open[0] + 2 && hm.t > 1) { UI.toast('和室的曇花開了！', 2600); SFX.play('chime'); f.bloom = 1; } f.avail = !!o; }
@@ -167,7 +189,7 @@ HOMES.bo = {
     if (k === 'nap') { hm.nap = { t: 0 }; hm.lieDown({ x: 5.6, z: 11.24, h: 0.35 }, 'sleep'); return; }
     if (k === 'offer') { const f = c.carry.pop(); hm.S.gift = 1; hm.S.giftT = f.t; hm.S.giftN = hm.run.nightIdx || 0; SFX.play('heart'); hm.fx.hearts(o.x * TS, o.z * TS, 6); addBond(hm.run, 'bo', 3); UI.toast(`把${FLOWERS[f.t].name}放在枕頭旁邊，像阿虎以前那樣`, 3600); }
   },
-  onTake(hm, f) { if (f.open) f.taken = 1; hm.missed = f; },
+  onTake(hm, f) { if (f.open) f.taken = 1; hm.missed = f; if (f.id === 'top') hsTook(hm, f); },
   // 鑽出去的時候：院子裡的阿伯要跟屋子裡的一樣
   exit(hm, sc) {
     const B = sc.bo, w = hm.bo; if (!B) return; if (hm.tead && sc.boTea !== 1) sc.boTea = 2;
@@ -181,3 +203,14 @@ HOMES.bo = {
     run.flags.boPillow = 1; run.cans += 20; addBond(run, 'bo', 2); UI.toast('阿伯晚上不再拿手電筒往屋子裡照了　罐罐 +20', 4600); SFX.play('chime'); yield S.walkOut(w);
   },
 };
+
+// ---------- 門上那盆達摩蘭 ----------
+// 半夜十二點，掛鐘每敲一下，花盆就往外滑一點；敲完就卡在邊邊。附近的地板再震一下（跳下來、踩到會叫的地板、用跑的）就掉下來
+function boTopF(hm) { const f = hm.flowers.find(f => f.id === 'top'); return f && f.avail && f.on === 'lintel' ? f : null; }
+function boTopSlide(hm) { const f = boTopF(hm); if (!f) return; hm.slideN = (hm.slideN || 0) + 1; f.zt = Math.min(6.2, 6.06 + hm.slideN * 0.0118); f.shk = 0.5; SFX.tone(900, 0.03, { vol: 0.05, type: 'triangle', delay: 0.05 }); if (hm.slideN === 3 && hm.room(hm.cat.y / TS).id === 'hall') UI.toast('鐘每敲一下，門上那盆達摩蘭就往外滑一點……', 3000); if (hm.slideN >= 12) boTopEdge(hm); }
+function boTopEdge(hm, q) { const f = boTopF(hm); if (!f || hm.topEdge) return; hm.topEdge = 1; f.zt = 6.2; if (q) f.z = 6.2; else if (!hsLv(hm, 'curtain') || !hm.tips.edge) { hm.tips.edge = 1; UI.toast('達摩蘭滑到邊邊了！附近的地板再震一下，就會掉下來……站在下面接得住', 4200); } }
+function boTopTick(hm, dt) {
+  const f = boTopF(hm), c = hm.cat; if (f) { if (f.zt !== undefined) f.z += (f.zt - f.z) * Math.min(1, dt * 6); if (f.shk > 0) f.shk -= dt; f.x = 7.84 + (f.shk > 0 ? Math.sin(hm.t * 60) * 0.012 : hm.topEdge ? Math.sin(hm.t * 5) * 0.006 : 0); }
+  const land = hm.wasUp && !c.jump && !c.top; hm.wasUp = !!(c.jump && ((c.jump.h0 || 0) > 0.3 || c.jump.hopPx > 7)); if (!f || !hm.topEdge || hm.fallF) return; const d = Math.hypot(c.x / TS - 7.84, c.y / TS - 6.5); if (d > 2.6 || (c.h || 0) > 1.6) return; const bd = hm.boards.find(b => b.on && c.moving);
+  if (land || bd || (c.running && c.moving && !c.top && d < 1.9)) hsKnockTop(hm, [[0, 7.84, 2.6, 6.2], [0.3, 7.8, 2.58, 6.42], [1, 7.72, 0, 6.72]], '什麼聲音？！');
+}

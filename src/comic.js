@@ -78,16 +78,16 @@ const CM = {
 
 // FX（漂浮的字、愛心）畫在 3D 上面
 FX.prototype.draw3D = function (g) {
-  const s = R3.ppu || 40;
+  const s = R3.ppu || 40, te = UI.toastEl, tb = te && !te.hidden && !te.classList.contains('low') ? 150 : 0;   // 提示還開著：浮出來的字往下讓一讓
   for (const f of this.list) {
     if (f.delay > 0) continue;
     const a = clamp(f.life / Math.min(0.4, f.max), 0, 1);
     if (f.k === 'ring') continue;   // 聲波畫在地上
-    const [sx, sy] = R3.at(f.x, f.y, f.h !== undefined ? f.h : 0.75);
+    let [sx, sy] = R3.at(f.x, f.y, f.h !== undefined ? f.h : 0.75);
     const up = (1 - f.life / f.max);
     if (f.k === 'txt') {
       const pop = Math.min(1, (f.max - f.life) / 0.12);
-      const size = Math.round(s * 0.42 * (f.big || 1) * (0.7 + 0.3 * pop));
+      const size = Math.round(s * 0.42 * (f.big || 1) * (0.7 + 0.3 * pop)), hw = [...String(f.txt)].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : 0.6), 0) * size * 0.5 + 8; if (sx > -60 && sx < R3.W + 60 && hw * 2 < R3.W) { sx = clamp(sx, hw, R3.W - hw); if (tb && sy < tb + size && sy > -40) sy = tb + size; }   // 靠近畫面邊邊的字不要被切掉
       if (f.coin) {
         // 金幣 + 金額
         const w = g.measureText ? size * 0.55 * f.txt.length : 0;

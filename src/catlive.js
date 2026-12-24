@@ -55,6 +55,10 @@ CatRig.prototype.drive = function (c) {
   } else if (c.jump) {
     const j = c.jump, k = j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
     goal = gaitJump(k, {}, j.x1 !== undefined ? Math.hypot(j.x1 - j.x0, (j.y1 || 0) - (j.y0 || 0)) / UPX : 0, (c.hop || 0) / UPX * (j.big ? 1.5 : 1)); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; if (k < 0.2) for (const f of ['dx', 'dy', 'ex', 'ey', 'wd', 'we']) opt.direct[f] = 70; else if (k > 0.55) for (const f of ['ax', 'ay', 'bx', 'by', 'wa', 'wb']) opt.direct[f] = 60; psi = show(head); this.clip = null; this.idleN = 0; this.down = 0;
+  } else if (c.climb) {
+    // 掛在窗簾上：背對鏡頭往上爬；停下來的時候偶爾回頭看一眼
+    const K = c.climb, a = this.clA = (this.clA || 0) + ((K.go ? 1 : 0.1) - (this.clA || 0)) * Math.min(1, dt * 7); this.clT = K.go ? 0 : (this.clT || 0) + dt; const lk = K.go ? 0 : smooth(clamp((Math.sin(this.clT * 0.9 - 1.2) - 0.35) * 3, 0, 1)) * (this.clS = this.clS || (Math.random() < 0.5 ? 1 : -1)), sw = Math.sin(this.t * 2.1) * 0.06;
+    goal = gaitClimb(K.ph, a, Object.assign({ ty: Math.sin(this.t * 1.7) * 0.5 }, lk ? { hy: lk * 1.5, ny: lk * 0.5, hp: 0.36 - Math.abs(lk) * 0.3 } : {})); goal.cz += sw * 4; psi = -Math.PI / 2 + (K.lean || 0) * 0.35 + lk * 0.22; opt = { k: 1.2, moving: true, turn: 14, direct: {} }; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = K.go ? 34 : 16; this.clip = null; this.idleN = 0; this.down = 0; this.idleT = 0;
   } else if (c.pose === 'belly') {
     // 翻肚：從側躺翻上去，在地上左右扭、手腳在空中踩，倒著頭看你
     const t = this.t, w = Math.sin(t * 5.2), w2 = Math.sin(t * 5.2 - 0.9), kn = Math.sin(t * 8.6), kk = Math.sin(t * 3.6); goal = rollPose(-2.75 + w * 0.24, -2.75 - w2 * 0.26, { leg: { a: [kn * 0.7, kn * 1.5, 0], b: [-kn * 0.7, -kn * 1.5, 0], d: [kk * 1.6, -Math.max(0, kk) * 1.3, 0], e: [-kk * 1.6, -Math.max(0, -kk) * 1.3, 0] }, head: [w * 0.12, 0, w2 * 0.16], q: { yc: -w * 0.26, yp: w2 * 0.26, arch: -0.5, pz: 0, cz: 0, tb: 0.15 + Math.max(0, Math.sin(t * 4.1)) * 0.6, ty: Math.sin(t * 4.1) * 0.5, pu: 0.95, lid: 0.03, smile: 0.4 } }); goal.flick = 1; psi = S > 0 ? 0.32 : Math.PI - 0.32; opt.k = 1.25; this.clip = null;
@@ -157,7 +161,7 @@ catSprites = function (F, c, o = {}) {
   const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.mlO || (c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5]);
   const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });
   if (b && !c.home) F.sil.push(b);
-  shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.78 * BOXK : clamp(r.wide * 0.98, 0.5 * CZ, 1.1)) * (1 - hop * 0.35), (c.box ? 0.27 : 0.3 * CZ) * (1 - hop * 0.35), 1 - hop * 0.4, hw);
+  if (!c.climb) shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.78 * BOXK : clamp(r.wide * 0.98, 0.5 * CZ, 1.1)) * (1 - hop * 0.35), (c.box ? 0.27 : 0.3 * CZ) * (1 - hop * 0.35), 1 - hop * 0.4, hw);
   if (c.box) return b;
   if (!o.noGear) gearEyeGlow(F, c, lift0);
   if (c.carry.length) mouthFlowers(F, c, r, c.carry.map(f => f.t), hop + lift0);

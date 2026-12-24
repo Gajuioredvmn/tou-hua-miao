@@ -58,6 +58,8 @@ const CPOSE = {
   rub: { py: 14.6, cy: 13.6, arch: 1.9, np: 0.62, nl: 8.2, hr: 0.42, hp: -0.12, tb: 1.42, tk: 0.7, eo: 0.05, arc: -0.55, smile: 0.7, cam: 0.35, er: 0.25, el: 0.25 },
   // 弓背炸毛：對決、被嚇到
   hiss: { px: -7.2, py: 15.4, cx: 6.2, cy: 13.6, arch: 4.4, np: 0.42, nl: 7.4, hp: -0.1, tb: 1.35, tk: 0.5, puff: 0.75, er: 1.0, el: 1.0, ef: 0.45, eo: 1.05, lid: 0.3, pu: 0.85, ax: 7.2, bx: 6.4, dx: -7.6, ex: -8.2, cam: 0.35 },
+  // 用後腳站起來，兩隻手搭在高高的地方（拉抽屜）
+  rear: { px: -3.4, py: 10.4, cx: 1.4, cy: 21.6, arch: 0.5, np: 0.95, nl: 7.4, hp: 0.1, ax: 8.2, ay: 24, az: 2.8, wa: -0.7, bx: 7.6, by: 22, bz: -2.8, wb: -0.7, dx: -1.0, dz: 3.8, ex: -2.4, ez: -3.8, hf: 0.8, tb: -0.35, tk: 0.5, ty: 0.3, cam: 0, eo: 1.1, pu: 0.9 },
   // 舔手手
   groom: { px: -5.4, py: 5.7, cx: 2.4, cy: 13.6, arch: 2.6, belly: 1.14, fat: 1.05, np: 0.66, nl: 7.4, hp: -0.42, ax: 13.0, ay: 11.2, az: 0.9, wa: -1.05, bx: 5.0, bz: -1.8, dx: 0.4, dz: 4.7, ex: 0.4, ez: -4.7, hf: 0, pf: 0, tb: 0.5, ty: 0.85, tk: 0.08, cam: 0.42, eo: 0.05, arc: 0.1, tg: 0.8, oa: 1 },
   // 用後腳抓癢：身體歪一邊，頭湊過去
@@ -137,6 +139,13 @@ function gaitRun(ph, a = 1, q = {}) {
 function gaitSpin(ph, q = {}) {
   const D = 0.5, F = (at, f) => gaitFoot(ph - at, D, 4.4, 2.0, f, 1), R = F(0, 0), r = F(0.5, 1), E = F(0.5, 0), l = F(0, 1), b = WAVE(ph, 0.2, 2);
   return Object.assign({ px: -7.4, cx: 6.4, py: 11.8 + b * 0.35, cy: 11.4 - b * 0.4, arch: 1.7, pz: 0.6, cz: 1.0, yp: -0.62, yc: 0.72, rp: 0.1, rc: 0.14, ny: 1.22 + b * 0.05, np: 0.3, nl: 8.0, hy: 1.75, hp: -0.16 + b * 0.04, hr: -0.12, cam: 0.05, ax: 7.2, ay: r[1], az: 3.0 + r[0], wa: r[2], bx: 7.8, by: l[1], bz: 0.2 + l[0], wb: l[2], dx: -8.4, dy: R[1], dz: 2.2 - R[0], wd: R[2], ex: -9.0, ey: E[1], ez: -1.2 - E[0], we: E[2], hf: 1, tb: 0.34 + b * 0.06, ty: 1.15 + WAVE(ph, 0.4) * 0.18, tk: 0.1, eo: 1.1, pu: 1, lid: 0.02, er: -0.1, el: -0.1, mo: 0.2 }, q);
+}
+// 爬（窗簾）：身體直直貼在布上，兩隻手輪流往上勾、後腳跟著蹬。ph 走一圈往上 CLIMB_L 單位；a 動多大（停下來掛著＝0.1）
+const CLIMB_L = 14.2;
+function gaitClimb(ph, a = 1, q = {}) {
+  const D = 0.62, A = 4.4 * a, foot = (p, x, y, z, out) => { p = ((p % 1) + 1) % 1; if (p < D) return [x, y + A * (1 - 2 * p / D), z, 0]; const u = (p - D) / (1 - D), e = u * u * (3 - 2 * u), s = Math.sin(Math.PI * u) * Math.min(1, a * 1.4); return [x - 2.4 * s, y - A + 2 * A * e, z + out * s, s]; };
+  const R = foot(ph, 6.4, 29, 5.6, 0.9), L = foot(ph + 0.5, 6.4, 29, -5.6, -0.9), e = foot(ph + 0.06, 4.8, 8.4, -8.2, -0.8), d = foot(ph + 0.56, 4.8, 8.4, 8.2, 0.8), w = Math.cos(ph * Math.PI * 2) * a, w2 = Math.cos(ph * Math.PI * 4 + 0.6) * a;
+  return Object.assign({ px: -1.6, py: 9.4 + w2 * 0.5, cx: 0.8, cy: 21.8 + w2 * 0.6, arch: 0.5, pz: w, cz: -w * 0.9, rp: 0, rc: 0, yp: -w * 0.12, yc: w * 0.14, np: 1.0, nl: 7.4, hp: 0.36, hr: -w * 0.06, ax: R[0], ay: R[1], az: R[2], wa: -1.35 + R[3] * 0.8, bx: L[0], by: L[1], bz: L[2], wb: -1.35 + L[3] * 0.8, dx: d[0], dy: d[1], dz: d[2], wd: -1.1 + d[3] * 0.7, ex: e[0], ey: e[1], ez: e[2], we: -1.1 + e[3] * 0.7, hf: 0.4, tb: -0.7, tk: 0.1, ty: w * 0.5, cam: 0, er: 0.1, el: 0.1, pu: 0.9, lid: 0.08 }, q);
 }
 // 跳（k 0～1）：蹲下去蓄力→後腳整個伸直蹬出去、前腳先離地收在胸前→在空中拉長→前腳伸出去先著地→背拱起來、後腳落在前腳旁邊
 // L：跳多遠、H：現在離地多高（骨架單位）。起跳那一下後腳還踩在原地，身體先衝出去，腳整個拉直了才離地。

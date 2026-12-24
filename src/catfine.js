@@ -9,8 +9,8 @@ function wornGear(G, use) {
   if (!G) return null; const w = {}, u = use || GEAR_USE || {};
   for (const k of ['socks', 'glow', 'hat', 'glass', 'capeO', 'scarf', 'collar', 'charm']) if (G[k]) w[k] = G[k];
   if (!w.hat) { if (G.bow) w.bow = G.bow; if (G.flower) w.flower = G.flower; }
-  if (u.boots && G.boots) w.socks = G.boots;
-  for (const k in u) if (u[k] && G[k] && k !== 'boots') w[k] = G[k];
+  if (u.boots && G.boots) w.socks = G.boots; if (u.grip && G.grip) w.socks = 6 + G.grip; if (u.mono && G.mono) { w.glass = 'mono' + G.mono; delete w.mask; } if (u.ncap && G.ncap) { w.hat = 'ncap' + G.ncap; delete w.bow; delete w.flower; }
+  for (const k in u) if (u[k] && G[k] && k !== 'boots' && k !== 'grip' && k !== 'mono' && k !== 'ncap') w[k] = G[k];
   if (w.glass && w.mask) delete w.mask; if (w.capeO && w.cape) delete w.cape; if (w.wings) { delete w.capeO; delete w.cape; } if (w.phones || w.lamp || w.hband) { delete w.hat; delete w.flower; if (w.bow > 2) delete w.bow; }
   for (const k in w) return w; return null;
 }
@@ -225,22 +225,23 @@ function fineBell(g, x, y, r) { g.fillStyle = '#7a4a12'; g.beginPath(); g.arc(x,
 // ================= 平常輕裝，用到才把道具拿出來 =================
 // 晚上走路的花喵：跳起來才張開翅膀、有人靠近才戴眼罩、融進影子才披斗篷、上屋頂才背木板……
 // 每一樣拿出來的時候閃一圈小星星，收起來之前會多留一下（才不會一直閃）。
-const PROP_NAMES = ['wings', 'cape', 'mask', 'plank', 'bag', 'phones', 'hband', 'horn', 'pack', 'lamp', 'moon', 'boots', 'ahoge', 'band'];
+const PROP_NAMES = ['wings', 'cape', 'mask', 'plank', 'bag', 'phones', 'hband', 'horn', 'pack', 'lamp', 'moon', 'boots', 'ahoge', 'band', 'grip', 'mono', 'ncap'];
 function propOut(c, k, hold) { const H = c.propT || (c.propT = {}); H[k] = Math.max(H[k] || 0, performance.now() / 1000 + hold); }
 function situGear(c) {
   const sc = G.scene, now = performance.now() / 1000; if (!sc || sc.kind !== 'night' || c !== sc.cat) return {};
   if (now - (c.propCk || -9) > 0.09) {
     c.propCk = now; if (c.jump) propOut(c, 'wings', 0.3); if (c.shadow && sc.mode === 'play') propOut(c, 'cape', 0.4); if (c.top && sc.mode === 'play') propOut(c, 'plank', 0.5); if (c.carry && c.carry.length > 1) propOut(c, 'bag', 0.5);
     if (sc.listening) propOut(c, 'phones', 0.5); if (sc.pk && sc.pk.n >= 2 && sc.pk.t < 1.4) propOut(c, 'hband', 0.6); if (sc.time > NIGHT_END) propOut(c, 'moon', 2); if (sc.event === 'rain') propOut(c, 'boots', 2);
+    if (sc.zone && sc.zone.isHome) hsGearUse(sc.zone, c);
     if (sc.mode === 'zone' && sc.zone && sc.zone.id === 'sewer') { propOut(c, 'lamp', 0.5); propOut(c, 'boots', 1); }
     if (sc.mode === 'play' && !c.home) for (const n of nightFolk(sc)) if (n.active && (n.active() || n.state === 'alert') && Math.hypot(n.x - c.x, n.y - c.y) < 4.6 * TS) { propOut(c, 'mask', 1.6); break; }
   }
   const H = c.propT || {}, u = {}; for (const k of PROP_NAMES) if (H[k] > now) u[k] = 1; return u;
 }
 {
-  const own = { wings: 'jump', cape: 'shadow', plank: 'roofway', bag: 'mouth', phones: 'ear', hband: 'parkour', moon: 'owl', boots: 'sewer', mask: 'catwalk', horn: 'call', pack: 'bribe', lamp: 'tunnel' };
+  const own = { wings: 'jump', cape: 'shadow', plank: 'roofway', bag: 'mouth', phones: 'ear', hband: 'parkour', moon: 'owl', boots: 'sewer', mask: 'catwalk', horn: 'call', pack: 'bribe', lamp: 'tunnel', grip: 'curtain', mono: 'drawer', ncap: 'quilt' };
   toonCat = function (c, gear) {
-    let g = gear; if (g === undefined) { const u = situGear(c); g = wornGear(catGearFor(G.run), u); const up = (G.run && G.run.upg) || {}, old = c.propOn || {}; for (const k in u) if (!old[k] && up[own[k]] && g && (g[k] || k === 'boots')) c.popT = 0.45; c.propOn = u; }
+    let g = gear; if (g === undefined) { const u = situGear(c); g = wornGear(catGearFor(G.run), u); const up = (G.run && G.run.upg) || {}, old = c.propOn || {}; for (const k in u) if (!old[k] && up[own[k]] && g && (g[k] || k === 'boots' || k === 'grip' || k === 'mono' || k === 'ncap')) c.popT = 0.45; c.propOn = u; }
     const coat = coatNow(), r = catRigOf(c, coat); r.long = coat.long; r.drive(c); return r.frame(g, coat);
   };
   const box0 = toonCatBox; toonCatBox = function (c) { const cg = catGearFor; catGearFor = run => wornGear(cg(run)); try { return box0(c); } finally { catGearFor = cg; } };
@@ -257,8 +258,8 @@ function situGear(c) {
 }
 
 // 老貓攤的定裝照：平常的樣子，或正在用某一招的樣子
-const PROP_KEY = { mouth: 'bag', catwalk: 'mask', bribe: 'pack', owl: 'moon', tilt: 'ahoge', dead: 'band', roofway: 'plank', shadow: 'cape', ear: 'phones', parkour: 'hband', call: 'horn', tunnel: 'lamp', sewer: 'boots', jump: 'wings' };
-const PROP_POSE = { jump: ['bow', { px: -7.4, py: 15.4, cx: 6.4, cy: 17.6, arch: 0.6, ax: 14, ay: 9.4, bx: 12.6, by: 8.2, dx: -14.5, dy: 2.4, ex: -13, ey: 1.2, tb: 0.9, eo: 1.1, arc: 0, cam: 0.85 }], dead: ['stretchSide', Object.assign(rollPose(-1.5, -1.5, { sf: 0.4, sb: 0.7, head: [0.05, -0.46, 0.12] }), { xx: 1, tg: 0.75, tb: 0.05 })], catwalk: ['stand', { cy: 12.4, py: 12.8, np: 0.62, cam: 0.9, tb: 0.3 }], shadow: ['crouch', { cam: 0.9 }], roofway: ['stand', { cam: 0.9 }], bribe: ['stand', { cam: 0.9 }], mouth: ['stand', { cam: 0.9 }], owl: ['stand', { cam: 0.9, tb: 1.2 }], sewer: ['stand', { cam: 0.9 }], parkour: ['stand', { cam: 0.9 }], tunnel: ['stand', { cam: 0.9 }], call: ['sit', { mo: 0.95, eo: 0.03, arc: -0.3, hp: 0.36, cam: 0.62 }], tilt: ['sit', { hr: 0.45, cam: 0.85 }], ear: ['sit', { hr: 0.14, eo: 0.02, arc: 0.45, cam: 0.8 }] };
+const PROP_KEY = { mouth: 'bag', catwalk: 'mask', bribe: 'pack', owl: 'moon', tilt: 'ahoge', dead: 'band', roofway: 'plank', shadow: 'cape', ear: 'phones', parkour: 'hband', call: 'horn', tunnel: 'lamp', sewer: 'boots', jump: 'wings', curtain: 'grip', drawer: 'mono', quilt: 'ncap' };
+const PROP_POSE = { jump: ['bow', { px: -7.4, py: 15.4, cx: 6.4, cy: 17.6, arch: 0.6, ax: 14, ay: 9.4, bx: 12.6, by: 8.2, dx: -14.5, dy: 2.4, ex: -13, ey: 1.2, tb: 0.9, eo: 1.1, arc: 0, cam: 0.85 }], dead: ['stretchSide', Object.assign(rollPose(-1.5, -1.5, { sf: 0.4, sb: 0.7, head: [0.05, -0.46, 0.12] }), { xx: 1, tg: 0.75, tb: 0.05 })], catwalk: ['stand', { cy: 12.4, py: 12.8, np: 0.62, cam: 0.9, tb: 0.3 }], shadow: ['crouch', { cam: 0.9 }], roofway: ['stand', { cam: 0.9 }], bribe: ['stand', { cam: 0.9 }], mouth: ['stand', { cam: 0.9 }], owl: ['stand', { cam: 0.9, tb: 1.2 }], sewer: ['stand', { cam: 0.9 }], parkour: ['stand', { cam: 0.9 }], tunnel: ['stand', { cam: 0.9 }], call: ['sit', { mo: 0.95, eo: 0.03, arc: -0.3, hp: 0.36, cam: 0.62 }], tilt: ['sit', { hr: 0.45, cam: 0.85 }], ear: ['sit', { hr: 0.14, eo: 0.02, arc: 0.45, cam: 0.8 }], curtain: ['rear', { cam: 0.7, ax: 9.6, ay: 27, bx: 8.4, by: 21 }], drawer: ['sit', { cam: 0.9, hr: 0.1 }], quilt: ['loaf', { cam: 0.7, eo: 0.35, lid: 0.5 }] };
 function propList(run) { return UPGRADES.filter(u => PROP_KEY[u.id] && (run.upg[u.id] || 0) > 0); }
 function lookArt(run, u, k) {
   const G2 = catGearFor(run), key = u && PROP_KEY[u.id], use = key ? { [key]: 1 } : null; return withGear(wornGear(G2, use), () => {

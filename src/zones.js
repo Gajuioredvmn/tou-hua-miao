@@ -48,6 +48,8 @@ function zoneFlowerOk(run, t) {
   if (t === 'lotus') return !!Z.parkKey && !!run.upg.jump;
   if (t === 'camellia') return !!Z.kingFriend;
   if (t === 'ghostorchid') return !!(run.upg && run.upg.sewer);
+  const got = !!((run.book || {}).flowers || {})[t]; for (const c in CITY_FLOWER) if (CITY_FLOWER[c] === t) return got || !!((run.town && run.town.w) || {})[c];   // 分店還沒開、從來沒看過的花，不會有人來訂
+  if (FANTASY.includes(t) || HOME_TOPS.includes(t)) return got;
   return true;
 }
 function marketOpen(run) { return !!zonesOf(run).market; }

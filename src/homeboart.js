@@ -24,6 +24,10 @@ function boFloor(g, w, d) {
   HMP.mat(g, 2.2, 9.52, 1.25, 0.6, '平安');
 }
 HOMES.bo.art = {
+  fur: {
+    // 門上的層板：厚厚的老木頭，兩支彎彎的托架
+    lintel(m, b) { const w = b.x1 - b.x0, t = { img: hmCv(w, 0.34, (g, W, H) => { g.fillStyle = '#7d5437'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(40,20,12,0.45)'; g.lineWidth = 0.01; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(0, H * i / 6); g.bezierCurveTo(W * 0.3, H * i / 6 - 0.02, W * 0.7, H * i / 6 + 0.02, W, H * i / 6); g.stroke(); } }, 120) }, f = { img: hmCv(w, 0.1, (g, W, H) => { g.fillStyle = '#6a452e'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,220,170,0.25)'; g.fillRect(0, 0, W, 0.014); g.fillStyle = 'rgba(20,8,6,0.4)'; g.fillRect(0, H - 0.02, W, 0.02); }, 120) }, s = { img: paintFlat('#5f3f2b') }; m.box(b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { front: f, left: s, right: s, top: t }); for (const x of [b.x0 + 0.12, 7.2, b.x1 - 0.16]) { m.box(x, b.y0 - 0.2, 5.9, x + 0.05, b.y0, 5.95, { front: s, left: s, right: s }); m.box(x, b.y0 - 0.07, 5.9, x + 0.05, b.y0, 6.14, { front: s, left: s, right: s }); } },
+  },
   front: '#8f7a5c', gateCol: '#5f7f74',
   floor: [(g, w, h) => { HMP.tatami(g, w, h); g.save(); g.translate(2.0, 4.18); for (const [x, c] of [[0, '#8a4a58'], [0.02, '#a35d6a']]) { g.fillStyle = x ? c : 'rgba(30,20,20,0.35)'; CM.rr(g, -0.36 + x * 0, -0.29 + (x ? 0 : 0.04), 0.72, 0.58, 0.1); g.fill(); } g.fillStyle = '#e8c98a'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(-0.24 + (i % 3) * 0.24, -0.18 + Math.floor(i / 3) * 0.18, 0.035, 0, 7); g.fill(); } g.restore(); }, boFloor],
   wall: [

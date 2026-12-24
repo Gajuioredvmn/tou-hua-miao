@@ -15,6 +15,9 @@ const MASTERY = [
   { id: 'ear', name: '偷聽', need: r => r.upg.ear, stat: 'listens', th: [3, 10, 22, 40, 70], per: '偷聽快 8%', l3: '偷聽多給 2 罐', l5: '一定聽得到情報' },
   { id: 'parkour', name: '跑酷', need: r => r.upg.parkour, stat: 'pk3', th: [3, 10, 25, 50, 90], per: '連跳的時間寬 0.1 秒', l3: '三連以上罐罐 ×2', l5: '連跳中大家看不清楚你（被發現慢一半）' },
   { id: 'shadow', name: '影子步', need: r => r.upg.shadow, stat: 'shadowSec', th: [30, 100, 240, 480, 900], per: '融進影子快 8%', l3: '影子裡被看到慢更多', l5: '在影子裡也可以慢慢走' },
+  { id: 'curtain', name: '爬窗簾', need: r => r.upg.curtain, stat: 'climbs', th: [3, 10, 25, 50, 90], per: '爬得快 6%', l3: '從高處可以跳得更遠', l5: '從窗簾上撲下來的那一下，沒有人看得到' },
+  { id: 'drawer', name: '開抽屜', need: r => r.upg.drawer, stat: 'drawers', th: [5, 15, 35, 70, 120], per: '拉得快 8%', l3: '抽屜裡一定有罐罐', l5: '每個抽屜多 1 罐' },
+  { id: 'quilt', name: '鑽棉被', need: r => r.upg.quilt, stat: 'quilts', th: [3, 10, 22, 40, 70], per: '在棉被裡走得快 6%', l3: '離遠一點就看不出棉被在動', l5: '窩在腳邊，他熟睡的時間加倍' },
 ];
 function masteryLv(run, m) { const v = (run.stats && run.stats[m.stat]) || 0; let lv = 0; for (const t of m.th) if (v >= t) lv++; return lv; }
 function mLv(run, id) { const m = MASTERY.find(x => x.id === id); return m ? masteryLv(run, m) : 0; }
@@ -27,6 +30,9 @@ const BRANCHES = {
   cute: { name: '萌力', A: { name: '萌殺', desc: '賣萌成功率 +10%', look: '眼睛裡多一顆粉紅小愛心' }, B: { name: '討賞', desc: '賣萌成功拿到的罐罐 ×2', look: '眼睛裡多一顆金色小星星' } },
   call: { name: '喵喵廣播', A: { name: '回音', desc: '每一聲都會在反方向多出一個回音，兩邊的人都被引開', look: '喇叭變成金色雙喇叭' }, B: { name: '大聲公', desc: '每晚多喵 3 次', look: '喇叭變成紅色大聲公' } },
   shadow: { name: '影子步', A: { name: '暗影', desc: '融進影子快一倍', look: '披風變成全黑' }, B: { name: '殘影', desc: '離開影子後 1.5 秒內，大家還是看不清楚你', look: '披風變成半透明紫色' } },
+  curtain: { name: '爬窗簾', A: { name: '飛鼠', desc: '從高處可以飛撲到更遠的家具上（多 1 格）', look: '手套變成天空藍' }, B: { name: '窗簾鬼', desc: '躲在窗簾後面多一招「嚇人」：窗簾自己飄起來，人會嚇得躲到別的房間', look: '手套變成幽靈白' } },
+  drawer: { name: '開抽屜', A: { name: '順手牽羊', desc: '抽屜裡的罐罐 ×2', look: '鏡片換成金色' }, B: { name: '抽屜陣', desc: '拉一個，整座櫃子的抽屜都跑出來，他要一個一個關回去', look: '鏡片換成紅色' } },
+  quilt: { name: '鑽棉被', A: { name: '暖爐', desc: '窩在腳邊，他熟睡 90 秒，還多給 3 罐', look: '睡帽變成紅色' }, B: { name: '毯子怪', desc: '把小毯子拖下床，披著到處走：停下來不動，就像掉在地上的衣服', look: '睡帽變成幽靈白' } },
 };
 const BRANCH_COST = 60, BRANCH_SWAP = 30;
 function branchOf(run, id) { return (run.branch || {})[id] || null; }
@@ -51,12 +57,14 @@ function setBranch(run, id, k) {
     if (B.cute) g.glow = B.cute === 'A' ? 3 : 4;
     if (B.call && g.horn) g.horn = B.call === 'A' ? 3 : 4;
     if (B.shadow && g.cape && !g.capeO) g.cape = B.shadow === 'A' ? 4 : 5;
+    if (B.curtain) g.grip = B.curtain === 'A' ? 3 : 4; if (B.drawer) g.mono = B.drawer === 'A' ? 3 : 4; if (B.quilt) g.ncap = B.quilt === 'A' ? 3 : 4;
     return g;
   };
   GEARC.bag[4] = { c: '#ff9fcb', d: '#d86a9a', rib: '#ffffff' };
   GEARC.bag[5] = { c: '#9fd8ff', d: '#5aa0d0', rib: '#ffffff' };
   GEARC.sock[5] = { c: '#3a2a5a', d: '#2a1e44', toe: '#8a7ab8' };
   GEARC.sock[6] = { c: '#e8394d', d: '#b8243a', toe: '#ffffff' };
+  Object.assign(GEARC.sock, { 7: { c: '#e8a03a', d: '#b87420', toe: '#3a3a48' }, 8: { c: '#2c2c3a', d: '#1c1c28', toe: '#ff8a3a' }, 9: { c: '#6fc0f0', d: '#3f8fc8', toe: '#ffffff' }, 10: { c: '#f2f2fa', d: '#c8c8dc', toe: '#8a8ab0' } });   // 攀岩手套
   GEARC.mask[3] = { c: '#3a1a5a', trim: '#d8d8f0' };
   GEARC.mask[4] = { c: '#1d1526', trim: '#ff8a2a' };
   GEARC.glow[3] = { eye: '#ff8fc8', eyeD: '#e85a9a' };
@@ -75,6 +83,8 @@ const COMBOS = [
   { id: 'ventri', name: '腹語術', a: 'call', b: 'ear', desc: '每喵一聲，附近所有人的懷疑都降低一截' },
   { id: 'thief', name: '神偷之手', a: 'mouth', b: 'gentle', desc: '叼花完全沒有聲音，花況也不會掉' },
   { id: 'charm', name: '萌翻全場', a: 'cute', b: 'lucky', desc: '賣萌成功，那一家的警戒會降，還多給 2 罐' },
+  { id: 'beam', name: '樑上君子', a: 'curtain', b: 'jump', desc: '在巨人家裡，站在比人高的地方，誰都看不到你' },
+  { id: 'housecat', name: '家貓', a: 'drawer', b: 'quilt', desc: '在巨人家裡，大家看到你會先愣一下（被發現慢 25%）' },
   { id: 'nightking', name: '夜行俠', a: 'nightvis', b: 'owl', desc: '每晚多 20 分鐘，停電的晚上也看得一清二楚（被發現慢 20%）' },
 ];
 function maxed(run, id) { const u = UPGRADES.find(x => x.id === id); return !!u && (run.upg[id] || 0) >= u.max; }

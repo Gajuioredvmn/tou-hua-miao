@@ -91,13 +91,13 @@ def bobed():   # 木板床：草蓆、枕頭、摺好的客家花布被（床底
     def paint(V):
         s=Pen(V['y+'],(0,2))
         for i in range(-23,24): s.line([(i*0.66,-9.6),(i*0.66,9.6)],'#8f9a5a',0.09,110)
-        [s.line([(-15.3,z),(15.3,z)],'#7a5f34',0.5,255) for z in (-9.45,9.45)]; R=np.random.RandomState(8)
+        [s.line([(-15.3,z),(15.3,z)],'#7a5f34',0.5,255) for z in (-9.45,9.45)]; R=np.random.RandomState(8); s.clip(-14.3,-8.5,-6.95,8.1)
         for i in range(7):
             for j in range(3):
                 x=-13.4+j*2.8+(i%2)*0.8; z=-7.6+i*2.5; col='#f6b8c8' if (i+j)%2 else '#fff2ea'
                 for a in range(5): s.dot(x+math.cos(a*1.257)*0.62,z+math.sin(a*1.257)*0.62,0.55,col)
                 s.dot(x,z,0.34,'#f2c24a'); s.dot(x+1.25,z+0.9,0.4,'#4f8f5a'); s.dot(x-1.2,z-0.9,0.34,'#4f8f5a')
-        s.rr(9.9,5.0,13.9,-3.0,0.5,None,outline='#5a7fae',w=0.2); s.done()
+        s.clip(); s.rr(9.9,5.0,13.9,-3.0,0.5,None,outline='#5a7fae',w=0.2); s.done()
         s=Pen(V['z+']); [s.dot(-13.2+i*1.3,7.6 if i%2 else 8.3,0.4,'#fff2ea' if i%2 else '#f6b8c8') for i in range(5)]; grain(s,-15.6,15.6,(5.4,5.8),DK,0.1,90); s.done()
     return bake('bobed',[('f',f,WOOD),('lg',lg,'#7f4f30'),('m',m,'#c5c184'),('hb',hb,'#96603a'),('p',p,'#e6ece4'),('q',q,'#c9333f')],(-16.2,0,-10.4),(16.4,10.6,10.4),0.18,720,{'z+':12,'y+':12,'x+':10},None,paint,share={'z-':'z+','x-':'x+'})
 def chabu():   # 和室桌：剪刀、壓花的書
