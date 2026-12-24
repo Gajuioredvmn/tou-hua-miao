@@ -1,20 +1,39 @@
 // ================= 立體模型：解壓縮、擺進場景 =================
 const MDL = {
   geo: {}, img: {}, cache: new Map(), ok: false, off: false,
+  wait: {},
+  // 一開始只準備外面會用到的；屋子裡的家具等要進門的時候才解開（手機的記憶體才夠）
   load() {
     if (typeof MODEL_DATA === 'undefined') return Promise.resolve();
-    const bin = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
-    return Promise.all(Object.keys(MODEL_DATA).map(k => new Promise(res => {
-      const d = MODEL_DATA[k], im = new Image();
-      im.onload = () => {
-        const c = makeCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); c.__mip = c.__mdl = true; this.img[k] = c;
-        const p = new Int16Array(bin(d.p)), n = new Int8Array(bin(d.n)), u = new Uint16Array(bin(d.u)), ix = new Uint16Array(bin(d.i));
-        const g = new Float32Array(ix.length * 8);
-        for (let i = 0; i < ix.length; i++) { const v = ix[i], o = i * 8; for (let j = 0; j < 3; j++) { g[o + j] = p[v * 3 + j] / 32767; g[o + 3 + j] = n[v * 3 + j] / 127; } g[o + 6] = u[v * 2] / 65535; g[o + 7] = u[v * 2 + 1] / 65535; }
-        this.geo[k] = g; d.p = d.n = d.u = d.i = d.t = null; res();
-      };
-      im.onerror = () => res(); im.src = 'data:image/jpeg;base64,' + d.t;
-    }))).then(() => { this.ok = true; }).catch(() => { });
+    const lazy = new Set(Object.values(PROP_HOME).flat()); return this.need(Object.keys(MODEL_DATA).filter(k => !lazy.has(k))).then(() => { this.ok = true; }).catch(() => { });
+  },
+  need(keys) { return Promise.all(keys.map(k => this.one(k))); },
+  one(k) {
+    if (this.geo[k]) return Promise.resolve(); if (this.wait[k]) return this.wait[k]; const d = MODEL_DATA[k]; if (!d) return Promise.resolve();
+    return (this.wait[k] = new Promise(res => {
+      const im = new Image(), end = () => { delete this.wait[k]; res(); };
+      im.onload = () => { try { const c = makeCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); c.__mip = c.__mdl = true; this.img[k] = c; this.geo[k] = this.unpack(d); } catch (e) { console.error(e); } end(); };
+      im.onerror = end; im.src = 'data:image/jpeg;base64,' + d.t;
+    }));
+  },
+  // 位置、法線、貼圖座標、索引：都是「跟前一個差多少」（tools/sculpt/squeeze.py）
+  unpack(d) {
+    const s = atob(d.z), B = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) B[i] = s.charCodeAt(i);
+    const n = d.nv, f = d.nf, D = inflateRaw(B, n * 13 + f * 2), V = new Float32Array(n * 8), g = new Float32Array(f * 8); let p = 0;
+    const z16 = (at, k, wrap) => { let v = 0; for (let i = 0; i < n; i++) { const z = D[p + i] | D[p + n + i] << 8; v = (v + ((z >>> 1) ^ -(z & 1))) << 16 >> 16; V[i * 8 + at] = (wrap ? v & 65535 : v) * k; } p += n * 2; };
+    for (let c = 0; c < 3; c++) z16(c, d.qp / 32767);
+    for (let c = 0; c < 3; c++) { let v = 0; for (let i = 0; i < n; i++) { v = (v + D[p + i]) << 24 >> 24; V[i * 8 + 3 + c] = v / 127; } p += n; }
+    for (let c = 0; c < 2; c++) z16(6 + c, d.qu / 65535, true);
+    let hi = 0; for (let i = 0; i < f; i++) { const x = D[p + i] | D[p + f + i] << 8, a = (hi - x) * 8, o = i * 8; if (!x) hi++; for (let j = 0; j < 8; j++) g[o + j] = V[a + j]; }
+    return g;
+  },
+  // 換一家：前一家的家具全部丟掉（貼圖、網格也從顯示卡拿掉）
+  only(id) {
+    const keep = new Set(PROP_HOME[id] || []); for (const h in PROP_HOME) for (const k of PROP_HOME[h]) if (!keep.has(k) && this.geo[k]) {
+      const c = this.img[k]; delete this.geo[k]; delete this.img[k]; if (GL3.texMap) { const e = GL3.texMap.get(c); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(c); } } c.width = c.height = 1;
+      for (const [q, m] of this.cache) if (q.split('|').includes(k)) { for (const x of m.buf !== undefined ? [m] : [m.rest, ...(m.legs || [])]) if (x && x.buf && x.gen === GL3.gen) { GL3.gl.deleteBuffer(x.buf); x.buf = null; x.gen = 0; } this.cache.delete(q); }
+    }
+    return this.need([...keep]);
   },
   has(k) { return this.ok && !!this.geo[k]; },
   // 換烤漆：只動薄荷綠的地方，座墊、輪子、燈不變

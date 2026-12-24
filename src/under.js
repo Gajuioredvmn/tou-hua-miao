@@ -45,9 +45,11 @@ function walkRound(sc, n, x1, y1) {
   if (clear(n.x, n.y, x1, y1)) return null;
   const S = TS / 2, W = sc.map.w * 2, H = sc.map.h * 2, B = n.bounds, ok = (i, j) => { const x = (i + 0.5) * S, y = (j + 0.5) * S; return i >= 0 && j >= 0 && i < W && j < H && (!B || (x > B[0] - S && x < B[2] + S && y > B[1] - S && y < B[3] + S)) && free(x, y); };
   const near = (x, y) => { const ci = Math.floor(x / S), cj = Math.floor(y / S); let b = null, bd = 1e9; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (ok(ci + i, cj + j)) { const d = Math.hypot((ci + i + 0.5) * S - x, (cj + j + 0.5) * S - y); if (d < bd) { bd = d; b = [ci + i, cj + j]; } } return b; };
-  const a = near(n.x, n.y), b = near(x1, y1); if (!a || !b) return null; const key = (i, j) => j * W + i, prev = new Map([[key(...a), -1]]), Q = [a]; let hit = false;
+  const wide = (x, y) => { let b = null, bd = 1e9; for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) if (ok(i, j)) { const d = Math.hypot((i + 0.5) * S - x, (j + 0.5) * S - y); if (d < bd) { bd = d; b = [i, j]; } } return b; };
+  const a = near(n.x, n.y) || (sc.isHome && wide(n.x, n.y)), b = near(x1, y1) || (sc.isHome && wide(x1, y1)); if (!a || !b) return null; const key = (i, j) => j * W + i, prev = new Map([[key(...a), -1]]), Q = [a]; let hit = false;
   for (let q = 0; q < Q.length && q < 2600; q++) { const [i, j] = Q[q]; if (i === b[0] && j === b[1]) { hit = true; break; } for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const k = key(i + u, j + v); if (prev.has(k) || !ok(i + u, j + v) || (u && v && (!ok(i + u, j) || !ok(i, j + v)))) continue; prev.set(k, key(i, j)); Q.push([i + u, j + v]); } }
-  if (!hit) return null; const P = [[x1, y1]]; for (let k = key(...b); k !== -1; k = prev.get(k)) P.push([(k % W + 0.5) * S, (Math.floor(k / W) + 0.5) * S]); P.reverse();
+  let e = b, last = [[x1, y1]]; if (!hit) { if (!sc.isHome) return null; let bd = 1e9; for (const q of Q) { const d = Math.hypot(q[0] - b[0], q[1] - b[1]); if (d < bd) { bd = d; e = q; } } last = []; }   // 在屋子裡走不到：走到最靠近的地方就好，絕對不要直直穿過牆
+  const P = last; for (let k = key(...e); k !== -1; k = prev.get(k)) P.push([(k % W + 0.5) * S, (Math.floor(k / W) + 0.5) * S]); P.reverse();
   const out = []; let c = [n.x, n.y], i = 0; while (i < P.length) { let j = P.length - 1; while (j > i && !clear(c[0], c[1], P[j][0], P[j][1])) j--; out.push(P[j]); c = P[j]; i = j + 1; } return out;
 }
 
@@ -104,7 +106,7 @@ const PEEKER = {   // sp 光掃多快（弧度／秒）、rec 照到多久會認
   bo: { sp: 0.42, rec: 1.25, again: 0.35, a: ['欸？桌子底下怎麼有尾巴？', '是我的拖鞋掉了嗎？'], no: ['唉，老花眼囉……', '沒有啊，奇怪捏。'], yes: '哎唷，是你這隻花貓！', oc: '是橘仔喔～睡這裡會著涼啦。', shoe: '藍白拖……是阿伯' },
   butler: { sp: 0.7, rec: 0.75, again: 0.5, a: ['失禮了，請問哪位？'], no: ['……是我多心了。'], yes: '……失禮了，貓先生。', oc: '……原來是隻橘貓。打擾了。', shoe: '擦得會反光的皮鞋……是管家' },
 };
-const peekKey = n => n.key === 'chief' ? 'patrol' : n.key, peekersOf = sc => (sc.folk || [sc.lin, sc.bo, sc.patrol, sc.butler]).filter(n => n && !n.hidden && n.state !== 'inside');
+const peekKey = n => n.key === 'chief' ? 'patrol' : n.key, peekersOf = sc => (sc.folk || [sc.lin, sc.bo, sc.patrol, sc.butler]).filter(n => n && !n.hidden && n.state !== 'inside' && (!sc.isHome || sc.fl(n.y / TS) === sc.floor));
 const inBounds = (n, x, y) => !n.bounds || (x > n.bounds[0] - 1 && x < n.bounds[2] + 1 && y > n.bounds[1] - 1 && y < n.bounds[3] + 1);
 function hideWatch(sc, dt) {
   const c = sc.cat, W = sc.hideW || (sc.hideW = { cool: 0, t: 0, n: 0, far: 0 }), h = c.und; if (W.cool > 0) W.cool -= dt; if (peekersOf(sc).some(n => n.peek)) return;
@@ -200,7 +202,7 @@ function lowCam(sc) {
   // 有人探頭：鏡頭往他那邊偏一點、拉近一點
   const dg = sc.dog, p = peekersOf(sc).find(n => n.peek && n.peek.h === h && /kneel|scan|found/.test(n.peek.ph)) || (dg && dg.mode === 'nosey' && dg.nh === h ? { x: dg.x, peek: { ph: 'scan', hang: 1, h, lit: 0, dog: 1 } } : null); L.zm = (L.zm || 0) + ((p ? (p.peek.ph === 'found' ? 1 : 0) : 0) - (L.zm || 0)) * (1 - Math.exp(-R3.dt * 3)); const px = p ? p.x / TS - 0.06 - L.cx : 0; L.lx = (L.lx || 0) + ((p ? p.peek.hang ? clamp(px * (p.peek.dog ? 0.5 : 0.62), -0.95, 0.95) : (Math.abs(px) < 0.75 ? (px > 0 || (px === 0 && L.cx < h.cx) ? 1 : -1) * clamp(Math.tan(LOW_FOV / 2) * GL3.aspect * h.back - 0.42, 0.05, 0.26) : clamp(px, -0.9, 0.9) * 0.27) : 0) - (L.lx || 0)) * (1 - Math.exp(-R3.dt * 3));
   L.wd = (L.wd || 0) + ((p ? p.peek.hang ? 1 : smooth(clamp((Math.abs(px) - 0.55) / 0.75, 0, 1)) : 0) - (L.wd || 0)) * (1 - Math.exp(-R3.dt * 2.5));   // 離得遠：鏡頭往後退一點，兩個都看得到
-  const x = L.cx + L.lx * k, cz = lerp(c.y / TS, h.cz, 0.5), sh = sc.cview ? Math.sin(sc.cview.t * 46) * sc.cview.sh * 0.35 : 0, e2 = [x, LOW_EY + sh, cz + h.back - 0.12 * L.zm + (p && p.peek.hang ? 0.85 : 0.6) * L.wd], t2 = [x, LOW_EY + 0.055, cz]; if (sc.isHome) e2[2] = Math.min(e2[2], sc.L - 0.14); const e = E.map((v, i) => lerp(v, e2[i], k)), t = T.map((v, i) => lerp(v, t2[i], k)); e[0] = t[0];
+  const x = L.cx + L.lx * k, cz = lerp(c.y / TS, h.cz, 0.5), sh = sc.cview ? Math.sin(sc.cview.t * 46) * sc.cview.sh * 0.35 : 0, e2 = [x, LOW_EY + sh, cz + h.back - 0.12 * L.zm + (p && p.peek.hang ? 0.85 : 0.6) * L.wd], t2 = [x, LOW_EY + 0.055, cz]; if (sc.isHome) e2[2] = Math.min(e2[2], sc.floor.z1 - 0.14); const e = E.map((v, i) => lerp(v, e2[i], k)), t = T.map((v, i) => lerp(v, t2[i], k)); e[0] = t[0];
   const dy = e[1] - t[1], dz = e[2] - t[2], pit = Math.atan2(dy, dz), d = Math.hypot(dy, dz), fov = lerp(R3.fov, LOW_FOV - 0.24 * L.zm, k); R3.pitch = pit; GL3.camera(t[0], t[1], t[2], d, pit, fov, lerp(Math.max(0.5, D * 0.2), 0.05, Math.min(1, k * 1.15)));
   // 靠近鏡頭的人和貓畫細一點；從地上看，所以用平平的角度畫
   if (k > 0.25) { const pr = GL3.pr || 1; CAT_PX = clamp(Math.round(12 * pr) / 2, 5, 12); for (const n of nightFolk(sc)) { const r = n.mrig; if (!r) continue; const zz = e2[2] - n.y / TS; r.pxO = zz > 0.1 && zz < 4.4 ? clamp(Math.round(13 * pr) / 2, 6, 13) : undefined; r.thO = lerp(0.16, 0.02, k); } for (const r of [sc.orange && sc.orange.rig, sc.dog && sc.dog.rig3]) if (r) { r.pxO = clamp(Math.round(11 * pr) / 2, 5, 11); r.thO = lerp(0.35, 0.08, k); } }

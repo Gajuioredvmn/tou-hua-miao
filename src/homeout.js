@@ -6,7 +6,7 @@ const HM_OUT = {
   bo: { lamp: [7.6, 3.1, [1, 0.8, 0.5]], pots: [[0.75, 2.3, 1], [1.75, 2.62, 3], [3.95, 2.45, 2], [5.35, 2.7, 1], [6.35, 2.35, 3], [8.0, 2.55, 2]] },
 };
 function hmOutside(hm, F, L) {
-  hmSplash(hm, F); const O = HM_OUT[hm.D.id], z0 = hm.L, t = hm.t; if (!O || z0 + 0.3 > R3.cam.z + 9.5) return; const rain = hm.event === 'rain', off = hm.event === 'outage', cp = Math.cos(R3.pitch);
+  const fl = hm.floor, O = HM_OUT[fl.out || hm.D.id], z0 = fl.z1, t = hm.t; if (hm.D.floors && !fl.yard) return; hmSplash(hm, F); if (!O || z0 + 0.3 > R3.cam.z + 9.5) return; const rain = hm.event === 'rain', off = hm.event === 'outage', cp = Math.cos(R3.pitch);
   const put = (k, x, z, r, s = 1) => { if (!MDL.has(k)) return; F.lit.push({ mesh: hideMesh(k, PROP_S[k] * s, r), img: MDL.img[k], sh: true, o: { off: [x, 0, z], fat: 0.008 } }); };
   for (const [k, x, z, r, s] of O.put || []) { put(k, x, z0 + z, r, s); shadowAt(F, x * TS, (z0 + z) * TS, 0.7 * s, 0.32 * s, 0.7); }
   for (const [x, z, q] of O.pots || []) { put('orchidpt', x, z0 + z, x); pushSprite(F.sprites, homeToy('orc' + q), x * TS, (z0 + z + 0.02) * TS, { lift: 0.16 * cp, minLight: [0.3, 0.3, 0.36], flip: q === 2 }); shadowAt(F, x * TS, (z0 + z) * TS, 0.36, 0.16, 0.6); }
@@ -18,11 +18,11 @@ function hmOutside(hm, F, L) {
 }
 // 下雨：門外的水花、雨絲（屋子裡不會下雨）
 function hmSplash(hm, F) {
-  if (hm.event !== 'rain' || hm.L + 0.3 > R3.cam.z + 9.5) return; const Q = hm.splash || (hm.splash = []); hm.splashT = (hm.splashT || 0) - R3.dt; for (let i = 0; hm.splashT <= 0 && i < 6; i++) { hm.splashT += 0.045; Q.push({ x: R3.cam.x + rnd(-4.5, 4.5), z: hm.L + rnd(0.2, 3.6), t: 0 }); }
+  const z1 = hm.floor.z1; if (hm.event !== 'rain' || z1 + 0.3 > R3.cam.z + 9.5) return; const Q = hm.splash || (hm.splash = []); hm.splashT = (hm.splashT || 0) - R3.dt; for (let i = 0; hm.splashT <= 0 && i < 6; i++) { hm.splashT += 0.045; Q.push({ x: R3.cam.x + rnd(-4.5, 4.5), z: z1 + rnd(0.2, 3.6), t: 0 }); }
   for (const s of Q) { s.t += R3.dt; const k = s.t / 0.35; if (k < 1) ringVerts(F.decalAdd, s.x, s.z, 0.04 + k * 0.16, 0.03, [0.7, 0.8, 1, 0.42 * (1 - k)]); } hm.splash = Q.filter(s => s.t < 0.35);
 }
 function hmRainOver(hm, g, W, H) {
-  if (hm.event !== 'rain' || hm.card || hm.sc.mode !== 'zone' || lowK(hm) > 0.5) return; const y0 = GL3.project(R3.cam.x, 0, hm.L + 0.1)[1]; if (y0 > H - 6) return;
+  if (hm.event !== 'rain' || hm.card || hm.sc.mode !== 'zone' || lowK(hm) > 0.5 || (hm.D.floors && !hm.floor.yard) || hm.floor.z1 + 0.1 > GL3.camPos[2] - 0.6) return; const y0 = GL3.project(R3.cam.x, 0, hm.floor.z1 + 0.1)[1]; if (y0 > H - 6) return;
   const D = hm.rainD || (hm.rainD = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), s: rnd(0.7, 1.3) }))); g.save(); g.beginPath(); g.rect(0, y0, W, H - y0); g.clip(); g.strokeStyle = 'rgba(200,215,255,0.32)'; g.lineWidth = 1.2; g.beginPath();
   for (const d of D) { d.y += R3.dt * 1.6 * d.s; d.x -= R3.dt * 0.12 * d.s; if (d.y > 1.05) { d.y -= 1.1; d.x = Math.random() * 1.1; } const x = d.x * W, y = d.y * H; g.moveTo(x, y); g.lineTo(x - 4 * d.s, y + 16 * d.s); } g.stroke(); g.restore();
 }

@@ -28,7 +28,7 @@ function gradeHTML(G2) {
 // 晚上的小統計累加到整局
 function accumNightStats(run, st) {
   const S = run.stats;
-  for (const k of ['bridges', 'calls', 'tunnels', 'knocks', 'tucked', 'rides', 'dognap', 'tiger', 'climbs', 'climbTop', 'drawers', 'nests', 'quilts', 'cuddle', 'tops', 'veil', 'boo']) S[k] = (S[k] || 0) + (st[k] || 0);
+  for (const k of ['bridges', 'calls', 'tunnels', 'knocks', 'tucked', 'rides', 'dognap', 'tiger', 'climbs', 'climbTop', 'drawers', 'nests', 'quilts', 'cuddle', 'tops', 'veil', 'boo', 'chand', 'lift', 'chute', 'cloche', 'dome', 'crown', 'piano', 'bells']) S[k] = (S[k] || 0) + (st[k] || 0);
   S.maxCombo = Math.max(S.maxCombo || 0, st.maxCombo || 0);
 }
 
@@ -54,10 +54,19 @@ const ACH = [
   { id: 'hmdog', name: '借躺一下', desc: '在小柴的窩裡跟牠一起睡', c: r => (r.stats.dognap || 0) >= 1, cans: 15 },
   { id: 'hmtiger', name: '阿虎的位子', desc: '在阿伯的藤椅上睡著，他沒有吵你', c: r => (r.stats.tiger || 0) >= 1, cans: 20 },
   { id: 'hmgift', name: '留一朵花', desc: '找齊三個家的回憶，每一家都留過一朵花', c: r => ['wang', 'lin', 'bo'].every(k => ((r.homes || {})[k] || {}).gift > 0), cans: 80, title: '送花的貓' },
-  { id: 'hmtops', name: '最高的地方', desc: '拿到三個家最高的那盆花：跳舞蘭、捕蠅草、達摩蘭', c: r => HOME_TOPS.every(t => bookOf(r).flowers[t]), cans: 60, title: '樑上君子' },
+  { id: 'hmtops', name: '最高的地方', desc: '拿到三個家最高的那盆花：跳舞蘭、捕蠅草、達摩蘭', c: r => HOME_TOPS.slice(0, 3).every(t => bookOf(r).flowers[t]), cans: 60, title: '樑上君子' },
   { id: 'hmsec', name: '他們藏起來的東西', desc: '找齊抽屜和棉被裡的六件東西', c: r => ['wang', 'lin', 'bo'].every(k => Object.keys(((r.homes || {})[k] || {}).sec || {}).length >= 2), cans: 80 },
   { id: 'hmcud', name: '暖腳的', desc: '窩在巨人腳邊陪他睡 3 次', c: r => (r.stats.cuddle || 0) >= 3, cans: 20 },
   { id: 'hmdraw', name: '抽屜裡有貓', desc: '躲進抽屜 5 次', c: r => (r.stats.nests || 0) >= 5, cans: 15 },
+  // 大宅裡面
+  { id: 'mz1', name: '從地窖進來', desc: '第一次鑽進大宅裡面', c: r => ((r.homes || {}).mansion || {}).n > 0, cans: 10 },
+  { id: 'mzlamp', name: '今晚特別重', desc: '跳上大宅的水晶燈', c: r => (r.stats.chand || 0) >= 1, cans: 10 },
+  { id: 'mzlift', name: '上樓用電梯，下樓用滑的', desc: '坐過送菜的小電梯，也溜過洗衣滑道', c: r => (r.stats.lift || 0) >= 1 && (r.stats.chute || 0) >= 1, cans: 10 },
+  { id: 'mzcookie', name: '會動的餅乾', desc: '躲在餐蓋底下，讓管家親手端上樓', c: r => (r.stats.cloche || 0) >= 1, cans: 25 },
+  { id: 'mzdome', name: '三把鑰匙', desc: '湊齊三把鑰匙，打開大宅的玻璃罩', c: r => (r.stats.dome || 0) >= 1, cans: 40 },
+  { id: 'mzpoppy', name: '一輩子只開一次', desc: '拿到大宅鎮館的綠絨蒿', c: r => !!bookOf(r).flowers.bluepoppy, cans: 60, title: '怪盜花喵' },
+  { id: 'mztold', name: '三個人都有空的那一天', desc: '躲起來，聽他們在玻璃罩前面把話說完', c: r => !!((r.homes || {}).mansion || {}).told, cans: 60 },
+  { id: 'mzgift', name: '第四副碗筷', desc: '找齊大宅的回憶，在空著的椅子上放一朵花', c: r => ((r.homes || {}).mansion || {}).gift > 0, cans: 40, title: '第四位客人' },
   // 月光之夜
   { id: 'mn1', name: '月下花開', desc: '第一次發動「月下花開」', c: r => ((r.moon || {}).rushes || 0) >= 1, cans: 5 },
   { id: 'mn8', name: '一口氣', desc: '盛開連擊 8 朵', c: r => ((r.moon || {}).best || 0) >= 8, cans: 15 },

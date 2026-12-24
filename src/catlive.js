@@ -150,13 +150,13 @@ shadowAt = function (F, xpx, ypx, w, d, a = 1, y0 = 0) {
   return shadow1(F, xpx, ypx, w, d, a, y0);
 };
 // 附近有沒有醒著的人（決定要不要躡手躡腳）
-const nightFolk = s => s.folk ? s.folk.filter(n => !n.hidden) : [s.lin, s.bo, s.patrol, s.butler, ...(s.party || [])].filter(n => n && !n.hidden);
+const nightFolk = s => s.folk ? s.folk.filter(n => !n.hidden && (!s.isHome || s.fl(n.y / TS) === s.floor)) : [s.lin, s.bo, s.patrol, s.butler, ...(s.party || [])].filter(n => n && !n.hidden);
 function catDanger(c) {
   const s = homeLive(); if (!s || s.kind !== 'night' || s.mode !== 'play') return false;
   if ((s.time || 0) === c.dzT) return c.dz; c.dzT = s.time || 0; let d = false; for (const n of nightFolk(s)) if (n.active && (n.active() || n.state === 'alert') && Math.hypot(n.x - c.x, n.y - c.y) < 6 * TS) { d = true; break; } return c.dz = d;
 }
 catSprites = function (F, c, o = {}) {
-  const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = c.inv > 0 ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1, bd = c.bed && !c.box ? 0.13 : 0, hw = (c.h || 0) + bd, lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0), cy = c.y + 0.6 - bd * 11;   // 在自己的窩裡：墊著毯子、往裡面靠一點
+  const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = c.inv > 0 && !c.calm ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1, bd = c.bed && !c.box ? 0.13 : 0, hw = (c.h || 0) + bd, lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0), cy = c.y + 0.6 - bd * 11;   // 在自己的窩裡：墊著毯子、往裡面靠一點
   if (!c.box) { const r = catRigOf(c, coatNow()); r.danger = catDanger(c); if (c.und && r.clip && !/crouch/.test(r.clipName || '')) { r.clip = null; r.play('crouchLook'); } }   // 鑽到底下：坐著、舔毛的動作馬上停，不然頭會頂到床板
   const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.mlO || (c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5]);
   const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });

@@ -57,6 +57,8 @@ const FLOWERS = {
   // 巨人家裡最高的地方
   oncidium: { name: '跳舞蘭', price: 640, color: '#ffcf2e', hue: 46, where: '王太太家的衣櫃頂。爬窗簾上得去，不然就等她睡前自己拿下來澆水' },
   flytrap: { name: '捕蠅草', price: 980, color: '#e8566a', hue: 352, where: '林先生家的書櫃頂。爬窗簾上得去，不然……書桌旁邊垂著一條電線' },
+  protea: { name: '帝王花', price: 1350, color: '#f08aa0', hue: 348, where: '大宅書房的書櫃頂上。管家送茶的時候，會拿下來澆水' },
+  bluepoppy: { name: '綠絨蒿', price: 5200, color: '#5ab4f0', hue: 204, where: '大宅二樓的玻璃罩裡，要三把鑰匙才打得開' },
   damolan: { name: '達摩蘭', price: 2400, color: '#dff0c0', hue: 84, white: true, where: '阿伯家最高的吊櫃。爬門簾上得去，不然就等十二點的鐘' },
 };
 // 圖鑑、行情表的順序（便宜的在前面）

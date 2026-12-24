@@ -1,8 +1,11 @@
 # 把烤好的道具包成 src/propsdata.js
 import json
-KEYS='truck truckw teatable stool sofa ctable tvcab tv flamp shoecab plant dtable bowls stobox dchair counter fridge cupboard bed quilt quiltb nstand dresser vstool wardrobe toybench bear bunny desk monitor2 gchair lbed lquilt lquiltb lsofa lctable island bstool lcounter lfridge sideb robot rdock dogbed monstera bookcase triplamp foodbin carton rattan altar basen orchidst orchidpt radiocab efan gauze tansu trunk bobed chabu sidet bbench'.split()
+KEYS='truck truckw teatable stool hatch sofa ctable tvcab tv flamp shoecab plant dtable bowls stobox dchair counter fridge cupboard bed quilt quiltb nstand dresser vstool wardrobe toybench bear bunny desk monitor2 gchair lbed lquilt lquiltb lsofa lctable island bstool lcounter lfridge sideb robot rdock dogbed monstera bookcase triplamp foodbin carton rattan altar basen orchidst orchidpt radiocab efan gauze tansu trunk bobed chabu sidet bbench domeped plinth console jar dumbw ydesk scope ybed yquilt yquiltb ynight toyb tent tallbook pdesk mchair globe globeb firepl mside ltable hbchair gstair gclock chand piano pbench settee throwb armour mondesk mstool kcount stove icebox wtable sstair winch basket chutep wrack barrel wcrate'.split()
+from squeeze import sq
+A=lambda a,b: KEYS[KEYS.index(a):KEYS.index(b)+1]
+HOME={'wang': A('sofa','bunny'), 'lin': A('desk','carton')+['shoecab','nstand'], 'bo': A('rattan','bbench')+['shoecab'], 'mansion': A('domeped','wcrate')+['plant']}   # 哪一家用哪些家具：進去的時候才解壓縮，離開換別家就丟掉
 out={}; sc={}
 for k in KEYS:
-    d=json.load(open('/home/claude/props/%s.json'%k)); sc[k]=round(d['s'],4); out[k]=d
-js='// ================= 自己用基本形捏的道具（tools/sculpt/truck.py、teatable.py、homeprops.py 做的）=================\nObject.assign(MODEL_DATA, '+json.dumps(out,separators=(',',':'))+');\nconst PROP_S = '+json.dumps(sc)+';   // 原尺寸（1＝一格）\n'
+    d=json.load(open('/home/claude/props/%s.json'%k)); sc[k]=round(d['s'],4); out[k]=sq(d)
+js='// ================= 自己用基本形捏的道具（tools/sculpt/homeprops*.py 做的，packprops.py 打包）=================\nObject.assign(MODEL_DATA, '+json.dumps(out,separators=(',',':'))+');\nconst PROP_S = '+json.dumps(sc)+';   // 原尺寸（1＝一格）\nconst PROP_HOME = '+json.dumps(HOME)+';   // 每一家要用的家具\n'
 open('/home/claude/touhua-repo/src/propsdata.js','w').write(js); print(len(js)//1024,'KB'); print({k:len(json.dumps(v))//1024 for k,v in out.items()})

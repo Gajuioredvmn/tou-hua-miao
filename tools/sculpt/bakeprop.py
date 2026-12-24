@@ -82,6 +82,7 @@ def bake(name, parts, lo, hi, h, tris, ppu, atlas, paint=None, scale=0.1, q=84, 
     VW = {k: shoot(U, parts, lo, hi, k, p, 3 + i) for i, (k, p) in enumerate(ppu.items())}
     if paint: paint(VW)
     AW, AH, pos = atlas or autoatlas({k: (VW[k]['W'], VW[k]['H']) for k in VW}, len(parts)); img = Image.new('RGB', (AW, AH), (90, 90, 90)); [img.paste(VW[k]['im'], pos[k]) for k in VW]
+    print('  圖的位置', {k: v for k, v in pos.items()}, '左上', round(float(lo[0]),2), round(float(hi[1]),2))
     # 看不到的面（車斗裡面…）：用色票，深淺＝陰影
     px, py = pos['pal']; cw = 12; ch = 64
     for i, p in enumerate(parts):

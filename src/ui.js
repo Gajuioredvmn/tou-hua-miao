@@ -551,7 +551,7 @@ const UI = {
   },
   fade(cb) {
     const f = this.fadeEl; f.hidden = false; f.classList.remove('in'); void f.offsetWidth; f.classList.add('in');
-    setTimeout(() => { cb && cb(); f.classList.remove('in'); f.classList.add('out'); setTimeout(() => { f.hidden = true; f.classList.remove('out'); }, 420); }, 380);
+    setTimeout(() => { const end = () => { f.classList.remove('in'); f.classList.add('out'); setTimeout(() => { f.hidden = true; f.classList.remove('out'); }, 420); }, r = cb && cb(); if (r && r.then) r.then(end, end); else end(); }, 380);
   },
 };
 
