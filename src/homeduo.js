@@ -304,4 +304,4 @@ function duoBtn(hm) {
 document.addEventListener('visibilitychange', () => { if (duoBtn.el && (!G.scene || !G.scene.zone)) duoBtn.el.hidden = true; });
 { const _h = UI.hud; UI.hud = function (mode) { if (duoBtn.el && mode !== 'night') duoBtn.el.hidden = true; return _h.call(this, mode); }; }
 // 屋子裡的小魚、牛奶：橘貓也吃一口
-for (const [k, x, z] of [['wang', 0.72, 16.5], ['mansion', 1.5, 53.9]]) { const D = HOMES[k], us = D.use; D.use = function (hm, kind, o) { const r = us.call(this, hm, kind, o); if (kind === 'dish' && hm.duo) hm.duo.feed(o && o.x !== undefined ? o.x : x, o && o.z !== undefined ? o.z : z); return r; }; }
+for (const [k, x, z] of [['wang', 2.32, 16.72], ['mansion', 1.5, 53.9]]) { const D = HOMES[k], us = D.use; D.use = function (hm, kind, o) { const r = us.call(this, hm, kind, o); if (kind === 'dish' && hm.duo) hm.duo.feed(o && o.x !== undefined ? o.x : x, o && o.z !== undefined ? o.z : z); return r; }; }

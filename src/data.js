@@ -60,6 +60,17 @@ const FLOWERS = {
   protea: { name: '帝王花', price: 1350, color: '#f08aa0', hue: 348, where: '大宅書房的書櫃頂上。管家送茶的時候，會拿下來澆水' },
   bluepoppy: { name: '綠絨蒿', price: 5200, color: '#5ab4f0', hue: 204, where: '大宅二樓的玻璃罩裡，要三把鑰匙才打得開' },
   damolan: { name: '達摩蘭', price: 2400, color: '#dff0c0', hue: 84, white: true, where: '阿伯家最高的吊櫃。爬門簾上得去，不然就等十二點的鐘' },
+  // 十位高手的鎮店花（ms：誰的店）
+  galaxy: { name: '銀河滿天星', price: 1200, color: '#bcd8ff', hue: 214, ms: 'ji', where: '阿吉的夜市花攤，棚子最前面亮晶晶的那一球' },
+  nightqueen: { name: '黑夜女王', price: 1500, color: '#5a1a34', hue: 340, fragrant: true, ms: 'rose', where: 'Rose 姐的店，關在大鐵籠裡的黑玫瑰' },
+  forever: { name: '永遠的向日葵', price: 1700, color: '#ffb84a', hue: 36, ms: 'kui', where: '小葵直播的時候，擺在鏡頭正前方' },
+  eighteen: { name: '十八學士', price: 2000, color: '#f25a72', hue: 352, ms: 'liu', where: '劉師傅的工作台上，就在他鼻子前面' },
+  dangui: { name: '百年丹桂', price: 2300, color: '#ff8a3a', hue: 24, fragrant: true, ms: 'gui', where: '桂嬸院子裡，蓋著紗罩的老桂花' },
+  bluemoth: { name: '藍蝴蝶 0001', price: 2600, color: '#5a9aff', hue: 216, ms: 'kevin', where: '花漾旗艦店的冷藏室，編號 0001' },
+  egret: { name: '白鷺蘭', price: 3000, color: '#f4faff', hue: 205, white: true, ms: 'bai', where: '白先生的工作室正中間，什麼都是白的' },
+  suxin: { name: '素心蘭', price: 3600, color: '#e4f4c4', hue: 78, white: true, fragrant: true, ms: 'lin', where: '林老的蘭園，池塘對面的岩壁上' },
+  yaohuang: { name: '姚黃牡丹', price: 4400, color: '#ffd76a', hue: 46, ms: 'peony', where: '牡丹夫人的沙龍，鏡子照得到的地方' },
+  onespring: { name: '一枝春', price: 6600, color: '#ffe0ea', hue: 345, fragrant: true, ms: 'saint', where: '沒有人知道在哪裡。跟著春走' },
 };
 // 圖鑑、行情表的順序（便宜的在前面）
 const FLOWER_ORDER = Object.keys(FLOWERS).filter(t => !FLOWERS[t].toxic).sort((a, b) => FLOWERS[a].price - FLOWERS[b].price);

@@ -239,7 +239,7 @@ const sfPair = (h, a, k = 0) => ({ x: (h.x / TS + a.X) / 2 - 0.05, y: 0.82 - k *
   // 桂圓：客人來得更勤快
   const us = P.updateShoppers; P.updateShoppers = function (dt) { if (this.shopOn && this.shopT > 0 && sfPerk(this.run, 'gui')) this.shopT -= dt * 0.35; return us.call(this, dt); };
   // 春：早上門口多一朵
-  const gn = gradeNight; gradeNight = function (run, res, R) { const r = gn(run, res, R); if (sfPerk(run, 'saint') && run.stock) { const m = 260 + 60 * Math.min(14, run.month || 1), L = Object.keys(FLOWERS).filter(t => FLOWERS[t].price >= m * 0.5 && FLOWERS[t].price <= m && !FLOWERS[t].hybrid && BUNCH[t] && t !== 'rose' && seasonFlowerOk(run, t)), t = L.length ? pick(L) : 'tulip'; run.stock.push({ t, fresh: 1, owner: 'gift' }); run.flags.sfChun = t; } return r; };
+  const gn = gradeNight; gradeNight = function (run, res, R) { const r = gn(run, res, R); if (sfPerk(run, 'saint') && run.stock) { const m = 260 + 60 * Math.min(14, run.month || 1), L = Object.keys(FLOWERS).filter(t => FLOWERS[t].price >= m * 0.5 && FLOWERS[t].price <= m && !FLOWERS[t].hybrid && !FLOWERS[t].ms && BUNCH[t] && t !== 'rose' && seasonFlowerOk(run, t)), t = L.length ? pick(L) : 'tulip'; run.stock.push({ t, fresh: 1, owner: 'gift' }); run.flags.sfChun = t; } return r; };
 }
 // 打烊的時候：打卡牆的收入、店裡乾乾淨淨的口碑
 function* staffEvening(S) {
