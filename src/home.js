@@ -109,7 +109,7 @@ class Home {
     else {
       tailTick(this, dt); if (this.grab) grabTick(this, dt); c.walkMul = this.walkBase || 1;
       const lead = this.doll; if (lead && c.jump) c.move(dt, this, true); else if (lead) { c.t += dt; c.moving = false; c.running = false; if (lead.t > 0.4 && Input.vector().mag > 0.35) this.undoll(); else lead.t += dt; } else c.move(dt, this, !this.cloak);
-      if (c.top && !c.jump && !lead) this.edge(dt); this.steps(dt);
+      R3.dt0 = dt; if (c.top && !c.jump && !lead) this.edge(dt); else if (this.D.stones && !c.jump && !lead && !c.und && c.moving) this.hopStep(Input.vector(), 0.1); this.steps(dt);
       const Q = this.duo, qo = Q && Q.on && !Q.off && !Q.oc.jump && (Q.oc.h || 0) < 0.3 && Q.al >= 1 && Q.fl === this.floor ? bodyRec(Q.oc, 'cat') : null, qs = !!qo && Q.busy() && !Q.oc.moving;   // 橘貓坐著做事的時候，誰都要繞開；跟在後面的時候是牠讓
       const low = !c.top && !c.jump && (c.h || 0) < 0.3, B = this.bodies(), CB = bodyRec(c, 'cat'), PB = low ? B.concat(qs ? [qo] : [], this.posts.filter(p => Math.abs(p.o.x - c.x) < 20 && Math.abs(p.o.y - c.y) < 20)) : B; CB.main = true; if (low && c.moving) bodyCat(c, PB, TS, dt, (x, y) => !c.hits(this, x, y), was); if (low && !c.moving && c.pose !== 'belly') for (const b of PB) bodySlip(CB, b, TS, 40 * dt, (x, y) => !c.hits(this, x, y)); if (low) bodySqueeze(c, B, TS, dt);
       const free = (x, y) => !this.npcSolid(x, y) && !this.npcSolid(x - 3.4, y) && !this.npcSolid(x + 3.4, y); for (const m of B) if (m.o.bodyAside) bodyAside(m, TS, dt, free, B);
@@ -139,7 +139,7 @@ class Home {
   jumpSpot() {
     const c = this.cat; if (c.jump || c.und || this.doll || this.grab) return null; const V = Input.vector(), a = V.mag > 0.2 ? Math.atan2(V.y, V.x) : c.rig && c.rig.psi !== undefined && !c.moving ? DIR_ANG[c.dir] : DIR_ANG[c.dir], X = c.x / TS, Z = c.y / TS, h = c.h || 0, [mh, md] = this.jumpMax(); let b = null, bs = 1e9;
     for (const p of this.F) {
-      if (!p.top || (c.top && this.platAt(X, Z, h) === p)) continue; const q = p.plat || p, up = p.y1 - h; if (up > mh || (up < -0.05 && !c.top) || (!c.top && up < 0.2)) continue;
+      if (!p.top || (c.top && this.platAt(X, Z, h) === p)) continue; const q = p.plat || p, up = p.y1 - h; if (up > mh || (up < -0.05 && !c.top) || (!c.top && up < (p.step ? 0.05 : 0.2))) continue;
       const mx = Math.min(0.3, (q.x1 - q.x0) / 2), mz = Math.min(0.2, (q.z1 - q.z0) / 2); let x = clamp(X, q.x0 + mx, q.x1 - mx), z = p.zc !== undefined ? p.zc : clamp(Z, q.z0 + mz + 0.06, q.z1 - 0.06); const sp = this.standFree(p, x, z); if (!sp) continue; [x, z] = sp;
       const ex = Math.max(0, q.x0 - X, X - q.x1), ez = Math.max(0, q.z0 - Z, Z - q.z1), d = Math.hypot(ex, ez); if (d > md) continue; const off = angDiff(Math.atan2(z - Z, x - X), a); if (d > 0.5 && off > 1.25) continue; if (up < -0.05 && d < 0.12) continue; if (this.wallBetween(X, Z, x, z)) continue; const s = d + off * 0.5 + (up > -0.05 ? 0 : 0.56 + Math.min(1.4, -up) * 0.3); if (s < bs) { bs = s; b = { p, x, z, h: p.y1 }; }
     }
@@ -153,10 +153,12 @@ class Home {
   // 走到家具邊邊還一直推：自己跳下去
   edge(dt) {
     const c = this.cat, V = Input.vector(); if (V.mag < 0.3) { this.edgeT = 0; return; } const r = 0.42, X = c.x / TS, Z = c.y / TS, fx = X + V.x * r, fz = Z + V.y * r; if (this.platAt(fx, fz, c.h, 0)) { this.edgeT = 0; return; }
-    const cur = this.platAt(X, Z, c.h, 0.1), rail = cur && cur.rail; this.edgeT = (this.edgeT || 0) + dt; if (rail && Math.abs(V.y) < Math.abs(V.x) * 1.3 && this.platAt(X + Math.sign(V.x) * r, Z, c.h, 0.02)) { this.edgeT = 0; return; } if (this.edgeT < (c.h > 1.5 ? 0.24 : 0.16)) return;   // 窄窄的桿子上：沿著走的時候不會不小心掉下去
+    const cur = this.platAt(X, Z, c.h, 0.1), rail = cur && cur.rail; this.edgeT = (this.edgeT || 0) + dt; if (cur && cur.step) { if (this.hopStep(V, 0.05)) return; if (this.edgeT < 0.5) return; } if (rail && Math.abs(V.y) < Math.abs(V.x) * 1.3 && this.platAt(X + Math.sign(V.x) * r, Z, c.h, 0.02)) { this.edgeT = 0; return; } if (this.edgeT < (c.h > 1.5 ? 0.24 : 0.16)) return;   // 窄窄的桿子上：沿著走的時候不會不小心掉下去
     if (c.h > 1.5) { const j = this.jumpSpot(); if (j && Math.abs(j.h - c.h) < 0.62 && Math.hypot(j.x - X, j.z - Z) < 1.5 && angDiff(Math.atan2(j.z - Z, j.x - X), Math.atan2(V.y, V.x)) < 0.75) { this.edgeT = 0; this.jl = null; this.hopTo(j.x, j.z, j.h); return; } }   // 在高處往旁邊的櫃子走：直接跳過去
     const s = this.dropSpot(V.x, V.y); if (s) { this.edgeT = 0; this.hopTo(s[0], s[1], s[2]); }
   }
+  // 踏腳石：往下一顆推，自己就跳過去；站在地上往石頭走，也會自己踩上去
+  hopStep(V, wait) { const c = this.cat, j = V.mag > 0.3 ? this.jumpSpot() : null, X = c.x / TS, Z = c.y / TS; if (!j || !(j.p.step || (this.platAt(X, Z, c.h || 0, 0.1) || {}).step) || Math.abs(j.h - (c.h || 0)) > 0.5 || angDiff(Math.atan2(j.z - Z, j.x - X), Math.atan2(V.y, V.x)) > 0.72 || (!c.top && Math.hypot(j.x - X, j.z - Z) > 0.86)) { this.stepT = 0; return false; } this.stepT = (this.stepT || 0) + R3.dt0; if (this.stepT < wait) return false; this.stepT = 0; this.edgeT = 0; this.jl = null; this.hopTo(j.x, j.z, j.h); return true; }
   dropSpot(vx, vy) {
     const c = this.cat, X = c.x / TS, Z = c.y / TS, l = Math.hypot(vx, vy) || 1; vx /= l; vy /= l; const old = [c.top, c.h], cur = this.platAt(X, Z, c.h, 0.12), cq = cur && (cur.plat || cur), hi = c.h > HM_DOOR - 0.45, thru = (x, z) => (cq && x > cq.x0 - 0.2 && x < cq.x1 + 0.2 && z > cq.z0 - 0.2 && z < cq.z1 + 0.2) || (hi && this.D.walls.some(w => Math.abs(z - w.z) < 0.4));   // 不會穿過自己站的層板、也不會貼著牆往下掉
     for (const da of [0, 0.5, -0.5, 1, -1]) for (let r = 0.45; r < 2.2; r += 0.15) {
