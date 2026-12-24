@@ -5,7 +5,7 @@
 //   ・蒸籠一打開，滿屋子都是蒸氣，什麼味道都聞不到
 //   ・「百年丹桂」在最裡面。它香得不得了，叼在嘴上，味道就跟著你跑：貼著曬桂花的竹架子走，她就分不清楚是哪一朵
 //   ・桂圓喊一聲肚子餓，桂嬸就會去煮粥
-const GQ = { fan: { x: 7.66, z: 8.75 }, tree: { x: 4.15, z: 1.2 }, table: { x: 4.6, z: 8.5 }, heap: { x: 6.75, z: 11.55 }, stove: { x: 7.25, z: 2.35 }, racks: [[2.3, 9.6], [7.3, 6.55]] };
+const GQ = { fan: { x: 7.66, z: 8.75 }, tree: { x: 4.15, z: 1.2 }, table: { x: 4.8, z: 8.5 }, heap: { x: 6.75, z: 11.55 }, stove: { x: 7.25, z: 2.35 }, racks: [[2.02, 9.72], [7.3, 6.55]] };
 const GQ_CH = { x: 1.62, z: 11.2, fx: 2.42, fz: 10.42 };
 Object.assign(HM_TOY, {
   teatin(g) { g.fillStyle = '#4a7a5a'; g.fillRect(-0.085, -0.2, 0.17, 0.2); g.strokeRect(-0.085, -0.2, 0.17, 0.2); g.fillStyle = '#e8c86a'; g.fillRect(-0.085, -0.155, 0.17, 0.085); g.fillStyle = '#c99a64'; g.fillRect(-0.075, -0.24, 0.15, 0.045); g.strokeRect(-0.075, -0.24, 0.15, 0.045); },
@@ -20,11 +20,11 @@ Object.assign(GEST, {
 
 class GuiAtShop extends MsMaster {
   constructor(hm) { super(hm, { x: 4.6 * TS, y: 7.55 * TS, dir: 'down', speed: 17, range: 2.3, half: 0.75 }); this.n = 0; }
-  brk(hm) { return hm.nose > 0.5 || (hm.kingT > 5 && !this.known) || !!hm.missed || (!hm.fanOn && hm.fanOff > 7) || hm.hungry; }
+  brk(hm) { return hm.nose > 0.5 || (hm.kingT > 8 && !this.known) || !!hm.missed || (!hm.fanOn && hm.fanOff > 7) || hm.hungry; }
   *life(hm) {
     for (;;) {
       if (hm.hungry) { yield* this.porridge(hm); continue; }
-      if (hm.kingT > 5 && !this.known) { this.known = 1; yield* this.lostKing(hm); continue; }
+      if (hm.kingT > 8 && !this.known) { this.known = 1; yield* this.lostKing(hm); continue; }
       if (hm.missed) { const f = hm.missed; hm.missed = null; yield* this.missing(hm, f); continue; }
       if (hm.nose > 0.5) { yield* this.follow(hm); continue; }
       if (!hm.fanOn && hm.fanOff > 7) { yield* this.fanFix(hm); continue; }
@@ -75,7 +75,7 @@ msShop('gui', {
   hello: hm => (hm.MS.got ? '整間店都是桂花的味道。……桂圓又胖了一點' : '好香！桂嬸眼睛不好，鼻子可厲害了：小魚乾的味道飄到她那邊，就知道有貓。看看風往哪裡吹……'),
   rooms: [{ id: 'kit', name: '灶腳', z0: 0, z1: 5.4 }, { id: 'shop', name: '桂香', z0: 5.4, z1: 13.4 }], walls: [{ z: 5.4, d0: 3.5, d1: 4.8 }], shots: { shop: { x: 4.2, z0: 11.2 }, kit: { x: 4.2, z0: 4.2 } },
   stuff: hm => [
-    { id: 'gtab', model: { k: 'wtable', x: GQ.table.x, z: GQ.table.z }, name: '挑花桌', x0: 3.2, z0: 8.05, x1: 6.0, z1: 8.95, y0: 0.72, y1: 0.86, top: 1, legs: [[3.32, 8.17, 0.06, 0.06], [5.88, 8.17, 0.06, 0.06], [3.32, 8.83, 0.06, 0.06], [5.88, 8.83, 0.06, 0.06]], hide: { cz: 8.5, back: 1.3, spots: [4.0, 5.2] } },
+    { id: 'gtab', model: { k: 'wtable', x: GQ.table.x, z: GQ.table.z }, name: '挑花桌', x0: 3.4, z0: 8.05, x1: 6.2, z1: 8.95, y0: 0.72, y1: 0.86, top: 1, legs: [[3.52, 8.17, 0.06, 0.06], [6.08, 8.17, 0.06, 0.06], [3.52, 8.83, 0.06, 0.06], [6.08, 8.83, 0.06, 0.06]], hide: { cz: 8.5, back: 1.3, spots: [4.2, 5.4] } },
     { id: 'fan', nodraw: 1, name: '電風扇', x0: 7.42, z0: 8.52, x1: 7.9, z1: 8.98, y0: 0, y1: 1.4, vis: [] }, { id: 'chair', model: { k: 'rattan', x: GQ_CH.x, z: GQ_CH.z, r: Math.PI / 2 }, name: '藤椅', x0: 0.57, z0: 10.62, x1: 2.67, z1: 11.78, y0: 0, y1: 0.41, top: 1, plat: { x0: 1.17, x1: 2.17, z0: 10.76, z1: 11.64 } },
     ...GQ.racks.map(([x, z], i) => ({ id: 'rk' + i, model: { k: 'gsieve', x, z, r: i ? 0 : 0 }, name: '曬桂花的架子', x0: x - 0.84, z0: z - 0.44, x1: x + 0.84, z1: z + 0.44, y0: 0.36, y1: 1.36, vis: [[x - 0.62, 0.36, z - 0.4, x + 0.62, 1.36, z + 0.4]] })),
     // 灶腳
@@ -84,9 +84,9 @@ msShop('gui', {
   ],
   flowers: hm => [
     { id: 'king', king: 1, re: -1, t: 'dangui', x: GQ.tree.x + 0.56, z: GQ.tree.z + 0.2, h: 1.16, vase: 'none', reach: 0.72, r: 1.05, fresh: 1.5, mk: 0.9 },
-    { id: 'gu1', on: 'gtab', t: 'jasmine', x: 3.6, z: 8.38, h: 0.86, vase: 'white', sx: 3.6, sz: 7.5, fresh: 1.4 }, { id: 'gu2', t: 'magnolia', x: 7.75, z: 4.6, h: 0, vase: 'pot', sx: 7.0, sz: 4.4, fresh: 1.4 }, { id: 'gu3', t: 'osmanthus', x: 7.8, z: 12.7, h: 0, vase: 'pot', sx: 7.1, sz: 12.3, fresh: 1.4 },
+    { id: 'gu1', on: 'gtab', t: 'jasmine', x: 3.8, z: 8.38, h: 0.86, vase: 'white', sx: 3.8, sz: 7.5, fresh: 1.4 }, { id: 'gu2', t: 'magnolia', x: 7.75, z: 4.6, h: 0, vase: 'pot', sx: 7.0, sz: 4.4, fresh: 1.4 }, { id: 'gu3', t: 'osmanthus', x: 7.8, z: 12.7, h: 0, vase: 'pot', sx: 7.1, sz: 12.3, fresh: 1.4 },
   ],
-  toys: hm => [{ id: 'tin', on: 'gtab', x: 5.6, z: 8.4, h: 0.86, reach: 0.4, word: '匡！', r: 9, art: 'teatin', snd: 'metal', say: '我的茶葉罐！' }, { id: 'cake', on: 'gtab', x: 4.75, z: 8.72, h: 0.86, reach: 0.4, word: '啪！', r: 7, art: 'gcakes', snd: 'soft', say: '唉唷，我的桂花糕！' }],
+  toys: hm => [{ id: 'tin', on: 'gtab', x: 5.8, z: 8.4, h: 0.86, reach: 0.4, word: '匡！', r: 9, art: 'teatin', snd: 'metal', say: '我的茶葉罐！' }, { id: 'cake', on: 'gtab', x: 4.95, z: 8.72, h: 0.86, reach: 0.4, word: '啪！', r: 7, art: 'gcakes', snd: 'soft', say: '唉唷，我的桂花糕！' }],
   mems: hm => [
     { id: 'recipe', x: 2.9, z: 0.55, h: 0, r: 0.8, title: '桂花糕的食譜', text: ['第一行寫著：「糖放一半，他血糖高。」', '他走了以後，她還是只放一半的糖。', '客人都說，好像少了什麼，又好像剛剛好。'], draw: gqRecipe },
     { id: 'bowl', x: 0.72, z: 9.15, h: 0, r: 0.8, title: '最小的那個碗', text: ['撿到桂圓的那天，牠瘦得只剩骨頭。', '她煮了一鍋桂圓粥，牠一口氣吃了三碗。', '……後來就再也沒有停過。'], draw: gqBowl },
