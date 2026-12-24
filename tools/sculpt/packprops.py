@@ -6,7 +6,7 @@ A=lambda a,b: KEYS[KEYS.index(a):KEYS.index(b)+1]
 HOME={'wang': A('sofa','bunny'), 'lin': A('desk','carton')+['shoecab','nstand'], 'bo': A('rattan','bbench')+['shoecab'], 'mansion': A('domeped','wcrate')+['plant']}   # 哪一家用哪些家具：進去的時候才解壓縮，離開換別家就丟掉
 # 十位高手的花店（homeprops5.py 以後）
 S5={'s_ji':'jtable jpole jroof jfish jboard jcrate jreel jcool','s_rose':'rcage rbase rbuck rgram rthorn rrack','s_kui':'kring ktable karch krack ktree','s_liu':'qbench qrack qbasin qstep qjar','s_gui':'gsieve gheap gtree gsteam gjars','s_kevin':'vconv vgate vkiosk vlabel vagv vshelf vcase','s_bai':'wped wsand wsofa wtrol wshelf'}
-EX={'s_rose':['mchair','mside','wtable'],'s_kui':['desk','monitor2','carton'],'s_liu':['gclock','tansu','mstool','bbench','wcrate'],'s_gui':['efan','rattan','basket','wtable','wcrate'],'s_kevin':['monitor2','carton','desk'],'s_bai':['mstool']}   # 借別家的家具
+EX={'s_rose':['mchair','mside','wtable'],'s_kui':['desk','monitor2','carton'],'s_liu':['gclock','tansu','mstool','bbench','wcrate'],'s_gui':['efan','rattan','basket','wtable','wcrate'],'s_kevin':['monitor2','desk','jcool'],'s_bai':['mstool']}   # 借別家的家具
 for k,v in S5.items(): KEYS+=v.split(); HOME[k]=v.split()+EX.get(k,[])
 out={}; sc={}
 for k in KEYS:
