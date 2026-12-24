@@ -134,7 +134,7 @@ UI.book = function (run, back, tab = 'bq') {
         const hint = p.done >= 3 ? '故事都看完了' : starsOf(run, p.o) > 0 ? `${p.person}還在生氣（警戒要降到零顆星）` : `交情 ${p.bond}/${p.next}`;
         return `<li class="nb"><div class="nb-h"><b>${esc(p.person)}</b><span class="nb-hearts">${'♥'.repeat(hearts)}<i>${'♡'.repeat(9 - hearts)}</i></span></div><ol>${chs}</ol><p>${hint}</p></li>`;
       }).join('');
-      body = `<p class="lead">交情會因為：變成花園或花店的粉絲、收到他們送的花、送花賠罪、白天被懷疑時擋下來……慢慢變高。交情夠了，而且那家人沒在生氣，早上就會聽到下一段故事。</p><ul class="nb-list">${rows}</ul>`;
+      body = `<p class="lead">交情會因為：變成花園或花店的粉絲、收到他們送的花、送花賠罪、白天被懷疑時擋下來……慢慢變高。交情夠了，而且那家人沒在生氣，早上就會聽到下一段故事。</p><ul class="nb-list">${rows}</ul>${albumHTML(run)}`;
     } else if (tab === 'rv') {
       body = repBookHTML(run);
     } else if (tab === 'hy') {

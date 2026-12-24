@@ -93,7 +93,8 @@ Object.assign(HOMES.bo, {
     // 月光：和室的紙窗、前面的兩扇窗
     L.push({ x: 6.1, y: 1.8, z: 1.1, r: 4.8, c: [0.44 * wet, 0.52 * wet, 0.86 * wet], pri: 1.5 }); groundQuad(F.decalGlow, 6.0, 4.4, 3.4, 1.5, 0, [0.6, 0.7, 1, 0.15 * wet], 0.012); L.push({ x: 5.7, y: 1.6, z: 15.2, r: 4.2, c: [0.28 * wet, 0.36 * wet, 0.62 * wet], pri: 0.8 }); L.push({ x: 2.2, y: 0.8, z: 15.6, r: 2.0, c: [0.3, 0.42, 0.5] }); L.push({ x: 1.8, y: 2.0, z: 3.2, r: 3.6, c: [0.3, 0.28, 0.34], pri: 0.6 });
     // 手電筒
-    if (w.side === 'S' && !w.hidden) {
+    const pt = hm.duo && hm.duo.pet && w.side === 'S' && !w.hidden; if (pt) { const s = Math.cos(w.ang) > 0 ? -1 : 1; glowQuad(F.glow, X + s * 0.42, 0.12, Z + 0.24, 0.42, [1, 0.92, 0.66, 0.55]); groundQuad(F.decalGlow, X + s * 0.95, Z + 0.24, 1.3, 0.5, 0, [1, 0.9, 0.62, 0.34], 0.02); L.push({ x: X, y: 0.9, z: Z + 0.7, r: 2.6, c: [0.9, 0.78, 0.52], pri: 3 }); }   // 蹲下來摸貓：手電筒放在地上
+    if (w.side === 'S' && !w.hidden && !pt) {
       const dx = Math.cos(w.ang), dz = Math.sin(w.ang), lx = X + dx * 0.35, lz = Z + dz * 0.3, a = clamp(-dz * 1.6, 0, 1); glowQuad(F.glow, lx, 1.02, lz, 0.5, [1, 0.92, 0.66, 0.75]); L.push({ x: lx, y: 1.1, z: lz - 0.1, r: 2.2, c: [1.1, 0.95, 0.62], pri: 3 });
       if (a > 0.05) { S.push({ x: lx, y: 1.36, z: lz, r: 9.5, dx, dy: -0.1, dz, cos: Math.cos(w.half * 1.05), c: [2.0 * a, 1.72 * a, 1.16 * a] }); for (const [u0, u1] of BO_WIN) for (let i = 0; i < 4; i++) { const p0 = u0 + (u1 - u0) * i / 4 + 0.03, p1 = u0 + (u1 - u0) * (i + 1) / 4 - 0.03, ex = X, ez = Z, far = 4.6, g0 = Math.atan2(z1 - ez, (p0 + p1) / 2 - ex), k = clamp(1 - angDiff(g0, w.ang) / w.half, 0, 1); if (k <= 0) continue; const q = (p, y) => { const tt = (ez - (z1 - far)) / (ez - z1); return [ex + (p - ex) * tt, Math.max(0.03, 1.36 + (y - 1.36) * tt), z1 - far]; }, c = [1, 0.9, 0.62], al = 0.13 * smooth(Math.min(1, k * 1.6)) * a; for (const y of [BO_Y0 + 0.12, BO_Y1 - 0.45]) { const A = q(p0, y), C = q(p1, y); B.push(p0, y, z1, ...c, al, 0, 0, ...A, ...c, 0, 0, 0, ...C, ...c, 0, 0, 0, p0, y, z1, ...c, al, 0, 0, ...C, ...c, 0, 0, 0, p1, y, z1, ...c, al, 0, 0); } } }
     }
@@ -117,6 +118,7 @@ Object.assign(HOMES.bo, {
     for (const b of hm.boards) if (b.y > 0.05 && vis(b.z)) groundQuad(F.decal, b.x, b.z, b.l * 2.1, 0.3, 0, [1, 1, 1, 0.55 * b.y], 0.008);
     // 紙窗上的影子：他正在後院走
     if (w.side === 'N' && vis(0.1)) { const X = w.x / TS; if (X > 3.6 && X < 8.6) { const A = ART.human(w); if (A) { const u = A.h / MF.h * 1.12, vv = y => (MF.base - y) / MF.h, y0 = 0.98, y1 = 2.34, g0 = -0.3, a = clamp(Math.min(X - 3.9, 8.4 - X) / 0.4, 0, 1), d0 = (y0 - g0) * cp / u, d1 = Math.min(MF.base, (y1 - g0) * cp / u); F.sprites.push(billboard(A.img, X, 0.13, A.w * 1.12, (d1 - d0) * u, { flip: A.flip, lift: y0 * cp, v0: vv(d1), v1: vv(d0), tint: [0.16, 0.11, 0.13, 1], unlit: 1, alpha: 0.72 * a, ax: A.ax })); } } }
+    if (hm.duo && hm.duo.pet && w.side === 'S') toy('torch', w.x / TS + (Math.cos(w.ang) > 0 ? -0.42 : 0.42), w.y / TS + 0.24, 0, { flip: Math.cos(w.ang) > 0 });
     // 下雨：他撐著傘
     w.umbUp = hm.event === 'rain' && w.side === 'S' && w.y > hm.L * TS; if (w.umbUp && !w.hidden) { const p = w.mrig && w.mrig.umbP || [10, -26, 0], u = MF.sc / TU; pushSprite(F.sprites, ART.umbrella(w.key), w.x + p[0] * u * TS, w.y + 0.5, { lift: -p[1] * u - UMB_LOW / TU, dz: p[2] > 0 ? 0.05 : -0.04, minLight: [0.3, 0.3, 0.36] }); }
     if (hm.towel && hm.doll) { const dz = 0.3; pushSprite(F.sprites, homeToy('towel'), c.x - 0.3, c.y + dz * TS, { lift: 0.325 * cp + dz * Math.sin(R3.pitch), minLight: [0.5, 0.48, 0.5] }); }

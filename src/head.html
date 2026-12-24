@@ -177,14 +177,14 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
 .sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
 .sheet-head b { font-size: 19px; font-weight: 400; color: var(--petal); }
 .sheet-head span { color: var(--ink-dim); font-size: 13px; }
-.cute-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.cute-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; } .cute-row.two { grid-template-columns: 1fr 1fr; }
 .cute-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 13px 4px 10px; background: var(--paper); color: var(--paper-ink); border: 2px solid var(--edge); border-radius: 12px; box-shadow: 0 4px 0 var(--edge); font-size: 17px; cursor: pointer; touch-action: none; }
 .cute-btn .ch { color: #d93a66; font-size: 14px; letter-spacing: 1px; }
 .cute-btn .ch.unk { color: var(--paper-dim); }
 .cute-btn kbd { position: absolute; top: 4px; right: 7px; font-family: var(--font-px); font-size: 9px; color: var(--paper-dim); }
 .cute-btn .how { font-size: 11.5px; color: var(--paper-dim); }
 /* 被抓到：一手正在演的牌 */
-.cuteon #hud, .cuteon #hud-orders, .cuteon #controls, .cuteon #skills, .cuteon #meter, .cuteon #stick, .cuteon #banner, .cuteon #dialog, .cuteon #btn-moon { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.15s; } .cuteon #hud *, .cuteon #controls *, .cuteon #skills * { pointer-events: none !important; } .cuteon #toast { opacity: 0 !important; }
+.cuteon #hud, .cuteon #hud-orders, .cuteon #controls, .cuteon #skills, .cuteon #meter, .cuteon #stick, .cuteon #banner, .cuteon #dialog, .cuteon #btn-moon, .cuteon #btn-oc { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.15s; } .cuteon #hud *, .cuteon #controls *, .cuteon #skills * { pointer-events: none !important; } .cuteon #toast { opacity: 0 !important; }
 #sheet.cc-sheet { left: -8px; right: -8px; top: calc(50% + 34px); bottom: 4px; display: flex; flex-direction: column; justify-content: center; padding: 0; background: none; border: 0; box-shadow: none; transition: opacity 0.16s, transform 0.16s; } #sheet.cc-sheet.gone { opacity: 0; transform: translateY(26px); pointer-events: none; }
 .cc-lead { margin: 0 0 15px; text-align: center; color: #e8e2ff; font-size: 13.5px; text-shadow: 0 2px 0 #1d1526, 0 0 8px #1d1526; animation: ccl 0.3s 0.25s both; } .cc-lead b { display: table; margin: 0 auto 4px; padding: 3px 18px 5px; color: #4a1f38; font-size: 18.5px; font-weight: 900; letter-spacing: 1px; background: #fffaf0; border: 3px solid #1d1526; border-radius: 5px 7px 4px 8px; box-shadow: 0 3px 0 rgba(29, 21, 38, 0.55); transform: rotate(-1.2deg); text-shadow: none; }
 .cc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 13px 9px; max-width: 480px; margin: 0 auto; }
@@ -205,7 +205,7 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
 .sheet-note { margin: 10px 2px 0; font-size: 12.5px; color: var(--ink-dim); line-height: 1.5; }
 .oc-note { font-weight: 400; color: #ffcf8a; }
 .oc-e { font-style: normal; color: #ffb36b; letter-spacing: 2px; }
-.cute-btn.oc-btn .cn { color: #b4560e; }
+.cute-btn.oc-btn .cn { color: #b4560e; } .cute-btn.oc-btn .how { text-wrap: balance; }
 .cute-btn.dis { opacity: 0.5; box-shadow: 0 2px 0 var(--edge); }
 .cute-btn.shake { animation: shake 0.3s; }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
@@ -733,6 +733,20 @@ details.old .intel { margin-top: 6px; color: var(--ink-dim); }
 @keyframes moonin { from { opacity: 0; transform: translateY(26px) rotate(-5deg); } }
 #btn-moon { position: absolute; right: 16px; bottom: 114px; width: 58px; height: 58px; padding: 0; border: 3px solid var(--edge); border-radius: 50%; background: #14173a; color: #2a2450; font: inherit; cursor: pointer; pointer-events: auto; touch-action: none; }
 #btn-moon.up { bottom: 158px; }
+/* 橘貓的臉：在屋子裡叫牠幫忙 */
+#btn-oc { --k: 0; position: absolute; right: 14px; bottom: 112px; width: 62px; height: 62px; padding: 0; border: 3px solid var(--edge); border-radius: 50%; background: #fff2dc; box-shadow: 0 4px 0 var(--edge); cursor: pointer; pointer-events: auto; touch-action: none; }
+#btn-oc canvas { position: absolute; left: -1px; top: -1px; width: 58px; height: 58px; }
+#btn-oc i { position: absolute; inset: -9px; border-radius: 50%; background: conic-gradient(#ff9a3a calc(var(--k) * 360deg), rgba(20, 14, 34, 0.55) 0); -webkit-mask: radial-gradient(closest-side, transparent 84%, #000 86%); mask: radial-gradient(closest-side, transparent 84%, #000 86%); opacity: 0; }
+#btn-oc span { position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%); padding: 0 5px; border-radius: 8px; background: var(--edge); color: #ffb45a; font-size: 9px; line-height: 13px; letter-spacing: 1px; white-space: nowrap; } #btn-oc span:empty { display: none; }
+#btn-oc:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+#btn-oc.busy { background: #ffe0ae; } #btn-oc.busy i { opacity: 1; }
+#btn-oc.tired { background: #8d8aa6; } #btn-oc.tired canvas { filter: grayscale(0.7) brightness(0.8); }
+/* 相簿 */
+.ph-grid { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 10px; }
+.ph-grid li { padding: 7px 7px 9px; background: #fffdf6; box-shadow: 0 2px 7px rgba(50, 24, 40, 0.28); transform: rotate(var(--r)); text-align: center; color: #4a3a48; }
+.ph-grid img, .ph-grid .ph-q { display: block; width: 100%; aspect-ratio: 1.28; object-fit: cover; }
+.ph-grid .ph-q { display: grid; place-items: center; background: #d9d2dc; color: #fff; font-size: 26px; }
+.ph-grid b { display: block; margin-top: 7px; font-size: 13px; } .ph-grid p { margin: 3px 0 0; font-size: 11px; line-height: 1.45; color: #85727f; text-wrap: balance; }
 #btn-moon i { position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fffdf0, #f3e2a4 70%, #d9bf74); clip-path: inset(calc((1 - var(--k, 0)) * 100%) 0 0 0); opacity: 0.85; }
 #btn-moon span { position: absolute; right: 0; bottom: 64px; white-space: nowrap; font-size: 13px; color: #fff2b8; text-shadow: 0 2px 0 #14122c, 0 0 8px #14122c; }
 #btn-moon.full { box-shadow: 0 0 26px 6px rgba(255,240,170,0.75); animation: moonpulse 0.9s ease-in-out infinite alternate; }

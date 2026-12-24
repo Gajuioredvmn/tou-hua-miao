@@ -95,8 +95,8 @@ function hmSqueak(v = 0.13) { SFX.tone(1150, 0.09, { to: 1850, vol: v, type: 'sq
 class RoboVac {
   constructor(hm, o) { Object.assign(this, { hm, x: o.x, z: o.z, dock: o, a: Math.PI / 2, on: false, v: 0, t: 0, left: 0, bump: 0, rest: 0, want: null, home: null, col: '#58c8b4' }); }
   hit(x, z, tall) {
-    const hm = this.hm, r = 0.27, c = hm.cat; if (hm.wallAt(x, z, r - 0.11)) return 1; for (const b of hm.F) if (!b.soft && b.y0 < (tall ? 0.98 : 0.2) && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) return 1;
-    for (const p of hm.posts) if (Math.hypot(p.o.x / TS - x, p.o.y / TS - z) < r + p.w + 0.01) return 1; for (const n of [...hm.folk, ...hm.pets]) if (n !== this && !n.hidden && n.x !== undefined && n.y !== undefined && !(n.sitK > 0.6) && Math.hypot(n.x / TS - x, n.y / TS - z) < r + 0.34) return n; if (!tall && !c.top && !c.jump && Math.hypot(c.x / TS - x, c.y / TS - z) < r + 0.32) return 2; return 0;
+    const hm = this.hm, r = 0.27, c = hm.cat; tall = tall || !!this.oc; if (hm.wallAt(x, z, r - 0.11)) return 1; for (const b of hm.F) if (!b.soft && b.y0 < (tall ? 0.98 : 0.2) && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) return 1;
+    for (const p of hm.posts) if (Math.hypot(p.o.x / TS - x, p.o.y / TS - z) < r + p.w + 0.01) return 1; for (const n of [...hm.folk, ...hm.pets]) if (n !== this && !n.hidden && n.x !== undefined && n.y !== undefined && !(n.sitK > 0.6) && Math.hypot(n.x / TS - x, n.y / TS - z) < r + 0.34) return n; if ((!tall || this.oc) && !c.top && !c.jump && Math.hypot(c.x / TS - x, c.y / TS - z) < r + 0.32) return 2; return 0;
   }
   start(T = 46) { if (this.on) return; this.on = true; this.home = null; this.left = T; this.v = 0; this.want = null; [660, 880, 1175].forEach((f, i) => SFX.tone(f, 0.09, { delay: i * 0.1, vol: 0.09, type: 'sine' })); }
   back() { if (!this.on || this.home) return; const X = this.dock.x * TS, Y = (this.dock.z + 0.5) * TS; this.home = (walkRound(this.hm, { x: this.x * TS, y: this.z * TS }, X, Y) || [[X, Y]]).map(p => [p[0] / TS, p[1] / TS]).concat([[this.dock.x, this.dock.z]]); }
@@ -118,7 +118,7 @@ class RoboVac {
 class HomeCam {
   constructor(hm, o) { Object.assign(this, { hm, x: o.x * TS, y: o.z * TS, h: o.h, type: 'cam', key: 'cam', on: false, turned: false, susp: 0, t: 0, blind: false, hidden: false, half: 0.4, range: 6.4 * TS, ang: Math.PI / 2, a0: o.a === undefined ? Math.PI / 2 : o.a, sw: o.sw || 0.8, notice: 1.15, state: 'cam', sitK: 0 }); }
   active() { return this.on && !this.turned; } eye3() { return [this.x / TS, this.h + 0.12, this.y / TS + 0.12]; }
-  update(dt) { this.t += dt; if (!this.active()) { this.susp = 0; return; } if (this.susp < 0.35) this.ang = this.a0 + Math.sin(this.t * 0.52) * this.sw; else { const c = this.hm.cat, w = clamp(wrapA(Math.atan2(c.y - this.y, c.x - this.x) - this.a0), -this.sw - 0.1, this.sw + 0.1) + this.a0; this.ang = angTurn(this.ang, w, dt * 0.9); } }
+  update(dt) { this.t += dt; if (!this.active()) { this.susp = 0; return; } if (this.lure) { const o = this.lure.oc; this.ang = angTurn(this.ang, clamp(wrapA(Math.atan2(o.y - this.y, o.x - this.x) - this.a0), -this.sw - 0.25, this.sw + 0.25) + this.a0, dt * 2.4); return; } if (this.susp < 0.35) this.ang = this.a0 + Math.sin(this.t * 0.52) * this.sw; else { const c = this.hm.cat, w = clamp(wrapA(Math.atan2(c.y - this.y, c.x - this.x) - this.a0), -this.sw - 0.1, this.sw + 0.1) + this.a0; this.ang = angTurn(this.ang, w, dt * 0.9); } }
   spot() { SFX.tone(1760, 0.07, { vol: 0.1 }); SFX.tone(1760, 0.07, { vol: 0.1, delay: 0.14 }); }
   onFull(hm) { this.susp = 0; this.blindT = 6; this.on = false; if (hm.D.camCaught) hm.D.camCaught(hm, this); }
 }

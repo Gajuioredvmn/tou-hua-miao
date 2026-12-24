@@ -124,6 +124,7 @@ Home.prototype.render3D = function () {
     for (const p of st.gate) F.lit.push({ mesh: p.mesh, img: p.img, sh: true, o: {} }); F.lit.push({ mesh: st.flap[0].mesh, img: st.flap[0].img, o: { alphaTest: 0.4 } }); glowQuad(F.glow, g.x, 0.3, fl.z1 - 0.2, 0.75 + Math.sin(vt * 3) * 0.06, [0.6, 0.85, 1, 0.16]); if (dk > 0.03) { groundQuad(F.decalGlow, g.x, fl.z1 - 0.9, 1.5, 2.6, 0, [1, 0.78, 0.5, 0.3 * dk], 0.02); L.push({ x: g.x, y: 1.4, z: fl.z1 + 0.5, r: 3.0, c: [0.9 * dk, 0.65 * dk, 0.4 * dk], pri: 3 }); } }
   // 人
   if (!q) for (const n of this.folk) if (!n.hidden) this.drawFolk(n, F, L, vis, cp, sp);
+  if (!q && this.duo) this.duo.draw(F, L, vis, cp);
   // 花喵
   if (!this.gone && !(this.hs && this.hs.gone) && !(this.cloak && !c.jump && this.cloak.amp > 0.4) && !q) { if (this.doll && !c.jump) { if (this.doll.how === 'sleep') { c.pose = null; c.play = { n: 'sleep', o: { breathe: 1 }, psi: 0.35 }; } else if (this.doll.how === 'box') { c.pose = null; c.play = { n: 'sit', o: { cam: 0.75 }, psi: 1.15 }; } else { c.pose = null; c.play = { n: 'sit', o: { cam: 0.9, eo: 1.12, np: 1.16, tk: 0 }, psi: 1.2 }; } c.dir = 'down'; } const cz = c.top && !c.jump ? this.platAt(X, Z, ch) : null; const cb = catSprites(F, c, { minLight: this.doll ? [0.62, 0.56, 0.6] : [0.5, 0.45, 0.5] }); const vl = this.hs && this.hs.k === 'veil' ? 0.42 * smooth(clamp(this.hs.k2 * 2 - 1, 0, 1)) : 0; if (cb && (cov > 0.1 || vl) && low < 0.3) F.after = [Object.assign({}, cb, { alpha: (vl || Math.min(0.72, cov)) * (cb.alpha === undefined ? 1 : cb.alpha) })]; }
   if (q) L.push({ x: q.x, y: 1.9, z: q.z0 - 0.4, r: 5.5, c: q.lit || [0.62, 0.5, 0.4], pri: 9 }); else { const u = this.hs && this.hs.gone ? 0.25 : 1; L.push({ x: X, y: ch + 0.95, z: Z + 0.4, r: 1.9, c: [0.3 * u, 0.27 * u, 0.33 * u], pri: 6 }); } if (!q) this.fx.rings3D(F); if (!q) for (const n of peekersOf(this)) if (n.peek && /scan|found/.test(n.peek.ph)) beamDraw(this, F, L, n); if (!q) for (const d of this.drops) { dropDraw(F, d, d.k === 'can' ? 0.12 : 0.075); }
@@ -132,6 +133,7 @@ Home.prototype.render3D = function () {
   const E = D.env ? D.env(this) : {}, env = Object.assign({ clear: [0.03, 0.025, 0.05], amb: [0.15, 0.125, 0.18], sky: [0.03, 0.028, 0.045], sunDir: [0.42, 0.9, 0.5], sunCol: [0.2, 0.17, 0.24], toon: 0.14, shadow: 11, ao: 0.55, cloud: 0, rim: [0.95, 0.8, 0.85, 0.8], wet: 0, mist: [0.2, 0.15, 0.24, 0.05] }, E, { points: R3.pickLights(L, NPL), spots: R3.pickLights(S, NSL) });
   if (q) { R3.render(st, F, env, Object.assign({ bloom: 0.62, thresh: 0.74, tilt: [0, 1], vig: 0.2, grade: [1.03, 1, 0.98], sat: 1.08, film: 1, exp: 1.12 }, D.post ? D.post(this) : {}, { tilt: [0, 1], vig: 0.2 })); st.walls.forEach((w, i) => { w.k = q.wk[i]; }); return; }
   R3.render(st, F, env, lowDress(this, F, st, env, Object.assign({ bloom: 0.62, thresh: 0.74, tilt: [0.13, 0.93], vig: 0.52, grade: [1.03, 1, 0.98], sat: 1.08, film: 1, exp: 1.05 }, D.post ? D.post(this) : {})));
+  if (this.snapReq) duoSnap(this);   // 拍照：趁畫面還在，剪下來
   this.overlay();
 };
 // 躲在底下、小柴把臉塞進來的時候：擋在兩張臉前面的那支桌腳變透明
@@ -178,7 +180,7 @@ Home.prototype.overlay = function () {
     if (this.target && this.target.o && !this.card) { const o = this.target.o, h = (o.h || 0) + (this.target.kind === 'flower' ? 1.05 : this.target.kind === 'gate' ? 0.8 : 0.55), [sx, sy] = GL3.project(o.x, h, o.z); if (!loV || o.low) CM.marker(g, sx, sy, this.t); }
     if (this.js && !this.card && !c.jump) { const j = this.js, [sx, sy] = GL3.project(j.x, j.h + 0.02, j.z), p = 0.5 + 0.5 * Math.sin(this.t * 5); g.strokeStyle = `rgba(255,255,255,${0.35 + p * 0.35})`; g.lineWidth = 2.5; g.setLineDash([5, 5]); g.lineDashOffset = -this.t * 14; g.beginPath(); g.ellipse(sx, sy, 17 * s, 9 * s, 0, 0, 7); g.stroke(); g.setLineDash([]); }
   }
-  hsOver(this, g, W, H, s); this.fx.draw3D(g); if (sc.mode === 'zone') { this.ears(g, W, H); catEars(this, g, W, H); } hmRainOver(this, g, W, H); if (this.D.overlay) this.D.overlay(this, g, W, H); if (this.card) this.drawCard(g, W, H); if (sc.cutin) sc.cutin.render3D(g, W, H);
+  hsOver(this, g, W, H, s); if (this.duo) this.duo.over(g, W, H, s); this.fx.draw3D(g); if (sc.mode === 'zone') { this.ears(g, W, H); catEars(this, g, W, H); } hmRainOver(this, g, W, H); if (this.D.overlay) this.D.overlay(this, g, W, H); if (this.card) this.drawCard(g, W, H); if (sc.cutin) sc.cutin.render3D(g, W, H);
 };
 Home.prototype.headAt = function (n) { const a = n.at, k = a ? smooth(n.sitK) : 0; if (a && a.lie && k > 0.5) return a.hx !== undefined ? GL3.project(a.x + a.hx, a.hy / Math.cos(R3.pitch), a.z) : GL3.project(n.mood && n.mood.p === 'bedup' ? a.x + 0.2 : a.x + 1.0, n.mood && n.mood.p === 'bedup' ? 2.2 : 1.55, a.z); const x = a ? lerp(n.x / TS, a.x, k) : n.x / TS, z = a ? lerp(n.y / TS, a.z, k) : n.y / TS; return GL3.project(x, (1.78 + k * 0.32 + (n.umbUp ? 0.74 : 0)) / Math.cos(R3.pitch), z); };
 // 隔壁房間的腳步聲：從門口傳過來

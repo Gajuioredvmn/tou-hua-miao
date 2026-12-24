@@ -238,6 +238,8 @@ function mnHouse(hm, g, W, H) {
   // 三層樓
   for (let i = 0; i < 3; i++) { const b = y + rf + i * fh, here = i === f; g.fillStyle = here ? '#ffe3a4' : i === 2 ? '#3b3546' : '#57496a'; g.fillRect(x, b, w, fh); g.strokeStyle = '#241726'; g.lineWidth = 2 * s; g.strokeRect(x, b, w, fh); g.fillStyle = here ? 'rgba(120,70,40,0.75)' : 'rgba(255,240,220,0.45)'; g.font = `900 ${8.5 * s}px ${BOLD_FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(['2', '1', 'B'][i], x + 3.5 * s, b + fh / 2 + 0.5); }
   const px = X => x + 13 * s + clamp(X / hm.W, 0, 1) * (w - 21 * s), py = i => y + rf + i * fh + fh / 2;
+  // 橘貓在別的地方做事
+  { const D = hm.duo; if (D && D.on && !D.off && (D.busy() || D.fl.i !== f)) hmCatFace(g, px(D.X), py(D.fl.i) + 1.5 * s, 5.2 * s, '#ee9a3e', '#b4560e', { eye: '#c98a1e' }); }
   // 花喵
   { const a = px(hm.cat.x / TS), b = py(f); hmCatFace(g, a, b + 1.5 * s, 5.6 * s, '#c98f52', '#7a4a26', { eye: '#7fae4a' }); }
   // 走動的人：聽得到腳步聲；停下來就慢慢看不見

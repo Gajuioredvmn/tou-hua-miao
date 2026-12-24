@@ -28,11 +28,13 @@ function gradeHTML(G2) {
 // 晚上的小統計累加到整局
 function accumNightStats(run, st) {
   const S = run.stats;
-  for (const k of ['bridges', 'calls', 'tunnels', 'knocks', 'tucked', 'rides', 'dognap', 'tiger', 'climbs', 'climbTop', 'drawers', 'nests', 'quilts', 'cuddle', 'tops', 'veil', 'boo', 'chand', 'lift', 'chute', 'cloche', 'dome', 'crown', 'piano', 'bells']) S[k] = (S[k] || 0) + (st[k] || 0);
+  for (const k of ['bridges', 'calls', 'tunnels', 'knocks', 'tucked', 'rides', 'dognap', 'tiger', 'climbs', 'climbTop', 'drawers', 'nests', 'quilts', 'cuddle', 'tops', 'veil', 'boo', 'chand', 'lift', 'chute', 'cloche', 'dome', 'crown', 'piano', 'bells', 'duo', 'tag', 'ocRobo', 'ocPiano', 'ocHome', 'photos']) S[k] = (S[k] || 0) + (st[k] || 0);
   S.maxCombo = Math.max(S.maxCombo || 0, st.maxCombo || 0);
 }
 
 // ---------- 成就 ----------
+const duoDid = (r, home, id) => (((r.homes || {})[home] || {}).duo || {})[id] || 0;   // 橘貓在這個家做過這件事幾次
+const DUO_ALL = [['wang', ['tv', 'slip']], ['lin', ['keys', 'lap', 'tag', 'robo']], ['bo', ['borub']], ['mansion', ['bell', 'piano', 'letter', 'block']]];
 const ACH = [
   // 街坊故事、見聞
   { id: 'fk1', name: '好聽眾', desc: '聽完第一位居民的故事', c: r => Object.values((r.town || {}).folk || {}).some(n => n >= 4), cans: 20 },
@@ -67,6 +69,17 @@ const ACH = [
   { id: 'mzpoppy', name: '一輩子只開一次', desc: '拿到大宅鎮館的綠絨蒿', c: r => !!bookOf(r).flowers.bluepoppy, cans: 60, title: '怪盜花喵' },
   { id: 'mztold', name: '三個人都有空的那一天', desc: '躲起來，聽他們在玻璃罩前面把話說完', c: r => !!((r.homes || {}).mansion || {}).told, cans: 60 },
   { id: 'mzgift', name: '第四副碗筷', desc: '找齊大宅的回憶，在空著的椅子上放一朵花', c: r => ((r.homes || {}).mansion || {}).gift > 0, cans: 40, title: '第四位客人' },
+  // 橘貓也進屋
+  { id: 'dz1', name: '兩隻貓，一扇門', desc: '和橘貓一起鑽進別人家', c: r => !!r.flags.ocHome, cans: 5 },
+  { id: 'dztv', name: '比八點檔好看', desc: '讓橘貓坐在王太太的電視上', c: r => duoDid(r, 'wang', 'tv') >= 1, cans: 10 },
+  { id: 'dzlap', name: '腳麻了也沒關係', desc: '讓橘貓窩在林先生的腿上', c: r => duoDid(r, 'lin', 'lap') >= 1, cans: 10 },
+  { id: 'dzbo', name: '跟以前那隻好像', desc: '讓橘貓去陪院子裡的阿伯', c: r => duoDid(r, 'bo', 'borub') >= 1, cans: 10 },
+  { id: 'dzbell', name: '僅此一次', desc: '讓管家摸到橘貓三次', c: r => (r.flags.ocBell || 0) >= 3, cans: 25 },
+  { id: 'dzpiano', name: '彈錯的那個音', desc: '讓夫人聽橘貓彈琴', c: r => !!r.flags.ocMad, cans: 20 },
+  { id: 'dzcush', name: '會呼吸的抱枕', desc: '讓五個人都看過那個橘色的抱枕', c: r => ['wang', 'lin', 'bo', 'butler', 'madam'].every(k => r.flags['cush_' + k]), cans: 25, title: '抱枕的主人' },
+  { id: 'dzph1', name: '不要動，三秒', desc: '和橘貓一起入鏡，拍第一張合照', c: r => Object.keys(r.photos || {}).length >= 1, cans: 10 },
+  { id: 'dzph6', name: '全家福', desc: '收滿相簿裡的六張照片', c: r => PHOTOS.every(p => (r.photos || {})[p.id]), cans: 80, title: '上鏡的貓' },
+  { id: 'dzall', name: '分工合作', desc: '橘貓在別人家會做的十二件事，全部都叫牠做過', c: r => DUO_ALL.every(([k, L]) => L.every(id => duoDid(r, k, id) > 0)) && ['wang', 'lin', 'bo', 'mansion'].some(k => duoDid(r, k, 'nap') > 0), cans: 60, title: '橘貓的老闆' },
   // 月光之夜
   { id: 'mn1', name: '月下花開', desc: '第一次發動「月下花開」', c: r => ((r.moon || {}).rushes || 0) >= 1, cans: 5 },
   { id: 'mn8', name: '一口氣', desc: '盛開連擊 8 朵', c: r => ((r.moon || {}).best || 0) >= 8, cans: 15 },

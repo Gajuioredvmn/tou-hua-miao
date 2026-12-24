@@ -218,10 +218,10 @@ const UI = {
     Input.onKey = k => { const o = opts.find(x => x.key === k); if (o) { pick(o.id); return true; } return false; };
   },
   // 給橘貓下指令（選的時候時間暫停）
-  orangeChoice(opts, energy, cb) {
-    this.sheetEl.innerHTML = `<div class="sheet-head"><b>要橘貓做什麼？</b><span>體力 <em class="oc-e">${'●'.repeat(energy)}</em></span></div>
-      <div class="cute-row">${opts.map(o => `<button type="button" class="cute-btn oc-btn${o.ok ? '' : ' dis'}" data-id="${o.id}"><span class="cn">${o.name}</span><span class="how">${esc(o.desc)}</span><kbd>${o.key}</kbd></button>`).join('')}</div>
-      <div class="sheet-foot"><p class="sheet-note">牠也會幫你把風：豎耳朵喵一聲，就是有人要往這邊看了。</p><button type="button" class="btn sheet-x">算了</button></div>`;
+  orangeChoice(opts, energy, cb, o = {}) {
+    this.sheetEl.innerHTML = `<div class="sheet-head"><b>${esc(o.title || '要橘貓做什麼？')}</b><span>體力 <em class="oc-e">${'●'.repeat(energy)}</em></span></div>
+      <div class="cute-row${opts.length > 3 ? ' two' : ''}">${opts.map(o => `<button type="button" class="cute-btn oc-btn${o.ok ? '' : ' dis'}" data-id="${o.id}"><span class="cn">${o.name}</span><span class="how">${esc(o.desc)}</span><kbd>${o.key}</kbd></button>`).join('')}</div>
+      <div class="sheet-foot"><p class="sheet-note">${esc(o.note || '牠也會幫你把風：豎耳朵喵一聲，就是有人要往這邊看了。')}</p><button type="button" class="btn sheet-x">算了</button></div>`;
     this.sheetEl.hidden = false;
     let picked = false;
     const done = id => { if (picked) return; picked = true; this.sheetEl.hidden = true; Input.onKey = null; cb(id); };

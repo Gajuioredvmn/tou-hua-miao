@@ -92,7 +92,7 @@ class ButlerAtHome extends HomeFolk {
   *answer(hm) {
     const C = this.call, N = hm.N; this.call = null; this.eyes0(); if (this.sitK > 0) yield* this.rise();
     if (C.k === 'bell') {
-      const B = MN_BELLS[C.id], mad = C.who === 'madam'; this.talk(mad ? '是，夫人。' : pick(['來了。', '馬上來。', `……${B.name}的鈴？`]), 1.7); yield* this.to(B.go[0], B.go[1], 1.3); if (this.brk(hm)) return;
+      const B = MN_BELLS[C.id], mad = C.who === 'madam'; this.talk(mad ? '是，夫人。' : pick(['來了。', '馬上來。', `……${B.name}的鈴？`]), 1.7); yield* this.to(B.go[0], B.go[1], 1.3); if (this.brk(hm)) return; if (C.who === 'oc') { yield* this.ocBell(hm); return; }
       if (mad) { this.face(hm.mad.x, hm.mad.y); hm.mad.talk('剛剛這裡有一隻貓。', 2.2); yield* this.wait(2.4, () => this.feel('calm', 'waitb')); this.talk('……想必是夫人太累了。', 2.2); yield* this.scan(hm, 4.6); return; }
       const n = N.rings = (N.rings || 0) + 1, home = C.id === 'study' && hm.mad.home; this.talk(home ? '夫人，您找我？' : n === 1 ? (C.id === 'yan' ? '少爺？' : '……沒有人？') : n === 2 ? '……又響了。這鈴，也老了。' : n === 3 ? '……是誰在拉鈴？' : n === 4 ? '……第四次了。' : '先拆下來吧。明天請人來修。', 2.2);
       if (home && !hm.mad.slept) { yield* this.wait(2.0, () => this.feel('calm', 'waitb')); hm.mad.talk('我沒有拉鈴啊？', 2); yield* this.wait(1.6); } yield* this.scan(hm, n < 3 ? 4.2 : 7); if (n >= 3) { this.sus = 1; } if (n >= 5 && !this.brk(hm)) { yield* this.wait(1.6, () => this.feel('firm', 'raise')); N.bellOff = 1; SFX.play('knock'); if (hm.fl(this.y / TS) === hm.floor) UI.toast('管家把拉鈴拆下來了，今晚不會再響', 2600); }
@@ -106,7 +106,7 @@ class ButlerAtHome extends HomeFolk {
   // 音樂盒響了：衝到收藏室
   *gather(hm) {
     this.gat = 1; this.busy = 1; this.eyes0(); if (this.tray) { hm.trayAt = null; this.tray = 0; } if (this.sitK > 0) yield* this.rise(); this.talk('收藏室……！', 1.8); this.setEmote('ex', 1.2); yield* this.to(7.35, 3.75, 1.55); this.face(5 * TS, 2.6 * TS); const A = hm.alarm; if (A) A.here.b = 1; while (hm.alarm && !hm.alarm.done) { yield; this.face(5 * TS, 2.6 * TS); if (!hm.alarm) break; if (!hm.scn) this.feel('shock', 'idle'); this.blind = !!hm.scn; } this.blind = false;
-    yield* this.wait(1.4); yield* this.go(5.75, 3.35); yield* this.turn(-2.5); yield* this.wait(2.2, () => this.feel('doubt', 'chin')); this.talk('……一根虎斑的毛。', 2.2); yield* this.wait(2.4, () => this.feel('tender', 'chin')); this.talk('（收進口袋）', 1.6); yield* this.wait(1.4, () => this.feel('smile', 'waitb')); this.busy = 0;
+    yield* this.wait(1.4); yield* this.go(5.75, 3.35); yield* this.turn(-2.5); yield* this.wait(2.2, () => this.feel('doubt', 'chin')); this.talk('……一根虎斑的毛。', 2.2); yield* this.wait(2.4, () => this.feel('tender', 'chin')); if (hm.duo && hm.duo.on) { this.talk('……還有一根，橘色的。', 2.2); yield* this.wait(2.4, () => this.feel('smile', 'chin')); } this.talk('（收進口袋）', 1.6); yield* this.wait(1.4, () => this.feel('smile', 'waitb')); this.busy = 0;
   }
   hearHome(x, y, r, src, hm) {
     if (this.onSt || !this.active() || this.state === 'alert' || this.gat === 1 || this.blind) return; if (this.peek) { this.hear(x, y, hm); return; } if (this.tray || this.busy) { if (src === 'obj') this.setEmote('q', 1); return; }
