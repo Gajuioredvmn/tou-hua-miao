@@ -196,6 +196,7 @@ const UI = {
       ...(R3.on ? [{ label: '畫質：' + { auto: '自動', high: '精緻', low: '流暢' }[R3.qMode], onClick: () => { R3.setQ({ auto: 'high', high: 'low', low: 'auto' }[R3.qMode]); this.pause(); } }] : []),
       ...((() => { try { return localStorage.getItem('thm-err') ? [{ label: '清除錯誤紀錄', onClick: () => { try { localStorage.removeItem('thm-err'); } catch (e) { } this.pause(); } }] : []; } catch (e) { return []; } })()),
       { label: Film.voice ? '關掉說話聲' : '打開說話聲', onClick: () => { Film.voice = !Film.voice; try { localStorage.setItem('thm-voice', Film.voice ? '1' : '0'); } catch (e) { } this.pause(); } },
+      ...(G.scene.kind === 'work' ? [{ label: '先不顧店', onClick: () => G.scene.zone.goBack({}) }] : []),
       { label: MUSIC.on ? '關掉音樂' : '打開音樂', onClick: () => { MUSIC.on = !MUSIC.on; try { localStorage.setItem('thm-music', MUSIC.on ? '1' : '0'); } catch (e) { } this.pause(); } },
       { label: '重新開始', onClick: () => this.confirm('重新開始？', '這一輪的進度會清掉。', '重新開始', '取消', ok => { if (ok) Flow.restart(); }) },
       { label: '繼續', primary: true },

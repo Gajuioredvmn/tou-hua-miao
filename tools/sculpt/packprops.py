@@ -8,6 +8,7 @@ HOME={'wang': A('sofa','bunny'), 'lin': A('desk','carton')+['shoecab','nstand'],
 S5={'s_ji':'jtable jpole jroof jfish jboard jcrate jreel jcool','s_rose':'rcage rbase rbuck rgram rthorn rrack','s_kui':'kring ktable karch krack ktree','s_liu':'qbench qrack qbasin qstep qjar','s_gui':'gsieve gheap gtree gsteam gjars','s_kevin':'vconv vgate vkiosk vlabel vagv vshelf vcase','s_bai':'wped wsand wsofa wtrol wshelf','s_lin':'orock ostep oturt opad olotus olant obench obell opipe ohang obask ojar','s_peony':'pvan pmir pmirc pped ppouf pscr pvase pbox pform','s_saint':'stree sstump shut sfeast'}
 EX={'s_rose':['mchair','mside','wtable'],'s_kui':['desk','monitor2','carton'],'s_liu':['gclock','tansu','mstool','bbench','wcrate'],'s_gui':['efan','rattan','basket','wtable','wcrate'],'s_kevin':['monitor2','desk','jcool'],'s_bai':['mstool'],'s_lin':['mstool','sidet'],'s_peony':['mstool','settee','mside'],'s_saint':['carton']}   # 借別家的家具
 for k,v in S5.items(): KEYS+=v.split(); HOME[k]=v.split()+EX.get(k,[])
+HOME['street']='aji arose akui aliu agui akevin abai alin apeony asaint asign'.split(); KEYS+=HOME['street']   # 花街（homeprops8.py）
 out={}; sc={}
 for k in KEYS:
     d=json.load(open('/home/claude/props/%s.json'%k)); sc[k]=round(d['s'],4); out[k]=sq(d)

@@ -188,6 +188,7 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
 @media (orientation: portrait) { .msm #toast:not(.low) { margin-left: 10px; margin-right: 76px; margin-inline: auto; left: 8px; right: 74px; max-width: 330px; } .rvtrk #toast:not(.low) { top: 128px; } .rvcut.rvtrk #toast:not(.low) { top: 178px; } }
 .hriai #hud, .hriai #hud-orders, .hriai #skills, .hriai #stick, .hriai #btn-moon, .hriai #btn-oc, .hriai #toast { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.2s; }
 .sfjob #hud-phase, .sfjob #hud-money, .sfjob #hud-cans, .sfjob #hud-carry, .sfjob #hud-orders, .sfjob #skills, .sfjob #dialog, .sfjob #toast { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.2s; }
+.alcine #hud, .alcine #controls, .alcine #skills, .alcine #stick, .alcine #toast, .alcine #banner, .alplay #banner, .alplay #toast, .alres #hud { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.25s; } #btn-act.glowb, .pad.sk.on { box-shadow: 0 0 0 4px #fff, 0 0 22px 6px rgba(255,190,220,0.9); } .alst { color: #ffc93a; letter-spacing: 1px; } .alst i { font-style: normal; color: rgba(255,255,255,0.22); }
 .hrcine #hud, .hrcine #hud-orders, .hrcine #controls, .hrcine #skills, .hrcine #stick, .hrcine #btn-moon, .hrcine #btn-oc, .hrcine #toast { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.2s; }
 .cuteon #hud, .cuteon #hud-orders, .cuteon #controls, .cuteon #skills, .cuteon #meter, .cuteon #stick, .cuteon #banner, .cuteon #dialog, .cuteon #btn-moon, .cuteon #btn-oc { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.15s; } .cuteon #hud *, .cuteon #controls *, .cuteon #skills * { pointer-events: none !important; } .cuteon #toast { opacity: 0 !important; }
 #sheet.cc-sheet { left: -8px; right: -8px; top: calc(50% + 34px); bottom: 4px; display: flex; flex-direction: column; justify-content: center; padding: 0; background: none; border: 0; box-shadow: none; transition: opacity 0.16s, transform 0.16s; } #sheet.cc-sheet.gone { opacity: 0; transform: translateY(26px); pointer-events: none; }
@@ -705,8 +706,8 @@ details.old .intel { margin-top: 6px; color: var(--ink-dim); }
 .fk-g { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 13.5px; color: #ffd0e0; } .fk-g img { width: 24px; height: 24px; object-fit: contain; }
 
 /* 小鎮、世界 */
-#town, #world { position: absolute; inset: 0; pointer-events: none; }
-#town button, #world button { pointer-events: auto; font: inherit; cursor: pointer; }
+#town, #world, #alst { position: absolute; inset: 0; pointer-events: none; }
+#town button, #world button, #alst button { pointer-events: auto; font: inherit; cursor: pointer; }
 .tw-top { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; gap: 8px; align-items: stretch; }
 .tw-goal { flex: 1; min-width: 0; padding: 8px 12px; border: 2px solid var(--edge); border-radius: 14px; background: var(--panel); color: var(--ink); font-size: 15px; }
 .tw-goal small { font-size: 11.5px; color: #ffe9a8; }
@@ -723,7 +724,7 @@ details.old .intel { margin-top: 6px; color: var(--ink-dim); }
 .tw-want { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } .tw-want span { display: inline-flex; align-items: center; gap: 2px; color: #ffd0e0; } .tw-want img { width: 20px; height: 20px; object-fit: contain; } .tw-want small { color: var(--ink-dim); }
 .tw-ms { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; } .tw-m { flex: 0 0 auto; min-height: 44px; padding: 5px 10px; border: 2px solid var(--edge); border-radius: 12px; background: rgba(10,11,24,0.4); color: var(--ink); font-size: 13px; } .tw-m small { display: block; font-size: 10.5px; color: var(--ink-dim); } .tw-m.on { background: #d8487a; color: #fff; } .tw-m.on small { color: #ffe0ea; }
 .tw-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .tw-v { min-height: 74px; padding: 9px 10px; border: 2px solid var(--edge); border-radius: 14px; background: linear-gradient(160deg, #39408a, #232856); color: #fff; text-align: left; } .tw-v.expo { background: linear-gradient(160deg, #b04a8a, #5a2a7a); } .tw-v b { display: block; font-weight: 400; font-size: 16px; } .tw-v small { font-size: 11.5px; line-height: 1.4; color: #e4def4; } .tw-v:disabled { background: #34364e; color: #a8a6bc; }
-.tw-globe { position: absolute; right: 12px; top: 92px; min-height: 40px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 20px; background: #3a7ac8; color: #fff; font-size: 14px; }
+.tw-street { left: 12px; right: auto; background: #b8408a; } .tw-street small { margin-left: 6px; font-size: 11px; color: #ffe27a; } .tw-street.nw { box-shadow: 0 0 0 3px #ffd45a, 0 0 18px rgba(255,212,90,0.9); } .tw-globe { position: absolute; right: 12px; top: 92px; min-height: 40px; padding: 0 14px; border: 2px solid var(--edge); border-radius: 20px; background: #3a7ac8; color: #fff; font-size: 14px; }
 .town-steps { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; } .town-steps li { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 10px; background: rgba(10,11,24,0.35); font-size: 13.5px; } .town-steps b { font-weight: 400; } .town-steps .fin { background: rgba(216,72,122,0.45); }
 
 /* 月籤、月亮按鈕 */

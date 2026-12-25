@@ -11,7 +11,7 @@ function catView(sc, dt) {
   if (!on && sc.mode === 'play' && !sc.zone) { let b = null, bd = 7; for (const n of nightFolk(sc)) { const d = Math.hypot(n.x - c.x, n.y - c.y) / TS; if (d < bd && (!n.active || n.active() || n.moving)) { bd = d; b = n; } } if (b && bd > 1.2) { const q = clamp((7 - bd) / 2.5, 0, 1) * clamp((bd - 1.2) / 1.4, 0, 1) / (bd * TS); gx = (b.x - c.x) * q * 0.8; gy = (b.y - c.y) * q * 1.1; } }   // 停下來：往有人的方向看
   V.x += (gx - V.x) * a; V.y += (gy - V.y) * a; V.zoom += ((c.top ? 1.22 : run ? 1.12 : 1) - V.zoom) * (1 - Math.exp(-dt * 1.4)); V.sh *= Math.exp(-dt * 9);
   if (sc.mode === 'play' && !sc.zone) for (const n of nightFolk(sc)) {
-    if (n.extra) continue; const s = n.stepQ || (n.stepQ = { x: n.x, y: n.y, d: 0, n: 0, t: -9 }), m = Math.hypot(n.x - s.x, n.y - s.y); s.x = n.x; s.y = n.y; if (!n.moving || m > 12) continue; s.d += m; if (s.d < 8.5) continue;
+    if (n.extra || n.robbed) continue; const s = n.stepQ || (n.stepQ = { x: n.x, y: n.y, d: 0, n: 0, t: -9 }), m = Math.hypot(n.x - s.x, n.y - s.y); s.x = n.x; s.y = n.y; if (!n.moving || m > 12) continue; s.d += m; if (s.d < 8.5) continue;
     s.d = 0; s.n++; s.t = V.t; const d = Math.hypot(n.x - c.x, n.y - c.y) / TS; if (d < 5) SFX.tone(74 - (s.n % 2) * 6, 0.08, { type: 'sine', vol: 0.11 * Math.pow(1 - d / 5, 1.4), to: 44 }); if (d < 2.6 && !Film.on) V.sh = Math.max(V.sh, 0.04 * (1 - d / 2.6));
   }
   return V;

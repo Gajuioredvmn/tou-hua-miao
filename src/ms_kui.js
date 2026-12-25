@@ -5,7 +5,7 @@
 //   ・腳架從後面推一下就歪了；環形燈的插頭也拔得掉
 //   ・花一不見，她會把手機拿起來到處找：鏡頭變成會走路的
 //   ・網美走到哪，鏡頭就跟到哪
-const KU_CAM = { x: 4.0, z: 5.1 }, KU_AT = { x: 3.15, z: 2.15 }, KU_K = { x: 4.62, z: 2.0, h: 0.95 }, KU_DOLL = [{ x: 5.62, z: 2.64, h: 0.47 }, { x: 4.98, z: 1.86, h: 0.93 }];
+const KU_CAM = { x: 4.0, z: 5.1 }, KU_CAM0 = KU_CAM, KU_AT = { x: 3.15, z: 2.15 }, KU_K = { x: 4.62, z: 2.0, h: 0.95 }, KU_DOLL = [{ x: 5.62, z: 2.64, h: 0.47 }, { x: 4.98, z: 1.86, h: 0.93 }];
 const KU_CHAT = {
   calm: ['小葵今天好漂亮', '這束多少錢？', '主播看我看我', '有沒有免運', '+1', '好療癒喔', '家人們晚安～', '想要那個杯子', '背景是真花嗎？', '小葵唱歌！', '第一次來'], gift: ['要送了要送了！', '大哥出手了！', '倒數！', '來了來了來了'], fx: ['哇啊啊啊啊', '嘉年華！！', '大哥！！！', '特效好美', '什麼都看不到ww', '我的螢幕！'],
   q: ['咦，剛剛有東西？', '下面那是什麼？', '左邊……？', '剛剛是不是有尾巴？'], cat: ['有貓！！！', '貓貓！！！', '主播後面！', '是貓！！是貓！！', '貓貓在幹嘛ww'], doll: ['那個貓公仔好可愛！', '公仔求連結！', '好精緻，毛是真的嗎？', '公仔多少錢？', '剛剛……有眨眼？'], dollf: ['公仔嘴巴有花欸，好用心', '這隻是限量的嗎？'],
@@ -138,7 +138,7 @@ MUSIC.M.mskui = { bpm: 128, ch: [[53, 57, 60, 64], [55, 59, 62, 67], [52, 55, 59
       for (let i = 0; i < 16; i++) { const x = 0.3 + i * 0.51; glowQuad(F.glow, x, 2.92 + Math.sin(i * 1.3) * 0.06, 0.2, 0.13, [1, 0.8, 0.5, 0.5 + 0.35 * Math.sin(t * 2.4 + i * 1.7)]); }
     },
     draw(hm, st, F, L, vis) {
-      const t = hm.t; if (MDL.has('kring') && vis(5.2)) { const T = hm.tilt > 0 ? smooth(Math.min(1, (hm.tiltT = (hm.tiltT || 0) + R3.dt) * 5)) : 0, r = Math.PI + T * 1.25 + (hm.mei && !hm.chasing ? wrapA(-hm.cam.ang - Math.PI / 2) : 0); F.lit.push({ mesh: hideMesh('kring', PROP_S.kring, Math.round(r * 24 / TAU) / 24 * TAU), img: MDL.img.kring, sh: true, o: { off: [KU_CAM.x, 0, KU_CAM.z], fat: 0.01 } }); if (!hm.unlit) { glowQuad(F.glow, KU_CAM.x, 1.8, KU_CAM.z - 0.05, 1.1, [1, 0.95, 0.88, T ? 0.06 : 0.12]); } shadowAt(F, KU_CAM.x * TS, KU_CAM.z * TS, 0.8, 0.34, 0.6); }
+      const t = hm.t, KU_CAM = hm.AL ? { x: 7.4, z: 5.95 } : KU_CAM0; if (MDL.has('kring') && vis(5.2)) { const T = hm.tilt > 0 ? smooth(Math.min(1, (hm.tiltT = (hm.tiltT || 0) + R3.dt) * 5)) : 0, r = (hm.AL ? Math.PI * 1.5 : Math.PI) + T * 1.25 + (hm.mei && !hm.chasing ? wrapA(-hm.cam.ang - Math.PI / 2) : 0); F.lit.push({ mesh: hideMesh('kring', PROP_S.kring, Math.round(r * 24 / TAU) / 24 * TAU), img: MDL.img.kring, sh: true, o: { off: [KU_CAM.x, 0, KU_CAM.z], fat: 0.01 } }); if (!hm.unlit) { glowQuad(F.glow, KU_CAM.x, 1.8, KU_CAM.z - 0.05, 1.1, [1, 0.95, 0.88, T ? 0.06 : 0.12]); } shadowAt(F, KU_CAM.x * TS, KU_CAM.z * TS, 0.8, 0.34, 0.6); }
       for (const [x, z, f] of [[2.45, 0.86, 0], [5.72, 0.8, 1]]) { pushSprite(F.sprites, homePampas(), x * TS, z * TS, { minLight: [0.4, 0.34, 0.36], flip: !!f }); shadowAt(F, x * TS, z * TS, 0.6, 0.24, 0.8); }
       for (const [x, z] of [[1.5, 9.5], [6.9, 10.3]]) if (vis(z)) hmScraps(st, F, x, z, 0.66, 0.54, 0.25); if (vis(11.8)) { const im = homeToy('drybox'); pushSprite(F.sprites, im, 7.5 * TS, 11.62 * TS, { minLight: [0.36, 0.32, 0.34] }); shadowAt(F, 7.5 * TS, 11.62 * TS, 0.6, 0.24, 0.8); }
     },

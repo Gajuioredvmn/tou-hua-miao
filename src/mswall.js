@@ -70,4 +70,9 @@ ACH.push(
   { id: 'ms30', name: '三十顆星', desc: '十家高手的店都拿滿三顆星', c: r => MS_IDS.every(k => msStar(r, k) >= 3), cans: 200, title: '夜裡的傳說' },
   { id: 'msgag', name: '貓就是貓', desc: '在一枝春的樹下，四個很想按的按鈕全部按過', c: r => (r.stats.spGag || 0) === 15, cans: 25 },
   { id: 'mshold', name: '難得忍住', desc: '陪一枝春坐完四個季節，一個按鈕都沒有按', c: r => (r.stats.spYear || 0) >= 1, cans: 25, title: '坐得住的貓' },
+  { id: 'al1', name: '第一面旗子', desc: '在花街談成第一家合作的店', c: r => alN(r) >= 1, cans: 15 },
+  { id: 'al4', name: '半條街都是我的', desc: '花街上插了四面旗子', c: r => alN(r) >= 4, cans: 40 },
+  { id: 'al10', name: '整條花街', desc: '十位高手的店，全部插上花喵的旗子', c: r => alN(r) >= 10, cans: 160, title: '花街老大' },
+  { id: 'al3s', name: '超級店員', desc: '替高手顧店，拿到三顆星', c: r => MS_IDS.some(k => alS(r, k).st >= 3), cans: 20 },
+  { id: 'al30', name: '全能工讀貓', desc: '十家店都顧到三顆星', c: r => alStars(r) >= 30, cans: 200, title: '年度最佳員工' },
 );

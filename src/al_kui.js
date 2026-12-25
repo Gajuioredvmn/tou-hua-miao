@@ -1,0 +1,64 @@
+// ================= 顧店 3：小葵的直播間「今日主角」 =================
+// 今天的直播換花喵當主角。手機的光走到哪裡，就跟到哪裡；留言喊什麼，就做什麼。
+//   ・待在光圈裡，觀眾才看得到。留言會點名：翻肚、伸懶腰、洗臉
+//   ・做對了滿天都是愛心；大哥送禮物的時候，做什麼都算對
+const KW = { x0: 1.45, x1: 6.0, z0: 3.3, z1: 6.55, r: 1.05, look: [6.42, 3.95], P: { belly: ['翻肚', '#ff9fc4', ['肚肚！我要看肚肚！', '翻一個！', '露肚子！！']], stretch: ['懶腰', '#ffd25a', ['伸懶腰！', '好想看牠伸懶腰', '拉長長～～']], wash: ['洗臉', '#8fd8ff', ['洗臉洗臉！', '舔手手！', '擦臉的樣子好可愛']] }, K: ['belly', 'stretch', 'wash'] };
+AL.kui = {
+  pitch: '今天的直播，主角是貓。待在光圈裡，留言要看什麼就做什麼。', unit: '按讚', time: 52, cat: [3.9, 5.6, 0], song: 'alkui', calm: 'day', next: ['20 萬個讚', '42 萬個讚', '66 萬個讚'], fail: '觀眾都滑走了……再試一次！', count: hm => (hm.score / 10).toFixed(1) + '萬', desk: { x: 4.62, z: 2.28, h: 0.945, zm: 0.8, psi: 0.55 },
+  deal: ['合作！一定要合作！粉絲已經在喊你們 CP 了！', 'love', 'cheer'], rule: ['每週至少露臉一次', '不想翻肚的時候可以不翻', '不紅了也要在一起'], term: ['她在契約邊邊畫了滿滿的向日葵。', '第三條的字，寫得特別用力。'], last: ['家人們——！今天開始，我們是一家人了！', 'love', 'cheer'],
+  bumps: () => [],
+  set(hm) {
+    hm.chat = []; hm.chasing = 1; hm.gift = 0; hm.giftT = 99; hm.tilt = hm.unlit = 0; hm.view = 5200; hm.toys = []; hm.F = hm.F.filter(b => b.id !== 'tri'); hm.sp = { x: 3.9, z: 5.2, tx: 3.9, tz: 5.2, v: 0 }; hm.say2 = []; hm.hearts = []; hm.posT = 0; hm.free = true; hm.inL = 0;
+    hm.mas = hm.man('m_kui', KW.look[0], KW.look[1], { rest: ['happy', 'photo'], ang: Math.PI }); hm.lady = hm.man('meiling', 2.1, 2.5, { rest: ['smile', 'idle'], ang: 1.1 }); hm.pal.put(5.62, 2.62, 0.47, 'left'); hm.shotAt(4.1, 4.7, 1.16, 4.6, 1.16);
+  },
+  reset(hm) { hm.score = 0; hm.like = 0; hm.req = null; hm.rqT = 1.2; hm.say2 = []; hm.hearts = []; hm.gift = 0; hm.giftN = 0; hm.combo = 0; hm.pose2 = null; hm.outT = 0; Object.assign(hm.sp, { x: 3.9, z: 5.2, tx: 3.9, tz: 5.2 }); hm.mvT = 3; },
+  *intro(hm, n) {
+    const M = hm.mas, E = hm.lady, c = hm.cat; c.x = 3.9 * TS; c.y = 5.3 * TS; const sit = (o = {}) => { c.play = { n: 'sit', o: Object.assign({ cam: 0.3, look: 0.6, lookup: 0.3 }, o), psi: 0.8, k: 1.4 }; }; M.see = c; hm.fake = 1;
+    if (n) { M.talk(pick(['家人們！主角來了！', '今天也要拜託你囉～', '手機充飽了，開播！']), 1.8); M.do('love', 'photo', 2); yield* hm.hold(1.6, () => sit({ cam: 0.8 })); c.play = null; return; }
+    M.rest = ['sad', 'phone']; yield* hm.hold(0.4, () => sit()); M.talk('嗚嗚……今天的觀眾，只有三個人。', 2.3); M.do('sad', 'phone', 2.3); yield* hm.hold(2.0, () => sit()); E.talk('那個……其實我是來問，要不要合作的。', 2.3); E.do('smile', 'talk', 2.3); yield* hm.hold(2.0, () => sit()); CATV.say('mew', { vol: 0.6 }); let k = 0; yield* hm.hold(1.7, dt => { k += dt; if (!c.play || c.play.clip !== 'flop') c.play = { clip: 'flop', psi: 0.35 }; });
+    M.talk('等一下！！觀眾變三百人了！！', 1.9); M.do('shock', 'phone', 1.9); yield* hm.hold(1.7); M.talk('大家在看貓？！……今天的主角，就是你！', 2.3); M.rest = ['happy', 'photo']; M.do('love', 'photo', 2.4); yield* hm.hold(2.1); c.play = null;
+  },
+  *teach(hm) { hm.fake = 0; if (alS(hm.run, 'kui').n) return; hm.hint = '留在光圈裡，做留言要的動作'; hm.req = { k: 'belly', t: 0, d: 99, s: '肚肚！我要看肚肚！' }; hm.say2.push({ s: hm.req.s, t: 0, hot: 1 }); while (hm.req) { const dt = yield; this.common(hm, dt); this.btn(hm); } hm.hint = null; },
+  start(hm) { hm.score = 0; hm.req = null; hm.rqT = 0.6; },
+  btn(hm) { const q = hm.req, on = k => (q && (q.any || q.k === k) ? 1 : 0); UI.setAction(KW.P.belly[0]); UI.setSkills([{ id: 'stretch', label: KW.P.stretch[0], n: '', on: on('stretch') }, { id: 'wash', label: KW.P.wash[0], n: '', on: on('wash') }]); UI.actBtn.classList.toggle('glowb', !!on('belly')); },
+  press(hm, k) { if (k === 'act') k = 'belly'; if (KW.P[k]) this.pose(hm, k); },
+  pose(hm, k) {
+    if (hm.pose2) return; const c = hm.cat; hm.pose2 = { k, t: 0, d: k === 'belly' ? 1.25 : k === 'stretch' ? 1.2 : 1.1, ok: 0 }; c.moving = false; SFX.play('pick'); const q = hm.req, d = this.dist(hm), inn = d < KW.r + 0.15;
+    if (!inn) { hm.fx.text(c.x, c.y - 14, '沒拍到！', '#cfd6f0', 1, 0.6); hm.combo = 0; return; } if (q && (q.any || q.k === k)) {
+      const fast = q.any || q.t < 1.6; hm.combo++; hm.pose2.ok = 1; const g = 14 + (fast ? 6 : 0) + Math.min(10, hm.combo * 2); hm.score += g; hm.req = null; hm.rqT = Math.max(0.35, 1.0 - hm.combo * 0.06); hm.fx.text(c.x, c.y - 14, `+${(g / 10).toFixed(1)}萬 讚`, '#ff8fb8', 1.1, 0.6); SFX.play('heart'); vibrate(20); for (let i = 0; i < 12; i++) hm.hearts.push({ x: c.x / TS + (Math.random() - 0.5) * 1.4, z: c.y / TS, y: 0.3 + Math.random() * 0.5, t: -Math.random() * 0.35, k: i % 3 }); this.chat(hm, pick(['啊啊啊啊啊', '太可愛了吧！！', '我死了', '存檔存檔', '這隻哪裡買', '加一百分', '好療癒……']), 0); if (hm.combo % 4 === 0) { hm.mas.talk(pick(['家人們冷靜！！', '伺服器要爆了！', '我們上熱門了！']), 1.6); hm.mas.do('love', 'photo', 1.6); }
+    } else { hm.combo = 0; hm.score += 2; this.chat(hm, q ? pick(['不是這個啦ww', '欸？', '可愛但不是']) : pick(['可愛', '喵～']), 0); }
+  },
+  chat(hm, s, hot) { hm.say2.push({ s, t: 0, hot }); if (hm.say2.length > 5) hm.say2.shift(); },
+  dist(hm) { return Math.hypot(hm.cat.x / TS - hm.sp.x, (hm.cat.y / TS - hm.sp.z) * 1.15); },
+  common(hm, dt) {
+    const c = hm.cat, S = hm.sp, M = hm.mas; hm.like += dt; for (const q of hm.say2) q.t += dt; hm.say2 = hm.say2.filter(q => q.t < (q.hot ? 9 : 4)); for (const q of hm.hearts) q.t += dt; hm.hearts = hm.hearts.filter(q => q.t < 1.3); const d = this.dist(hm), inn = d < KW.r; hm.inL = clamp(hm.inL + (inn ? dt * 5 : -dt * 5), 0, 1);
+    const P = hm.pose2; if (P) { P.t += dt; c.moving = c.running = false; const u = P.t; if (P.k === 'belly') c.play = { n: 'belly', o: { pu: 0.95, smile: 0.6 }, psi: 0.32, k: 2.1 }; else if (P.k === 'stretch') c.play = { n: 'bow', o: {}, psi: 0.25, k: 1.9 }; else c.play = { n: 'groom', o: { lick: u < 0.45 ? 1 : 0, wipe: u >= 0.45 ? 1 : 0 }, psi: 0.9, k: 1.9 }; if (P.t > P.d) { hm.pose2 = null; c.play = null; } } else if (c.play && !hm.fake) c.play = null;
+    M.see = { x: S.x * TS, y: S.z * TS, h: 0.2 };
+  },
+  play(hm, dt) {
+    const S = hm.sp, W = this, el = 1 - hm.tml / W.time; this.common(hm, dt); this.btn(hm); hm.lock = !!hm.pose2;
+    // 光圈會走，越來越快
+    if ((hm.mvT -= dt) < 0) { hm.mvT = lerp(3.2, 1.7, el); let x, z, n = 0; do { x = KW.x0 + 0.6 + Math.random() * (KW.x1 - KW.x0 - 1.2); z = KW.z0 + 0.5 + Math.random() * (KW.z1 - KW.z0 - 0.9); } while (Math.hypot(x - S.x, z - S.z) < 1.5 && n++ < 12); S.tx = x; S.tz = z; } const d = Math.hypot(S.tx - S.x, S.tz - S.z), v = Math.min(d * 2.2, lerp(1.25, 2.1, el)); if (d > 0.02) { S.x += (S.tx - S.x) / d * Math.min(d, v * dt); S.z += (S.tz - S.z) / d * Math.min(d, v * dt); }
+    if (hm.inL > 0.5) { hm.score += dt * 1.5; hm.view += dt * 900; hm.outT = 0; } else if ((hm.outT += dt) > 1.6) { hm.outT = 0; W.chat(hm, pick(['貓呢？？', '主角不見了', '主播鏡頭歪了', '左邊左邊！']), 0); hm.view = Math.max(3000, hm.view - 800); }
+    if (hm.gift > 0) { hm.gift -= dt; if (!hm.req) hm.req = { k: 'belly', any: 1, t: 0, d: 9, s: '' }; if (hm.gift <= 0) { hm.req = null; hm.rqT = 0.5; } } else if ((hm.giftN === 0 && el > 0.33) || (hm.giftN === 1 && el > 0.74)) { hm.giftN++; hm.gift = 5.2; hm.req = null; hm.shout('大哥送禮物！做什麼都可以！', 1.6, '#ffd8f0'); [0, 4, 7, 12, 16].forEach((n, i) => SFX.tone(523 * Math.pow(2, n / 12), 0.22, { delay: i * 0.07, vol: 0.08, type: 'triangle' })); hm.mas.talk('謝謝大哥的嘉年華——！！', 2); hm.mas.do('love', 'cheer', 1.6); W.chat(hm, '嘉年華！！！', 1); }
+    if (hm.req) { hm.req.t += dt; if (!hm.req.any && hm.req.t > hm.req.d) { hm.req = null; hm.rqT = 0.7; hm.combo = 0; W.chat(hm, pick(['牠不理我', '好吧……', '貓就是貓']), 0); } } else if ((hm.rqT -= dt) < 0 && hm.tml > 1.5) { const L = KW.K.filter(k => k !== hm.lastK), k = pick(L); hm.lastK = k; hm.req = { k, t: 0, d: lerp(4.2, 2.8, el), s: pick(KW.P[k][2]) }; W.chat(hm, hm.req.s, 1); SFX.play('q'); }
+  },
+  stars: hm => (hm.score >= 660 ? 3 : hm.score >= 420 ? 2 : hm.score >= 200 ? 1 : 0),
+  *end(hm) { UI.actBtn.classList.remove('glowb'); hm.req = null; hm.pose2 = null; hm.lock = false; hm.gift = 0; const c = hm.cat; yield* hm.hold(1.4, dt => { this.common(hm, dt); c.play = { n: 'sit', o: { cam: 0.9, smile: 0.6 }, psi: 1.2, k: 1.4 }; }); },
+  *react(hm, st) { const M = hm.mas, c = hm.cat, idle = dt => { this.common(hm, dt); c.play = { n: 'sit', o: { cam: 0.4, look: 0.7, lookup: 0.3, smile: 0.5 }, psi: 0.8, k: 1.4 }; }, say = function* (s, m, g, t) { M.peekSay = null; M.talk(s, t + 0.4); M.do(m, g, t + 0.5); yield* hm.hold(t, idle); }; hm.fake = 1; M.rest = ['happy', 'idle']; M.see = c; if (st === 3) { yield* say('全站第一名……是全站第一名！！', 'shock', 'mouth', 1.9); yield* say('我可以叫你老師嗎！', 'love', 'please', 1.7); } else if (st) yield* say('花花全部被訂光了！謝謝你～～', 'love', 'cheer', 1.9); else yield* say('沒關係！第一次開播，我也很緊張。', 'smile', 'cheeks', 2.0); },
+  *toDesk(hm) { const c = hm.cat; c.play = null; hm.pal.home = null; yield* spRun(hm, [[4.3, 3.35]], 40, false); Object.assign(hm.mas, { x: 5.85 * TS, y: 1.75 * TS, fa: 2.4 }); hm.mas.psi = 2.2; Object.assign(hm.lady, { x: 3.2 * TS, y: 1.9 * TS }); yield* spHop(hm, 4.24, 2.14, 0.93); },
+  draw(hm, F, L) {
+    const S = hm.sp, t = hm.t, k = hm.inL; if (hm.ph === 'play' || hm.ph === 'teach') { const c = hm.gift > 0 ? [1, 0.6 + 0.3 * Math.sin(t * 9), 0.9] : [1, 0.94, 0.74]; groundQuad(F.decalGlow, S.x, S.z, KW.r * 2.9, KW.r * 2.5, 0, [...c, 0.26 + 0.1 * k], 0.02); ringVerts(F.decalAdd, S.x, S.z, KW.r * (1 + 0.02 * Math.sin(t * 5)), 0.09, [c[0], c[1], c[2], 0.55 + 0.45 * k]); L.push({ x: S.x, y: 1.6, z: S.z, r: 2.3, c: [0.34, 0.3, 0.22], pri: 9 }); }
+    for (const q of hm.hearts) if (q.t > 0) { const u = q.t / 1.3; pushSprite(F.sprites, kwHeart(q.k), (q.x + Math.sin(q.t * 4 + q.x * 9) * 0.08) * TS, (q.z + 0.2) * TS, { lift: (q.y + u * 1.5) * Math.cos(R3.pitch), unlit: 0.9, alpha: Math.min(1, 2.4 * (1 - u)) }); }
+  },
+  over(hm, g, W, H) {
+    if (hm.ph === 'film' || !hm.ph) return; const wd = W > H, w = wd ? 236 : Math.min(250, W * 0.6), x = 12, h = 30, n = hm.say2.length, y0 = wd ? H - 24 : H - 132;
+    hm.say2.forEach((q, i) => { const y = y0 - (n - 1 - i) * (h + 5), a = clamp(q.t / 0.15, 0, 1); g.save(); g.globalAlpha = a * (q.hot ? 1 : 0.8); const R = hm.req && !hm.req.any && hm.req.s === q.s ? hm.req : null; g.fillStyle = R ? KW.P[R.k][1] : 'rgba(30,16,40,0.62)'; g.font = `800 14px ${BOLD_FONT}`; const tw = g.measureText(q.s).width + 26; CM.rr(g, x, y - h / 2, tw, h, 15); g.fill(); if (R) { g.fillStyle = 'rgba(40,16,40,0.25)'; g.save(); g.clip(); g.fillRect(x + tw * (1 - R.t / R.d), y - h / 2, tw, h); g.restore(); g.lineWidth = 2.5; g.strokeStyle = '#3a2040'; g.stroke(); } g.fillStyle = R ? '#3a2040' : '#fff'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(q.s, x + 13, y + 1); g.restore(); }); void w;
+    { const s = `${Math.round(hm.view).toLocaleString('en-US')} 人觀看`; g.save(); g.font = `800 13px ${BOLD_FONT}`; const tw = g.measureText(s).width, X = W / 2 - tw / 2 - 30, Y = wd ? 60 : 84; g.fillStyle = '#ff3a5a'; CM.rr(g, X, Y - 12, 42, 24, 6); g.fill(); g.fillStyle = 'rgba(30,16,40,0.66)'; CM.rr(g, X + 46, Y - 12, tw + 20, 24, 6); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('直播', X + 8, Y + 1); g.fillText(s, X + 56, Y + 1); g.restore(); }
+    const R = hm.req; if (R) { const [cx, cy] = R3.at(hm.cat.x, hm.cat.y, 0.62 + (hm.cat.h || 0)), s = R.any ? '隨便都好！' : KW.P[R.k][0] + '！', p = 1 + 0.06 * Math.sin(hm.t * 9); g.save(); g.translate(cx, cy - 18); g.scale(p, p); g.font = `900 17px ${BOLD_FONT}`; const tw = g.measureText(s).width + 24; g.fillStyle = R.any ? '#fff0a8' : KW.P[R.k][1]; g.strokeStyle = '#3a2040'; g.lineWidth = 3; CM.rr(g, -tw / 2, -16, tw, 31, 15); g.fill(); g.stroke(); g.fillStyle = '#3a2040'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 0, 1); g.restore(); }
+    if (hm.inL < 0.4) { const [sx, sy] = GL3.project(hm.sp.x, 0.1, hm.sp.z); CM.text(g, sx, sy, '到這裡！', '#fff3c8', 16, 0.6 + 0.4 * Math.sin(hm.t * 8)); } if (hm.hint) alHint(g, W, H, hm.hint, wd ? 0.26 : 0.19);
+    if (hm.gift > 0) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const a = i * 97.3, x = (a * 3.1 + hm.t * 60) % W, y = (a * 7.7 + hm.t * (90 + i * 5)) % H; g.fillStyle = ['#ff8ad0', '#ffd86a', '#8ad8ff'][i % 3]; g.globalAlpha = 0.5; g.beginPath(); g.arc(x, y, 3 + i % 4, 0, 7); g.fill(); } g.restore(); }
+  },
+};
+function kwHeart(k) { const id = 'kwheart' + k; if (TEX[id]) return TEX[id]; const c = makeCanvas(64, 60), g = c.getContext('2d'); g.beginPath(); g.moveTo(32, 55); g.bezierCurveTo(-8, 26, 12, -4, 32, 17); g.bezierCurveTo(52, -4, 72, 26, 32, 55); g.closePath(); g.lineWidth = 6; g.lineJoin = 'round'; g.strokeStyle = '#7a2048'; g.stroke(); g.fillStyle = ['#ff5a8a', '#ff9ac0', '#ffd0e0'][k]; g.fill(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.ellipse(20, 20, 6, 4, -0.6, 0, 7); g.fill(); return (TEX[id] = { img: c, w: 0.22, h: 0.2, lift: -0.1 }); }
+Object.assign(MUSIC.M, { alkui: { bpm: 122, ch: [[48, 55, 60, 64], [45, 52, 57, 60], [53, 57, 60, 65], [55, 59, 62, 67]], sc: [72, 74, 76, 79, 81, 84, 88], d: 0.8, w: 'triangle', v: 0.04, pad: 0.012 } });
