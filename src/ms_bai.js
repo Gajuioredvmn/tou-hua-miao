@@ -131,6 +131,7 @@ MUSIC.M.msbai = { bpm: 62, ch: [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60,
       const zc = R3.cam.z; if (zc < 12) { L.push({ x: BQ.king.x, y: 2.9, z: 3.1, r: 4.2, c: [0.62, 0.62, 0.66], pri: 6 }, { x: 1.6, y: 2.4, z: 5.4, r: 3.4, c: [0.24, 0.25, 0.32], pri: 2 }, { x: 6.8, y: 2.4, z: 6.4, r: 3.4, c: [0.28, 0.28, 0.32], pri: 3 }); groundQuad(F.decalGlow, BQ.king.x, BQ.king.z + 0.3, 3.0, 2.7, 0, [0.9, 0.95, 1, 0.16], 0.03); } if (zc > 6) L.push({ x: 4.0, y: 2.6, z: 11.2, r: 4.2, c: [0.36, 0.36, 0.4], pri: 4 }, { x: 6.9, y: 2.2, z: 10.6, r: 3.0, c: [0.26, 0.26, 0.3], pri: 3 });
     },
     draw(hm, st, F, L, vis) {
+      baiArt(hm, F, vis);
       const t = hm.t; if (MDL.has('wsand') && vis(BQ.sand.z)) { F.lit.push({ mesh: hideMesh('wsand', PROP_S.wsand, 0), img: MDL.img.wsand, sh: true, o: { off: [BQ.sand.x, 0, BQ.sand.z], fat: 0.008 } }); shadowAt(F, BQ.sand.x * TS, BQ.sand.z * TS, 1.9, 1.0, 0.7); }
       for (const p of hm.prints) if (vis(p.z)) { const c = Math.cos(p.a), s = Math.sin(p.a), a = 0.9 * p.k; groundQuad(F.flat, p.x, p.z, 0.105, 0.09, p.a, [0.42, 0.33, 0.27, a], 0.022); for (const [u, v] of [[0.085, -0.05], [0.1, 0], [0.085, 0.05]]) groundQuad(F.flat, p.x + c * u - s * v, p.z + (s * u + c * v) * 0.9, 0.044, 0.038, p.a, [0.42, 0.33, 0.27, a], 0.023); }
       for (const s of hm.shine) if (vis(s.z)) glowQuad(F.glow, s.x, 0.12 + s.t * 0.3, s.z, 0.16 * Math.sin(Math.min(1, s.t / 1.2) * Math.PI), [1, 1, 1, 0.9]);

@@ -51,6 +51,8 @@ class MsWork extends MsHome {
   detect() { } seen() { return 0; } findTarget() { } noise() { } caught() { } action() { } skill() { } skills() { } leave() { }
   cine2(on) { if (typeof document !== 'undefined') document.body.classList.toggle('alcine', !!on); }
   // 鏡頭：直的、橫的各一組
+  // 玩的時候鏡頭抬高一點，看得清楚地上；演戲的時候壓低，看得到臉
+  tiltTo(a) { const k = this.ph === 'film' ? 0.56 : R3.W > R3.H ? a - 0.14 : a; this.tilt2 = this.tilt2 === undefined ? k : this.tilt2 + (k - this.tilt2) * Math.min(1, R3.dt * 2.2); }
   shotAt(x, z, zm, zw, zmw) { this.focus = R3.W > R3.H ? { x, z: zw === undefined ? z : zw, zoom: zmw || 1 } : { x, z, zoom: zm }; }
   man(key, x, z, o) { const m = new AlMan(this, key, x, z, o); this.folk.push(m); return m; }
   press(k) { if (this.wantBtn) { this.wantBtn(k); return; } if (this.AL.press && (this.ph === 'play' || this.ph === 'teach')) this.AL.press(this, k); }
@@ -94,6 +96,8 @@ class MsWork extends MsHome {
 }
 { const h0 = UI.hud; UI.hud = function (m) { if (typeof document !== 'undefined') document.body.classList.remove('alcine', 'alres', 'alplay'); if (Input.game && G.scene && G.scene.kind !== 'work' && m !== 'work') Input.game = null; return h0.call(this, m); }; }
 
+// 一枝花（畫得比較細）
+function alSprig(k, h = 0.52) { const id = 'alsp' + k; let A = TEX[id]; if (!A) { const f = ctSprig(k); A = TEX[id] = { img: f, r: f.width / f.height }; } return { img: A.img, w: h * A.r, h, lift: 0 }; }
 // 契約、紙上的手印
 function alPaperTex(on) { const id = 'alpaper' + (on ? 1 : 0); if (TEX[id]) return TEX[id]; const c = makeCanvas(300, 210), g = c.getContext('2d'); g.fillStyle = '#fbf4e2'; g.fillRect(0, 0, 300, 210); g.strokeStyle = '#c8a45a'; g.lineWidth = 5; g.strokeRect(9, 9, 282, 192); g.fillStyle = '#6a3a2a'; g.font = `900 30px ${BOLD_FONT}`; g.textAlign = 'center'; g.fillText('合作契約', 150, 48); g.fillStyle = 'rgba(90,70,60,0.55)'; for (let i = 0; i < 5; i++) g.fillRect(34, 70 + i * 19, i === 4 ? 120 : 232 - (i % 2) * 26, 5); if (on) alPaw(g, 222, 152, 34, '#d8303a'); c.__mip = c.__aniso = true; return (TEX[id] = c); }
 function alPaw(g, x, y, r, col, a = -0.16) { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, -r * 0.12); g.bezierCurveTo(r * 0.42, -r * 0.18, r * 0.72, r * 0.34, r * 0.5, r * 0.62); g.bezierCurveTo(r * 0.32, r * 0.82, r * 0.16, r * 0.6, 0, r * 0.62); g.bezierCurveTo(-r * 0.16, r * 0.6, -r * 0.32, r * 0.82, -r * 0.5, r * 0.62); g.bezierCurveTo(-r * 0.72, r * 0.34, -r * 0.42, -r * 0.18, 0, -r * 0.12); g.fill(); for (const [u, v, q] of [[-0.62, -0.12, -0.5], [-0.24, -0.52, -0.14], [0.24, -0.52, 0.14], [0.62, -0.12, 0.5]]) { g.beginPath(); g.ellipse(u * r, v * r, r * 0.19, r * 0.27, q, 0, 7); g.fill(); } g.restore(); }
@@ -105,7 +109,7 @@ function alContract(g, w, h, t, id) {
   const M = msM(id), D = MSHOP[id], k = Math.min(w / 340, h / 240); g.fillStyle = shade(M.color || '#c8607a', -0.45); g.fillRect(0, 0, w, h); g.save(); g.translate(w / 2, h / 2); g.scale(k, k); g.rotate(-0.025); g.fillStyle = 'rgba(16,8,24,0.4)'; g.fillRect(-146, -102, 300, 214); g.fillStyle = '#fbf4e2'; g.fillRect(-150, -107, 300, 214); g.strokeStyle = '#c8a45a'; g.lineWidth = 2; g.strokeRect(-143, -100, 286, 200); g.strokeRect(-138, -95, 276, 190); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#6a3a2a'; g.font = `900 24px ${BOLD_FONT}`; g.fillText('合 作 契 約', 0, -72);
   g.font = `800 13px ${BOLD_FONT}`; g.textAlign = 'left'; g.fillStyle = '#5a4038'; g.fillText('甲方', -124, 42); g.fillText('乙方', 14, 42); g.fillStyle = M.color || '#c8607a'; g.font = `900 19px ${BOLD_FONT}`; g.fillText(D.who, -90, 41); g.fillStyle = '#c83a62'; g.fillText('美玲花坊', 48, 41); g.fillStyle = 'rgba(90,64,56,0.8)'; g.font = `800 14px ${BOLD_FONT}`; (AL[id].rule || []).forEach((s, i) => g.fillText(`第${['一', '二', '三'][i]}條　${s}`, -122, -38 + i * 23)); g.strokeStyle = 'rgba(90,64,56,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-124, 58); g.lineTo(-14, 58); g.moveTo(14, 58); g.lineTo(126, 58); g.stroke();
   // 高手的印章、貓的手印
-  g.save(); g.translate(-46, 74); g.rotate(0.08); g.strokeStyle = g.fillStyle = 'rgba(200,40,50,0.88)'; g.lineWidth = 2.4; CM.rr(g, -15, -15, 30, 30, 4); g.stroke(); g.font = `900 18px ${BOLD_FONT}`; g.textAlign = 'center'; g.fillText(D.who === 'Kevin' ? 'K' : D.who.replace(/[先生夫人師傅姐嬸]/g, '').trim().slice(-1) || '印', 0, 1); g.restore(); const u = clamp((t - 0.45) / 0.16, 0, 1); if (u > 0) { const s = lerp(2.2, 1, smooth(u)); g.globalAlpha = u * 0.92; alPaw(g, 92, 72, 27 * s, '#d8303a'); g.globalAlpha = 1; } g.restore();
+  g.save(); g.translate(-46, 74); g.rotate(0.08); g.strokeStyle = g.fillStyle = 'rgba(200,40,50,0.88)'; g.lineWidth = 2.4; CM.rr(g, -15, -15, 30, 30, 4); g.stroke(); g.font = `900 18px ${BOLD_FONT}`; g.textAlign = 'center'; g.fillText(D.who === 'Kevin' ? 'K' : D.who.replace(/[先生夫人師傅姐嬸老]/g, '').trim().slice(-1) || '印', 0, 1); g.restore(); const u = clamp((t - 0.45) / 0.16, 0, 1); if (u > 0) { const s = lerp(2.2, 1, smooth(u)); g.globalAlpha = u * 0.92; alPaw(g, 92, 72, 27 * s, '#d8303a'); g.globalAlpha = 1; } g.restore();
 }
 // 字、星星
 function alOver(hm, g, W, H) {

@@ -88,7 +88,7 @@ function homeToy(k) { const id = 'ht_' + k; let A = TEX[id]; if (A) return A; co
 
 // ---------- 畫一格 ----------
 Home.prototype.render3D = function () {
-  if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; } const D = this.D, fl = this.shot ? this.fl(this.shot.z0) : this.floor, st = homeStage(D, this.event === 'rain' || this.event === 'outage' ? this.event : 'clear', fl.i), F = R3.newFrame(), sc = this.sc, c = this.cat, vt = this.t, dt = R3.dt, ch = c.h || 0, q = this.shot, V = q ? null : catView(this, dt), W = D.W; R3.pitch = 0.56;   // q：拍一張沒有人的房間（當背景用）
+  if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; } const D = this.D, fl = this.shot ? this.fl(this.shot.z0) : this.floor, st = homeStage(D, this.event === 'rain' || this.event === 'outage' ? this.event : 'clear', fl.i), F = R3.newFrame(), sc = this.sc, c = this.cat, vt = this.t, dt = R3.dt, ch = c.h || 0, q = this.shot, V = q ? null : catView(this, dt), W = D.W; R3.pitch = this.tilt2 || 0.56;   // q：拍一張沒有人的房間（當背景用）
   if (q) { R3.pitch = q.p; GL3.camera(q.x, q.ty, q.z0, q.d, q.p, q.fov, 0.3); } else {
   const lift = Math.max(0, ch - 0.5) * (this.liftK || 0.85), hh = ch - lift; let fx = c.x / TS + V.x, fz = c.y / TS + 0.95 + V.y - hh / Math.tan(R3.pitch) * 0.7; if (sc.cute) { const a = sc.cute.actor; fx = (c.x + a.x) / 2 / TS; fz = (c.y + a.y) / 2 / TS + 0.25; R3.cam.tzoom = 0.72; } else R3.cam.tzoom = 1 + (V.zoom - 1) * 0.6;
   const wd = R3.W > R3.H, yMin = wd ? R3.H * 0.42 : Math.max(R3.H * 0.3, 176), need = c.y / TS + (R3.H / 2 - yMin) / (Math.sin(R3.pitch) * (R3.ppu || 82)) - (hh + 0.45) / Math.tan(R3.pitch), zk = wd ? 1 : smooth(clamp((ch - 0.35) / 0.6, 0, 1)); if (!sc.cute && fz > need) fz += (need - fz) * smooth(clamp((ch - 0.35) / 0.6, 0, 1));   // 爬到高處：鏡頭跟著往上看，貓不會跑到畫面外面或提示底下
