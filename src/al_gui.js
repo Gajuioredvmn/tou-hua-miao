@@ -1,0 +1,68 @@
+// ================= 顧店 5：桂嬸的香花行「香味釣人」 =================
+// 桂花再香，門關著也沒人知道。把電風扇搬到門口：風往哪裡吹，香味就飄到哪裡，路人的鼻子就跟到哪裡。
+//   ・手指拖到哪，風就往哪吹。香味飛過去要一點時間，要吹在他走到的前面
+//   ・聞飽了，人會踮著腳、閉著眼睛飄過來。外面有時候會起風，把香味吹歪
+//   ・戴口罩的人對花粉過敏：吹到他，他一打噴嚏，香味全部散掉
+const GW = { fan: { x: 4.2, z: 11.9 }, y: 0.98, z: [14.75, 15.55, 16.4], slot: [[3.0, 13.98], [5.4, 13.98], [2.3, 14.0], [6.1, 14.0], [3.7, 13.98], [4.7, 13.98]], who: ['cust1', 'shopF', 'teacher', 'student', 'aman', 'cust2', 'libboy', 'shopB', 'fen', 'chief', 'doumom', 'shopD', 'jogger', 'stud'], say: ['好香喔……', '是桂花……', '嗯～～～', '阿嬤家的味道……', '腳……自己在走……', '好幸福……'] };
+AL.gui = {
+  pitch: '香味飄不到街上。把電風扇轉向路人，讓他們聞著桂花香，自己飄過來。', unit: '聞香來的', time: 52, cat: [3.5, 12.0, 0], song: 'algui', calm: 'day', next: ['招來 10 位', '招來 18 位', '招來 27 位'], fail: '香味都吹到牆上去了……再試一次！', desk: { x: 5.1, z: 8.42, h: 0.875, zm: 0.8, psi: 0.5 },
+  deal: ['好好好！以後來，粥都有你一碗！', 'laugh', 'clap'], rule: ['小魚乾一天一條', '桂圓減肥，大家要幫忙', '香的東西，要分給別人聞'], term: ['她把鼻子湊到手印上，聞了很久。', '「嗯。是桂花、小魚乾，還有太陽。」'], last: ['來！先喝碗粥再走！', 'happy', 'raise'],
+  bumps: () => [],
+  set(hm) {
+    Object.assign(hm, { nose: 0, smell: [], smT: 0, osm: 0, steam: 0, deep: 0, fanOn: 1, fanV: 0, fanOff: 0, fanA: Math.PI / 2, hunt: 0, fallP: [], toys: [], ptc: [], fx0: 0, ta: Math.PI / 2, gfan: GW.fan, q: [], wx: 0 }); hm.F = hm.F.filter(b => b.id !== 'fan' && b.id !== 'chair' && b.id !== 'rk0'); hm.floors[0].z1 = 19.6;
+    hm.mas = hm.man('m_gui', 5.35, 12.35, { rest: ['smile', 'idle'] }); hm.lady = hm.man('meiling', 2.55, 12.5, { rest: ['smile', 'idle'] }); hm.pal.put(6.55, 12.55, 0, 'left'); hm.pal.home = p => { p.oc.play = { n: 'loaf', o: { cam: 0.7, eo: p.t % 6 < 0.2 ? 0.04 : 0.75, lid: 0.35 }, psi: 1.4, k: 1.2 }; }; hm.gui = hm.mas; hm.shotAt(4.2, 13.7, 1.1, 13.5, 1.32);
+  },
+  reset(hm) { hm.score = 0; hm.ptc = []; hm.folk = hm.folk.filter(n => !n.pass); hm.q = []; hm.ta = hm.fanA = Math.PI / 2; hm.spT = 0.2; hm.nP = 0; hm.sneeze = 0; hm.wx = hm.wt = 0; hm.gT = 9; hm.em = 0; hm.sv = 0; hm.combo = 0; },
+  // 貓趴在電風扇旁邊，用手推扇頭
+  pose(hm) { const c = hm.cat, a = hm.fanA, s = clamp(-Math.cos(a) * 1.5, -1, 1); c.x = (GW.fan.x - 0.62) * TS; c.y = (GW.fan.z + 0.06) * TS; c.h = 0; c.top = false; c.dir = 'right'; c.play = { n: 'reach', o: { ay: 13 + s * 3, by: 12 - s * 3, ax: 11.4 + Math.sin(hm.t * 9) * Math.min(1, Math.abs(hm.ta - a) * 6) * 0.8, look: 0.5, lookup: 0.2, cam: 0.3, eo: 1, smile: 0.5 }, psi: 0.12, k: 2.4 }; },
+  air(hm, dt) {
+    hm.fanV += (1 - hm.fanV) * Math.min(1, dt * 1.4); hm.fanA += clamp(hm.ta - hm.fanA, -dt * 3.6, dt * 3.6); if (hm.sneeze > 0) hm.sneeze -= dt; hm.em += dt * 42 * (hm.sneeze > 0 ? 0 : 1); const a = hm.fanA; while (hm.em > 1) { hm.em--; const b = a + (Math.random() - 0.5) * 0.17, v = 3.5 + Math.random() * 0.5; hm.ptc.push({ x: GW.fan.x + Math.cos(b) * 0.4, z: GW.fan.z + Math.sin(b) * 0.4, vx: Math.cos(b) * v, vz: Math.sin(b) * v, t: 0, l: 1.75, k: hm.ptc.length % 5, s: Math.random() * 6 }); }
+    for (const p of hm.ptc) { p.t += dt; p.vx += hm.wx * dt * 1.5; p.x += p.vx * dt; p.z += p.vz * dt; p.vx *= 1 - dt * 0.24; p.vz *= 1 - dt * 0.24; } hm.ptc = hm.ptc.filter(p => p.t < p.l && !p.off);
+  },
+  *intro(hm, n) {
+    const M = hm.mas, E = hm.lady, c = hm.cat, W = this, on = dt => { W.pose(hm); W.air(hm, dt); }, off = () => { c.play = { n: 'sit', o: { look: 0.3, lookup: 0.4 }, psi: -0.4, k: 1.4 }; }; hm.gfan = { x: 6.0, z: 11.4 };
+    if (n) { hm.gfan = GW.fan; on(0.01); yield* hm.say(M, pick(['唉唷，你來啦！粥在鍋子裡！', '今天的桂花，是剛曬好的！', '電風扇幫你搬好了！']), 'laugh', 'raise', 1.7); return; }
+    c.x = 3.9 * TS; c.y = 12.7 * TS; M.face(Math.PI - 0.5, E); E.face(0.5, M); yield* hm.hold(0.4, off); E.talk('桂嬸，您的桂花，可以放一點在我們店裡嗎？', 2.5); E.do('smile', 'please', 2.5); yield* hm.hold(2.2, off); M.talk('可以啊！可是我這裡，整天都沒人進來捏……', 2.4); M.do('worry', 'cheeks', 2.4); yield* hm.hold(2.1, off); M.talk('這麼香，外面的人怎麼都聞不到？', 2.2); M.do('think', 'chin', 2.2); yield* hm.hold(1.9, off); M.see = E.see = c; CATV.say('mew', { vol: 0.6 });
+    let u = 0; SFX.noise(0.7, { vol: 0.1, freq: 500 }); while (u < 1) { const dt = yield; u += dt / 1.1; const k = smooth(Math.min(1, u)); hm.gfan = { x: lerp(6.0, GW.fan.x, k), z: lerp(11.4, GW.fan.z, k) }; c.x = (hm.gfan.x + 0.66) * TS; c.y = (hm.gfan.z + 0.05) * TS; c.dir = 'left'; c.play = { n: 'stand', o: gaitWalk(u * 3.2, 0.9, { np: 0.35 }), psi: Math.PI, k: 9 }; } hm.gfan = GW.fan; c.play = null; SFX.play('light'); M.talk('推我的電風扇去哪裡？……啊！', 1.9); M.do('shock', 'mouth', 2); yield* hm.hold(1.8, on); M.talk('對喔！香味要用吹的！', 1.8); M.do('laugh', 'clap', 2); yield* hm.hold(1.6, on); M.face(undefined); E.face(undefined); M.see = E.see = null;
+  },
+  start(hm) { hm.score = 0; },
+  spawn(hm) {
+    const i = hm.nP++, sn = i > 4 && i % 6 === 0, kid = !sn && i % 7 === 3, z = GW.z[i % 3], s = i % 2 ? 1 : -1, n = hm.man(sn ? 'libboy' : kid ? 'kidA' : GW.who[i % GW.who.length], s < 0 ? -1.1 : hm.W + 1.1, z, { rest: sn ? ['worry', 'mouth'] : ['calm', 'idle'] }); Object.assign(n, { pass: 1, st: 'go', sn, sc: 0, s, z0: z, v: (kid ? 1.7 : 0.95 + (i % 4) * 0.13) + 0.3 * (1 - hm.tml / this.time) }); return n;
+  },
+  play(hm, dt) {
+    const W = this, el = 1 - hm.tml / W.time; W.pose(hm); W.air(hm, dt); if ((hm.spT -= dt) < 0 && hm.tml > 3) { hm.spT = lerp(1.35, 0.72, el); W.spawn(hm); }
+    if (hm.wt > 0) { hm.wt -= dt; hm.wx += (hm.w1 - hm.wx) * Math.min(1, dt * 2); if (hm.wt <= 0) hm.gT = 7; } else { hm.wx += (0 - hm.wx) * Math.min(1, dt * 1.6); if ((hm.gT -= dt) < 0) { hm.wt = 4.2; hm.w1 = Math.random() < 0.5 ? -1.5 : 1.5; SFX.noise(1.6, { vol: 0.07, freq: 420 }); hm.shout(hm.w1 > 0 ? '起風了 →' : '← 起風了', 1.1, '#d8f0ff'); } }
+    this.crowd(hm, dt);
+  },
+  crowd(hm, dt) {
+    const d = hm.q; for (const n of hm.folk) {
+      if (!n.pass) continue; if (n.st === 'go') {
+        n.x += -n.s * n.v * dt * TS * (n.sc > 0.3 && !n.sn ? 0.55 : 1); n.ang = n.s < 0 ? 0 : Math.PI; n.dir = n.s < 0 ? 'right' : 'left'; n.moving = true; if (n.s < 0 ? n.x / TS > hm.W + 1.6 : n.x / TS < -1.6) n.gone2 = 1; const X = n.x / TS; for (const p of hm.ptc) if (Math.abs(p.x - X) < 0.36 && Math.abs(p.z - n.z0) < 0.34) { p.off = 1; n.sc += n.sn ? 0.055 : 0.085; } n.sc = Math.max(0, n.sc - dt * 0.12); if (n.sc > 0.3 && !n.sn) n.rest = ['calm', 'chin'];
+        if (n.sc >= 1) { if (n.sn) { n.st = 'ach'; n.moving = false; n.do('shock', 'cheeks', 0.6); n.talk('哈……哈……', 0.7); const z = n.z0; n.script = (function* () { yield* n.wait(0.7); n.peekSay = null; n.talk('哈啾！！！', 1.4); n.do('shock', 'bow', 1); SFX.noise(0.3, { vol: 0.3, freq: 1500 }); vibrate([30, 30, 80]); hm.sneeze = 1.5; hm.combo = 0; for (const p of hm.ptc) { const a = Math.atan2(p.z - z, p.x - n.x / TS); p.vx = Math.cos(a) * 7; p.vz = Math.sin(a) * 7; p.l = Math.min(p.l, p.t + 0.5); } hm.fx.ring(n.x, n.y, 5 * TS, 'rgba(255,255,255,0.7)', 0.6); yield* n.wait(1.1); n.sc = -9; n.st = 'go'; })(); n.script.next(); } else this.hook(hm, n); }
+      } else if (n.st === 'float') { n.h3 = 0.1 + Math.sin(hm.t * 4 + n.x) * 0.04; }
+    }
+    hm.sv -= dt; const r = d.find(n => n.ok); if (r && hm.sv <= 0) { hm.sv = 0.42; d.splice(d.indexOf(r), 1); r.slot = -1; r.st = 'out'; r.see = null; r.bq = { stems: ['osmanthus', 'osmanthus', 'jasmine'], paper: 'kraft', ribbon: 'twine' }; const A = Math.abs(r.x - hm.mas.x) < Math.abs(r.x - hm.lady.x) ? hm.mas : hm.lady; A.do('laugh', 'give', 0.6); SFX.play('coin'); const s = r.x / TS < 4.2 ? -1 : 1; r.rest = ['happy', 'hold']; r.script = (function* () { yield* r.wait(0.2); yield* r.stroll([[r.x / TS + s * 0.4, 14.35], [s < 0 ? -1.7 : hm.W + 1.7, 14.36]], 1.9); r.gone2 = 1; })(); r.script.next(); }
+  },
+  hook(hm, n) {
+    n.st = 'float'; n.sc = 1; hm.score++; hm.combo++; n.shut = 0.03; n.rest = ['tender', 'tiptoe']; n.setEmote('heart', 1.2); SFX.tone(587 * Math.pow(1.0595, [0, 2, 4, 7, 9, 12][hm.combo % 6]), 0.4, { vol: 0.1, type: 'sine' }); if (hm.score % 2) n.talk(pick(GW.say), 1.5); if (hm.combo % 6 === 0) { hm.mas.talk(pick(['唉唷！來了來了！', '粥不夠了啦！', '鼻子比眼睛誠實吼！']), 1.6); hm.mas.do('laugh', 'clap', 1.4); }
+    hm.q.push(n); const u = GW.slot.findIndex((_, i) => !hm.q.some(m => m !== n && m.slot === i)); n.slot = u < 0 ? n.x / TS < 4.2 ? 2 : 3 : u; const [x, z] = GW.slot[n.slot]; n.script = (function* () { yield* n.wait(0.15); yield* n.stroll([[x, 14.5], [x, z]], 1.9); n.h3 = 0; n.shut = undefined; n.st = 'q'; n.ang = -Math.PI / 2; n.dir = 'up'; n.rest = ['happy', 'idle']; n.ok = 1; for (;;) { yield; n.moving = false; } })(); n.script.next();
+  },
+  input(hm, t, e) { if (t === 'down') hm.dn = 1; if (t === 'up') hm.dn = 0; if ((t === 'move' && hm.dn) || t === 'down') { const r = R3.W / innerWidth, x = e.clientX * r, y = e.clientY * r, [fx, fy] = GL3.project(GW.fan.x, 0, GW.fan.z), dy = Math.max(30, (y - fy) / Math.sin(R3.pitch)); hm.ta = clamp(Math.atan2(dy, x - fx), Math.PI / 2 - 1.12, Math.PI / 2 + 1.12); } if (t === 'key') { if (e === 'arrowleft' || e === 'a') hm.kd = 1; if (e === 'arrowright' || e === 'd') hm.kd = -1; if (hm.kd) hm.ta = clamp(hm.ta + hm.kd * 0.24, Math.PI / 2 - 1.12, Math.PI / 2 + 1.12); hm.kd = 0; } },
+  bot(hm, sk) { let b = null, bs = 1e9; for (const n of hm.folk) if (n.pass && n.st === 'go' && !n.sn) { const X = n.x / TS, d = Math.hypot(X - GW.fan.x, n.z0 - GW.fan.z), P = X - n.s * n.v * d / 3.3 * (n.sc > 0.3 ? 0.55 : 1), a = Math.atan2(n.z0 - GW.fan.z, P - GW.fan.x); if (Math.abs(a - Math.PI / 2) > 1.05) continue; const s = Math.abs(a - hm.fanA) - n.sc; if (s < bs) { bs = s; b = a; } } if (b !== null) hm.ta = b + (1 - sk) * 0.5 * Math.sin(hm.t * 2) + hm.wx * 0.1; },
+  stars: hm => (hm.score >= 27 ? 3 : hm.score >= 18 ? 2 : hm.score >= 10 ? 1 : 0),
+  *end(hm) { for (const n of hm.folk) if (n.pass && n.st === 'go') { n.st = 'bye'; n.script = (function* () { yield* n.stroll([[n.s < 0 ? hm.W + 1.7 : -1.7, n.z0]], 2); n.gone2 = 1; })(); n.script.next(); } let u = 0; while (hm.q.length && u < 6) { const dt = yield; u += dt; hm.sv = Math.min(hm.sv, 0.16); this.pose(hm); this.air(hm, dt); this.crowd(hm, dt); } yield* hm.hold(0.8, dt => { this.pose(hm); this.air(hm, dt); this.crowd(hm, dt); }); hm.ptc = []; hm.fanV = 0; },
+  *react(hm, st) { const M = hm.mas, W = this, say = function* (s, m, g, t) { M.peekSay = null; M.talk(s, t + 0.4); M.do(m, g, t + 0.5); yield* hm.hold(t, () => W.pose(hm)); }; if (st === 3) { yield* say('整條街的人都來了！粥都喝光了啦！', 'laugh', 'cheer', 1.9); yield* say('這隻貓的鼻子，比我還厲害！', 'proud', 'hips', 1.7); } else if (st) yield* say('有香有香！大家都說好香！', 'laugh', 'clap', 1.8); else yield* say('沒關係啦，風本來就很難抓。', 'smile', 'shrug', 1.9); },
+  *toDesk(hm) { const c = hm.cat; hm.folk = hm.folk.filter(n => !n.pass); Object.assign(hm.mas, { x: 4.75 * TS, y: 7.55 * TS, fa: Math.PI / 2 }); hm.mas.psi = undefined; hm.mas.ang = Math.PI / 2; Object.assign(hm.lady, { x: 6.0 * TS, y: 7.6 * TS }); hm.floors[0].z1 = 13.4; c.play = null; c.x = 4.5 * TS; c.y = 10.0 * TS; yield* spHop(hm, 4.62, 8.5, 0.86); },
+  draw(hm, F, L) {
+    const t = hm.t; for (const p of hm.ptc) { const u = p.t / p.l, y = GW.y + Math.sin(p.t * 5 + p.s) * 0.09 - u * 0.05, a = Math.min(1, p.t * 6) * (1 - u) * 1.15; glowQuad(F.glow, p.x, y, p.z, 0.2 + u * 0.12, [1, 0.72, 0.3, 0.32 * a]); if (p.k < 2) groundQuad(F.flat, p.x, p.z, 0.075, 0.06, p.s + t * 3, [1, p.k ? 0.68 : 0.82, 0.24, Math.min(1, a * 1.6)], y); } { const a = hm.fanA; if (hm.ph === 'play') for (let i = 1; i < 6; i++) { const d = i * 0.86; groundQuad(F.decalGlow, GW.fan.x + Math.cos(a) * d + hm.wx * d * d * 0.018, GW.fan.z + Math.sin(a) * d, 0.42, 0.34, 0, [1, 0.8, 0.4, 0.8 - i * 0.08], 0.03); } }
+    for (const n of hm.folk) if (n.pass && !n.hidden) { if (n.bq) alBouquet(F, n, n.bq, { s: 0.24 }); if (n.sn) { const a = n.moving ? n.ang : n.fa || 0; pushSprite(F.sprites, gwMask(), n.x + Math.cos(a) * 2.4, n.y + 0.9, { lift: 1.3 * Math.cos(R3.pitch), minLight: [0.6, 0.6, 0.62] }); } }
+    L.push({ x: 4.2, y: 2.4, z: 14.6, r: 5, c: [0.72, 0.54, 0.34], pri: 9 }, { x: 1.2, y: 2.4, z: 16.4, r: 4.6, c: [0.62, 0.42, 0.36], pri: 8 }, { x: 7.2, y: 2.4, z: 16.4, r: 4.6, c: [0.62, 0.42, 0.36], pri: 8 }, { x: 4.2, y: 2.2, z: 18, r: 4, c: [0.4, 0.34, 0.4], pri: 7 }); for (const [x, z, c] of [[1.4, 16.8, [1, 0.6, 0.36]], [7.1, 17.0, [1, 0.6, 0.36]], [4.2, 18.4, [0.8, 0.6, 0.6]]]) groundQuad(F.decalGlow, x, z, 4.2, 2.2, 0, [...c, 0.26], 0.012);
+  },
+  env: (hm, E) => Object.assign({}, E, { amb: [0.3, 0.24, 0.24], sunCol: [0.42, 0.3, 0.2], sunDir: [-0.5, 0.66, 0.4] }),
+  over(hm, g, W, H) {
+    if (hm.ph !== 'play') return; const S = (R3.ppu || 60) / 60; for (const n of hm.folk) if (n.pass && n.st === 'go' && n.sc > 0.04) { const [x, y] = hm.headAt(n), r = 13 * S; g.save(); g.lineWidth = 5 * S; g.strokeStyle = 'rgba(40,20,20,0.6)'; g.beginPath(); g.arc(x, y - 6, r, 0, 7); g.stroke(); g.lineWidth = 3.4 * S; g.strokeStyle = n.sn ? '#ff7a6a' : '#ffc84a'; g.beginPath(); g.arc(x, y - 6, r, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(n.sc, 0, 1)); g.stroke(); g.restore(); if (n.sn) CM.text(g, x, y - 6, '！', '#ff9a8a', 15 * S, 1); }
+    if (hm.tml > this.time - 4.2) alHint(g, W, H, '拖一下，讓風吹向路人'); else if (hm.wt > 0) CM.text(g, W / 2, H * 0.2, hm.w1 > 0 ? '風 →→' : '←← 風', '#d8f0ff', 16, 0.7 + 0.3 * Math.sin(hm.t * 6));
+  },
+};
+function gwMask() { if (TEX.gwmask) return TEX.gwmask; const c = makeCanvas(60, 44), g = c.getContext('2d'); g.fillStyle = '#f4f8fa'; g.strokeStyle = '#6a7a88'; g.lineWidth = 4; CM.rr(g, 7, 7, 46, 30, 12); g.fill(); g.stroke(); g.lineWidth = 2; g.beginPath(); g.moveTo(13, 18); g.lineTo(47, 18); g.moveTo(13, 26); g.lineTo(47, 26); g.stroke(); return (TEX.gwmask = { img: c, w: 0.36, h: 0.26, lift: -0.13 }); }
+Object.assign(MUSIC.M, { algui: { bpm: 104, ch: [[53, 57, 60, 65], [50, 57, 62, 65], [55, 58, 62, 67], [48, 55, 58, 64]], sc: [72, 74, 77, 79, 81, 84], d: 0.7, w: 'triangle', v: 0.042, pad: 0.014 } });
