@@ -62,7 +62,7 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
   box-shadow: 0 2px 0 var(--edge), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   font-size: 13px; line-height: 1; white-space: nowrap;
 }
-.chip .lbl { color: var(--ink-dim); font-size: 12px; }
+.chip:empty { display: none; } .chip .lbl { color: var(--ink-dim); font-size: 12px; }
 .chip b { font-weight: 400; }
 .px { font-family: var(--font-px); font-weight: 400; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
 .chip .px { font-size: 13px; color: var(--ink); }
