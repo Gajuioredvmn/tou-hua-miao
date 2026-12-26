@@ -26,14 +26,14 @@ function rtWants(run) {
   const D = S.slice(); for (let i = D.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [D[i], D[j]] = [D[j], D[i]]; }
   const hot = [3, 2, 1]; for (const to of D.slice(0, 3)) { const src = ['taipei', ...S].filter(k => k !== to && !L.some(w => w.from === k)), from = src[Math.floor(R() * src.length)] || 'taipei', P = from === 'taipei' ? RT_HOME : FSH[from].F, h = hot.splice(Math.floor(R() * hot.length), 1)[0]; L.push({ to, from, fl: P[Math.floor(R() * P.length)], hot: h, seed: Math.floor(R() * 1e6) }); } return L.sort((a, b) => b.hot - a.hot);
 }
-const rtPay = (run, w) => Math.max(500, Math.round(fsDay(run, w.to) * [0, 0.5, 0.7, 0.95][w.hot] / 100) * 100);
+const rtPay = (run, w) => Math.max(500, Math.round(fsDay(run, w.to) * [0, 0.5, 0.7, 0.95][w.hot] * tdMul(run, w.fl) / 100) * 100);
 const RT_WHY = { tokyo: ['花道課今天要用', '有人要求婚', '櫻花謝了，大家想看花'], paris: ['今晚有舞會', '畫家缺模特兒', '咖啡店全部要換新'], ams: ['全城都是鬱金香，看膩了', '船屋要辦婚禮', '風車想戴花'], ny: ['百老匯首演', '頂樓派對', '地鐵站要變花園'], dubai: ['沙漠裡好久沒下雨了', '駱駝選美', '高塔開幕'] };
 const rtWhy = w => RT_WHY[w.to][w.seed % 3];
 // ---------- 世界地圖上：三張寄貨單，選一張 ----------
 const rtIcon = k => { const id = 'rtic' + k; if (!TEX[id]) { const s = ctSprig(k), c = makeCanvas(96, 96), g = c.getContext('2d'), K = Math.min(92 / s.height, 92 / s.width); g.drawImage(s, 48 - s.width * K / 2, 48 - s.height * K / 2, s.width * K, s.height * K); TEX[id] = { url: c.toDataURL() }; } return TEX[id].url; };
 const rtFlName = k => (FLOWERS[k] ? FLOWERS[k].name : '鬱金香');
 function rtCard(run) {
-  const L = rtWants(run); return `<div class="rt-h"><b>今天的花，送去哪？</b><small>選一家</small></div><div class="rt-list">${L.map((w, i) => { const k = rtKey(w.from, w.to), lv = rtLv(run, k); return `<button type="button" class="rt-t rt-${w.to}" data-rt="${i}"><img src="${rtIcon(w.fl)}" alt=""><span><b>${rtName(w.to)}</b><small>${rtWhy(w)}</small><small class="rt-f">要${rtName(w.from)}的${rtFlName(w.fl)}${lv ? `<i class="rt-lv">花路 ${lv}</i>` : ''}</small></span><em class="px">+${rtPay(run, w).toLocaleString('en-US')}</em>${w.hot === 3 ? '<i class="rt-hot">搶手</i>' : ''}</button>`; }).join('')}</div>`;
+  const L = rtWants(run); return `<div class="rt-h"><b>今天的花，送去哪？</b><small>選一家</small></div><div class="rt-list">${L.map((w, i) => { const k = rtKey(w.from, w.to), lv = rtLv(run, k); return `<button type="button" class="rt-t rt-${w.to}" data-rt="${i}"><img src="${rtIcon(w.fl)}" alt=""><span><b>${rtName(w.to)}</b><small>${rtWhy(w)}</small><small class="rt-f">要${rtName(w.from)}的${rtFlName(w.fl)}${tdOf(run).now === w.fl ? '<i class="rt-lv td-now">正流行</i>' : ''}${lv ? `<i class="rt-lv">花路 ${lv}</i>` : ''}</small></span><em class="px">+${rtPay(run, w).toLocaleString('en-US')}</em>${w.hot === 3 ? '<i class="rt-hot">搶手</i>' : ''}</button>`; }).join('')}</div>`;
 }
 {
   const u0 = worldUI.draw; worldUI.draw = function (S) {

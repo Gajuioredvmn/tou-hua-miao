@@ -43,12 +43,16 @@ const fsUI = {
 class FsZone extends MsWork {
   *flow() {
     const W = this.AL, run = this.run, id = this.cid = this.id2.slice(2), D = FSH[id], S = fsS(run, id), O = FS_ARG || {}; FS_ARG = null; this.O = O; this.ret2 = O.ret || { id }; this.lv = S.lv; this.film(true); D.place(this);
-    if (O.route) yield* this.rush(O.route); else if (O.ev) yield* this.sudden(O.ev); else if (O.redo) { this.wide(); this.sc.snapCam = true; yield* this.hold2(0.12); } else if (!S.n) { yield* D.first(this); S.n = 1; fsSave(run); } else { S.n++; this.wide(); this.pal.say(pick(D.hi), 1.8); yield* this.hold(1.1); }
+    if (O.route) yield* this.rush(O.route); else if (O.ev) yield* this.sudden(O.ev); else if (O.redo) { this.wide(); this.sc.snapCam = true; yield* this.hold2(0.12); } else if (!S.n) { yield* D.first(this); S.n = 1; fsSave(run); } else { S.n++; this.wide(); this.pal.say(pick(swAt(run, id) === id ? D.hi : FSH[swAt(run, id)].hi), 1.8); yield* this.hold(1.1); }
     if (O.add) { const n = Math.min(99, S.fl + O.add) - S.fl; S.fl += n; fsSave(run); yield* this.stock(n); }
+    if (swOf(run).pend[id]) yield* this.shift9();
+    if (tdOf(run).pend) yield* this.vogue();
+    if (bxStart(run)) yield* this.zero9();
     for (;;) {
       this.idle(true); fsUI.draw(this); this.pick = null; while (!this.pick) yield; const k = this.pick; fsUI.hide(); this.idle(false);
       if (k === 'home') { this.goBack(this.ret2); return; }
       if (k === 'up') { const c = fsCost(run, id); if (S.lv >= 5 || run.money < c) { SFX.play('nope'); continue; } run.money -= c; S.lv++; if (S.lv >= 5) { worldOf(run)[id] = 1; if (R3.stages.world) R3.stages.world.dirty = true; } run.stats.fsUp = (run.stats.fsUp || 0) + 1; fsSave(run); yield* this.remake(S.lv); checkAchievements(run); const sc = this.sc, ret = sc.ret; FS_ARG = { redo: 1, ret: this.ret2 }; sc.done = 1; this.cine2(false); setScene(new WorkScene(run, this.id2, ret), 'work'); return; }
+      if (k === 'cat') { yield* this.swap9(); continue; }
       yield* this.business(S);
     }
   }
@@ -79,7 +83,7 @@ class FsZone extends MsWork {
   crowd(on) {
     this.folk = this.folk.filter(n => !n.cst); if (!on) return; const D = FSH[this.cid], N = [1, 2, 3, 4, 5][this.lv - 1], hm = this; for (let i = 0; i < N; i++) {
       const l = i % 2 ? 1 : -1, n = this.man(D.guests[(i + (this.run.night || 0)) % D.guests.length], l < 0 ? -2.4 : D.W + 2.4, D.lane, { rest: ['smile', 'idle'] }); n.cst = 1; n.speed = 19 + i; const SP = D.seats, me = i;
-      n.script = (function* () { yield* wait2(0.4 + me * 2.3); for (let r = me; ; r++) { const s = SP[(r * 2 + me) % SP.length], busy = () => hm.folk.some(q => q !== n && q.cst && q.seat9 === s); if (busy()) { yield* wait2(0.8); continue; } n.seat9 = s; n.hidden = false; const e = n.x < D.W / 2 * TS ? -1 : 1; yield* n.walkTo(s[0], D.lane + me * 0.08, 1); yield* n.walkTo(s[0], s[1], 1); n.moving = false; n.psi = s[2]; n.do(pick(['happy', 'shock', 'smile']), pick(['mouth', 'chin', 'cheeks']), 2.4); if (Math.random() < 0.45) n.talk(pick(D.said[hm.lv - 1]), 2.0); yield* wait2(2.6 + Math.random() * 1.5); n.psi = Math.PI / 2; n.buy = Math.floor(Math.random() * 5); n.do('happy', 'idle', 2); hm.fx.text(n.x, n.y - 30, '+', '#ffe27a', 0.7, 0.4); SFX.tone(1180, 0.06, { vol: 0.03 }); yield* wait2(1.4); n.psi = undefined; yield* n.walkTo(s[0], D.lane + me * 0.08, 1); n.seat9 = null; const o = me % 2 ? 1 : -1; void e; yield* n.walkTo(o < 0 ? -2.4 : D.W + 2.4, D.lane + me * 0.08, 1.05); n.buy = undefined; n.hidden = true; yield* wait2(1 + Math.random() * 3); } })();
+      n.script = (function* () { yield* wait2(0.4 + me * 2.3); for (let r = me; ; r++) { const s = SP[(r * 2 + me) % SP.length], busy = () => hm.folk.some(q => q !== n && q.cst && q.seat9 === s); if (busy()) { yield* wait2(0.8); continue; } n.seat9 = s; n.hidden = false; const e = n.x < D.W / 2 * TS ? -1 : 1; yield* n.walkTo(s[0], D.lane + me * 0.08, 1); yield* n.walkTo(s[0], s[1], 1); n.moving = false; n.psi = s[2]; n.do(pick(['happy', 'shock', 'smile']), pick(['mouth', 'chin', 'cheeks']), 2.4); if (Math.random() < 0.45) n.talk(pick((hm.said9 && swAt(hm.run, hm.cid) !== hm.cid ? hm.said9 : D.said)[hm.lv - 1]), 2.0); yield* wait2(2.6 + Math.random() * 1.5); n.psi = Math.PI / 2; n.buy = Math.floor(Math.random() * 5); n.do('happy', 'idle', 2); hm.fx.text(n.x, n.y - 30, '+', '#ffe27a', 0.7, 0.4); SFX.tone(1180, 0.06, { vol: 0.03 }); yield* wait2(1.4); n.psi = undefined; yield* n.walkTo(s[0], D.lane + me * 0.08, 1); n.seat9 = null; const o = me % 2 ? 1 : -1; void e; yield* n.walkTo(o < 0 ? -2.4 : D.W + 2.4, D.lane + me * 0.08, 1.05); n.buy = undefined; n.hidden = true; yield* wait2(1 + Math.random() * 3); } })();
     }
   }
   // ---------- 跳上去坐 ----------

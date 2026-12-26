@@ -483,7 +483,7 @@ DayScene.prototype.render3D = function () {
   pushSprite(F.sprites, ART.pot({ t: 'bougain', avail: true }, null), 5.6 * TS, 17.55 * TS); shadowAt(F, 5.6 * TS, 17.5 * TS, 0.7, 0.26);
   { const px = (store.expand || 0) >= 2 ? 4.55 : 9.4; pushSprite(F.sprites, ART.pot({ t: 'periwinkle', avail: true }, null), px * TS, 17.55 * TS); shadowAt(F, px * TS, 17.5 * TS, 0.7, 0.26); }   // 門口擺了陽傘桌，花盆就挪到另一邊
   for (const p of this.people) if (!p.hidden) {
-    pushSprite(F.sprites, ART.human(p), p.x, p.y + 0.5, p.film ? { minLight: [0.8, 0.77, 0.74], unlit: 0.62 } : { minLight: [0.66, 0.62, 0.58] }); shadowAt(F, p.x, p.y + 0.5, 0.7, 0.28);
+    pushSprite(F.sprites, ART.human(p), p.x, p.y + 0.5, p.film ? { minLight: [0.8, 0.77, 0.74], unlit: 0.62 } : { minLight: [0.66, 0.62, 0.58] }); shadowAt(F, p.x, p.y + 0.5, 0.7, 0.28); if (p !== this.meiling) tdWear(F, p);
     if (p.shop && p.shop.carry) { const side = p.dir === 'left' ? -1 : 1; p.shop.carry.slice(0, 2).forEach((f, i) => pushSprite(F.sprites, ART.icon(f.t), p.x + side * (4.5 + i * 2.2), p.y + 1.2 + i * 0.1, { lift: 0.62 + i * 0.08 })); }
     const hb = p.shop && (p.shop.carryB || p.shop.outB);
     if (hb) { const side = p.dir === 'left' ? -1 : 1; pushSprite(F.sprites, ART.bouquet(hb.spec, 0.3), p.x + side * 5, p.y + 1.4, { lift: 0.5, minLight: [0.62, 0.58, 0.55] }); }

@@ -50,7 +50,7 @@ class DayScene {
     // 昨晚帶回來的花＝今天店裡的庫存（跟 run.stock 是同一份）
     if (n > 1) { this.stock = this.run.stock || (this.run.stock = []); }
     else { this.stock = []; this.run.stock = this.stock; }
-    if (n === 5) this.run.roseDone = true;
+    if (n === 5) this.run.roseDone = true; if (n > 1) tdDay(this.run, this.stock);
     for (const k of STAND_TILES) this.blocked.add(k);
     // 花桶：每一種花一桶（貴的放前面）；賣完的桶子會空掉
     this.dispTypes = n === 1 ? ['wilt', 'wilt'] : [...new Set(this.stock.map(f => f.t))].sort((a, b) => FLOWERS[b].price - FLOWERS[a].price);
