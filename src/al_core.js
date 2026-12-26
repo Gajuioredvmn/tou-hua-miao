@@ -4,7 +4,7 @@
 //   ・做得好有三顆星。第一次做完，貓在契約上蓋一個手印，花喵的旗子就插上那家店的屋頂（花街）
 //   ・合作的店每天傍晚都會分錢過來；星星越多，那家店越熱鬧、分得越多
 //   ・想玩就玩、不玩也沒關係：什麼都不會扣
-const AL = {}, AL_PAY = { ji: 1500, rose: 2200, kui: 3200, liu: 4500, gui: 6000, kevin: 8000, bai: 10500, lin: 14000, peony: 19000, saint: 26000 }, AL_K = [0, 1, 1.5, 2.2];
+const AL = {}, AL_ZONE = {}, AL_PAY = { ji: 1500, rose: 2200, kui: 3200, liu: 4500, gui: 6000, kevin: 8000, bai: 10500, lin: 14000, peony: 19000, saint: 26000 }, AL_K = [0, 1, 1.5, 2.2];
 function alOf(run) { return run.al || (run.al = { s: {}, paid: '', seen: 0, earn: 0 }); }
 function alS(run, id) { return alOf(run).s[id] || { st: 0, n: 0 }; }
 function alOk(run, id) { return msGot(run, id) && msOf(run).gift !== id; }   // 看過他的花、他也來花店聊過了
@@ -29,7 +29,7 @@ class AlMan extends MsWalker {
 
 // ---------- 替他顧店 ----------
 class WorkScene extends NightScene {
-  constructor(run, id, ret) { super(clamp(run.night || 1, 1, 5)); Object.assign(this, { kind: 'work', run, id, ret, mode: 'zone', snapCam: true, waiting: false }); this.tips = new Proxy({}, { get: () => 1, set: () => true }); Object.assign(this.cat, { box: null, pose: null, top: false, h: 0, hidden: false, home: false, und: null, play: null, climb: null, jump: null, calm: true, inv: 0, carry: [] }); this.zone = new MsWork(this, id); }
+  constructor(run, id, ret) { super(clamp(run.night || 1, 1, 5)); Object.assign(this, { kind: 'work', run, id, ret, mode: 'zone', snapCam: true, waiting: false }); this.tips = new Proxy({}, { get: () => 1, set: () => true }); Object.assign(this.cat, { box: null, pose: null, top: false, h: 0, hidden: false, home: false, und: null, play: null, climb: null, jump: null, calm: true, inv: 0, carry: [] }); this.zone = new (AL_ZONE[id] || MsWork)(this, id); }
   update(dt) { this.fx.update(dt); if (this.done) return; if (!this.on1) { this.on1 = 1; this.zone.cine2(true); } this.zone.update(dt); if (this.zone && !this.done) this.zone.hud(); }
   render3D() { if (this.zone) this.zone.render3D(); }
   onAction() { this.zone.press('act'); }
@@ -42,8 +42,8 @@ function alGo(run, id, ret) { return MDL.only('s_' + id).then(() => setScene(new
 class MsWork extends MsHome {
   constructor(sc, id) {
     const B = MSHOP[id], W = AL[id], D = Object.create(B); Object.assign(D, { start: null, tick: null, bye: null, onCrash: null, onNoise: null, cover: null, see: null, spots: null, song: hm => (hm.ph === 'play' || hm.ph === 'teach' ? W.song || 'msji' : W.calm || 'day'), bumps: W.bumps || B.bumps });
-    D.init = hm => { hm.AL = W; hm.pal = new MsPal(hm, id); hm.king.own = hm.king.own || 2; for (const f of hm.flowers) f.avail = true; W.set(hm); };
-    D.draw = (hm, st, F, L, vis) => { B.draw.call(B, hm, st, F, L, vis); if (W.draw) W.draw(hm, F, L, vis); alDraw(hm, F, L); };
+    D.init = hm => { hm.AL = W; hm.pal = W.pal ? W.pal(hm) : new MsPal(hm, id); if (hm.king) hm.king.own = hm.king.own || 2; for (const f of hm.flowers) f.avail = true; W.set(hm); };
+    D.draw = (hm, st, F, L, vis) => { if (B.draw) B.draw.call(B, hm, st, F, L, vis); else if (!hm.pal.off) hm.pal.draw(F); if (W.draw) W.draw(hm, F, L, vis); alDraw(hm, F, L); };
     D.overlay = (hm, g, w, h) => { if (W.over) W.over(hm, g, w, h); hm.pal.over(g, w, h); alOver(hm, g, w, h); }; const E = B.env; D.env = hm => (W.env ? W.env(hm, E ? E(hm) : {}) : E ? E(hm) : {});
     super(sc, D); this.ph = 'film'; this.id2 = id; this.score = 0; this.big = null; this.fcK = 1; const c = this.cat, p = W.cat; c.x = p[0] * TS; c.y = p[1] * TS; c.h = p[2] || 0; c.top = c.h > 0.05; c.dir = 'down'; this.g = this.flow(); this.g.next(); this.cine2(true);
   }
@@ -79,7 +79,7 @@ class MsWork extends MsHome {
   }
   // 星星、分到多少錢、要不要再來一次
   *result(st, was, cans) {
-    this.star = { st, was, t: 0, cans }; this.film(true); let pick = null; const lb = st ? '收工' : '再一次'; yield* this.hold(0.35 + st * 0.34 + 0.3); this.cine2(false); document.body.classList.add('alres'); UI.setAction(lb); UI.setSkills([{ id: 'other', label: st ? '再一次' : '先回去', n: '' }]); this.wantBtn = k => { pick = k; }; while (!pick) { const dt = yield; void dt; if (!UI.modalOpen) { UI.setAction(lb); UI.setSkills([{ id: 'other', label: st ? '再一次' : '先回去', n: '' }]); } } this.wantBtn = null; UI.setAction(null); UI.setSkills([]); document.body.classList.remove('alres'); SFX.play('ui'); this.star = null; return (pick === 'act') === !st ? 'again' : 'ok';
+    this.star = { st, was, t: 0, cans }; this.film(true); let pick = null; const lb = st ? (this.AL.trip ? '回家' : '收工') : '再一次'; yield* this.hold(0.35 + st * 0.34 + 0.3); this.cine2(false); document.body.classList.add('alres'); UI.setAction(lb); UI.setSkills([{ id: 'other', label: st ? '再一次' : '先回去', n: '' }]); this.wantBtn = k => { pick = k; }; while (!pick) { const dt = yield; void dt; if (!UI.modalOpen) { UI.setAction(lb); UI.setSkills([{ id: 'other', label: st ? '再一次' : '先回去', n: '' }]); } } this.wantBtn = null; UI.setAction(null); UI.setSkills([]); document.body.classList.remove('alres'); SFX.play('ui'); this.star = null; return (pick === 'act') === !st ? 'again' : 'ok';
   }
   // 在契約上蓋手印
   *sign() {
@@ -116,7 +116,7 @@ function alOver(hm, g, W, H) {
   const b = hm.big; if (b) { const k = smooth(clamp(b.t / 0.18, 0, 1)), a = clamp((b.d - b.t) / 0.25, 0, 1); g.save(); g.globalAlpha = a; g.translate(W / 2, H * (W > H ? 0.24 : 0.17)); g.rotate(-0.04); g.scale(1.5 - 0.5 * k, 1.5 - 0.5 * k); CM.text(g, 0, 0, b.s, b.col || '#fff3c8', Math.min(52, W * 0.13, W * 0.8 / b.s.length), 1); g.restore(); }
   const S = hm.star; if (!S) return; const wd = W > H, cy = H * (wd ? 0.42 : 0.3), pw = Math.min(330, W - 40), ph = 150, a = smooth(clamp(S.t / 0.25, 0, 1)); g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(28,18,44,0.82)'; CM.rr(g, W / 2 - pw / 2, cy - 66, pw, ph, 20); g.fill(); g.strokeStyle = 'rgba(255,220,150,0.5)'; g.lineWidth = 2; g.stroke();
   for (let i = 0; i < 3; i++) { const u = clamp((S.t - 0.3 - i * 0.34) / 0.22, 0, 1), on = i < S.st, x = W / 2 + (i - 1) * 70, y = cy - 20 - (i === 1 ? 7 : 0); if (on && u > 0 && !(S.sn || (S.sn = {}))[i]) { S.sn[i] = 1; SFX.tone(660 * Math.pow(1.26, i), 0.3, { vol: 0.12, type: 'triangle' }); SFX.play('coin'); } alStar(g, x, y, 27, 'rgba(255,255,255,0.14)', 0); if (on && u > 0) alStar(g, x, y, 27 * (1 + 0.7 * (1 - smooth(u))), '#ffd24a', 1); }
-  const run = hm.run, id = hm.id2, W2 = hm.AL; CM.text(g, W / 2, cy + 31, `${W2.unit}　${W2.count ? W2.count(hm) : hm.score}`, '#fff6e4', 17, 1); const pay = alPay(run, id), old = Math.round(AL_PAY[id] * AL_K[S.was] / 10) * 10; CM.text(g, W / 2, cy + 59, !S.st && !S.was ? W2.fail || '差一點點！再試一次就好' : S.st > S.was ? `每天多分到 ${money(pay - old)}　罐罐 +${S.cans}` : S.st >= 3 ? '滿分！' : `下一顆星：${W2.next[S.st]}`, S.st > S.was ? '#ffe27a' : '#e8d8f0', 14.5, 1); g.restore();
+  const run = hm.run, id = hm.id2, W2 = hm.AL; if (W2.line) { CM.text(g, W / 2, cy + 31, `${W2.unit}　${W2.count ? W2.count(hm) : hm.score}`, '#fff6e4', 17, 1); CM.text(g, W / 2, cy + 59, W2.line(hm, S), S.st > S.was ? '#ffe27a' : '#e8d8f0', 14.5, 1); g.restore(); return; } CM.text(g, W / 2, cy + 31, `${W2.unit}　${W2.count ? W2.count(hm) : hm.score}`, '#fff6e4', 17, 1); const pay = alPay(run, id), old = Math.round(AL_PAY[id] * AL_K[S.was] / 10) * 10; CM.text(g, W / 2, cy + 59, !S.st && !S.was ? W2.fail || '差一點點！再試一次就好' : S.st > S.was ? `每天多分到 ${money(pay - old)}　罐罐 +${S.cans}` : S.st >= 3 ? '滿分！' : `下一顆星：${W2.next[S.st]}`, S.st > S.was ? '#ffe27a' : '#e8d8f0', 14.5, 1); g.restore();
 }
 function alStar(g, x, y, r, col, ink) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.47 : r; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = col; g.lineJoin = 'round'; if (ink) { g.strokeStyle = '#4a2a10'; g.lineWidth = 5; g.stroke(); } g.fill(); if (ink) { g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.ellipse(x - r * 0.24, y - r * 0.2, r * 0.18, r * 0.1, -0.6, 0, 7); g.fill(); } }
 // 手上拿著的花束（兩隻手捧在胸前）

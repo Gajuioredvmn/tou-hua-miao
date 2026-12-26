@@ -55,6 +55,7 @@ const R3 = {
     const hw = d * Math.tan(this.fov / 2) * (GL3.cssW / GL3.cssH);
     const W = map.w;
     let x = W <= hw * 2 + 0.4 ? W / 2 : clamp(tx, Math.max(hw - 0.2, view.xmin !== undefined ? Math.min(view.xmin, W / 2) : -1e9), Math.min(W - hw + 0.2, view.xmax !== undefined ? Math.max(view.xmax, W / 2) : 1e9));
+    if (view.mx) x = clamp(tx, Math.min(W / 2, hw - view.mx), Math.max(W / 2, W - hw + view.mx));   // 露天的大場景：左右還有東西可以看
     let z = clamp(tz, view.zmin, view.zmax);
     const ty = view.ty || 0; if (snap || !c.ready) { c.x = x; c.z = z; c.ty = ty; c.ready = true; }
     else { const k = Math.min(1, dt * 6); c.x += (x - c.x) * k; c.z += (z - c.z) * k; c.ty = (c.ty || 0) + (ty - (c.ty || 0)) * k; }   // ty：貓爬到高處，鏡頭整個跟著升高

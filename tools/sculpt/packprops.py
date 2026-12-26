@@ -9,6 +9,7 @@ S5={'s_ji':'jtable jpole jroof jfish jboard jcrate jreel jcool','s_rose':'rcage 
 EX={'s_rose':['mchair','mside','wtable'],'s_kui':['desk','monitor2','carton'],'s_liu':['gclock','tansu','mstool','bbench','wcrate'],'s_gui':['efan','rattan','basket','wtable','wcrate'],'s_kevin':['monitor2','desk','jcool'],'s_bai':['mstool'],'s_lin':['mstool','sidet'],'s_peony':['mstool','settee','mside'],'s_saint':['carton']}   # 借別家的家具
 for k,v in S5.items(): KEYS+=v.split(); HOME[k]=v.split()+EX.get(k,[])
 HOME['street']='aji arose akui aliu agui akevin abai alin apeony asaint asign'.split(); KEYS+=HOME['street']   # 花街（homeprops8.py）
+HOME['s_tokyo']='ttaxi tmaneki tstall tkasa tvend tsig'.split(); KEYS+=HOME['s_tokyo']   # 世界巡店（homeprops9.py）
 out={}; sc={}
 for k in KEYS:
     d=json.load(open('/home/claude/props/%s.json'%k)); sc[k]=round(d['s'],4); out[k]=sq(d)
