@@ -250,7 +250,8 @@ class DayScene {
     this.request = Object.assign(c, { bonus: 300 + this.n * 150, done: false });
   }
   requestOk(bq) { const r = this.request; return !!r && (r.kind === 'recipe' ? bq.recipe === r.id : bq.scheme === r.id); }
-  bouquetMade(bq) {
+  bouquetMade(bq) { this.bouquetFx(bq); }
+  bouquetFx(bq) {
     const x = 11 * TS, y = 7.4 * TS;
     this.fx.text(x, y - 18, bq.name + '！', '#ffb3c8', 1.5, 1.4);
     for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, r = rnd(0.2, 0.9); this.sparks.push({ x: 11 + Math.cos(a) * r * 0.5, y: 1.3 + rnd(-0.2, 0.3), z: 7.5 + Math.sin(a) * r * 0.2, vx: Math.cos(a) * r, vy: rnd(0.3, 1), vz: Math.sin(a) * r * 0.3, t: -i * 0.02, life: rnd(0.6, 1.1) }); }

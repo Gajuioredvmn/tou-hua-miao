@@ -53,7 +53,7 @@ UI.bouquetStudio = function (S, done) {
     // 送花賠罪：警戒一顆星以上的鄰居
     const targets = apologyTargets(run);
     const gift = ok && targets.length ? `<div class="bq-gift"><span>或是送去賠罪（警戒會降）：</span>${targets.map(o => `<button type="button" class="bq-giftbtn" data-o="${o}">${esc(OWNERS[o].person)}<em>${starStr(starsOf(run, o))}</em></button>`).join('')}</div>` : '';
-    const html = `<p class="eyebrow">美玲的包花台</p><h2>包花束</h2>${made}${req}
+    const html = `<p class="eyebrow">美玲的包花台</p><h2>包花束</h2>${made}${req}${sellable().length >= BQ_MIN ? `<button type="button" class="pk-go"><b>一鍵全包</b><span>店裡 ${sellable().length} 枝，全部交給美玲</span></button>` : ''}
       <div class="bq-top"><canvas class="bq-prev" width="300" height="380"></canvas><div class="bq-info">${info}</div></div>${gift}
       <div class="bq-sel">${Array.from({ length: BQ_MAX }, (_, i) => sel.stems[i] ? `<button type="button" class="bq-slot full" data-i="${i}" aria-label="拿掉${FLOWERS[sel.stems[i]].name}"><img src="${G.icons[sel.stems[i]]}" alt=""><i>✕</i></button>` : `<span class="bq-slot${i < BQ_MIN ? ' need' : ''}"></span>`).join('')}</div>
       <h3>店裡的花</h3>
@@ -69,6 +69,7 @@ UI.bouquetStudio = function (S, done) {
     ], { pause: true, cls: 'studio' });
     const card = UI.cardEl;
     const mk = card.querySelector('.btns .btn[data-i="2"]'); if (mk) mk.disabled = !ok;
+    const pg = card.querySelector('.pk-go'); if (pg) pg.addEventListener('click', () => { SFX.play('ui'); UI.packAll(S, done, '好'); });
     paintCardCanvas(card.querySelector('.bq-prev'), bouquetCanvas(Object.assign({ fl: floraSnap(run) }, sel), 5));
     card.querySelectorAll('.bq-chip').forEach(el => el.addEventListener('click', () => { if (sel.stems.length >= BQ_MAX || left(el.dataset.t) <= 0) return; SFX.play('pick'); sel.stems.push(el.dataset.t); note = null; rerender(); }));
     card.querySelectorAll('.bq-slot.full').forEach(el => el.addEventListener('click', () => { SFX.play('ui'); sel.stems.splice(+el.dataset.i, 1); note = null; rerender(); }));

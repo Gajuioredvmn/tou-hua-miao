@@ -45,8 +45,10 @@ function* evKids(S) {
   const t = S.customer('cust2');
   yield S.walkIn(t, COUNTER_SPOT2);
   yield* S.talk(t, '帶隊老師', [['不好意思，我們班在做「認識社區」的作業……'], ['小朋友可以每個人買一朵小花嗎？還有……可以摸摸那隻貓嗎？']]);
+  const tie = pkLoose(S, () => true, 6);
   const cheap = S.stock.filter(f => S.canSell(f)).sort((a, b) => FLOWERS[a.t].price - FLOWERS[b.t].price).slice(0, 6);
   let v = 0; for (const f of cheap) { S.stock.splice(S.stock.indexOf(f), 1); v += flowerValue(S.run, f.t, f.fresh); }
+  pkTie(S, tie);
   S.cat.pose = 'belly'; S.fx.hearts(S.cat.x, S.cat.y - 10, 8); SFX.play('heart');
   yield S.say('花喵被摸得好開心……');
   S.cat.pose = null;
@@ -59,10 +61,11 @@ function* evPropose(S) {
   const g = S.customer('shopA');
   yield S.walkIn(g, COUNTER_SPOT2);
   yield* S.talk(g, '緊張的年輕人', [['老闆！我、我今天晚上要求婚！'], ['有沒有紅玫瑰？三朵就好，多少錢都可以！']]);
+  const tie = pkLoose(S, f => f.t === 'rose', 3);
   const roses = S.stock.filter(f => f.t === 'rose' && S.canSell(f)).slice(0, 3);
   if (roses.length >= 3) {
     let v = 0; for (const f of roses) { S.stock.splice(S.stock.indexOf(f), 1); v += flowerValue(S.run, f.t, 1); }
-    v = Math.round(v * 3);
+    v = Math.round(v * 3); pkTie(S, tie);
     yield S.say('有！我幫你包得漂漂亮亮的。祝你成功！');
     S.sell(v); S.fx.hearts(g.x, g.y - 16, 10); SFX.play('heart');
     yield* S.talk(g, '緊張的年輕人', [['謝謝！如果她答應了，婚禮的花也找妳！']]);

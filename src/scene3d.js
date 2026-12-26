@@ -425,13 +425,16 @@ DayScene.prototype.render3D = function () {
   // 花桶：塑膠桶 → 鐵桶；花越多越滿，空位放綠葉
   const style = decor >= 1 ? 'zinc' : 'plastic';
   const lampK = q => { if (!store.lights) return undefined; const n = Math.min(...[[5.8, 9.3], [1.5, 7.9], [11.6, 7.4]].map(([a, b]) => Math.hypot(q.x / TS - a, q.y / TS - b))), k = smooth(clamp((n - 1) / 2.2, 0, 1)); return [lerp(0.46, 0.82, k), lerp(0.52, 0.84, k), lerp(0.68, 0.92, k)]; };   // 投射燈很亮：花先調暗一點再打光，才不會整片變成白的
+  // 一鍵全包之後：櫃台放不下的花束，就插在空的花桶裡
+  const BQS = (storeOf(this.run).expand || 0) >= 1 ? [9.35] : [9.35, 9.9, 10.45], BQF = typeof Film !== 'undefined' && Film.on ? 0 : BQS.length, BQX = (this.bouquets || []).slice(BQF); let bqi = 0;   // 演戲的時候櫃台上不放，才不會擋到臉
   for (const dsp of this.displaysFor(decor)) {
+    if (bqi < BQX.length && !dsp.filler && dsp !== this.roseDisplay && this.displayArt(dsp) === 'empty') pushSprite(F.sprites, ART.bouquet(BQX[bqi++].spec, 0.42), dsp.x, dsp.y + 0.3, { lift: ((dsp.h || 0) + 0.32) * cpd, minLight: [0.62, 0.58, 0.55] });
     pushSprite(F.sprites, ART.bucket(this.displayArt(dsp), style, this.fullness(dsp)), dsp.x, dsp.y + 0.5, { lift: (dsp.h || 0) * cpd, minLight: [0.6, 0.56, 0.52], tint: lampK(dsp) });
     shadowAt(F, dsp.x, dsp.y + 0.4, 0.7, 0.26, 1, dsp.h || 0);
   }
   if (this.roseDisplay) { const dsp = this.roseDisplay; pushSprite(F.sprites, ART.bucket('rose', style, 2), dsp.x, dsp.y + 0.5, { tint: lampK(dsp) }); shadowAt(F, dsp.x, dsp.y + 0.4, 0.7, 0.26); }
   // 包好的花束：擺在櫃台上等客人
-  (this.bouquets || []).slice(0, 4).forEach((bq, i) => pushSprite(F.sprites, ART.bouquet(bq.spec, 0.42), (9.75 + i * 0.52) * TS, 7.42 * TS, { lift: 0.95 * cpd, minLight: [0.62, 0.58, 0.55] }));
+  (this.bouquets || []).slice(0, BQF).forEach((bq, i) => pushSprite(F.sprites, ART.bouquet(bq.spec, 0.42), BQS[i] * TS, 7.42 * TS, { lift: 0.95 * cpd, minLight: [0.62, 0.58, 0.55] }));
   lit(decor >= 1 ? st.up.stand2 : st.stand);
   for (const k of this.knocks) { pushSprite(F.sprites, ART.smallPot(k.used), k.x, k.y + 0.5); shadowAt(F, k.x, k.y + 0.4, 0.6, 0.24); }
   // 後牆、架子：破舊 → 翻新 → 墨綠色的花藝店

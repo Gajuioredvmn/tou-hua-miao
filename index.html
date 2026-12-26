@@ -322,6 +322,19 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
 .tab.on { background: var(--panel-2); color: var(--ink); box-shadow: inset 0 -3px 0 var(--petal); }
 .tab.on small { color: var(--lamp); }
 .hint { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-dim); line-height: 1.5; }
+/* 一鍵全包 */
+.pk-go { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: 10px; padding: 11px 14px; border: 3px solid var(--edge); border-radius: 14px 14px 14px 4px; background: #ff9fbb; color: #3a1230; box-shadow: 0 4px 0 var(--edge); cursor: pointer; text-align: left; } .pk-go b { font-size: 19px; font-weight: 400; white-space: nowrap; } .pk-go span { font-size: 12px; line-height: 1.4; } .pk-go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.pk-sign { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } .pk-sign b { font-size: 24px; font-weight: 400; } .pk-sign span { font-size: 13px; color: var(--ink-dim); white-space: nowrap; }
+.pk-shelf { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 104px)); width: fit-content; min-width: 104px; margin: 12px auto 0; border: 3px solid #4a2c18; border-radius: 6px; overflow: hidden; background: #8a5c36; cursor: pointer; }
+.pk-it { position: relative; margin: 0; padding: 8px 2px 0; min-width: 0; display: flex; flex-direction: column; align-items: center; background: linear-gradient(#6d4526, #8a5c36 62%, #7a4e2c 62%); }
+.pk-it canvas { width: 88%; max-width: 74px; aspect-ratio: 150 / 190; opacity: 0; transform-origin: 50% 100%; position: relative; z-index: 1; } .pk-it.in canvas { opacity: 1; animation: pkin 0.34s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes pkin { 0% { transform: translateY(-26px) scale(0.6, 1.25); } 60% { transform: scale(1.14, 0.88); } 100% { transform: none; } }
+.pk-it figcaption { width: 100%; box-sizing: border-box; padding: 4px 1px 5px; border-top: 4px solid #d9a467; background: #c08a50; color: #2e1a0c; font-size: 11px; line-height: 1.25; min-height: 38px; display: grid; place-items: center; text-align: center; }
+.pk-it u { position: absolute; z-index: 2; top: 5px; right: 3px; padding: 1px 6px; border-radius: 3px; background: #e8436c; color: #fff; font-size: 11px; text-decoration: none; transform: rotate(5deg); opacity: 0; } .pk-it.in u { opacity: 1; } .pk-it u.sold { background: #ffd25a; color: #3a2410; } .pk-it.gone.in canvas { opacity: 0.55; }
+.pk-more { margin: 6px 0 0; text-align: right; font-size: 12.5px; color: var(--ink-dim); }
+.pk-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--ink-dim); } .pk-sum b { font-size: 27px; color: var(--lamp); font-weight: 400; } .pk-sum b.ok { animation: pop 0.3s ease-out; }
+.pk-note { margin: 7px 0 0; font-size: 13px; line-height: 1.5; color: #ffb3c8; } .pk-sorry:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--ink-dim); }
+@media (orientation: landscape) and (max-height: 560px) { .card.pack { width: 660px; max-width: 94vw; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); column-gap: 16px; align-items: center; } .pack .pk-sign, .pack .btns { grid-column: 1 / -1; } .pack .pk-shelf { margin: 8px 0 0; grid-template-columns: repeat(var(--m, 6), minmax(0, 90px)); } .pack .pk-sum { flex-direction: column; } .pack .pk-more { text-align: left; } .pk-it canvas { max-width: 58px; } }
 /* 包花台 */
 .bq-made { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(119, 212, 138, 0.16); border: 2px solid rgba(119, 212, 138, 0.5); font-size: 13px; line-height: 1.5; }
 .bq-made.new { background: rgba(255, 134, 168, 0.18); border-color: var(--petal); animation: pop 0.3s ease-out; }
@@ -12554,7 +12567,8 @@ class DayScene {
     this.request = Object.assign(c, { bonus: 300 + this.n * 150, done: false });
   }
   requestOk(bq) { const r = this.request; return !!r && (r.kind === 'recipe' ? bq.recipe === r.id : bq.scheme === r.id); }
-  bouquetMade(bq) {
+  bouquetMade(bq) { this.bouquetFx(bq); }
+  bouquetFx(bq) {
     const x = 11 * TS, y = 7.4 * TS;
     this.fx.text(x, y - 18, bq.name + '！', '#ffb3c8', 1.5, 1.4);
     for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, r = rnd(0.2, 0.9); this.sparks.push({ x: 11 + Math.cos(a) * r * 0.5, y: 1.3 + rnd(-0.2, 0.3), z: 7.5 + Math.sin(a) * r * 0.2, vx: Math.cos(a) * r, vy: rnd(0.3, 1), vz: Math.sin(a) * r * 0.3, t: -i * 0.02, life: rnd(0.6, 1.1) }); }
@@ -13725,7 +13739,7 @@ const UI = {
     const req = S && S.request ? `<p class="bq-req">今天有熟客指定：<b>${esc(S.request.label)}</b>（包好馬上買走，多給 ${money(S.request.bonus)}）</p>` : '';
     const sorry = apologyTargets(run);
     this.modal(html + (canBq ? `<p class="hint">可以先把花包成花束：配色漂亮、或湊成有名字的花束，賣得比一枝一枝還貴。${sorry.length ? `<br>${sorry.map(o => OWNERS[o].person).join('、')}在起疑：包好的花束也可以送去賠罪，警戒會降。` : ''}</p>${req}` : ''),
-      canBq ? [{ label: '先包花束', onClick: () => UI.bouquetStudio(S, done) }, { label: '開店', primary: true, onClick: done }] : [{ label: R.stock.length ? '開店' : '好', primary: true, onClick: done }], { pause: false });
+      canBq ? [{ label: '自己包', onClick: () => UI.bouquetStudio(S, done) }, { label: '不包，開店', onClick: done }, { label: '一鍵全包', primary: true, onClick: () => { if (!UI.packAll(S, done, '開店')) done(); } }] : [{ label: R.stock.length ? '開店' : '好', primary: true, onClick: done }], { pause: false });
     // 數字往上跳
     const totEl = $('tally-total'), canEl = $('tally-cans'), bar = this.cardEl.querySelector('.rent-bar i'), top = this.cardEl.querySelector('.rent-top b');
     let t = 0; const dur = 1.1; const from = run.money - R.now;
@@ -14473,7 +14487,7 @@ UI.bouquetStudio = function (S, done) {
     // 送花賠罪：警戒一顆星以上的鄰居
     const targets = apologyTargets(run);
     const gift = ok && targets.length ? `<div class="bq-gift"><span>或是送去賠罪（警戒會降）：</span>${targets.map(o => `<button type="button" class="bq-giftbtn" data-o="${o}">${esc(OWNERS[o].person)}<em>${starStr(starsOf(run, o))}</em></button>`).join('')}</div>` : '';
-    const html = `<p class="eyebrow">美玲的包花台</p><h2>包花束</h2>${made}${req}
+    const html = `<p class="eyebrow">美玲的包花台</p><h2>包花束</h2>${made}${req}${sellable().length >= BQ_MIN ? `<button type="button" class="pk-go"><b>一鍵全包</b><span>店裡 ${sellable().length} 枝，全部交給美玲</span></button>` : ''}
       <div class="bq-top"><canvas class="bq-prev" width="300" height="380"></canvas><div class="bq-info">${info}</div></div>${gift}
       <div class="bq-sel">${Array.from({ length: BQ_MAX }, (_, i) => sel.stems[i] ? `<button type="button" class="bq-slot full" data-i="${i}" aria-label="拿掉${FLOWERS[sel.stems[i]].name}"><img src="${G.icons[sel.stems[i]]}" alt=""><i>✕</i></button>` : `<span class="bq-slot${i < BQ_MIN ? ' need' : ''}"></span>`).join('')}</div>
       <h3>店裡的花</h3>
@@ -14489,6 +14503,7 @@ UI.bouquetStudio = function (S, done) {
     ], { pause: true, cls: 'studio' });
     const card = UI.cardEl;
     const mk = card.querySelector('.btns .btn[data-i="2"]'); if (mk) mk.disabled = !ok;
+    const pg = card.querySelector('.pk-go'); if (pg) pg.addEventListener('click', () => { SFX.play('ui'); UI.packAll(S, done, '好'); });
     paintCardCanvas(card.querySelector('.bq-prev'), bouquetCanvas(Object.assign({ fl: floraSnap(run) }, sel), 5));
     card.querySelectorAll('.bq-chip').forEach(el => el.addEventListener('click', () => { if (sel.stems.length >= BQ_MAX || left(el.dataset.t) <= 0) return; SFX.play('pick'); sel.stems.push(el.dataset.t); note = null; rerender(); }));
     card.querySelectorAll('.bq-slot.full').forEach(el => el.addEventListener('click', () => { SFX.play('ui'); sel.stems.splice(+el.dataset.i, 1); note = null; rerender(); }));
@@ -15514,8 +15529,10 @@ function* evKids(S) {
   const t = S.customer('cust2');
   yield S.walkIn(t, COUNTER_SPOT2);
   yield* S.talk(t, '帶隊老師', [['不好意思，我們班在做「認識社區」的作業……'], ['小朋友可以每個人買一朵小花嗎？還有……可以摸摸那隻貓嗎？']]);
+  const tie = pkLoose(S, () => true, 6);
   const cheap = S.stock.filter(f => S.canSell(f)).sort((a, b) => FLOWERS[a.t].price - FLOWERS[b.t].price).slice(0, 6);
   let v = 0; for (const f of cheap) { S.stock.splice(S.stock.indexOf(f), 1); v += flowerValue(S.run, f.t, f.fresh); }
+  pkTie(S, tie);
   S.cat.pose = 'belly'; S.fx.hearts(S.cat.x, S.cat.y - 10, 8); SFX.play('heart');
   yield S.say('花喵被摸得好開心……');
   S.cat.pose = null;
@@ -15528,10 +15545,11 @@ function* evPropose(S) {
   const g = S.customer('shopA');
   yield S.walkIn(g, COUNTER_SPOT2);
   yield* S.talk(g, '緊張的年輕人', [['老闆！我、我今天晚上要求婚！'], ['有沒有紅玫瑰？三朵就好，多少錢都可以！']]);
+  const tie = pkLoose(S, f => f.t === 'rose', 3);
   const roses = S.stock.filter(f => f.t === 'rose' && S.canSell(f)).slice(0, 3);
   if (roses.length >= 3) {
     let v = 0; for (const f of roses) { S.stock.splice(S.stock.indexOf(f), 1); v += flowerValue(S.run, f.t, 1); }
-    v = Math.round(v * 3);
+    v = Math.round(v * 3); pkTie(S, tie);
     yield S.say('有！我幫你包得漂漂亮亮的。祝你成功！');
     S.sell(v); S.fx.hearts(g.x, g.y - 16, 10); SFX.play('heart');
     yield* S.talk(g, '緊張的年輕人', [['謝謝！如果她答應了，婚禮的花也找妳！']]);
@@ -16149,10 +16167,11 @@ function* regularScript(S, n) {
   const h = S.customer(r.key);
   yield S.walkIn(h, COUNTER_SPOT2);
   yield* S.talk(h, r.name, [[r.ask]]);
+  const tie = pkLoose(S, f => f.t === r.want, r.n);
   const have = S.stock.filter(f => f.t === r.want && S.canSell(f)).slice(0, r.n);
   if (have.length >= r.n) {
     let v = 0; for (const f of have) { S.stock.splice(S.stock.indexOf(f), 1); v += flowerValue(run, f.t, f.fresh); }
-    v = Math.round(v * 1.5); S.sell(v);
+    v = Math.round(v * 1.5); S.sell(v); pkTie(S, tie);
     R[r.id] = (R[r.id] || 0) + 1;
     yield* S.talk(h, r.name, [[r.thanks]]);
     if (R[r.id] === VIP_AT) {
@@ -19133,13 +19152,16 @@ DayScene.prototype.render3D = function () {
   // 花桶：塑膠桶 → 鐵桶；花越多越滿，空位放綠葉
   const style = decor >= 1 ? 'zinc' : 'plastic';
   const lampK = q => { if (!store.lights) return undefined; const n = Math.min(...[[5.8, 9.3], [1.5, 7.9], [11.6, 7.4]].map(([a, b]) => Math.hypot(q.x / TS - a, q.y / TS - b))), k = smooth(clamp((n - 1) / 2.2, 0, 1)); return [lerp(0.46, 0.82, k), lerp(0.52, 0.84, k), lerp(0.68, 0.92, k)]; };   // 投射燈很亮：花先調暗一點再打光，才不會整片變成白的
+  // 一鍵全包之後：櫃台放不下的花束，就插在空的花桶裡
+  const BQS = (storeOf(this.run).expand || 0) >= 1 ? [9.35] : [9.35, 9.9, 10.45], BQF = typeof Film !== 'undefined' && Film.on ? 0 : BQS.length, BQX = (this.bouquets || []).slice(BQF); let bqi = 0;   // 演戲的時候櫃台上不放，才不會擋到臉
   for (const dsp of this.displaysFor(decor)) {
+    if (bqi < BQX.length && !dsp.filler && dsp !== this.roseDisplay && this.displayArt(dsp) === 'empty') pushSprite(F.sprites, ART.bouquet(BQX[bqi++].spec, 0.42), dsp.x, dsp.y + 0.3, { lift: ((dsp.h || 0) + 0.32) * cpd, minLight: [0.62, 0.58, 0.55] });
     pushSprite(F.sprites, ART.bucket(this.displayArt(dsp), style, this.fullness(dsp)), dsp.x, dsp.y + 0.5, { lift: (dsp.h || 0) * cpd, minLight: [0.6, 0.56, 0.52], tint: lampK(dsp) });
     shadowAt(F, dsp.x, dsp.y + 0.4, 0.7, 0.26, 1, dsp.h || 0);
   }
   if (this.roseDisplay) { const dsp = this.roseDisplay; pushSprite(F.sprites, ART.bucket('rose', style, 2), dsp.x, dsp.y + 0.5, { tint: lampK(dsp) }); shadowAt(F, dsp.x, dsp.y + 0.4, 0.7, 0.26); }
   // 包好的花束：擺在櫃台上等客人
-  (this.bouquets || []).slice(0, 4).forEach((bq, i) => pushSprite(F.sprites, ART.bouquet(bq.spec, 0.42), (9.75 + i * 0.52) * TS, 7.42 * TS, { lift: 0.95 * cpd, minLight: [0.62, 0.58, 0.55] }));
+  (this.bouquets || []).slice(0, BQF).forEach((bq, i) => pushSprite(F.sprites, ART.bouquet(bq.spec, 0.42), BQS[i] * TS, 7.42 * TS, { lift: 0.95 * cpd, minLight: [0.62, 0.58, 0.55] }));
   lit(decor >= 1 ? st.up.stand2 : st.stand);
   for (const k of this.knocks) { pushSprite(F.sprites, ART.smallPot(k.used), k.x, k.y + 0.5); shadowAt(F, k.x, k.y + 0.4, 0.6, 0.24); }
   // 後牆、架子：破舊 → 翻新 → 墨綠色的花藝店
@@ -41463,6 +41485,146 @@ function bzShip() { if (TEX.bzsh) return TEX.bzsh; const c = makeCanvas(420, 260
   const h0 = WorldScene.prototype.home; WorldScene.prototype.home = function (r) { const S = this; if (!r || !r.fin) return h0.call(this, r); S.fly = null; S.sel = null; worldUI.hide(); setScene(S, 'none'); if (R3.stages.world) R3.stages.world.dirty = true; [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => SFX.tone(f, 0.5, { delay: i * 0.12, vol: 0.12, type: 'triangle' })); for (let i = 0; i < 40; i++) S.works.push({ t: -i * 0.3, x: rnd(0.1, 0.9), y: rnd(0.1, 0.55), c: pick(['#ff8ab8', '#ffd45a', '#7fe0ff', '#b8ff9a', '#ffffff']), n: 30, r: rnd(60, 130), snd: false }); UI.banner('全世界，都是花喵的花店！'); setTimeout(() => { if (G.scene === S) UI.modal('<p class="eyebrow">全劇終……才怪</p><h2>花會謝，貓會再偷</h2><p class="lead">不謝號的三百間店，一夜之間全部換上會凋謝的花。范不謝在頂樓種了第一盆，每天早上都去聞。</p><p class="lead">零號現在在店裡打工。牠學會的第一個表情，是打噴嚏。</p><p class="tw-dim">所有海外分店每天多賺五成　・　罐罐 +300</p>', [{ label: '喵。', primary: true, onClick: () => S.ui() }], { pause: true, cls: 'small' }); }, 5200); };
 }
 
+// ================= 一鍵全包 =================
+// 店裡的花一次全部包成花束：先包熟客指定的，再湊有名字的花束，剩下的照配色分，一枝都不浪費。
+// 之後如果有人要單枝的花、或高手上門論劍，美玲會自己拆幾束出來用，用完再包回去。
+const PK_MIN = 3;
+const pkMax = run => duelHas(run, 'ji') ? 6 : 5;
+const pkLooseN = (S) => S.stock.filter(f => S.canSell(f)).length;
+
+// 把一堆花分成好幾束，回傳 [{ stems, paper }]；want＝熟客指定（可以沒有）
+function pkPlan(run, flowers, want, budget = 40) {
+  const MAX = pkMax(run), decor = storeOf(run).decor || 0, papers = Object.keys(PAPERS).filter(k => (PAPERS[k].decor || 0) <= decor);
+  const B = bookOf(run), cnt0 = {}, val = {};
+  for (const f of flowers) { cnt0[f.t] = (cnt0[f.t] || 0) + 1; val[f.t] = (val[f.t] || 0) + flowerValue(run, f.t, f.fresh); }
+  const types = Object.keys(cnt0); for (const t of types) val[t] /= cnt0[t];
+  types.sort((a, b) => val[b] - val[a]);
+  const hue = t => FLOWERS[t].hue || 0, dif = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+  const memo = new Map();
+  const look = stems => {   // 這幾枝花，用哪張紙最好、倍率多少
+    const key = stems.slice().sort().join(); let r = memo.get(key); if (r) return r;
+    for (const paper of papers) { const e = bouquetEval(run, { stems, paper, ribbon: 'twine' }); if (!r || e.mult > r.mult + 1e-6) r = { mult: e.mult, paper, scheme: e.scheme, recipe: e.recipe && e.recipe.id }; }
+    memo.set(key, r); return r;
+  };
+  const worth = s => s.reduce((a, t) => a + val[t], 0) * look(s).mult;
+  // 可以拿哪些花來配：全部、純白、每種顏色的左右鄰居、對面的顏色
+  const SETS = [null]; { const w = types.filter(t => FLOWERS[t].white); if (w.length) SETS.push(new Set(w)); const seen = new Set();
+    for (const a of types) if (!FLOWERS[a].white) { const h = hue(a);
+      for (const f of [t => dif(hue(t), h) <= 12, t => dif(hue(t), h) <= 37, t => dif(hue(t), h) <= 14 || dif(hue(t), h + 180) <= 28]) { const s = types.filter(t => FLOWERS[t].white || f(t)), k = s.join(); if (!seen.has(k)) { seen.add(k); SETS.push(new Set(s)); } } } }
+  const fill = (need, C, set, n) => { const s = need.slice(), c = Object.assign({}, C); for (const t of s) c[t]--; for (const t of types) { if (set && !set.has(t)) continue; while (c[t] > 0 && s.length < n) { s.push(t); c[t]--; } if (s.length >= n) break; } return s; };
+  const can = (r, C) => { for (const t in r.need) if ((C[t] || 0) < r.need[t]) return false; return true; };
+  const needOf = r => { const s = []; for (const t in r.need) for (let i = 0; i < r.need[t]; i++) s.push(t); return s; };
+  const okWant = s => { if (!want) return false; const L = look(s); return want.kind === 'recipe' ? L.recipe === want.id : L.scheme === want.id; };
+  const once = wob => {
+    const C = Object.assign({}, cnt0), out = []; let n = flowers.length; const J = {}; for (const r of RECIPES) J[r.id] = 1 + (Math.random() - 0.5) * wob; const JS = SETS.map(() => 1 + (Math.random() - 0.5) * wob);
+    const put = s => { for (const t of s) C[t]--; n -= s.length; out.push(s); };
+    const sizeOf = () => n <= MAX ? n : n - MAX < PK_MIN && n - MAX > 0 ? n - PK_MIN : MAX;   // 不要剩一兩枝
+    if (want) {   // 熟客指定的那一束最先
+      let best = null, bw = 0; const N = Math.max(PK_MIN, n - PK_MIN >= 0 && n < 2 * PK_MIN ? n : PK_MIN), L = [];
+      if (want.kind === 'recipe') { const r = RECIPES.find(x => x.id === want.id); if (r && can(r, C)) for (const st of SETS) L.push(fill(needOf(r), C, st, Math.max(N, needOf(r).length))); }
+      else { for (const st of SETS) L.push(fill([], C, st, N)); for (let i = 0; i < types.length; i++) for (let j = i; j < types.length; j++) for (let k = j; k < types.length; k++) { const s = [types[i], types[j], types[k]], c = {}; for (const t of s) c[t] = (c[t] || 0) + 1; if (s.every(t => c[t] <= C[t])) L.push(s); } }
+      for (const s of L) if (s.length >= PK_MIN && okWant(s)) { const w = worth(s); if (w > bw) { bw = w; best = s; } }
+      if (best) { best = best.slice(); best.want = 1; put(best); }
+    }
+    while (n >= PK_MIN) {
+      const N = Math.min(MAX, Math.max(PK_MIN, sizeOf())); let best = null, bs = -1;
+      const see = (s, j) => { if (s.length < PK_MIN || (n - s.length > 0 && n - s.length < PK_MIN && s.length < MAX)) return; const L = look(s), q = L.mult * j * (L.recipe && !B.recipes[L.recipe] && !out.some(o => look(o).recipe === L.recipe) ? 1.25 : 1) + s.length * 0.004; if (q > bs) { bs = q; best = s; } };
+      for (const r of RECIPES) if (can(r, C)) { const nd = needOf(r); if (nd.length <= N) { see(fill(nd, C, null, N), J[r.id]); if (wob < 0.05 || Math.random() < 0.4) for (const st of SETS) if (st) see(fill(nd, C, st, N), J[r.id]); } }
+      SETS.forEach((st, i) => see(fill([], C, st, N), JS[i]));
+      if (!best) best = fill([], C, null, N);
+      put(best);
+    }
+    // 剩下一兩枝：塞進還有空位的；都滿了就從大束勻一枝過來
+    const rest = []; for (const t of types) for (let i = 0; i < C[t]; i++) rest.push(t);
+    const room = s => s.length < MAX && !s.want;
+    while (rest.length && (out.some(room) || out.some(s => s.length < MAX))) { const t = rest.shift(); let b = null, bw = -1e9; for (const s of out) { if (s.length >= MAX) continue; if (s.want && (out.some(room) || !okWant(s.concat(t)))) continue; const d = worth(s.concat(t)) - worth(s); if (d > bw) { bw = d; b = s; } } if (!b) { rest.unshift(t); break; } b.push(t); }
+    if (rest.length) { const nd = PK_MIN - rest.length; let b = null, bw = -1e9, bt = null; for (const s of out) if (!s.want && s.length - nd >= PK_MIN) for (let i = 0; i <= s.length - nd; i++) { const mv = s.slice(i, i + nd), kp = s.slice(0, i).concat(s.slice(i + nd)), d = worth(kp) + worth(mv.concat(rest)) - worth(s); if (d > bw) { bw = d; b = s; bt = [kp, mv]; } } if (b) { out.splice(out.indexOf(b), 1, bt[0], bt[1].concat(rest)); rest.length = 0; } }
+    let w = out.reduce((a, s) => a + worth(s), 0); const nw = new Set(); for (const s of out) { const L = look(s); if (L.recipe && !B.recipes[L.recipe]) nw.add(L.recipe); if (!B.schemes[L.scheme]) nw.add(L.scheme); }
+    return { out, w: w * (1 + 0.02 * nw.size) - rest.length * 1e9 + (out.some(s => s.want) ? 1e8 : 0) };
+  };
+  if (flowers.length < PK_MIN) return [];
+  const t0 = performance.now(); let B0 = once(0); for (let i = 0; i < 60 && performance.now() - t0 < budget; i++) { const o = once(i % 3 === 0 ? 0.1 : i % 3 === 1 ? 0.3 : 0.7); if (o.w > B0.w) B0 = o; }
+  return B0.out.map(s => ({ stems: s.slice(), paper: look(s).paper, want: !!s.want }));
+}
+// 緞帶輪著用，看起來不會都一樣
+const pkRibbon = (run, i, paper) => { const d = storeOf(run).decor || 0, L = Object.keys(RIBBONS).filter(k => (RIBBONS[k].decor || 0) <= d && !(paper === 'pink' && k === 'pink')); return L[(i * 2 + 1) % L.length]; };
+// 照計畫從庫存拿花（同一種先拿最新鮮的），做成花束
+function pkMake(S, plans) {
+  const run = S.run, out = [];
+  plans.forEach((p, i) => {
+    const src = []; for (const t of p.stems) { let b = null; for (const f of S.stock) if (f.t === t && S.canSell(f) && !src.includes(f) && (!b || f.fresh > b.fresh)) b = f; if (b) src.push(b); }
+    if (src.length !== p.stems.length) return;
+    for (const f of src) S.stock.splice(S.stock.indexOf(f), 1);
+    const spec = { stems: p.stems.slice(), paper: p.paper, ribbon: pkRibbon(run, i, p.paper), fl: floraSnap(run) }, ev = bouquetEval(run, spec, k => src[k].fresh);
+    out.push({ spec, value: ev.value, name: ev.name, scheme: ev.scheme, recipe: ev.recipe && ev.recipe.id, src, auto: 1, want: p.want });
+  });
+  return out;
+}
+// 按下去：全部包好，回傳要給人看的結果
+function pkAll(S) {
+  const run = S.run, L = S.stock.filter(f => S.canSell(f)); if (L.length < PK_MIN) return null;
+  const single = 0, rq = S.request && !S.request.done ? S.request : null, cans0 = run.cans;
+  const R = { n: 0, single, total: 0, list: [], nw: 0, sold: null, cans: 0, keep: S.stock.length - L.length };
+  const M = pkMake(S, pkPlan(run, L, rq)); if (!M.length) return null;
+  for (const b of M) { const r = bookRecord(run, b.spec, { recipe: b.recipe && { id: b.recipe }, scheme: b.scheme }); b.nw = r.newRecipe || r.newScheme; if (b.nw) R.nw++; }
+  R.cans = run.cans - cans0;
+  R.n = M.reduce((a, b) => a + b.src.length, 0); R.single = M.reduce((a, b) => a + b.src.reduce((x, f) => x + flowerValue(run, f.t, f.fresh), 0), 0);
+  S.bqQuiet = 1;
+  for (const b of M) {
+    b.value = bouquetEval(run, b.spec, k => b.src[k].fresh).value; R.total += b.value;   // 湊滿六種的那一刻起，全部都算招牌花束
+    if (rq && !rq.done && S.requestOk(b)) { rq.done = true; S.sell(b.value + rq.bonus, 0); R.sold = { name: b.name, v: b.value + rq.bonus, bonus: rq.bonus }; b.gone = 1; }
+    else S.bouquets.push(b);
+    S.bouquetMade(b);
+  }
+  S.bqQuiet = 0; S.bouquetFx({ name: `${M.length} 束花` });
+  S.bouquets.sort((a, b) => b.value - a.value); run.stats.pkAll = (run.stats.pkAll || 0) + 1;
+  R.list = M.slice().sort((a, b) => (b.gone || 0) - (a.gone || 0) || (b.nw ? 1 : 0) - (a.nw ? 1 : 0) || b.value - a.value); checkAchievements(run);
+  return R;
+}
+// 臨時要單枝的花：拆幾束出來。ok＝哪種花、n＝要幾枝（不寫＝全部拆）
+function pkLoose(S, ok, n = Infinity) {
+  if (!S.bouquets || !S.bouquets.length) return 0;
+  const have = () => S.stock.filter(f => ok(f) && S.canSell(f)).length, A = S.bouquets.filter(b => b.auto && b.src.some(ok)).sort((a, b) => a.value - b.value);
+  if (have() >= n || (n < Infinity && have() + A.reduce((s, b) => s + b.src.filter(ok).length, 0) < n)) return 0;
+  let k = 0; for (const b of A) { if (have() >= n) break; S.bouquets.splice(S.bouquets.indexOf(b), 1); S.stock.push(...b.src); k += b.src.length; }
+  return k;
+}
+function pkTie(S, k) { if (!k) return; const L = S.stock.filter(f => S.canSell(f)); if (L.length < PK_MIN) return; S.bouquets.push(...pkMake(S, pkPlan(S.run, L, null, 20))); S.bouquets.sort((a, b) => b.value - a.value); }
+{ const d0 = duelUI; duelUI = function (S, M, c, cb) { const k = pkLoose(S, () => true); return d0(S, M, c, r => { pkTie(S, k); cb(r); }); }; }
+{ // 一口氣包十幾束：慶祝一次就好
+  const P = DayScene.prototype, m0 = P.bouquetFx; P.bouquetFx = function (bq) { if (!this.bqQuiet) m0.call(this, bq); };
+}
+
+// ---------- 包好的花一束一束擺上木架 ----------
+const PK_SHOW = 12;
+UI.packAll = function (S, done, last = '好') {
+  const run = S.run, R = pkAll(S); if (!R) { SFX.play('nope'); return false; }
+  const L = R.list.slice(0, PK_SHOW), more = R.list.length - L.length, N = v => Math.round(v).toLocaleString('en-US');
+  UI.modal(`<div class="pk-sign"><b>全部包好了！</b><span>${R.n} 枝花 → ${R.list.length} 束</span></div>
+    <div class="pk-shelf" style="--n:${Math.min(4, L.length)};--m:${Math.min(6, L.length)}">${L.map((b, i) => `<figure class="pk-it${b.gone ? ' gone' : ''}" data-i="${i}" style="--r:${((i * 37) % 7 - 3) * 0.8}deg"><canvas width="150" height="190"></canvas><figcaption>${esc(b.name.replace(/花束$/, ''))}</figcaption>${b.gone ? '<u class="sold">買走了</u>' : b.nw ? '<u>新！</u>' : ''}</figure>`).join('')}</div>
+    <div class="pk-side">${more > 0 ? `<p class="pk-more">後面還有 ${more} 束</p>` : ''}
+    <div class="pk-sum"><span>一枝一枝賣 <s class="px">${N(R.single)}</s></span><b class="px">0</b></div>
+    ${R.sold ? `<p class="pk-note">熟客馬上買走了「${esc(R.sold.name)}」，多給 ${money(R.sold.bonus)}</p>` : ''}${R.nw ? `<p class="pk-note">圖鑑多了 ${R.nw} 種${R.cans ? `，罐罐 +${R.cans}` : ''}</p>` : ''}<div class="pk-sorry"></div></div>`,
+    [{ label: last, primary: true, onClick: () => { on = false; done && done(); } }], { pause: true, cls: 'pack' });
+  const card = UI.cardEl, its = [...card.querySelectorAll('.pk-it')], sum = card.querySelector('.pk-sum b'); let i = 0, on = true, v = 0;
+  const pop = () => { const el = its[i], b = L[i]; paintCardCanvas(el.querySelector('canvas'), bouquetCanvas(b.spec, 3)); el.classList.add('in'); SFX.tone(523 * Math.pow(2, [0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5)), 0.12, { vol: 0.07, type: 'triangle' }); i++; };
+  const step = () => {
+    if (!on || !its.length || !its[0].isConnected) return;
+    if (i < its.length) pop();
+    v = i >= its.length ? R.total : R.total * i / its.length; sum.textContent = N(v);
+    if (i < its.length) setTimeout(step, 95); else { sum.classList.add('ok'); SFX.play('heart'); }
+  };
+  card.querySelector('.pk-shelf').addEventListener('click', () => { while (i < its.length) pop(); });
+  setTimeout(step, 120);
+  // 有鄰居在起疑：挑最便宜的一束送去賠罪
+  const sorry = () => {
+    const box = card.querySelector('.pk-sorry'), T = S.bouquets.length ? apologyTargets(run) : []; box.innerHTML = T.length ? `<span>送一束去賠罪：</span>${T.map(o => `<button type="button" class="bq-giftbtn" data-o="${o}">${esc(OWNERS[o].person)}<em>${starStr(starsOf(run, o))}</em></button>`).join('')}` : '';
+    box.querySelectorAll('[data-o]').forEach(el => el.addEventListener('click', () => { const b = S.bouquets.slice().sort((x, y) => x.value - y.value)[0]; if (!b) return; S.bouquets.splice(S.bouquets.indexOf(b), 1); apologize(run, el.dataset.o); const k = L.indexOf(b); if (k >= 0) { its[k].classList.add('gone'); } SFX.play('heart'); UI.toast(`${OWNERS[el.dataset.o].person}收下了一束「${b.name}」，消氣了一點`, 2400); sorry(); }));
+  };
+  sorry();
+  return true;
+};
+
 // ================= 花店裡：鎮店花台、貓碗 =================
 // 鎮店花台：從高手店裡叼回來的花，一枝一個玻璃罩，擺在花店最裡面。走過去按「看」，看得到每家的星星和還差什麼
 // 貓碗：每天可以吃一頓（照使用者家裡那隻貓吃飯的樣子演），吃飽了晚上比較會撒嬌
@@ -41669,7 +41831,7 @@ function boot(data) {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  window.__TH = { ALX: { PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
+  window.__TH = { ALX: { pkPlan, pkAll, pkLoose, pkTie, pkOf: { regularScript, evKids, evPropose, bouquetEval, flowerValue, RECIPES, FLOWERS }, PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
     C3: { coat3, CG, CGW, CG_LIB, Pic3, use3: v => { USE3 = v; }, light: v => { L3 = v; }, L3W, M3_LIGHT, sync: v => { COAT_SYNC = v; }, coatPump, warm: () => WARM3, CharGL, charsLoad, man3, cat3, manKits },
     GL3, CATX: { drawMeowArt2, drawBellyArt2, drawRubArt2, rigHead, cuteHead, toonGang, toonOrange, jhCatArt, rivalArt, GANG, orangeCloseup, withGear, Cat, VXR, CRIGS, CharmCut, CuteCut, RivalDuel, coatOf, ORANGE_HEAD, drawLogo }, loadSave, clearSave, G, Flow, UI, Input, Cam, View, R3, GL3, DayScene, NightScene, setScene, newRun, CuteGame, CharmCut, OrangeCat, ART, RP: { repOf, repLv, repDayEnd }, JH: { JH, jhOf, jhHas, jhInit, jhAction }, NB: { nab, NabCut }, RIG: { cuteCat, catShade, cposeQ, layPose, headOn, CPOSE, CCLIP, catSolve, drawCatRig, CatRig, CAT_REST, coatNow, gearNow, catGearFor, withGear, rigHead, ctHead, withCat, gaitRun, makeCanvas, lookArt, propList, wornGear, catGearFor },EM: { moodOf, reactTo, POSES, PEOPLE, FOLK_MOOD, MOOD_LRU },PP: { FOLK, FINDS, folkTalk, folkState, townTap, MUSIC }, TW: { townOf, BRANCHES: TBR, TownScene, WorldScene, CITIES, worldOf, Expo, brIncome, townGoal, moonInit }, MN: { MOONS, moonStart, moonRush, moonDraw, moonOf }, DU: { MASTERS, duelOf, duelHas, masterPower, playerPower, masterSpec, duelBookHTML },HS: { heistEnter, HE }, ST: { setBranch, mLv, hasCombo, hasLegend, MASTERY }, FV: (r, t, f) => flowerValue(r, t, f), BE: (r, s) => bouquetEval(r, s), BC: (s, k) => bouquetCanvas(s, k), RENT: rentFor, EX: { startExped, expOf, EXPEDS }, RV: { rivalOf, chainOf, initRival, startDuel, chainDayEnd }, BR: { startBreed, breedTick, breedOf, HYBRIDS, HYBRID_ORDER, royaltyOf }, ZN: { zoneEnter, zonesOf, LOST_ITEMS, ZONES }, OUT: { pullGacha, equipOutfit, exchangeOutfit, hasSet, activeSets, wardrobe, OUTFITS }, GEAR: { drawMeowArt2, drawBellyArt2, drawRubArt2, VXR, orangeCloseup, cuteHead, withGear, catGearFor, catRefArt, toonOrangePal: ORANGE_PAL, TAB } };
 }

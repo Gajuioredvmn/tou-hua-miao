@@ -308,7 +308,7 @@ const UI = {
     const req = S && S.request ? `<p class="bq-req">今天有熟客指定：<b>${esc(S.request.label)}</b>（包好馬上買走，多給 ${money(S.request.bonus)}）</p>` : '';
     const sorry = apologyTargets(run);
     this.modal(html + (canBq ? `<p class="hint">可以先把花包成花束：配色漂亮、或湊成有名字的花束，賣得比一枝一枝還貴。${sorry.length ? `<br>${sorry.map(o => OWNERS[o].person).join('、')}在起疑：包好的花束也可以送去賠罪，警戒會降。` : ''}</p>${req}` : ''),
-      canBq ? [{ label: '先包花束', onClick: () => UI.bouquetStudio(S, done) }, { label: '開店', primary: true, onClick: done }] : [{ label: R.stock.length ? '開店' : '好', primary: true, onClick: done }], { pause: false });
+      canBq ? [{ label: '自己包', onClick: () => UI.bouquetStudio(S, done) }, { label: '不包，開店', onClick: done }, { label: '一鍵全包', primary: true, onClick: () => { if (!UI.packAll(S, done, '開店')) done(); } }] : [{ label: R.stock.length ? '開店' : '好', primary: true, onClick: done }], { pause: false });
     // 數字往上跳
     const totEl = $('tally-total'), canEl = $('tally-cans'), bar = this.cardEl.querySelector('.rent-bar i'), top = this.cardEl.querySelector('.rent-top b');
     let t = 0; const dur = 1.1; const from = run.money - R.now;

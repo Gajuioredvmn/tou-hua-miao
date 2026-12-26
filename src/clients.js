@@ -19,10 +19,11 @@ function* regularScript(S, n) {
   const h = S.customer(r.key);
   yield S.walkIn(h, COUNTER_SPOT2);
   yield* S.talk(h, r.name, [[r.ask]]);
+  const tie = pkLoose(S, f => f.t === r.want, r.n);
   const have = S.stock.filter(f => f.t === r.want && S.canSell(f)).slice(0, r.n);
   if (have.length >= r.n) {
     let v = 0; for (const f of have) { S.stock.splice(S.stock.indexOf(f), 1); v += flowerValue(run, f.t, f.fresh); }
-    v = Math.round(v * 1.5); S.sell(v);
+    v = Math.round(v * 1.5); S.sell(v); pkTie(S, tie);
     R[r.id] = (R[r.id] || 0) + 1;
     yield* S.talk(h, r.name, [[r.thanks]]);
     if (R[r.id] === VIP_AT) {
