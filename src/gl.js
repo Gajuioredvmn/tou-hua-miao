@@ -450,8 +450,8 @@ const GL3 = {
     const R = env.shadow, tx = this.target[0], tz = this.target[2] - R * 0.12;
     const V0 = M4.lookAt(L, [0, 0, 0], [0, 0, -1]);
     // 對齊到影子圖的格子，鏡頭移動時影子邊緣才不會抖
-    const ps = R * 2 / T.n; let ex = V0[0] * tx + V0[8] * tz, ey = V0[1] * tx + V0[9] * tz;
-    ex = Math.round(ex / ps) * ps; ey = Math.round(ey / ps) * ps; const ez = V0[2] * tx + V0[10] * tz;
+    const ps = R * 2 / T.n; const uy = env.shUp ? this.target[1] : 0; let ex = V0[0] * tx + V0[4] * uy + V0[8] * tz, ey = V0[1] * tx + V0[5] * uy + V0[9] * tz;
+    ex = Math.round(ex / ps) * ps; ey = Math.round(ey / ps) * ps; const ez = V0[2] * tx + V0[6] * uy + V0[10] * tz;
     const D = 30, O = new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / D, 0, -ex / R, -ey / R, ez / D, 1]);
     this.SVP = M4.mul(O, V0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.viewport(0, 0, T.n, T.n);

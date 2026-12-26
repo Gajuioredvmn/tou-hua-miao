@@ -3,7 +3,7 @@
 //   ・每個城市有自己的街景、一隻當地的貓、一種只有那裡才有的偷花玩法，兩分鐘左右
 //   ・玩過一個，下一站就開。星星越多，那個城市的分店越便宜、賺得越多
 //   ・想玩就玩：什麼都不會扣，也不會花錢
-const TRIPS = ['tokyo', 'paris', 'ams'];
+const TRIPS = ['tokyo', 'paris', 'ams', 'ny'];
 function tpOf(run) { return run.trip || (run.trip = { s: {}, seen: 0 }); }
 const tpS = (run, id) => tpOf(run).s[id] || { st: 0, n: 0, best: 0 };
 const tpReady = id => !!(AL[id] && AL[id].trip);
