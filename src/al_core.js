@@ -79,7 +79,7 @@ class MsWork extends MsHome {
   }
   // 星星、分到多少錢、要不要再來一次
   *result(st, was, cans) {
-    this.star = { st, was, t: 0, cans }; this.film(true); let pick = null; const lb = st ? (this.AL.trip ? '回家' : '收工') : '再一次'; yield* this.hold(0.35 + st * 0.34 + 0.3); this.cine2(false); document.body.classList.add('alres'); UI.setAction(lb); UI.setSkills([{ id: 'other', label: st ? '再一次' : '先回去', n: '' }]); this.wantBtn = k => { pick = k; }; while (!pick) { const dt = yield; void dt; if (!UI.modalOpen) { UI.setAction(lb); UI.setSkills([{ id: 'other', label: st ? '再一次' : '先回去', n: '' }]); } } this.wantBtn = null; UI.setAction(null); UI.setSkills([]); document.body.classList.remove('alres'); SFX.play('ui'); this.star = null; return (pick === 'act') === !st ? 'again' : 'ok';
+    this.star = { st, was, t: 0, cans }; this.film(true); let pick = null; const lb = st ? (this.goLb ? this.goLb() : '收工') : '再一次'; yield* this.hold(0.35 + st * 0.34 + 0.3); this.cine2(false); document.body.classList.add('alres'); UI.setAction(lb); UI.setSkills([{ id: 'other', label: st ? '再一次' : '先回去', n: '' }]); this.wantBtn = k => { pick = k; }; while (!pick) { const dt = yield; void dt; if (!UI.modalOpen) { UI.setAction(lb); UI.setSkills([{ id: 'other', label: st ? '再一次' : '先回去', n: '' }]); } } this.wantBtn = null; UI.setAction(null); UI.setSkills([]); document.body.classList.remove('alres'); SFX.play('ui'); this.star = null; return (pick === 'act') === !st ? 'again' : 'ok';
   }
   // 在契約上蓋手印
   *sign() {
