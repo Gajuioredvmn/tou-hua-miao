@@ -10,6 +10,7 @@ EX={'s_rose':['mchair','mside','wtable'],'s_kui':['desk','monitor2','carton'],'s
 for k,v in S5.items(): KEYS+=v.split(); HOME[k]=v.split()+EX.get(k,[])
 HOME['street']='aji arose akui aliu agui akevin abai alin apeony asaint asign'.split(); KEYS+=HOME['street']   # 花街（homeprops8.py）
 HOME['s_tokyo']='ttaxi tmaneki tstall tkasa tvend tsig'.split(); KEYS+=HOME['s_tokyo']   # 世界巡店（homeprops9.py）
+HOME['s_ams']='nmill nclog nbike'.split(); KEYS+=HOME['s_ams']   # 世界巡店 荷蘭（homeprops10.py）
 out={}; sc={}
 for k in KEYS:
     d=json.load(open('/home/claude/props/%s.json'%k)); sc[k]=round(d['s'],4); out[k]=sq(d)

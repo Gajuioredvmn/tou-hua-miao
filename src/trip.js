@@ -63,6 +63,9 @@ WorldScene.prototype.trip = function (id, back) {
   const at = (f, u) => { const V = ([la, lo]) => { const a = la * Math.PI / 180, b = lo * Math.PI / 180; return [Math.cos(a) * Math.cos(b), Math.sin(a), Math.cos(a) * Math.sin(b)]; }, A = V(f.from), B = V(f.to), d = Math.acos(clamp(A[0] * B[0] + A[1] * B[1] + A[2] * B[2], -1, 1)) || 0.001, s = Math.sin(d), p = Math.sin((1 - u) * d) / s, q = Math.sin(u * d) / s, v = [0, 1, 2].map(i => A[i] * p + B[i] * q); return [Math.asin(clamp(v[1], -1, 1)) * 180 / Math.PI, Math.atan2(v[2], v[0]) * 180 / Math.PI]; };
   WorldScene.prototype.flyAt = function () { const f = this.fly; if (!f) return null; const u = smooth(clamp((f.t - 0.5) / (f.d - 1.3), 0, 1)), p = at(f, u), l = Math.sin(u * Math.PI); return { u, ll: p, h: 0.12 + l * 0.5, p2: at(f, Math.min(1, u + 0.02)), l }; };
 }
+const tpStars = run => TRIPS.reduce((a, k) => a + tpS(run, k).st, 0);
+// 世界地圖上的小標籤：可以去玩的城市
+function tpPin(run, id) { if (!TRIPS.includes(id) || !tpReady(id) || !tpAny(run) || !tpOpen(run, id)) return ''; const q = tpS(run, id).st; return `<i>${q ? '★'.repeat(q) + '☆'.repeat(3 - q) : '可以去玩'}</i>`; }
 // 世界地圖上的卡片
 function tpCard(run, id) { if (!TRIPS.includes(id) || !tpReady(id)) return ''; const W = AL[id], q = tpS(run, id); if (!tpOpen(run, id)) return `<p class="tw-dim">先去${AL[TRIPS[TRIPS.indexOf(id) - 1]].city}玩過，就能飛過來。</p>`; return `${q.st ? `<p><em>${'★'.repeat(q.st)}${'☆'.repeat(3 - q.st)}</em>　${W.unit} ${q.best}${W.u2 || ''}</p>` : `<p>${W.pitch}</p>`}<button type="button" class="tw-buy ${q.st > 2 ? 'alt' : ''}" data-trip="1">${q.st ? '再飛去玩一次' : `鑽進紙箱，飛去${W.city}`}</button>`; }
 // 花街的「世界」按鈕
