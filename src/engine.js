@@ -24,7 +24,7 @@ const SFX = {
   },
   resume() { try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { } },
   tone(freq, dur, o = {}) {
-    if (!this.ctx || this.muted) return;
+    if (!this.ctx || this.muted || !Number.isFinite(freq)) return;
     const t = this.ctx.currentTime + (o.delay || 0);
     const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
     osc.type = o.type || 'square';
