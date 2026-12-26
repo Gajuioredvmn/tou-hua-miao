@@ -14,6 +14,8 @@ HOME['s_ams']='nmill nclog nbike'.split(); KEYS+=HOME['s_ams']   # 世界巡店 
 HOME['s_b_tokyo']='bneko bpaw btorii bsaku bbrid tmaneki'.split(); KEYS+=[k for k in HOME['s_b_tokyo'] if k not in KEYS]   # 海外分店 東京（homeprops11.py）
 HOME['s_b_paris']='phorse pstat'.split(); HOME['s_b_ams']='nmill nclog'.split(); KEYS+=[k for k in HOME['s_b_paris']+HOME['s_b_ams'] if k not in KEYS]   # 海外分店 巴黎、荷蘭（homeprops12.py）
 HOME['s_b_ny']='nlib piano ttaxi'.split(); HOME['s_dubai']='dcam dcleg dpalm'.split(); HOME['s_b_dubai']='dcam dcleg dpalm'.split(); KEYS+=[k for k in ['nlib','dcam','dcleg','dpalm'] if k not in KEYS]   # 紐約、杜拜（homeprops13.py）
+HOME['s_sky']='rgull rgoose rwing rwhale'.split(); KEYS+=HOME['s_sky']   # 貓咪花路（homeprops14.py）
+for k in ('tokyo','paris','ams','ny','dubai'): HOME['s_b_'+k]=HOME['s_b_'+k]+['rwing']
 out={}; sc={}
 for k in KEYS:
     d=json.load(open('/home/claude/props/%s.json'%k)); sc[k]=round(d['s'],4); out[k]=sq(d)

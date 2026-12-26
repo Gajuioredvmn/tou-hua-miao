@@ -75,6 +75,7 @@ WorldScene.prototype.render3D = function () {
   } else if (this.trail) this.trail = null;
   const PP = CITIES.map(q => [q, pos(q)]); for (const [q, p] of PP) if (p[3] && worldOf(run)[q.id]) { glowQuad(F.glow, p[0], p[1], p[2] + 0.1, 0.4, [1, 0.7, 0.85, 0.8]); }
   const own = PP.filter(([q]) => worldOf(run)[q.id] && q.ll); for (let i = 1; i < own.length; i++) { const a = own[i - 1][1], b = own[i][1]; for (let k = 0; k <= 26; k++) { const u = k / 26, l = 1 + 0.28 * Math.sin(u * Math.PI), v = [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)], n = Math.hypot(...v) || 1, m = 2.8 * l / n; if (v[2] * m < 0.2) continue; const hot = Math.abs(((t * 0.35) % 1) - u) < 0.05; glowQuad(F.glow, v[0] * m, v[1] * m, v[2] * m, hot ? 0.16 : 0.055, [1, 0.8, 0.9, hot ? 1 : 0.55]); } }
+  this.rtArcs(F, pos, t);
   const env = { clear: [0.035, 0.03, 0.09], amb: [0.3, 0.3, 0.42], sky: [0.06, 0.06, 0.1], sunDir: [0.5, 0.45, 0.74], sunCol: [0.95, 0.88, 0.75], toon: 0, points: [], spots: [] };
   R3.render(st, F, env, { bloom: 0.55, thresh: 0.85, tilt: [-0.3, 1.4], vig: 0.35, grade: [1, 1, 1], sat: 1.15, film: 1, exp: 1.0 });
   const g = R3.ovBegin(); if (!g) return; fireworks2D(this, g, R3.W, R3.H);
