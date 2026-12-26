@@ -14,7 +14,7 @@ function fsSave(run) { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)
 {
   worldIncome = function (run) { const k = 1 + Math.min(0.6, (townOf(run).lastN || 0) * 0.02); let x = 0; for (const c of CITIES) x += FSH[c.id] ? fsDay(run, c.id) : worldOf(run)[c.id] ? c.cost * 0.1 : 0; return Math.round(x * k / 100) * 100; };
   worldPct = function (run) { const T = townOf(run); return Math.round(brN(run) * 2 + (T.own ? 5 : 0) + CITIES.reduce((a, c) => a + (worldOf(run)[c.id] ? c.w : fsHas(run, c.id) ? c.w * (fsS(run, c.id).lv - 1) / 5 : 0), 0)); };
-  const g0 = townGoal; townGoal = function (run) { const g = g0(run); if (!g || g.id !== 'world') return g; const c = CITIES.find(q => !worldOf(run)[q.id]); if (!c || !FSH[c.id]) return g; const D = FSH[c.id]; return fsHas(run, c.id) ? { t: `${c.name}分店：裝修成「${D.lv[fsS(run, c.id).lv]}」`, cost: fsCost(run, c.id), id: 'world' } : { t: `飛去${c.name}交朋友`, cost: 1000, id: 'world' }; };
+  const g0 = townGoal; townGoal = function (run) { const g = g0(run); if (!g || g.id !== 'world') return g; let c = CITIES.find(q => !worldOf(run)[q.id]); if (!c || !FSH[c.id]) return g; { const k = TRIPS.find(k => !worldOf(run)[k]); c = CITIES.find(q => q.id === k) || c; } const D = FSH[c.id]; return fsHas(run, c.id) ? { t: `${c.name}分店：裝修成「${D.lv[fsS(run, c.id).lv]}」`, cost: fsCost(run, c.id), id: 'world' } : { t: `飛去${c.name}交朋友`, cost: 1000, id: 'world' }; };
   // 傍晚分錢的時候，架上的花賣掉一些
   const t0 = TownScene.prototype.update; TownScene.prototype.update = function (dt) { const T = townOf(this.run), a = T.paid; t0.call(this, dt); if (T.paid !== a) for (const id in FSH) if (fsHas(this.run, id)) { const S = fsS(this.run, id); S.fl -= fsSell(S); } };
 }
