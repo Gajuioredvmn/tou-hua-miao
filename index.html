@@ -1161,6 +1161,43 @@ body.fsidle #safe[data-hand83] #btn-act { transform:none; }
 .nb85 .btns{background:linear-gradient(transparent,#191e36 20%)}
 .nb85 .btns button{min-width:38%;line-height:1.35;white-space:normal}
 @media(max-width:350px){.nb85row{gap:5px}.nb85row>span{display:none}.nb85grid small{font-size:10px}}
+.vault86{background:#171d37;border:1px solid #e9ba6a66;padding:12px;margin:12px 0;border-radius:16px}
+.vault86 b,.life86 .reply86{color:#ffdb96}
+.vault86 small,.life86 small{color:#bfd1e4}
+.vault86 .nav81{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.vault86 button{min-height:42px}
+.life86 .profile86{display:flex;align-items:center;justify-content:space-between;gap:8px;background:radial-gradient(circle at 88% 25%,#987392 0%,#4d4775 40%,#2c3153 75%);border:1px solid #fec58466;border-radius:18px;padding:14px;margin:12px 0}
+.profile86 canvas{width:32%;height:auto;flex-shrink:0}
+.profile86 progress{width:100%;height:9px;accent-color:#ffc966;display:block;margin-bottom:6px}
+.life86 .tabs83{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.life86 .tabs83 button{padding:7px 3px;min-height:40px}
+.life86 h3{font-size:17px;margin:6px 0;color:#fff2cf}
+.life86 .nav81 button{min-height:42px;padding-inline:10px}
+.life86 .nav81 [aria-pressed=true]{background:#ffd276;color:#30253e}
+.life86 [role=status]:not(:empty){color:#b8ecd8;padding:6px}
+.life86 .guest86{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}
+.guest86 section{display:flex;align-items:center;gap:8px;padding:10px 6px;background:#161b34;border-radius:12px}
+.guest86 img{width:36px;height:42px;object-fit:contain}.guest86 small{display:block}
+#modal .card.title .btns{flex-wrap:wrap;gap:6px}
+#modal .card.title .btns .roam86{background:#27585c;color:#d4fff1;border:1px solid #a6ffda55}
+.save84:not(.fail84){font-variant-numeric:tabular-nums;z-index:19;bottom:max(2px,env(safe-area-inset-bottom));opacity:.9;font-size:11px;line-height:1;padding:3px 7px}
+.save84.compact86:not(.fail84){font-size:10px;bottom:env(safe-area-inset-bottom,0px);padding:1px 6px;border:0}
+body:has(#modal:not([hidden])) .save84{visibility:hidden}
+@media(max-width:400px){
+ #modal .card.title .btns{display:grid;grid-template-columns:1fr 1fr}
+ #modal .card.title .btns .btn{min-width:0;min-height:42px}
+ #modal .card.title .btns .btn:first-child:nth-last-child(3){grid-column:1/-1}
+ .pause82 button{font-size:14px;min-height:44px;padding-inline:3px}
+ .vault86 .nav81 button{flex:1 1 86px}
+ .card .door84{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card .door84 [data-life86]{grid-column:1/-1;grid-row:1}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #modal .card.title{max-height:94dvh;overflow:auto}
+ #modal .card.title .howto-mini,#modal .card.title .lead{display:none}
+ #modal .card.title .btns{position:sticky;bottom:0;background:#151936e6;padding-block:4px}
+ .card .pause82{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 
 </style>
 <div id="app">
@@ -4815,9 +4852,17 @@ vec4 puddle() {
     vec2 uv=vec2(0.5+dot(hit.xz-uPuddle.xy,uPoolBasis.xy)/uPuddle.z,1.0-(hit.y-uPoolBasis.z)/uPuddle.w);
     if(k>0.0 && min(uv.x,uv.y)>0.0 && max(uv.x,uv.y)<1.0) {
       vec4 sprite=texture2D(uTex,uv);
+      if(uPane84>2.5) {
+        float fade86=smoothstep(0.0,0.3,uv.y)*mask*uAlpha;
+        return vec4(sprite.rgb*vec3(0.43,0.52,0.71)+vec3(0.018,0.037,0.065),sprite.a*fade86*0.65);
+      }
       col=mix(col,sprite.rgb*vec3(0.57,0.62,0.77),0.86*sprite.a);
     }
   }
+  if(uPane84>2.5)return vec4(0.0);
+  float edge86=smoothstep(0.60,0.93,rim);
+  float sky86=pow(1.0-clamp(dot(normalize(uCam-vPos),vec3(0.,1.,0.)),0.0,1.0),3.0);
+  col+=vec3(0.17,0.29,0.46)*(sky86+0.24*edge86);
   col+=vec3(0.48,0.67,0.95)*glint;
   return vec4(col,mask*0.72);
 }
@@ -6582,7 +6627,7 @@ Object.assign(MODEL_DATA,{"truck": {"s": 1.8534287214279175, "nv": 7453, "nf": 2
 const PROP_S = {"truck": 1.8534, "truckw": 1.21, "teatable": 1.0035, "stool": 0.445, "hatch": 0.6813, "sofa": 1.505, "ctable": 0.93, "tvcab": 1.275, "tv": 1.0, "flamp": 1.886, "shoecab": 1.02, "plant": 1.7213, "dtable": 1.2093, "bowls": 0.8361, "stobox": 0.41, "dchair": 1.3484, "counter": 1.55, "fridge": 2.25, "cupboard": 1.505, "bed": 1.8143, "quilt": 1.52, "quiltb": 1.52, "nstand": 1.26, "dresser": 2.1146, "vstool": 0.555, "wardrobe": 2.62, "toybench": 0.94, "bear": 0.4887, "bunny": 0.6782, "desk": 1.3, "monitor2": 1.055, "gchair": 1.2872, "lbed": 1.6584, "lquilt": 1.51, "lquiltb": 1.51, "lsofa": 1.27, "lctable": 0.8, "island": 1.2706, "bstool": 0.6991, "lcounter": 1.3466, "lfridge": 2.13, "sideb": 1.42, "robot": 0.2765, "rdock": 0.44, "dogbed": 0.5278, "monstera": 1.5219, "bookcase": 2.288, "triplamp": 1.6576, "foodbin": 0.502, "carton": 0.6316, "rattan": 1.1877, "altar": 1.7273, "basen": 0.82, "orchidst": 1.146, "orchidpt": 0.2882, "radiocab": 1.5282, "efan": 1.0868, "gauze": 2.0982, "tansu": 1.069, "trunk": 0.468, "bobed": 1.605, "chabu": 0.76, "sidet": 0.5381, "bbench": 0.9, "domeped": 0.9184, "plinth": 0.86, "console": 1.0, "jar": 0.62, "dumbw": 3.1, "ydesk": 0.95, "scope": 1.5755, "ybed": 1.6705, "yquilt": 1.51, "yquiltb": 1.51, "ynight": 0.608, "toyb": 0.52, "tent": 1.8468, "tallbook": 2.42, "pdesk": 1.3, "mchair": 1.4804, "globe": 0.806, "globeb": 0.3401, "firepl": 1.315, "mside": 0.9, "ltable": 2.482, "hbchair": 1.2918, "gstair": 3.2, "gclock": 2.5512, "chand": 0.6922, "piano": 0.996, "pbench": 0.5, "settee": 1.3447, "throwb": 0.8462, "armour": 1.9417, "mondesk": 1.55, "mstool": 0.5089, "kcount": 1.3, "stove": 1.22, "icebox": 1.8468, "wtable": 1.4, "sstair": 3.204, "winch": 3.1588, "basket": 0.5311, "chutep": 3.2724, "wrack": 1.706, "barrel": 0.85, "wcrate": 0.56, "jtable": 1.6, "jpole": 2.4288, "jroof": 2.488, "jfish": 0.7983, "jboard": 1.736, "jcrate": 0.96, "jreel": 0.6688, "jcool": 0.4602, "rcage": 2.1268, "rbase": 0.9, "rbuck": 0.9419, "rgram": 2.0243, "rthorn": 1.12, "rrack": 1.9148, "kring": 2.2617, "ktable": 0.94, "karch": 2.6292, "krack": 1.7439, "ktree": 1.4921, "qbench": 1.43, "qrack": 1.8081, "qbasin": 0.6, "qstep": 0.4452, "qjar": 1.0778, "gsieve": 1.44, "gheap": 0.9036, "gtree": 2.4925, "gsteam": 1.7497, "gjars": 1.8, "vconv": 1.0, "vgate": 1.6881, "vkiosk": 1.6298, "vlabel": 1.2795, "vagv": 0.4592, "vshelf": 1.92, "vcase": 0.807, "wped": 0.78, "wsand": 0.86, "wsofa": 1.1949, "wtrol": 1.7293, "wshelf": 1.8, "orock": 2.5356, "ostep": 0.6899, "oturt": 0.9074, "opad": 0.458, "olotus": 0.9778, "olant": 1.5031, "obench": 1.4499, "obell": 1.6087, "opipe": 0.9273, "ohang": 1.985, "obask": 1.1934, "ojar": 1.5737, "pvan": 2.24, "pmir": 1.9378, "pmirc": 1.82, "pped": 0.9399, "ppouf": 0.5172, "pscr": 1.74, "pvase": 1.9946, "pbox": 0.806, "pform": 1.9931, "stree": 2.7145, "sstump": 0.4613, "shut": 2.0998, "sfeast": 1.1, "aji": 2.0027, "arose": 2.45, "akui": 2.7, "aliu": 2.8543, "agui": 2.6991, "akevin": 2.33, "abai": 2.2878, "alin": 2.8493, "apeony": 2.6489, "asaint": 2.5165, "asign": 2.3098, "ttaxi": 1.6, "tmaneki": 0.6874, "tstall": 2.03, "tkasa": 2.0305, "tvend": 1.9, "tsig": 2.4, "nmill": 3.3172, "nclog": 1.401, "nbike": 1.19, "bneko": 4.0292, "bpaw": 1.6482, "btorii": 3.994, "bsaku": 3.8767, "bbrid": 1.3893, "phorse": 3.4413, "pstat": 3.2411, "nlib": 4.3989, "dcam": 2.7338, "dcleg": 1.2627, "dpalm": 3.2743, "rgull": 0.79, "rgoose": 1.1961, "rwing": 1.1558, "rwhale": 3.6013};   // 原尺寸（1＝一格）
 const PROP_HOME = {"wang": ["sofa", "ctable", "tvcab", "tv", "flamp", "shoecab", "plant", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "nstand", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"], "lin": ["desk", "monitor2", "gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin", "carton", "shoecab", "nstand"], "bo": ["rattan", "altar", "basen", "orchidst", "orchidpt", "radiocab", "efan", "gauze", "tansu", "trunk", "bobed", "chabu", "sidet", "bbench", "shoecab"], "mansion": ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "mchair", "globe", "globeb", "firepl", "mside", "ltable", "hbchair", "gstair", "gclock", "chand", "piano", "pbench", "settee", "throwb", "armour", "mondesk", "mstool", "kcount", "stove", "icebox", "wtable", "sstair", "winch", "basket", "chutep", "wrack", "barrel", "wcrate", "plant"], "s_ji": ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel", "jcool"], "s_rose": ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack", "mchair", "mside", "wtable"], "s_kui": ["kring", "ktable", "karch", "krack", "ktree", "desk", "monitor2", "carton"], "s_liu": ["qbench", "qrack", "qbasin", "qstep", "qjar", "gclock", "tansu", "mstool", "bbench", "wcrate"], "s_gui": ["gsieve", "gheap", "gtree", "gsteam", "gjars", "efan", "rattan", "basket", "wtable", "wcrate"], "s_kevin": ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase", "monitor2", "desk", "jcool"], "s_bai": ["wped", "wsand", "wsofa", "wtrol", "wshelf", "mstool"], "s_lin": ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar", "mstool", "sidet"], "s_peony": ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform", "mstool", "settee", "mside"], "s_saint": ["stree", "sstump", "shut", "sfeast", "carton"], "street": ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"], "s_tokyo": ["ttaxi", "tmaneki", "tstall", "tkasa", "tvend", "tsig"], "s_ams": ["nmill", "nclog", "nbike"], "s_b_tokyo": ["bneko", "bpaw", "btorii", "bsaku", "bbrid", "tmaneki", "rwing"], "s_b_paris": ["phorse", "pstat", "rwing"], "s_b_ams": ["nmill", "nclog", "rwing"], "s_b_ny": ["nlib", "piano", "ttaxi", "rwing"], "s_dubai": ["dcam", "dcleg", "dpalm"], "s_b_dubai": ["dcam", "dcleg", "dpalm", "rwing"], "s_sky": ["rgull", "rgoose", "rwing", "rwhale"], "s_ga_ams": ["bneko", "rwhale", "nlib"], "s_ga_paris": [], "s_ga_ny": ["nlib"], "s_bx": [], "s_bz": ["bneko", "bpaw", "rwing", "rgull"]};   // 每一家要用的家具
 
-const THM_BUILD85="a911228299b85793";const PROP_PACKS83={"wang": [["assets/props/ed69726a796de4b2.js", ["sofa", "ctable", "tvcab", "tv", "flamp", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"]], ["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]]], "lin": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]], ["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/b3081d08780389a1.js", ["gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin"]], ["assets/props/58e3550425948ec1.js", ["carton"]]], "bo": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/ad24a93d4e1eb6e4.js", ["altar", "basen", "orchidst", "orchidpt", "radiocab", "gauze", "trunk", "bobed", "chabu"]], ["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/59053f1b64489514.js", ["sidet"]]], "mansion": [["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/4fa33f23d3d7e3d3.js", ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "globe", "globeb", "firepl", "ltable", "hbchair", "gstair", "chand", "pbench", "throwb", "armour", "mondesk", "kcount", "stove", "icebox", "sstair", "winch", "chutep", "wrack", "barrel"]], ["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]]], "s_ji": [["assets/props/dc62e8bbdc4ba0fb.js", ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]]], "s_rose": [["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/bdee67182b02c4e9.js", ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack"]]], "s_kui": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/f25a9c9add05a97c.js", ["kring", "ktable", "karch", "krack", "ktree"]]], "s_liu": [["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/c6909f04e0e5a504.js", ["qbench", "qrack", "qbasin", "qstep", "qjar"]]], "s_gui": [["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/fe6d77fdea6ff0f2.js", ["gsieve", "gheap", "gtree", "gsteam", "gjars"]]], "s_kevin": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]], ["assets/props/b899a433305a1c86.js", ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase"]]], "s_bai": [["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/8bf626863d33c5e7.js", ["wped", "wsand", "wsofa", "wtrol", "wshelf"]]], "s_lin": [["assets/props/59053f1b64489514.js", ["sidet"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/dec442e98853aff8.js", ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar"]]], "s_peony": [["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/7667aeeb6092a8c6.js", ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform"]]], "s_saint": [["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/28eeecfff0d20520.js", ["stree", "sstump", "shut", "sfeast"]]], "street": [["assets/props/9c99f3b7ccff4da8.js", ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"]]], "s_tokyo": [["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/405ab31e8918932b.js", ["tstall", "tkasa", "tvend", "tsig"]]], "s_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/40312f7a14ef7b8d.js", ["nbike"]]], "s_b_tokyo": [["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/3eb311febf7c25be.js", ["btorii", "bsaku", "bbrid"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_paris": [["assets/props/af7420e4804031b7.js", ["phorse", "pstat"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ny": [["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]]], "s_b_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_sky": [["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/19e35d16d7430e3d.js", ["rgoose"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_ams": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_paris": [], "s_ga_ny": [["assets/props/b14b619047b97f55.js", ["nlib"]]], "s_bx": [], "s_bz": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]]};
+const THM_BUILD85="c42df76dde74b288";const PROP_PACKS83={"wang": [["assets/props/ed69726a796de4b2.js", ["sofa", "ctable", "tvcab", "tv", "flamp", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"]], ["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]]], "lin": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]], ["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/b3081d08780389a1.js", ["gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin"]], ["assets/props/58e3550425948ec1.js", ["carton"]]], "bo": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/ad24a93d4e1eb6e4.js", ["altar", "basen", "orchidst", "orchidpt", "radiocab", "gauze", "trunk", "bobed", "chabu"]], ["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/59053f1b64489514.js", ["sidet"]]], "mansion": [["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/4fa33f23d3d7e3d3.js", ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "globe", "globeb", "firepl", "ltable", "hbchair", "gstair", "chand", "pbench", "throwb", "armour", "mondesk", "kcount", "stove", "icebox", "sstair", "winch", "chutep", "wrack", "barrel"]], ["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]]], "s_ji": [["assets/props/dc62e8bbdc4ba0fb.js", ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]]], "s_rose": [["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/bdee67182b02c4e9.js", ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack"]]], "s_kui": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/f25a9c9add05a97c.js", ["kring", "ktable", "karch", "krack", "ktree"]]], "s_liu": [["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/c6909f04e0e5a504.js", ["qbench", "qrack", "qbasin", "qstep", "qjar"]]], "s_gui": [["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/fe6d77fdea6ff0f2.js", ["gsieve", "gheap", "gtree", "gsteam", "gjars"]]], "s_kevin": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]], ["assets/props/b899a433305a1c86.js", ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase"]]], "s_bai": [["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/8bf626863d33c5e7.js", ["wped", "wsand", "wsofa", "wtrol", "wshelf"]]], "s_lin": [["assets/props/59053f1b64489514.js", ["sidet"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/dec442e98853aff8.js", ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar"]]], "s_peony": [["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/7667aeeb6092a8c6.js", ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform"]]], "s_saint": [["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/28eeecfff0d20520.js", ["stree", "sstump", "shut", "sfeast"]]], "street": [["assets/props/9c99f3b7ccff4da8.js", ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"]]], "s_tokyo": [["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/405ab31e8918932b.js", ["tstall", "tkasa", "tvend", "tsig"]]], "s_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/40312f7a14ef7b8d.js", ["nbike"]]], "s_b_tokyo": [["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/3eb311febf7c25be.js", ["btorii", "bsaku", "bbrid"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_paris": [["assets/props/af7420e4804031b7.js", ["phorse", "pstat"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ny": [["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]]], "s_b_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_sky": [["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/19e35d16d7430e3d.js", ["rgoose"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_ams": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_paris": [], "s_ga_ny": [["assets/props/b14b619047b97f55.js", ["nlib"]]], "s_bx": [], "s_bz": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]]};
 // 道具分包只影響網站版。單檔版沿用原先的 MODEL_DATA。
 const Bundles83 = {
   inflight:new Map(),
@@ -7736,11 +7781,15 @@ const R3 = {
     const k = Math.min(1, this.dt * 7);
     for (const b of st.blocks) {
       const q = b.box, on = top && fx > q[0] && fx < q[3] && fz > q[2] - 0.2 && fz < q[5], hit = !b.noFade && !on && rayHitsBox(o, d, q);
-      b.fade += ((hit ? 0.28 : 1) - b.fade) * k;
+      // 耳朵和肩膀會先經過屋角。預先淡化擦過鏡頭的邊緣，離開時慢慢恢復。
+      const edge=!hit&&!b.noFade&&!on&&rayHitsBox(o,d,[q[0]-.32,q[1]-.29,q[2]-.22,q[3]+.32,q[4]+.29,q[5]+.22]);
+      const target=hit?.19:edge?.56:1;
+      b.fade += (target-b.fade)*Math.min(1,k*(target<b.fade?1.83:.92));
     }
   },
   render(st, F, env, post) {
     const gl = GL3; this.autoQ();
+    Atmosphere86.frame(G.scene,st,F,env);
     if (gl.q && st.kind === 'night' && st.bushes && st.bushes.length) {
       if (!st.hedge) st.hedge = Greenery.hedge(st);
       F.lit.push(...st.hedge);
@@ -7756,6 +7805,7 @@ const R3 = {
     gl.drawSprites(F.sprites);
     gl.drawSilhouettes(F.sil, [1, 0.95, 0.85, 0.42]);
     gl.drawSprites(F.bushes, { sway: 0.035 });
+    Atmosphere86.draw(gl,F);
     gl.drawColor(F.decal, TEX.shadow, 'alpha', { offset: true });
     if(F.shadow85) gl.drawColor(F.shadow85,F.player.img,'alpha',{offset:true});
     if (F.flat.length) gl.drawColor(F.flat, null, 'alpha', { offset: true });
@@ -13827,13 +13877,13 @@ class DayScene {
     if (!avail.length && !st.neon && !this.bouquets.length) return false;
     const key = SHOPPER_KEYS[(this.shopperN++ * 3 + this.n) % SHOPPER_KEYS.length];
     const h = new Human(key, SHOP_DOOR_OUT[0] + rnd(-5, 5), SHOP_DOOR_OUT[1], 'up');
-    h.shop = { st: 'in', want: null, wantN: 0, carry: null, t: 0, via: null };
+    h.shop = { guest86:key, st: 'in', want: null, wantN: 0, carry: null, t: 0, via: null };
     if (this.bouquets.length && (!avail.length || Math.random() < 0.7)) {
       // 花束擺在櫃台上：客人走到櫃台前面挑
       h.shop.want = 'bouquet'; h.shop.wantN = 1;
       h.goTo([SHOP_DOOR_IN, [7.6 * TS, 12.0 * TS], [BQ_BROWSE[0] * TS + rnd(-3, 3), BQ_BROWSE[1] * TS]], this.rush ? 60 : 40);
     } else if (avail.length) {
-      const f = avail[Math.floor(Math.random() * avail.length)];
+      const f = Life86.prefer(this.run,key,avail)||avail[Math.floor(Math.random() * avail.length)];
       const same = avail.filter(x => x.t === f.t).length;
       h.shop.want = f.t; h.shop.wantN = Math.min(same, this.rush ? 3 : 1 + (Math.random() < 0.4 ? 1 : 0));
       const d = this.dispFor(f.t), pts = [SHOP_DOOR_IN, [7.6 * TS, 12.0 * TS]];
@@ -13903,7 +13953,8 @@ class DayScene {
     if (S.carryB) v += S.carryB.value;
     const pot = st.neon ? SMALL_POT_PRICE : 0, wrap = (S.carry || S.carryB) && (st.decor || 0) >= 3 ? WRAP_FEE : 0;
     const coffee = (st.expand || 0) >= 1 ? COFFEE_PRICE : 0;
-    this.sell(v + pot + wrap + coffee, pot, wrap);
+    const tip86=Life86.checkout(this,h,S.guest86);
+    this.sell(v + pot + wrap + coffee + tip86, pot, wrap);
     if (coffee) this.fx.text(REGISTER[0] * TS - 16, REGISTER[1] * TS - 4, '咖啡', '#e8c49a', 1.2, 1.1);
     if (S.carryB) this.fx.text(REGISTER[0] * TS - 6, REGISTER[1] * TS - 10, S.carryB.name, '#ffb3c8', 1.4, 1.2);
     S.carry = null; S.st = 'out'; S.outB = S.carryB; S.carryB = null;
@@ -15088,10 +15139,11 @@ const UI = {
   pause() {
     if (this.modalOpen || !G.scene || G.scene.kind === 'title') return;
     if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
+    if(G.explore86)return Progress86.pause();
     Day84.flush();
     const html = `<h2>暫停</h2>
       <nav class="nav81 pause82"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}
-        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button><button data-page="neighborhood85">巷弄日記</button><button data-page="courtyard85">花喵庭院</button>':''}
+        ${['day','night'].includes(G.scene.kind)?'<button data-page="life86">第二人生</button><button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button><button data-page="neighborhood85">巷弄日記</button><button data-page="courtyard85">花喵庭院</button>':''}
         ${Photo82.allowed(G.scene)?'<button data-page="photo">拍照</button>':''}
         ${G.scene.kind==='night'?'<button data-page="secrets">祕境地圖</button>':''}
       </nav>
@@ -15125,7 +15177,7 @@ const UI = {
     const back = () => { this.closeModal(); this.pause(); };
     for (const b of this.cardEl.querySelectorAll('[data-page]')) b.onclick = () => ({
       settings: () => Prefs81.open(back), save: () => Vault81.open(back),
-      neighborhood85:()=>Neighborhood85.open(G.run,back),courtyard85:()=>Courtyard85.open(G.run,back),
+      life86:()=>Life86.open(G.run,back), neighborhood85:()=>Neighborhood85.open(G.run,back),courtyard85:()=>Courtyard85.open(G.run,back),
       alley84: () => World84.open(G.run,back), spring83: () => Lounge83.open(G.run,back), bond: () => Bond82.open(back), photo: () => Photo82.open(back), secrets: () => Secrets82.guide(back),
       notes: () => NightWalk81.notes(back), layout: () => Layout81.open(G.run,back)
     })[b.dataset.page]();
@@ -15321,8 +15373,10 @@ const UI = {
           <button type="button" class="tab ${tab === 'garden' ? 'on' : ''} ${BD.garden ? 'dot' : ''}" data-tab="garden" role="tab" aria-selected="${tab === 'garden'}">頂樓花園<small>${gardenOpen(run) ? (gardenOf(run).lv ? GARDEN_LV[gardenOf(run).lv - 1].pots + ' 盆' : '還沒蓋') : '第二個月'}</small></button>
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
-        </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button><button class="entry83" data-hub85>巷弄日記</button><button class="entry83" data-yard85>花喵庭院</button></div>':''}${body}`;
+        </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button><button class="entry83" data-hub85>巷弄日記</button><button class="entry83" data-life86>第二人生</button><button class="entry83" data-yard85>花喵庭院</button></div>':''}${body}`;
       this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), checkpoint) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      const life=this.cardEl.querySelector("[data-life86]");
+      if(life)life.onclick=()=>Life86.open(run,()=>render(false));
       const open85=this.cardEl.querySelector('[data-hub85]'),yard85=this.cardEl.querySelector('[data-yard85]');
       if(open85)open85.onclick=()=>Neighborhood85.open(run,()=>render(false));
       if(yard85)yard85.onclick=()=>Courtyard85.open(run,()=>render(false));
@@ -15465,7 +15519,7 @@ const UI = {
     if (save) {
       const html2 = html + `<p class="save-note"><b>${esc(saveLabel(save))}</b><br>${Archive85.summary(save)}</p>`;
       this.modal(html2, [
-        { label: '重新開始', onClick: () => this.confirm('重新開始？', '上次的進度會被蓋掉，從第一個月重來。', '重新開始', '算了', ok => { if (ok) onStart(); else this.title(onStart, save, onContinue); }) },
+        { label: '重新開始', onClick: () => this.confirm('重新開始？', '正式進度會重新開始。珍藏存檔仍會保留。', '重新開始', '算了', ok => { if (ok) onStart(); else this.title(onStart, save, onContinue); }) },
         { label: '繼續', primary: true, onClick: onContinue },
       ], { cls: 'title' });
       return;
@@ -15541,6 +15595,7 @@ const Cloud = {
   },
   // 一次只寫一筆；寫的時候又有新存檔，就等這筆寫完再寫最新的
   async save(payload) {
+    if(G.explore86)return;
     this.pending = payload;
     if (this.busy) return;
     this.busy = true;
@@ -15562,9 +15617,9 @@ const Cloud = {
   },
 };
 function saveGame(kind, n, mid82, day84) {
-  if (!G.run||Safe83.conflict) return false;
+  if (!G.run||Safe83.conflict||G.explore86) return false;
   Season83.make(G.run);
-  const p = { v: 1, release: 85, kind, n, t: Date.now(), run: G.run, mid82, day84 };
+  const p = { v: 1, release: 86, kind, n, t: Date.now(), run: G.run, mid82, day84 };
   let stored = false;
   let snapshot;
   try {
@@ -15663,6 +15718,7 @@ const Flow = {
     });
   },
   nightDone(res) {
+    if(G.explore86)return Progress86.exit();
     const run = G.run, st = storeOf(run), n = res.n;
     const dep = res.deposited;
     // 花喵幫：天亮前各自叼回來的花（算訂單、算鄰居警戒）
@@ -15715,6 +15771,7 @@ const Flow = {
   },
   resume(d) {
     G.run = d.run;
+    Progress86.saved(d);
     UI.fade(() => {
       if (d.kind==='day' && d.day84) {
         setScene(new DayScene(d.n,false,d.day84),undefined,true);
@@ -31200,7 +31257,7 @@ function coatFns(P) {
   const K = {}; for (const k of ['fur', 'furL', 'furD', 'stripe', 'white', 'belly', 'bellyL', 'spine', 'tailC', 'tip', 'paw', 'ear', 'earB', 'brow', 'chest']) K[k] = rgbOf(P[k] || P.fur); const pl = P.plain || kind !== 'tabby' ? 0 : 1, L = cu(); if (kind === 'tabby') { K.belly = mix3(K.belly, [232, 206, 168], 0.42); K.bellyL = mix3(K.bellyL, [240, 222, 194], 0.55); }   // 肚子是奶茶色，不是亮橘色
  
   // 主角的暖棕虎斑與奶油色毛尖，保留深色脊線、麒麟尾。
-  if (hero) Object.assign(K, {
+  if (hero && !P.silver86) Object.assign(K, {
     fur: [191, 125, 71], furL: [240, 176, 108], furD: [145, 83, 54],
     stripe: [83, 45, 34], spine: [67, 41, 34], brow: [255, 216, 153],
     ear: [248, 154, 132], earB: [120, 65, 44], white: [255, 244, 224],
@@ -33216,7 +33273,7 @@ const HMP = {   // 常用的牆面、地板、掛在牆上的東西
   clock(g, x, y, r) { g.fillStyle = 'rgba(30,16,26,0.32)'; g.beginPath(); g.arc(x + 0.03, y + 0.05, r, 0, 7); g.fill(); g.fillStyle = '#c9703f'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(40,20,14,0.7)'; g.lineWidth = 0.02; g.stroke(); g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(x, y, r * 0.8, 0, 7); g.fill(); g.strokeStyle = '#4a3440'; for (let i = 0; i < 12; i++) { const a = i * 0.5236; g.lineWidth = i % 3 ? 0.012 : 0.024; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.66, y + Math.sin(a) * r * 0.66); g.lineTo(x + Math.cos(a) * r * 0.75, y + Math.sin(a) * r * 0.75); g.stroke(); } },   // 指針在 hmClock 裡畫
   calendar(g, x, y, w, h) { g.fillStyle = 'rgba(30,16,26,0.3)'; g.fillRect(x + 0.03, y + 0.05, w, h); g.fillStyle = '#fffaf2'; g.fillRect(x, y, w, h); g.fillStyle = '#d8433c'; g.fillRect(x, y, w, h * 0.2); g.fillStyle = '#ffe9a8'; g.fillRect(x + w * 0.1, y + h * 0.06, w * 0.8, h * 0.07); g.fillStyle = '#c93a34'; g.font = `900 ${h * 0.44}px ${BOLD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('24', x + w / 2, y + h * 0.47); g.fillStyle = '#4a4050'; g.font = `700 ${h * 0.11}px ${BOLD_FONT}`; g.fillText('宜 賞花', x + w / 2, y + h * 0.76); g.fillStyle = '#9a90a0'; g.fillRect(x + w * 0.15, y + h * 0.87, w * 0.7, h * 0.02); g.strokeStyle = hmInk; g.lineWidth = 0.014; g.strokeRect(x, y, w, h); },
   // 窗戶：外面是晚上
-  window(g, x, y, w, h, o = {}) { const wet = HM_SKY === 'rain', dk = HM_SKY === 'outage'; g.fillStyle = 'rgba(30,16,26,0.3)'; g.fillRect(x - 0.04, y - 0.02, w + 0.14, h + 0.12); const s = g.createLinearGradient(0, y, 0, y + h); s.addColorStop(0, wet ? '#262c44' : '#1b2350'); s.addColorStop(0.7, wet ? '#3f4763' : '#3a4684'); s.addColorStop(1, wet ? '#59617c' : '#5a5f9a'); g.fillStyle = s; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); const R = rng(o.seed || 4); g.fillStyle = '#fff'; if (wet) for (let i = 0; i < 9; i++) { const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(120,128,156,${0.2 + R() * 0.16})`); q.addColorStop(1, 'rgba(120,128,156,0)'); g.save(); g.translate(x + R() * w, y + R() * h * 0.5); g.scale(w * (0.3 + R() * 0.3), h * (0.1 + R() * 0.1)); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); } else for (let i = 0; i < (dk ? 60 : 26); i++) { g.globalAlpha = 0.3 + R() * 0.6; const q = 0.006 + R() * 0.01; g.fillRect(x + R() * w, y + R() * h * 0.7, q, q); } g.globalAlpha = 1; if (o.moon && !wet) { const mx = x + w * o.moon[0], my = y + h * o.moon[1], r = o.moon[2]; const q = g.createRadialGradient(mx, my, r * 0.6, mx, my, r * 4); q.addColorStop(0, 'rgba(255,244,200,0.6)'); q.addColorStop(1, 'rgba(255,244,200,0)'); g.fillStyle = q; g.fillRect(x, y, w, h); g.fillStyle = '#fff6d2'; g.beginPath(); g.arc(mx, my, r, 0, 7); g.fill(); g.fillStyle = 'rgba(224,206,150,0.6)'; for (const [a, b, c] of [[-0.3, -0.2, 0.22], [0.25, 0.2, 0.28], [-0.1, 0.45, 0.14]]) { g.beginPath(); g.arc(mx + a * r, my + b * r, r * c, 0, 7); g.fill(); } } g.fillStyle = wet ? '#23283e' : '#161a3a'; for (let i = 0; i < 7; i++) { const bx = x + i * w / 6 - 0.1, bh = h * (0.1 + R() * 0.16); g.fillRect(bx, y + h - bh, w / 5, bh); if (R() < 0.6 && !dk) { if (wet) { const q = g.createRadialGradient(bx + 0.07, y + h - bh + 0.07, 0, bx + 0.07, y + h - bh + 0.07, 0.13); q.addColorStop(0, 'rgba(255,206,122,0.75)'); q.addColorStop(1, 'rgba(255,206,122,0)'); g.fillStyle = q; g.fillRect(bx - 0.1, y + h - bh - 0.1, 0.34, 0.34); } else { g.fillStyle = '#ffce7a'; g.fillRect(bx + 0.05, y + h - bh + 0.05, 0.05, 0.05); } g.fillStyle = wet ? '#23283e' : '#161a3a'; } } if (wet) { g.lineCap = 'round'; for (let i = 0; i < w * h * 70; i++) { const rx = x + R() * w * 1.1, ry = y - 0.1 + R() * h, l = 0.07 + R() * 0.12; g.strokeStyle = `rgba(206,218,244,${0.12 + R() * 0.2})`; g.lineWidth = 0.007; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - l * 0.22, ry + l); g.stroke(); } for (let i = 0; i < w * h * 44; i++) { const rx = x + R() * w, ry = y + R() * h, q = 0.007 + R() * R() * 0.017; g.fillStyle = 'rgba(214,226,250,0.5)'; g.beginPath(); g.ellipse(rx, ry, q, q * 1.25, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(rx - q * 0.3, ry - q * 0.4, q * 0.34, 0, 7); g.fill(); if (R() < 0.16) { const l = 0.08 + R() * 0.22; g.strokeStyle = 'rgba(214,226,250,0.26)'; g.lineWidth = q * 1.1; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx + (R() - 0.5) * 0.02, ry - l); g.stroke(); } } } g.restore(); g.strokeStyle = o.fr || '#f6efe2'; g.lineWidth = 0.075; g.strokeRect(x, y, w, h); g.lineWidth = 0.045; g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); if (h > 0.8) { g.moveTo(x, y + h * 0.36); g.lineTo(x + w, y + h * 0.36); } g.stroke(); g.strokeStyle = 'rgba(60,40,40,0.5)'; g.lineWidth = 0.012; g.strokeRect(x - 0.04, y - 0.04, w + 0.08, h + 0.08); g.strokeRect(x + 0.04, y + 0.04, w - 0.08, h - 0.08); },
+  window(g, x, y, w, h, o = {}) { Atmosphere86.window(g,x,y,w,h); const wet = HM_SKY === 'rain', dk = HM_SKY === 'outage'; g.fillStyle = 'rgba(30,16,26,0.3)'; g.fillRect(x - 0.04, y - 0.02, w + 0.14, h + 0.12); const s = g.createLinearGradient(0, y, 0, y + h); s.addColorStop(0, wet ? '#262c44' : '#1b2350'); s.addColorStop(0.7, wet ? '#3f4763' : '#3a4684'); s.addColorStop(1, wet ? '#59617c' : '#5a5f9a'); g.fillStyle = s; g.fillRect(x, y, w, h); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); const R = rng(o.seed || 4); g.fillStyle = '#fff'; if (wet) for (let i = 0; i < 9; i++) { const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(120,128,156,${0.2 + R() * 0.16})`); q.addColorStop(1, 'rgba(120,128,156,0)'); g.save(); g.translate(x + R() * w, y + R() * h * 0.5); g.scale(w * (0.3 + R() * 0.3), h * (0.1 + R() * 0.1)); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); } else for (let i = 0; i < (dk ? 60 : 26); i++) { g.globalAlpha = 0.3 + R() * 0.6; const q = 0.006 + R() * 0.01; g.fillRect(x + R() * w, y + R() * h * 0.7, q, q); } g.globalAlpha = 1; if (o.moon && !wet) { const mx = x + w * o.moon[0], my = y + h * o.moon[1], r = o.moon[2]; const q = g.createRadialGradient(mx, my, r * 0.6, mx, my, r * 4); q.addColorStop(0, 'rgba(255,244,200,0.6)'); q.addColorStop(1, 'rgba(255,244,200,0)'); g.fillStyle = q; g.fillRect(x, y, w, h); g.fillStyle = '#fff6d2'; g.beginPath(); g.arc(mx, my, r, 0, 7); g.fill(); g.fillStyle = 'rgba(224,206,150,0.6)'; for (const [a, b, c] of [[-0.3, -0.2, 0.22], [0.25, 0.2, 0.28], [-0.1, 0.45, 0.14]]) { g.beginPath(); g.arc(mx + a * r, my + b * r, r * c, 0, 7); g.fill(); } } g.fillStyle = wet ? '#23283e' : '#161a3a'; for (let i = 0; i < 7; i++) { const bx = x + i * w / 6 - 0.1, bh = h * (0.1 + R() * 0.16); g.fillRect(bx, y + h - bh, w / 5, bh); if (R() < 0.6 && !dk) { if (wet) { const q = g.createRadialGradient(bx + 0.07, y + h - bh + 0.07, 0, bx + 0.07, y + h - bh + 0.07, 0.13); q.addColorStop(0, 'rgba(255,206,122,0.75)'); q.addColorStop(1, 'rgba(255,206,122,0)'); g.fillStyle = q; g.fillRect(bx - 0.1, y + h - bh - 0.1, 0.34, 0.34); } else { g.fillStyle = '#ffce7a'; g.fillRect(bx + 0.05, y + h - bh + 0.05, 0.05, 0.05); } g.fillStyle = wet ? '#23283e' : '#161a3a'; } } if (wet) { g.lineCap = 'round'; for (let i = 0; i < w * h * 70; i++) { const rx = x + R() * w * 1.1, ry = y - 0.1 + R() * h, l = 0.07 + R() * 0.12; g.strokeStyle = `rgba(206,218,244,${0.12 + R() * 0.2})`; g.lineWidth = 0.007; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - l * 0.22, ry + l); g.stroke(); } for (let i = 0; i < w * h * 44; i++) { const rx = x + R() * w, ry = y + R() * h, q = 0.007 + R() * R() * 0.017; g.fillStyle = 'rgba(214,226,250,0.5)'; g.beginPath(); g.ellipse(rx, ry, q, q * 1.25, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(rx - q * 0.3, ry - q * 0.4, q * 0.34, 0, 7); g.fill(); if (R() < 0.16) { const l = 0.08 + R() * 0.22; g.strokeStyle = 'rgba(214,226,250,0.26)'; g.lineWidth = q * 1.1; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx + (R() - 0.5) * 0.02, ry - l); g.stroke(); } } } g.restore(); g.strokeStyle = o.fr || '#f6efe2'; g.lineWidth = 0.075; g.strokeRect(x, y, w, h); g.lineWidth = 0.045; g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); if (h > 0.8) { g.moveTo(x, y + h * 0.36); g.lineTo(x + w, y + h * 0.36); } g.stroke(); g.strokeStyle = 'rgba(60,40,40,0.5)'; g.lineWidth = 0.012; g.strokeRect(x - 0.04, y - 0.04, w + 0.08, h + 0.08); g.strokeRect(x + 0.04, y + 0.04, w - 0.08, h - 0.08); },
   curtain(g, x, y, w, h, o = {}) { const col = o.col || '#e7a5ad', half = o.open || 0.24; g.fillStyle = '#7a4a34'; g.fillRect(x - 0.12, y - 0.1, w + 0.24, 0.05); for (const s of [0, 1]) { const cw = w * half, x0 = s ? x + w - cw + 0.1 : x - 0.1; g.save(); g.beginPath(); if (s) { g.moveTo(x0 + cw, y - 0.08); g.lineTo(x0, y - 0.08); g.quadraticCurveTo(x0 + cw * 0.1, y + h * 0.5, x0 + cw * 0.55, y + h * 0.66); g.quadraticCurveTo(x0 + cw * 0.3, y + h * 0.9, x0 + cw * 0.3, y + h + 0.08); g.lineTo(x0 + cw, y + h + 0.08); } else { g.moveTo(x0, y - 0.08); g.lineTo(x0 + cw, y - 0.08); g.quadraticCurveTo(x0 + cw * 0.9, y + h * 0.5, x0 + cw * 0.45, y + h * 0.66); g.quadraticCurveTo(x0 + cw * 0.7, y + h * 0.9, x0 + cw * 0.7, y + h + 0.08); g.lineTo(x0, y + h + 0.08); } g.closePath(); g.fillStyle = col; g.fill(); g.clip(); for (let i = 0; i < 7; i++) { const fx = x0 + cw * i / 6; g.fillStyle = i % 2 ? 'rgba(255,255,255,0.18)' : 'rgba(90,30,50,0.16)'; g.fillRect(fx, y - 0.1, cw / 12, h + 0.3); } if (o.dots) { g.fillStyle = o.dots; const R = rng(9); for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(x0 + R() * cw, y + R() * h, 0.03, 0, 7); g.fill(); } } g.restore(); } g.fillStyle = shade(col, -0.12); g.beginPath(); g.moveTo(x - 0.12, y - 0.1); g.lineTo(x + w + 0.12, y - 0.1); g.lineTo(x + w + 0.12, y + 0.12); for (let i = 7; i >= 0; i--) g.quadraticCurveTo(x - 0.12 + (w + 0.24) * (i + 0.5) / 8, y + 0.24, x - 0.12 + (w + 0.24) * i / 8, y + 0.12); g.closePath(); g.fill(); },
 };
 // ---------- 一家的舞台 ----------
@@ -33233,12 +33290,13 @@ function buildHomeStage(D, fi = 0) {
   // 北邊的牆（最裡面那一面）跟每一道隔間牆：都是一整片畫，門口留空
   const wall = (z, d0, d1, i, fn) => {
     const m = new MeshBuilder(), art = hmCv(W, H, (g, w, h) => { (fn || A.wall[i])(g, w, h); hmEdge(g, w, h, 0.16, 0.3, 0.34, 0.34, 0.55); }), t = 0.09, q = (x0, x1, y0, y1) => { if (x1 - x0 < 0.02) return; m.box(x0, y0, z - t, x1, y1, z + t, { front: { img: art, uv: [x0 / W, 1 - y1 / H, x1 / W, 1 - y0 / H] }, left: cap, right: cap, top: cap }); };
+    Atmosphere86.register(st,art,0,z,W,0,0,1);
     if (d0 === undefined) q(0, W, 0, H); else { q(0, d0, 0, H); q(d1, W, 0, H); q(d0, d1, HM_DOOR, H); if (A.door) A.door(m, D, z, d0, d1, i); }
     return m.build();
   }, over = z => { const m = new MeshBuilder(); if (OX) { const c = hmCv(W + OX * 2, 6, A.sky, 60); m.quad(c, [-OX, H + 6, z], [W + OX, H + 6, z], [W + OX, H - 0.02, z], [-OX, H - 0.02, z], [0, 0, 1]); return m.build()[0]; } m.quad(black, [-3, H + 5, z], [W + 3, H + 5, z], [W + 3, H - 0.02, z], [-3, H - 0.02, z], [0, 0, 1]); return m.build()[0]; };
   st.walls.push({ z: fl.z0, k: 0, meshes: wall(fl.z0, undefined, undefined, 0, fl.north), over: over(fl.z0 - 0.02), fix: 1 }); WL.forEach(([w, i]) => st.walls.push({ z: w.z, d0: w.d0, d1: w.d1, k: 0, meshes: wall(w.z, w.d0, w.d1, i + 1), over: over(w.z - 0.05) }));
   // 兩邊的牆
-  if (!OX) RM.forEach(([r, i]) => { const d = r.z1 - r.z0, m = new MeshBuilder(), L = hmCv(d, H, (g, w, h) => { (A.sideL && A.sideL[i] || A.side[i])(g, w, h); hmEdge(g, w, h, 0.16, 0.3, 0.3, 0.3); }, 90), Q = hmCv(d, H, (g, w, h) => { (A.sideR && A.sideR[i] || A.side[i])(g, w, h); hmEdge(g, w, h, 0.16, 0.3, 0.3, 0.3); }, 90); m.quad(L, [0, H, r.z1], [0, H, r.z0], [0, 0, r.z0], [0, 0, r.z1], [1, 0, 0]); m.quad(Q, [W, H, r.z0], [W, H, r.z1], [W, 0, r.z1], [W, 0, r.z0], [-1, 0, 0]); m.box(-0.18, H - 0.02, r.z0, 0, H + 0.02, r.z1, { top: cap }); m.box(W, H - 0.02, r.z0, W + 0.18, H + 0.02, r.z1, { top: cap }); m.quad(black, [-0.18, H, r.z1], [-9, H, r.z1], [-9, H, r.z0], [-0.18, H, r.z0], [0, 1, 0]); m.quad(black, [W + 9, H, r.z1], [W + 0.18, H, r.z1], [W + 0.18, H, r.z0], [W + 9, H, r.z0], [0, 1, 0]); st.statics.push(...m.build()); });
+  if (!OX) RM.forEach(([r, i]) => { const d = r.z1 - r.z0, m = new MeshBuilder(), L = hmCv(d, H, (g, w, h) => { (A.sideL && A.sideL[i] || A.side[i])(g, w, h); hmEdge(g, w, h, 0.16, 0.3, 0.3, 0.3); }, 90), Q = hmCv(d, H, (g, w, h) => { (A.sideR && A.sideR[i] || A.side[i])(g, w, h); hmEdge(g, w, h, 0.16, 0.3, 0.3, 0.3); }, 90); Atmosphere86.register(st,L,0,r.z1,0,-d,1,0); Atmosphere86.register(st,Q,W,r.z0,0,d,-1,0); m.quad(L, [0, H, r.z1], [0, H, r.z0], [0, 0, r.z0], [0, 0, r.z1], [1, 0, 0]); m.quad(Q, [W, H, r.z0], [W, H, r.z1], [W, 0, r.z1], [W, 0, r.z0], [-1, 0, 0]); m.box(-0.18, H - 0.02, r.z0, 0, H + 0.02, r.z1, { top: cap }); m.box(W, H - 0.02, r.z0, W + 0.18, H + 0.02, r.z1, { top: cap }); m.quad(black, [-0.18, H, r.z1], [-9, H, r.z1], [-9, H, r.z0], [-0.18, H, r.z0], [0, 1, 0]); m.quad(black, [W + 9, H, r.z1], [W + 0.18, H, r.z1], [W + 0.18, H, r.z0], [W + 9, H, r.z0], [0, 1, 0]); st.statics.push(...m.build()); });
   // 大門那面牆：只留矮矮的一截，門底下的貓門看得到
   { const m = new MeshBuilder(), z = fl.z1, h = 0.2, f = { img: paintFlat(A.front || '#8c7356') }; if (!fl.gate && !OX) m.box(-0.18, 0, z - 0.1, W + 0.18, h, z + 0.1, { top: cap, front: f, left: cap, right: cap }); if (fl.door) fl.door(m, D, fl, cap, f, h); const g = fl.gate || { x: -99 }; if (fl.gate && !fl.door && A.rail !== 0) for (const [a, b] of [[-0.18, g.x - 0.62], [g.x + 0.62, W + 0.18]]) m.box(a, 0, z - 0.1, b, h, z + 0.1, { top: cap, front: f, left: cap, right: cap }); st.statics.push(...m.build()); const n = new MeshBuilder(), dr = hmCv(1.24, 0.72, (q, w, hh) => { q.fillStyle = A.gateCol || '#b8413a'; q.fillRect(0, 0, w, hh); q.fillStyle = 'rgba(0,0,0,0.16)'; for (let i = 1; i < 6; i++) q.fillRect(i * w / 6, 0, 0.012, hh); q.fillStyle = 'rgba(255,255,255,0.16)'; q.fillRect(0, 0, w, 0.03); q.fillStyle = 'rgba(30,10,14,0.55)'; CM.rr(q, w / 2 - 0.29, hh - 0.6, 0.58, 0.6, 0.2); q.fill(); q.fillStyle = '#8c5a34'; CM.rr(q, w / 2 - 0.26, hh - 0.56, 0.52, 0.56, 0.17); q.fill(); }); n.box(g.x - 0.62, 0, z - 0.05, g.x + 0.62, 0.72, z + 0.05, { front: { img: dr }, back: { img: dr }, top: cap, left: cap, right: cap }); st.gate = n.build(); const flp = hmCv(0.46, 0.5, (q, w, hh) => { q.fillStyle = '#d9a25e'; CM.rr(q, 0.01, 0.01, w - 0.02, hh - 0.02, 0.14); q.fill(); q.strokeStyle = '#6a3f22'; q.lineWidth = 0.02; q.stroke(); q.fillStyle = '#7a4a2a'; q.beginPath(); q.ellipse(w / 2, hh * 0.62, 0.075, 0.06, 0, 0, 7); q.fill(); for (const [x, y] of [[-0.1, 0.42], [-0.035, 0.34], [0.035, 0.34], [0.1, 0.42]]) { q.beginPath(); q.arc(w / 2 + x, hh * (y + 0.06), 0.03, 0, 7); q.fill(); } }, 220); const v = new MeshBuilder(); v.quad(flp, [-0.23, 0, 0], [0.23, 0, 0], [0.23, -0.5, 0], [-0.23, -0.5, 0], [0, 0, 1]); st.flap = v.build(); }
   if (A.extra) A.extra(st, D, fl); return st;
@@ -44617,6 +44675,8 @@ const Soundscape = {
   // 反射的延遲與頻寬取決於花喵所在的位置。每條音軌共用，不為每個聲音重建回聲。
   spaces: {
     dry: { gain:1, cut:20000 },
+    room86: { gain:.97, cut:17100, hz:2960, echoes:[[.014,.155],[.033,.094]] },
+    hall86: { gain:.96, cut:18600, hz:3550, echoes:[[.027,.18],[.063,.094],[.091,.05]] },
     alley: { gain:1, cut:20000, hz:2550, echoes:[[.048,.18],[.103,.085]] },
     box: { gain:.79, cut:3250, hz:1050, echoes:[[.007,.26],[.016,.12]] },
     truck: { gain:.73, cut:1650, hz:1710, echoes:[[.014,.28],[.031,.145]] },
@@ -44625,6 +44685,9 @@ const Soundscape = {
   space(scene) {
     if (scene.cat?.und?.k === 'truck') return 'truck';
     if (scene.cat?.box) return 'box';
+    if (scene.kind==='night'&&scene.zone?.isHome&&scene.zone.D){
+      return scene.zone.D.id==='mansion'?'hall86':'room86';
+    }
     if (scene.kind !== 'night' || scene.zone) return 'dry';
     if (scene.cat?.top && scene.onRoof?.()) return 'roof';
     return 'alley';
@@ -44751,7 +44814,12 @@ const Soundscape = {
         this.rustle(535*k,(soft ? .098 : .24)*v,.117,.012,delay+.061,2.1,e.sole);
       }
     }
-    if (floor === 'wood') {
+    if (floor === 'wet' && !level) {
+      // 鞋跟落地和鞋尖撥水有不同的起音。
+      this.rustle(850*k,.155*v,.092,.004,delay);
+      this.rustle(3510*k,.109*v,.148,.022,delay+.013);
+      this.rustle(1740*k,.071*v,.082,.017,delay+.081);
+    } else if (floor === 'wood') {
       this.rustle(320*k,.48*v,.125,.003,delay,3.8);
       this.rustle(1250*k,.057*v,.06,.003,delay);
     } else if (soft || floor === 'gravel') {
@@ -44900,6 +44968,43 @@ const Soundscape = {
       sky = { rain: 0, strike: 0, side: 1 };
       this.skies.set(sc, sky);
     }
+    const inside=!!sc.zone?.isHome;
+    if (sky.area!==sc.zone){sky.area=sc.zone;sky.rain=0;sky.roll=12;}
+    if (inside){
+      const hm=sc.zone, c=sc.cat, floor=hm.floor;
+      const gate=floor?.gate, room=hm.room?.(c.y/TS);
+      const basement=floor?.id==='b1';
+      const door=gate&&Math.abs(floor.z1-c.y/TS)<3.5;
+      const x=door?gate.x:(c.x/TS<hm.W/2?.2:hm.W-.2);
+      const z=door?floor.z1-.12:room?.z0+.46;
+      if(!Number.isFinite(x+z))return;
+      const opening=door&&hm.doorT?1:basement?.18:.56;
+      const src={x:x*TS,y:z*TS};
+      // 窗外的雨打在玻璃上；房門打開時，高頻和聲量一併回來。
+      if((sky.rain-=dt)<=0){
+        sky.rain=.93;
+        SFX.at(()=>{
+          this.rustle(door&&hm.doorT?3120:1370,.074*opening,1.84,.82);
+          this.rustle(640,.084*opening,1.53,.52,.18);
+          if(storm)this.rustle(294,.091*opening,1.88,.87);
+        },src,1.5);
+      }
+      if(!storm)return;
+      const strike=sc.weather81.strike;
+      const flash=strike && strike!==sky.strike && sc.weather81.flash>0;
+      if(strike)sky.strike=strike;
+      // 部分住宅暫停戶外天氣時鐘，以室內經過的遊戲秒數補上遠雷。
+      sky.roll=(sky.roll??12)-dt;
+      if(flash||sky.roll<=0){
+        sky.roll=rnd(13,23);
+        const lag=flash?.43:.82;
+        SFX.at(()=>{
+          this.rustle(192,.73*opening,1.43,.16,lag,1.23);
+          this.rustle(103,.85*opening,2.19,.32,lag+.31);
+        },src,2.46);
+      }
+      return;
+    }
     if ((sky.rain -= dt) <= 0) {
       sky.rain = 0.93; sky.side *= -1;
       SFX.at(() => {
@@ -44924,7 +45029,7 @@ const Soundscape = {
     if (!SFX.ctx || SFX.muted || document.hidden || G.paused || !(dt > 0) || !sc?.cat) return;
     const area = sc.zone || sc;
     if (area.mode !== 'play' || (sc.zone && !area.isHome)) return;
-    if (area.kind === 'night' && !sc.zone && this.levels.ambient) this.weather(sc, dt);
+    if (area.kind === 'night' && sc.kind==='night' && this.levels.ambient) this.weather(sc, dt);
     if (area.kind !== 'night' && area.kind !== 'day') return;
     if (this.levels.ambient && sc.kind !== 'work') this.walk(area);
     if (!this.levels.people) return;
@@ -45154,6 +45259,7 @@ const Vault81 = {
       Safe83.changed();throw Error('寫入後核對失敗。');
     }
     Safe83.written(raw);
+    Progress86.saved(current);
     if (!old && !previous.length) return;
     const id = d => JSON.stringify([d.kind,d.n,d.run,d.mid82,d.day84]);
     // 同晚的定時存檔只留上一個時間點，給出門前、傍晚等進度保留空間。
@@ -45176,9 +45282,9 @@ const Vault81 = {
   // 分店、跨城送花、旅行等都在同一個檢查點更新。一次寫完，避免中途的狀態佔掉備份。
   patch(run, keys) {
     const d=loadSave();
-    if (!d||Safe83.conflict) return false;
+    if (!d||Safe83.conflict||G.explore86) return false;
     for (const key of keys) d.run[key]=run[key];
-    d.t=Date.now(); d.release=85;
+    d.t=Date.now(); d.release=86;
     try { this.write(JSON.stringify(d)); Cloud.save(d); return true; }
     catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); return false; }
   },
@@ -45210,7 +45316,7 @@ const Vault81 = {
     }
     visit(d, 0);
     if (!obj(d) || !obj(d.run) || d.v !== 1 || !Number.isInteger(d.n) ||
-        (d.release != null && !integer(d.release, 1, 85)) ||
+        (d.release != null && !integer(d.release, 1, 86)) ||
         (d.t != null && !integer(d.t, 0, 8640000000000000))) fail();
     const r = d.run, base = newRun();
     if (!Number.isInteger(r.month) || r.month < 1 || !Number.isFinite(r.money) || !Number.isFinite(r.cans)) fail();
@@ -45271,6 +45377,7 @@ const Vault81 = {
     if (r.instinct81 !== undefined && !rows(r.instinct81, n => n === 1 || n === true)) fail();
     if (d.day84 != null && (d.kind!=='day'||!Day84.valid(d.day84))) fail();
     if (d.mid82 != null && (d.kind!=='night'||!Journey82.valid(d.mid82))) fail();
+    if (r.life86!=null && !Life86.valid(r.life86)) fail();
     if (r.neighborhood85!=null && !Neighborhood85.valid(r.neighborhood85)) fail();
     if (r.courtyard85!=null && !Courtyard85.valid(r.courtyard85)) fail();
     if (r.world84!=null && !World84.valid(r.world84)) fail();
@@ -45298,6 +45405,7 @@ const Vault81 = {
       <button data-slot="${i}">${i<0?'匯出檔案':'還原'}</button></section>`;
     UI.modal(`<p class="eyebrow">換裝置・找回進度</p><h2>花喵存檔</h2>${Safe83.panel(cur)}
       <article class="check85" data-diagnosis85>正在核對進度與備份…</article>
+      <article data-vault86 class="vault86"></article>
       <nav class="nav81"><button data-cloud85>換裝置・雲端備份</button></nav>
       ${rescue?`<section class="slot81"><div><h3>這次尚未寫入</h3>${esc(saveLabel(rescue))}<small>${Safe83.date(rescue)}　${money(rescue.run.money)}</small></div>
       <button data-rescue84>匯出救援檔</button></section><p class="warn">關頁後這份暫存會消失。請先匯出，再於有儲存空間時匯入。</p>`:''}
@@ -45321,7 +45429,7 @@ const Vault81 = {
     const choose = (s, verb) => {
       UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
         if (!ok) return this.open(back);
-        Archive85.pin();s.t = Date.now(); s.release = 85;
+        Archive85.pin();s.t = Date.now(); s.release = 86;
         try { this.write(JSON.stringify(s)); }
         catch (_) { return this.open(back,'儲存失敗，原有進度仍在。請檢查瀏覽器儲存空間。'); }
         // reload 會觸發 pagehide。不可把還原前仍在執行的夜晚重新覆寫回去。
@@ -45333,6 +45441,7 @@ const Vault81 = {
     };
     Safe83.bind(card,back,choose);
     Archive85.inspect(card,choose);
+    Progress86.bind(card,choose,back);
     card.querySelector('[data-cloud85]').onclick=()=>Cloud85.open((msg='')=>this.open(back,msg),choose);
     for (const b of card.querySelectorAll('[data-slot]')) b.onclick = () => {
       if (b.dataset.slot === '-1') return this.export(cur);
@@ -45377,6 +45486,7 @@ const Vault81 = {
     const b = document.createElement('button');
     b.className='btn'; b.dataset.titleFiles85='';b.textContent='存檔'; b.type='button';
     b.onclick=files;
+    Progress86.title(this.cardEl,()=>this.title(...args));
     this.cardEl.querySelector('.btns').appendChild(b);
     if (ACTIVE83!==1) b.textContent='存檔・'+ACTIVE83;
     if(Safe83.future){
@@ -45596,7 +45706,7 @@ const Layout81 = {
     const finish=Decor82.valid(run.decor82)?{...run.decor82}:{floor:0,wall:0};
     finish.turn={...finish.turn};
     let pick='bench';
-    const items=Object.keys(this.pieces).filter(k=>k!=='arch'||draft.arch!=null||run.courtyard85?.harvest?.every(n=>n>0));
+    const items=Object.keys(this.pieces).filter(k=>k==='star86'?draft.star86!=null||run.life86?.letters?.length===3:k!=='arch'||draft.arch!=null||run.courtyard85?.harvest?.every(n=>n>0));
     const extension=run.world84?.extension||0;
     const undo=[];
     const remember=()=>{undo.push({draft:{...draft},finish:{...finish,turn:{...finish.turn}}});if(undo.length>30)undo.shift();};
@@ -45709,7 +45819,14 @@ const Layout81 = {
     };
     const disc=(col,x,y,z,r,h)=>m.cyl(surf(col).img,x,y,z,r,h,14,undefined,surf(col));
     const wood='#975436', gold='#eca759', cream='#ffe6b3', mint='#5fa498';
-    if (k==='gardenSeat'){
+    if(k==='star86'){
+      disc('#4c788f',0,.01,0,.3,.09);disc(gold,0,.095,0,.23,.055);disc('#446786',0,.145,0,.038,.75);
+      disc('#579aaa',0,.87,0,.26,.07);disc('#fff1bb',0,.94,0,.21,.34);disc(gold,0,1.27,0,.24,.056);
+      for(let j=0;j<5;j++){
+        const a=j*1.256637;box('#ffcb62',.21*Math.cos(a),1.01,.21*Math.sin(a),.04,.26,.04);
+        disc('#fff6da',.13*Math.cos(a),1.34+.05*(j%2),.13*Math.sin(a),.044,.055);
+      }
+    }else if (k==='gardenSeat'){
       for(const x of [-.28,.28])for(const z of [-.22,.22])box(wood,x,0,z,.055,.4,.055);
       box('#55949b',0,.34,0,.72,.1,.56);box('#ffdca6',0,.44,0,.64,.045,.45);
       for(const x of [-.3,.3])box(wood,x,.35,-.23,.06,.52,.06);
@@ -45799,6 +45916,7 @@ const Layout81 = {
       const [x,z]=this.xy(i);
       for (const p of this.mesh(k,sc.run.decor82?.turn?.[k]||0)) F.lit.push({...p,sh:k!=='rug',o:{off:[x,0,z]}});
       if (k!=='rug') shadowAt(F,x*TS,z*TS,.84,.52,.74);
+      if(k==='star86')glowQuad(F.glow,x,1.15,z+.16,1.08,[.55,.86,1,.72]);
       if (k==='tall') glowQuad(F.glow,x,1.19,z+.25,.64,[1,.74,.45,.62]);
       if (k==='light') {
         glowQuad(F.glow,x,.76,z+.08,.53,[1,.65,.29,.52]);
@@ -45815,7 +45933,7 @@ const Layout81 = {
       if (k==='bloom') {drawSpr(ctx,G.S.obj.smallPot,x+5,y+7);continue;}
       ctx.save();ctx.translate(x+5,y+4);ctx.rotate((sc.run.decor82?.turn?.[k]||0)*Math.PI/2);ctx.translate(-x-5,-y-4);
       ctx.fillStyle='#783e37'; ctx.fillRect(x+1,y+3,8,6);
-      ctx.fillStyle=({bench:'#70b3a6',light:'#ffdc83',tea:'#ffd79c',rug:'#cb627d',cushion:'#ffa8a7',shelf:'#826443',tall:'#ffe28d',tree:'#75b271',crate:'#e6a876',trellis:'#eeb2aa',gardenSeat:'#68bdaa',bird:'#74cecd',clock85:'#ffcd74',arch:'#cd93d6'})[k];
+      ctx.fillStyle=({star86:'#69bbc8',bench:'#70b3a6',light:'#ffdc83',tea:'#ffd79c',rug:'#cb627d',cushion:'#ffa8a7',shelf:'#826443',tall:'#ffe28d',tree:'#75b271',crate:'#e6a876',trellis:'#eeb2aa',gardenSeat:'#68bdaa',bird:'#74cecd',clock85:'#ffcd74',arch:'#cd93d6'})[k];
       ctx.fillRect(x,y,10,7);ctx.fillStyle='#fff5cf';ctx.fillRect(x+3,y+2,4,3);ctx.restore();
     }
     ctx.restore();
@@ -46122,7 +46240,10 @@ const Scenery82 = {
     if (!F.player || c.und || sc.mode === 'raid' || Film.k > 0.4) return;
     const o = [c.x/TS, (c.h || 0)+0.32+(c.hop || 0)/TS, c.y/TS+0.045];
     const d = GL3.camPos.map((v,i) => v-o[i]);
-    env.reveal = [...o, c.running ? 0.71 : 0.62];
+    const tall = c.jump ? .13 : c.carry?.length ? .067 : 0;
+    const target = (c.running ? .78 : .66)+tall;
+    sc.reveal86 = lerp(sc.reveal86||target,target,1-Math.exp(-R3.dt*10));
+    env.reveal = [...o, sc.reveal86];
     const kept=[], faded=[];
     for (const part of F.lit) {
       const opts=part.o || {}, m=part.mesh;
@@ -46209,7 +46330,7 @@ const Scenery82 = {
   },
   rain(sc,F,st) {
     const c=sc.cat,x=c.x/TS,z=c.y/TS,t=c.t;
-    if (!GL3.q) return;
+    if (GL3.q) {
     if (!st.pools82) st.pools82=PUDDLES.map(([x,z,r])=>{
       const m=new MeshBuilder(), h=0.016, d=r*0.76;
       m.quad(GL3.white,[x-r,h,z-d],[x+r,h,z-d],[x+r,h,z+d],[x-r,h,z+d],[0,1,0]);
@@ -46222,10 +46343,10 @@ const Scenery82 = {
     const basis=w?[(v[16]-v[0])/w,(v[18]-v[2])/w,v[9]]:ZERO3;
     for (const p of st.pools82) if (Math.abs(p.z-z)<11 && Math.abs(p.x-x)<8)
       F.blend.push({mesh:p.mesh,img:F.player?.img || GL3.white,o:{puddle,basis,ripples84:Air84.ripples(sc,F,p),keepSolid:true}});
-    if (!st.paw82) st.paw82=this.paw();
+    }
     const last=sc.step82, marks=(sc.prints82 || []).filter(p=>t-p.time<4);
     const dist=last && Math.hypot(x-last.x,z-last.z);
-    if (!c.moving || c.jump || c.hop || c.box || c.und || !last || dist>1.5)
+    if (G.paused || !c.moving || c.jump || c.hop || c.box || c.und || c.hidden || !last || dist>1.5)
       sc.step82={x,z,side:1};
     else if (dist>=0.29) {
       const a=Math.atan2(x-last.x,last.z-z), d=last.side*0.094;
@@ -46234,8 +46355,7 @@ const Scenery82 = {
       sc.step82={x,z,side:-last.side};
     }
     sc.prints82=marks.slice(-12);
-    for(const p of sc.prints82) F.blend.push({...st.paw82[p.idx],o:{
-      off:p.off,unlit:1,keepSolid:true,alpha:0.85*smooth(1-(t-p.time)/4)}});
+    Atmosphere86.trail(sc,F);
   },
   // 花店二樓窗內的人影，與會提示玩家危險的鄰居窗戶分開。
   window(t) { return GL3.q && t%16<=9 ? Air83.window(t,false) : TEX.litWarm; },
@@ -47136,7 +47256,7 @@ const Safe83={
   inspect(raw) {
     try {
       const data=JSON.parse(raw);
-      if(!data || data.release>85 || (data.release>=83 && !data.check83))return null;
+      if(!data || data.release>86 || (data.release>=83 && !data.check83))return null;
       const obj=this.unpack(data), r=obj.run;
       const record=x=>!!x && typeof x==='object' && !Array.isArray(x);
       if(!record(r)||!Number.isFinite(r.money)||!Number.isFinite(r.cans)||
@@ -47144,7 +47264,8 @@ const Safe83={
          (r.stock!==undefined&&(!Array.isArray(r.stock)||!r.stock.every(f=>record(f)&&typeof f.t==='string'&&Object.hasOwn(FLOWERS,f.t))))||
          (r.orders!==undefined&&(!record(r.orders)||!Object.values(r.orders).every(x=>Array.isArray(x)&&x.every(o=>o&&Object.hasOwn(FLOWERS,o.t)))))||
          ['upg','store','stats','flags'].some(k=>r[k]!==undefined&&!record(r[k])))return null;
-      if(r.courtyard85!=null&&!Courtyard85.valid(r.courtyard85)||
+      if(r.life86!=null&&!Life86.valid(r.life86)||
+        r.courtyard85!=null&&!Courtyard85.valid(r.courtyard85)||
         r.neighborhood85!=null&&!Neighborhood85.valid(r.neighborhood85)||
         obj?.day84&&(obj.kind!=='day'||!Day84.valid(obj.day84))||
         obj?.mid82&&!Journey82.valid(obj.mid82)||
@@ -47159,7 +47280,7 @@ const Safe83={
     const d=this.inspect(raw);
     if(boot&&d)Archive85.backup(raw,d);
     if(boot&&!d&&raw){
-      try{if(JSON.parse(raw)?.release>85){this.future=true;return null;}}catch(_){}
+      try{if(JSON.parse(raw)?.release>86){this.future=true;return null;}}catch(_){}
     }
     if(this.future)return null;
     if(boot&&d&&d.release===83){
@@ -47185,6 +47306,7 @@ const Safe83={
   },
   guard() {
     const raw=localStorage.getItem(SAVE_KEY);
+    if(G.explore86)throw Error('自由探索不會寫入進度');
     if(this.future)throw Error('存檔版本較新，已停止寫入。');
     if(this.conflict||this.known!==undefined&&this.known!==raw) {
       this.changed();throw Error('請重新載入最新存檔。');
@@ -49084,12 +49206,12 @@ const Day84={
   },
   flush(){
     const s=G.scene;
-    if(!s||Journey82.replacing)return;
+    if(!s||G.explore86||Journey82.replacing)return;
     if(s.kind==='day')return this.save(s);
     if(s.kind==='night')return Journey82.save(s);
   },
   status(ok){
-    if(typeof document==='undefined'||!UI.toastEl)return;
+    if(typeof document==='undefined'||!UI.toastEl||G.explore86)return;
     if(!this.note){
       const el=this.note=document.createElement('div');
       el.className='save84';el.setAttribute('role','status');document.body.append(el);
@@ -49097,8 +49219,7 @@ const Day84={
     const el=this.note;
     clearTimeout(this.timer);el.hidden=false;
     if(ok){
-      el.classList.remove('fail84');el.textContent='✓ 已儲存';
-      this.timer=setTimeout(()=>{el.hidden=true;},1100);
+      Progress86.indicator(el);
     }else{
       el.classList.add('fail84');el.textContent=Safe83.conflict?'其他分頁已更新，請從存檔重新載入':Vault81.rescue84?'尚未寫入，請在關頁前到「存檔」匯出救援檔':'儲存失敗，請檢查裝置空間與網站權限';
     }
@@ -49270,6 +49391,7 @@ const World84={
   Flow.nightDone=function(res){
     const result=night.call(this,res);
     World84.finish(G.run,res);
+    Life86.finish(G.run,res,G.scene?.weather81?.id);
     // 結算即時寫入。若收工動畫途中關閉，接續次日，避免重複領取。
     saveGame('day',res.n+1);
     return result;
@@ -49291,7 +49413,7 @@ const World84={
 // 每個欄位有自己的升級快照和 IndexedDB 副本。只從明確的還原操作取回副本。
 const Archive85={
   pending:Promise.resolve(),db:null,openTask:null,items:{},unavailable:false,blocked:false,
-  key(){return ACTIVE83===1?'thm-save-before-v85':SAVE_KEY+'-before-v85';},
+  key(){return ACTIVE83===1?'thm-save-before-v86':SAVE_KEY+'-before-v86';},
   get(k){try{return localStorage.getItem(k);}catch(_){this.blocked=true;return null;}},
   summary(d){
     const r=d.run,st=r.store||{};
@@ -49334,7 +49456,7 @@ const Archive85={
   init(){
     this.queue(db=>new Promise((resolve,reject)=>{
       const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
-      for(const k of ['protected','last','prior','rescue','upgrade']){
+      for(const k of ['protected','last','prior','rescue','upgrade','upgrade86','favorite86']){
         const get=store.get(SAVE_KEY+'/'+k);
         get.onsuccess=()=>{
           this.items[k]=get.result||null;
@@ -49358,13 +49480,13 @@ const Archive85={
     });
   },
   backup(raw,d){
-    if((d.release||0)>=85)return;
+    if((d.release||0)>=86)return;
     const key=this.key();
     try{
       const saved=this.get(key);
       if(!saved)localStorage.setItem(key,raw);
-      if(!saved||saved===raw)this.mirror(raw,'upgrade');
-    }catch(_){Safe83.backupFailed=true;this.mirror(raw,'upgrade');}
+      if(!saved||saved===raw)this.mirror(raw,'upgrade86');
+    }catch(_){Safe83.backupFailed=true;this.mirror(raw,'upgrade86');}
   },
   pin(){
     const raw=this.get(SAVE_KEY);
@@ -49384,7 +49506,9 @@ const Archive85={
     add('本機獨立副本',Safe83.inspect(this.items.last));
     add('主檔異常前',Safe83.inspect(this.items.protected));
     add('重開或還原前',Safe83.inspect(this.get(SAVE_KEY+'-prior85'))||Safe83.inspect(this.items.prior));
-    add('升級前副本',Safe83.inspect(this.get(this.key()))||Safe83.inspect(this.items.upgrade));
+    add('升級前副本',Safe83.inspect(this.get(this.key()))||Safe83.inspect(this.items.upgrade86));
+    add('V85 更新前',Safe83.inspect(this.get(ACTIVE83===1?'thm-save-before-v85':SAVE_KEY+'-before-v85'))||Safe83.inspect(this.items.upgrade));
+    add('手動珍藏',Progress86.favorite());
     for(const d of Vault81.history())add('最近的歷史紀錄',d);
     add('前期版本備份',Safe83.inspect(this.get(Safe83.upgrade()))||Safe83.inspect(this.get(Safe83.before())));
     return list.sort((a,b)=>(b.d.t||0)-(a.d.t||0));
@@ -50436,6 +50560,697 @@ const NeighborhoodArt85={
   }
 };
 
+// 肢體表演只讀遊戲位置。角度與手勢送到骨架，不改角色的路徑、視線判定或互動計時。
+const Motion86={
+  // 選色不改 TAB，其他貓套用自己的色盤時不會染上主角色。
+  refreshCoat(){
+    const r=G.scene?.cat?.rig;
+    if(r){r.info=null;r.gk=null;}
+    return coatNow();
+  },
+  chores:{
+    meiling:['water86','sweep86','reach86','tea86'],
+    wang:['water86','tea86','reach86'],
+    lin:['reach86','sweep86','tea86'],
+    bo:['tea86','water86','reach86'],
+    chief:['sweep86','reach86'],
+    butler:['water86','sweep86'],
+    aunt:['water86','tea86']
+  },
+  length:{reach86:3.35,tea86:3.1,sweep86:3.7,water86:3.45},
+  area(root){
+    if(!root?.cat||!['night','day'].includes(root.kind)||G.paused||Film.on)return;
+    const a=root.zone?.isHome?root.zone:root;
+    if(a.mode!=='play'||a.zone||a.cute||a.held||a.card||a.tr||a.focus||a.cutin||a.gone||a.cat.play)return;
+    return a;
+  },
+  // 事件一發生就記下聲源當時的位置。近處腳步優先於遠處的環境音。
+  hear(root,source,important=false){
+    const a=this.area(root);
+    if(!a||!source||source===a.cat||source.hidden||!Number.isFinite(source.x+source.y))return;
+    const c=a.cat,dx=source.x-c.x,dy=source.y-c.y,d=Math.hypot(dx,dy)/TS;
+    if(d<.15||d>6.7||c.box||c.und||c.bed)return;
+    const strength=(important?1:.68)*(1-d/8.7);
+    const old=c.sound86;
+    if(old?.area===a&&old.age<.25&&old.strength>strength+.04)return;
+    c.sound86={area:a,a:Math.atan2(dy,dx),strength,age:0};
+  },
+  tick(root,dt){
+    if(!root?.cat||!(dt>0)||G.paused)return;
+    const a=this.area(root),c=root.cat;
+    if(c.sound86&&(!a||c.sound86.area!==a||(c.sound86.age+=dt)>.84))c.sound86=null;
+    c.gaze86=null;
+    if(!a)return;
+    const day=a.kind==='day',people=day?a.people:nightFolk(a);
+    const social=!c.hidden&&!c.box&&!c.und&&!c.jump&&!c.climb&&!c.bed&&!c.life83?.act&&
+      (!c.pose||c.pose==='loaf')&&!c.senses81?.tense&&!c.senses81?.shake&&!c.senses81?.sniff;
+    const target=c.life83?.target;
+    for(const h of people||[]){
+      if(!h||!h.key)continue;
+      const dx=c.x-h.x,dy=c.y-h.y,d=Math.hypot(dx,dy)/TS;
+      if(h.hidden||!(d<8)||h.film||h.bubble||h.moodT>0||h.hold||h.deco||h.umbUp||h.shutEye||
+        h.state==='chase'||h.state==='alert'||h.state==='investigate'||h.susp>.15||h.sitK>0||
+        h.lookAng!=null||h.turning>0||h.shop?.carry||h.shop?.carryB||h.shop?.outB){
+        if(h.motion86){h.motion86.job=null;h.motion86.meeting=0;h.motion86.wait=.8;}
+        continue;
+      }
+      const m=h.motion86||(h.motion86={wait:h===a.meiling ? 1.5 : .62,n:0,meeting:0,cool:0});
+      m.cool=Math.max(0,m.cool-dt);
+      // 只在貓也注意到對方時回看，隔牆、藏好、追趕時不洩漏位置。
+      const look=social&&target?.obj===h&&d<2.9&&d>.18&&
+        Math.abs(wrapA(target.a-(c.rig?.psi??DIR_ANG[c.dir]??0)))<2.35&&
+        Math.abs(wrapA(Math.atan2(dy,dx)-(h.ang??DIR_ANG[h.dir]??0)))<1.95&&
+        (day||(a.isHome ? !!a.seen(h) : !!h.eye&&!!a.canSee?.(h)));
+      if(look&&!m.cool){
+        m.meeting+=dt;
+        if(m.meeting>.1&&m.meeting<2.45){
+          m.a=Math.atan2(dy,dx);
+          m.up=clamp(Math.atan2((c.h||0)-1.17,d),-1.05,.65);
+          m.job=null;m.wait=2;
+          c.gaze86=m;
+        }
+        if(m.meeting>=2.45){m.cool=2.1;m.meeting=0;}
+      }else m.meeting=0;
+      if(m.meeting>.1)continue;
+      const list=this.chores[h.key];
+      if(!list||h.moving||h.path?.length||h.shop||d>6||h.state==='pet'||h.state==='gohome'||a.hide&&!a.hide.done){
+        m.job=null;m.wait=Math.max(m.wait,.5);continue;
+      }
+      if(m.job){
+        m.t+=dt;
+        if(m.t>=this.length[m.job]){m.job=null;m.wait=4.2+(m.n%3)*.83;}
+      }else if((m.wait-=dt)<=0){
+        m.job=list[m.n++%list.length];m.t=0;
+      }
+    }
+  },
+  // 走路時手部維持原動作。頭部朝向只在這次繪製生效。
+  human(h,W){
+    const m=h?.motion86;
+    if(!m||h.film||h.bubble||h.moodT>0||h.hold||h.deco||W.talk!=null||W.look!=null||h.hidden||Film.on)return;
+    if(m.meeting>.1){
+      const w=smooth(clamp((m.meeting-.1)*3.8,0,1))*smooth(clamp((2.45-m.meeting)*3,0,1));
+      W.look=W.psi+wrapA(m.a-W.psi)*w;W.lookY=m.up*w;W.cam=.035;
+      if(!W.moving&&w>.55&&h.key==='meiling')W.face='smile';
+    }else if(m.job&&!W.moving&&this.chores[h.key]){
+      W.gest=m.job;
+      W.face=m.job==='sweep86'?'calm':'smile';
+      W.cam=.08;
+    }
+  },
+  cat(c,r,q,opt,walking,dt){
+    if(c.play||c.climb||c.spin!==undefined||c.box||c.und||c.greet82||c.bed||c.life83?.act||c.senses81?.shake)return;
+    const direct=()=>opt.direct||(opt.direct={});
+    const carry=c.carry?.length||0;
+    if(c.jump){
+      const j=c.jump;
+      if(j.flight===0){
+        const k=smooth(clamp(j.t/Math.max(.01,Math.min(.08,j.dur*.18)),0,1));
+        const load=k*clamp(.7+(j.hopPx||14)/42+carry*.045,.66,1.4);
+        q.py=9.5-load*2.85;q.cy=10.6-load*1.83;
+        q.px=(q.px??-8.4)-1.05*load;q.cx=(q.cx??7)-.7*load;q.arch=(q.arch??2.2)+.71*load;
+        q.np=(q.np??.64)+.12*k;q.tb=.62-.54*k;q.tk=.34;q.ef=.09+.18*load;
+        q.pu=Math.max(q.pu||0,.94);r.pressH83=.43+.5*k;
+        Object.assign(direct(),{px:47,cx:47,py:49,cy:49,tb:34});
+      }else if(j.flight>0){
+        const k=j.flight,extend=Math.sin(Math.PI*Math.min(1,k*3.2)),brace=smooth(clamp((k-.68)/.32,0,1));
+        q.arch=(q.arch||0)-.55*extend+.45*brace;
+        q.tb=(q.tb||0)+.43*brace-.18*extend;q.hp=(q.hp||0)-.085*brace;
+        q.ef=.29-.21*brace;
+      }
+      return;
+    }
+    if(r.landT>0||r.pressF83>.05||r.pressH83>.05){
+      const f=r.pressF83||0,b=r.pressH83||0,load=1+.045*carry;
+      q.cx=(q.cx||0)+.68*f*load;q.px=(q.px||0)+.61*b*load;
+      q.np=(q.np||0)-.09*f+.14*b;q.hp=(q.hp||0)-.07*f+.09*b;
+      q.tb=(q.tb||0)+.35*f-.25*b;
+      q.ef=.27*f;q.eo=Math.min(q.eo??1,1-.23*f);
+      Object.assign(direct(),{tb:28,hp:24,np:26});
+      return;
+    }
+    if(c.pose&&c.pose!=='loaf'||r.rise>0)return;
+    const sound=c.sound86;
+    if(sound){
+      const theta=wrapA(sound.a-r.psi-(r.q.hy||0)),side=Math.sin(theta),behind=Math.max(0,-Math.cos(theta));
+      const w=smooth(clamp((.84-sound.age)/.48,0,1))*Math.min(1,sound.strength*1.8);
+      const near=.12+1.33*behind;
+      const lag=.48+.52*smooth(clamp(sound.age/.105,0,1));
+      q.el=lerp(q.el||0,clamp(near-side*1.28,-.33,1.51),w*(side>0?lag:1));
+      q.er=lerp(q.er||0,clamp(near+side*1.28,-.33,1.51),w*(side<0?lag:1));
+      Object.assign(direct(),{el:21,er:21});
+      if(!c.gaze86&&!c.carry?.length&&!c.senses81?.sniff){
+        q.gx=lerp(q.gx||0,side*.88,w*.72);
+        q.hr=(q.hr||0)+side*w*.13;
+        if(!walking)q.hy=(q.hy||0)+side*w*.17;
+      }
+    }
+    const t=c.t||0,mood=c.life83?.mood,alert=mood==='alert'||c.senses81?.tense||c.warn;
+    if(c.gaze86&&!walking&&!carry){
+      const u=c.gaze86.meeting;
+      q.eo=Math.min(q.eo??1,1-.85*Math.exp(-Math.pow((u-.88)/.165,2)));
+      q.hr=(q.hr||0)+.096*Math.sin(Math.min(1,u/1.8)*Math.PI);
+      direct().eo=23;
+    }
+    if(c.senses81?.sniff||(q.cy??14)<8||(!walking&&c.act)||!c.life83&&!c.feel84)return;
+    const turn=walking?clamp((r.turnRate||0)/7,-1,1):0;
+    const last=r.swing86||0;
+    r.swing86=lerp(last,turn,1-Math.exp(-dt*8));
+    const release=clamp(last-turn,-.9,.9);
+    const flick=alert?Math.sin(13*t)*.21:
+      mood==='curious'?Math.sin(t*8)*Math.pow(Math.max(0,Math.sin(t*2.4)),3)*.27:
+      mood==='trust'?.14*Math.sin(3*t):0;
+    q.ty=clamp((q.ty||0)-.2*turn+.28*release+flick,-1.55,1.55);
+    q.tb=clamp((q.tb||0)+(alert?-.07:mood==='trust'?.19:.03)-.09*Math.abs(turn),-.45,1.51);
+    q.tk=clamp((q.tk||0)+(alert?.13*Math.sin(t*11):mood==='trust'?.24:.08*Math.cos(3*t)),.04,1.27);
+  }
+};
+
+// 與現有手臂 IK 共用同一組手部目標。先移動重心，舉高手或端起茶杯，再收回。
+{
+  const rise=(t,a,b)=>smooth(clamp((t-a)/(b-a),0,1));
+  const envelope=(t,a,b,c,d)=>rise(t,a,b)*(1-rise(t,c,d));
+  GEST.reach86=t=>{
+    const l=envelope(t,.14,1.1,2.38,3.16),r=envelope(t,.25,1.23,2.19,3.07);
+    const bend=Math.sin((t-1)*3.1)*Math.min(l,r);
+    return {L:[1.4+6*Math.sin(l*Math.PI),15.6+29*l,-9-5*l-7*Math.sin(l*Math.PI)],
+      R:[1.4+6*Math.sin(r*Math.PI),15.6+29*r,9+5*r+7*Math.sin(r*Math.PI)],
+      hL:'open',hR:'open',sh:r*.79,ln:-.12*r,hp:.18*l,sd:.1*bend,hr:-.16*bend,py:.66*l};
+  };
+  GEST.tea86=t=>{
+    const up=envelope(t,.38,1.2,1.95,2.82),sip=envelope(t,1.14,1.52,1.85,2.24);
+    return {R:[7.3+1.1*up,19.4+12.4*up,6-4.9*up],L:[5.5+2*up,18.1+9.3*up,-6+4*up],
+      hp:-.16+.2*up+.1*sip,ro:1,lo:1,sh:.24*up,gy:-.48*up,prop:'cup86',sip,t};
+  };
+  GEST.sweep86=t=>{
+    const w=envelope(t,.08,.54,3.03,3.59),s=w*Math.cos((t-.48)*5.5);
+    return {R:[8.6,20.6,3.9+s*3],L:[7,27.4,-1.6-s*2],
+      tw:s*.16,sd:-.094*s,py:-.9*w,ln:.26*w,hp:-.16*w,gy:-.58*w,
+      ro:1,lo:1,prop:'brush86',s,t};
+  };
+  GEST.water86=t=>{
+    const w=envelope(t,.4,1.13,2.53,3.16),s=Math.sin(t*2.4)*w;
+    return {L:[8.6+3*w,18.8+2*w,-3],R:[8.4+3*w,23+2*w,4.7],
+      ro:1,lo:1,tw:s*.15,hp:-.23,gy:-.5,ln:.15*w,prop:'can86',w,t};
+  };
+  const line=(g,a,b,k,c)=>{g.strokeStyle=c;g.lineWidth=k;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();};
+  // 道具取自解算後的真實手部位置，旋轉人物時仍朝身體前方。小尺寸沿用角色離屏快取。
+  const prop=(name,draw)=>{
+    MPROP[name]=(g,J,H)=>{
+      const opacity=envelope(H.t,.05,.35,Motion86.length[H.prop==='cup86'?'tea86':H.prop==='can86'?'water86':'sweep86']-.42,
+        Motion86.length[H.prop==='cup86'?'tea86':H.prop==='can86'?'water86':'sweep86']-.05);
+      if(!(opacity>0))return;
+      g.save();g.globalAlpha*=opacity;g.lineCap='round';g.lineJoin='round';
+      draw(g,J,H,J.pj(J.arms[0].h),J.pj(J.arms[1].h));
+      g.restore();
+    };
+  };
+  prop('cup86',(g,J,H,L,R)=>{
+    g.translate(R[0],R[1]-2);g.rotate(.27*H.sip*(J.F[0]<0?-1:1));
+    g.fillStyle='#fbdfae';g.strokeStyle='#432f44';g.lineWidth=1.25;
+    CM.rr(g,-3.3,-2,6.6,5.5,1.6);g.fill();g.stroke();
+    _ell(g,0,-2,3.9,1.55,'#47313f');_ell(g,0,-2,2.8,.8,'#bc652e');
+    line(g,[-2.65,.7],[2.65,.7],1,'#408784');
+    for(let i=0;i<2;i++){
+      const p=(H.t*.95+i*.5)%1,x=-1+i*1.8+Math.sin(H.t*6+i)*.65;
+      line(g,[x,-3-5*p],[x+.65,-5-5*p],.58,'rgba(255,247,213,'+(.61*(1-p))+')');
+    }
+  });
+  prop('brush86',(g,J,H,L,R)=>{
+    const through=V3.sub(J.arms[1].h,J.arms[0].h);
+    const reach=clamp((J.arms[1].h[1]-3.1)/Math.max(2,-through[1]),.3,3);
+    const foot=V3.add(J.arms[1].h,through,reach);
+    foot[1]=3.1;
+    const a=J.pj(foot),b=[L[0]+(L[0]-R[0])*.84,L[1]+(L[1]-R[1])*.84];
+    line(g,b,a,2.28,'#55384c');line(g,b,a,1.16,'#e2ae6f');
+    for(let i=-4;i<=4;i++){
+      line(g,[a[0]+i*.43,a[1]-1],[a[0]+i*1.16-H.s,a[1]+2.23-.055*i*i],1.36,i%2?'#e9b75d':'#bd7d4a');
+    }
+    line(g,[a[0]-2,a[1]-1],[a[0]+2,a[1]-1],1.68,'#a84d44');
+  });
+  prop('can86',(g,J,H,L,R)=>{
+    const x=(L[0]+R[0])*.5,y=(L[1]+R[1])*.5+1.15;
+    const dir=J.F[0]<0?-1:1,spout=[x+dir*(9+1.6*H.w),y-5+6*H.w];
+    line(g,[x,y+.55],spout,3.4,'#1a434c');line(g,[x,y+.55],spout,1.8,'#64d9c5');
+    _ell(g,spout[0],spout[1],1.5,2,'#e4bd68',dir*.38);
+    g.save();g.translate(x,y);g.rotate(H.w*dir*.37);
+    g.strokeStyle='#204e52';g.lineWidth=1.52;g.beginPath();g.arc(0,-3,3.3,Math.PI,2*Math.PI);g.stroke();
+    g.fillStyle='#5fc5ac';CM.rr(g,-4.2,-3.2,8.4,6.7,1.15);g.fill();g.stroke();
+    line(g,[-2.6,-1.25],[2.5,-1.25],.89,'#cfefe1');g.restore();
+    const fall=Math.max(0,-spout[1]-1);
+    for(let i=0;i<9;i++){
+      const u=(H.t-.84-i*.12)*2.3;
+      if(u<0||H.t>2.64+i*.04)continue;
+      const t=u%1;
+      if(H.w>.4)_ell(g,spout[0]+dir*(3*t+(i%3-1)*t*2),spout[1]+fall*t*t,.51,.87,'#b0edff',-.2*dir);
+    }
+  });
+}
+{
+  const originalCoat=coatNow;
+  let silver;
+  coatNow=function(){
+    const p=originalCoat();
+    if(!p.main||TOON_PREFIX||G.run?.life86?.coat!==1)return p;
+    if(!silver||silver.long!==p.long){
+      silver={...p,key:'silver86-'+p.key,silver86:true,kind:'tabby',
+        out:'#283140',fur:'#819ebc',furL:'#c6dfea',furD:'#516a87',stripe:'#2f4058',
+        white:'#fffaf1',whiteS:'#c4d9e5',nose:'#ec999d',noseD:'#995468',
+        eye:'#84e0cb',eyeD:'#176175',ear:'#f6a9a2',whisker:'#f6ffff',
+        belly:'#dceaf2',bellyL:'#f4fbfd',chest:'#fffcf2',spine:'#33465f',
+        sole:'#e6ccd4',tailC:'#8ca3c2',tip:'#2f4058',earB:'#485f7e',
+        inner:'#c4818c',paw:'#eff9f9',rim:'#283140',brow:'#e7f2f9'};
+    }
+    return silver;
+  };
+  const sound=SFX.at;
+  SFX.at=function(name,source,height,preview,channel){
+    if(!preview&&source)Motion86.hear(G.scene,source,channel==='people'||name==='bark'||name==='door'||name==='ex');
+    return sound.apply(this,arguments);
+  };
+  const motion=Paws84.motion;
+  Paws84.motion=function(c,r,q,opt,walking,dt){
+    motion.call(this,c,r,q,opt,walking,dt);
+    Motion86.cat(c,r,q,opt,walking,dt);
+  };
+  const drive=ManRig.prototype.drive,act=ManRig.prototype.act;
+  ManRig.prototype.drive=function(h,night){
+    this.actor86=h;
+    try{return drive.call(this,h,night);}
+    finally{this.actor86=null;}
+  };
+  ManRig.prototype.act=function(dt,W){
+    if(this.actor86)Motion86.human(this.actor86,W);
+    return act.call(this,dt,W);
+  };
+}
+
+// 效果由場景位置和遊戲時鐘驅動。暫停時不新增腳印、灰塵或水波。
+const Atmosphere86 = {
+  quality(){return !GL3.q || GL3.frugal83 ? 0 : R3.qMode==='ultra'||GL3.photo82?2:1;},
+  // 將同一隻貓的足跡合為一個繪製批次，減少雨天的材質切換。
+  trail(sc,F){
+    const t=sc.cat.t,q=this.quality(),marks=F.marks86=[];
+    for(const p of (sc.prints82||[]).slice(q?-12:-6)){
+      const [x,y,z]=p.off,age=t-p.time;
+      if(age<0||age>4)continue;
+      const fade=smooth(1-age/4);
+      groundQuad(marks,x,z,.21,.245,p.idx*TAU/8,[.77,.89,1,.83*fade],y);
+      if(q && age<.34 && y<.06){
+        const r=.115+.81*age;
+        groundQuad(F.rings86||(F.rings86=[]),x,z,r,r,0,[.64,.81,1,.68*(1-age/.34)],.029);
+      }
+    }
+  },
+  paw(){
+    if(this.pawImg)return this.pawImg;
+    const [img,g]=cvs(96,112);
+    for(const [x,y,r,h,a] of [[48,70,27,18,0],[16,45,10,13,-.6],[36,27,11,15,-.16],[61,27,11,15,.16],[81,45,10,13,.6]]){
+      g.fillStyle='#172741';g.beginPath();g.ellipse(x,y,r,h,a,0,TAU);g.fill();
+      g.lineWidth=4;g.strokeStyle='#b4e3ff';g.beginPath();g.ellipse(x,y,r,h,a,.32,2.91);g.stroke();
+    }
+    return this.pawImg=img;
+  },
+  ring(){
+    if(this.ringImg)return this.ringImg;
+    const [img,g]=cvs(96,96);
+    for(const [r,a] of [[40,.83],[28,.47]]){
+      g.lineWidth=2.8;g.strokeStyle='rgba(215,244,255,'+a+')';g.beginPath();g.arc(48,48,r,0,TAU);g.stroke();
+    }
+    return this.ringImg=img;
+  },
+  // 以即時人物貼圖反射到積水。沿用主角的反射射線、法線及落雨漣漪，不需要第二台攝影機。
+  reflect(F,st){
+    const q=this.quality();
+    if(!q||!st.pools82)return;
+    const people=F.sprites.filter(b=>b.npc&&b.v&&b.alpha!==0);
+    if(!people.length)return;
+    let count=0;
+    for(const pool of st.pools82){
+      const water=F.blend.find(b=>b.mesh===pool.mesh&&b.o?.puddle);
+      if(!water)continue;
+      let choice,near=Infinity;
+      for(const b of people){
+        const v=b.v, x=(v[0]+v[16])*.5,z=(v[2]+v[18])*.5;
+        const d=Math.hypot(x-pool.x,z+.56-pool.z);
+        if(d<pool.r+1.02&&d<near){choice=b;near=d;}
+      }
+      if(!choice)continue;
+      const v=choice.v, w=Math.hypot(v[16]-v[0],v[18]-v[2]);
+      if(!(w>.01)||v[1]<=v[9])continue;
+      F.blend.push({mesh:pool.mesh,img:choice.img,o:{
+        puddle:[(v[0]+v[16])*.5,(v[2]+v[18])*.5,v[6]>v[22]?-w:w,v[1]-v[9]],
+        basis:[(v[16]-v[0])/w,(v[18]-v[2])/w,v[9]],ripples84:water.o.ripples84,
+        pane84:3,keepSolid:true,alpha:choice.alpha??1}});
+      if(++count>=q)break;
+    }
+  },
+  // 窗戶由各房間的牆面畫布繪製。記下畫窗時的實際座標和縮放，不在無窗的房間憑空造光源。
+  window(g,x,y,w,h){
+    if(!g.getTransform)return;
+    const m=g.getTransform(),u=x+w*.5,v=y+h*.5,c=g.canvas;
+    (c.windows86||(c.windows86=[])).push([(m.a*u+m.c*v+m.e)/c.width,(m.b*u+m.d*v+m.f)/c.height,Math.abs(m.a*w/c.width)]);
+  },
+  register(st,img,x,z,dx,dz,nx,nz){
+    for(const [u,v,w] of img?.windows86||[]){
+      const a=[x+dx*u+.14*nx,HM_WALL*(1-v),z+dz*u+.14*nz];
+      const width=clamp(w*Math.hypot(dx,dz),.65,2.6);
+      (st.windows86||(st.windows86=[])).push({a,nx,nz,width});
+    }
+  },
+  shafts(hm,st,F,env,q){
+    if(!st.windows86?.length||hm.cview||hm.gone||!hm.room)return;
+    const c=hm.cat,t=c.t,x=c.x/TS,z=c.y/TS,room=hm.room(z);
+    if(!room)return;
+    let chosen,dist=7;
+    for(const win of st.windows86){
+      const a=win.a;
+      if(a[2]<room.z0||a[2]>room.z1)continue;
+      const d=Math.hypot(x-a[0],z-a[2]);
+      if(d<dist){dist=d;chosen=win;}
+    }
+    if(!chosen)return;
+    const {a,nx,nz,width}=chosen;
+    const power=(hm.sc.weather81?.id==='full'?1.3:hm.sc.event==='rain'?.54:1)*smooth(clamp((7-dist)/1.6,0,1));
+    const b=[clamp(a[0]+nx*3.5+nz*.78,.41,hm.W-.41),.02,clamp(a[2]+nz*3.6+nx*.84,room.z0+.44,room.z1-.44)];
+    const yaw=Math.atan2(-(b[0]-a[0]),b[2]-a[2]);
+    const midX=lerp(a[0],b[0],.85),midZ=lerp(a[2],b[2],.85);
+    for(const side of [-1,1])for(const depth of [-1,1]){
+      const s=side*width*.238,d=depth*.47;
+      groundQuad(F.lattice86||(F.lattice86=[]),midX+s*Math.cos(yaw)-d*Math.sin(yaw),
+        midZ+s*Math.sin(yaw)+d*Math.cos(yaw),width*.45,.90,yaw,[.38,.55,.94,.146*power],.019);
+    }
+    if(!q)return;
+    const beams=env.beams83||(env.beams83=[]);
+    if(beams.length<2)beams.push({a,b,r:-.91,k:.22*power});
+    for(let i=0;i<(q===2?26:15);i++){
+      const p=i*17.215+a[2],u=.15+.69*(.5+.5*Math.sin(p)),s=.36*width*Math.sin(7.31*p+t*.26);
+      const xx=lerp(a[0],b[0],u)+.08*Math.cos(p+t*.5)+nz*s;
+      const zz=lerp(a[2],b[2],u)+nx*s;
+      const yy=lerp(a[1],b[1],u)+.19*Math.sin(p+t*.81);
+      glowQuad(F.glow,xx,yy,zz,.021+.012*(i%3),[.64,.84,1,.74*power*Math.sin(p+t*.47)**2]);
+    }
+  },
+  // 共用陰影貼圖，地面接觸處較緊，四周自然暈開。
+  contacts(sc,st,F,q){
+    const X=sc.cat.x/TS,Z=sc.cat.y/TS,limit=q?8:5;
+    let budget=q?54:21;
+    const cast=(x,z,w,d,a,y=0)=>{
+      if(budget<=0||Math.abs(z-Z)>limit||Math.abs(x-X)>limit+w*.5)return;
+      groundQuad(F.decal,x,z,w,d,0,[1,1,1,a],.014+y);budget--;
+    };
+    const actors=sc.zone?.folk || sc.people || nightFolk(sc);
+    for(const n of actors){
+      if(n.hidden||!Number.isFinite(n.x+n.y)||n.jump||n.hop)continue;
+      const x=n.x/TS,z=n.y/TS+.02,h=n.h||0;
+      if(!q)cast(x,z,.46,.17,.68,h);
+      else for(const side of [-1,1])cast(x+side*.104,z+side*.019,.267,.158,.84,h);
+    }
+    for(const b of st.blocks){
+      const [x0,,z0,x1,,z1]=b.box;
+      if(!b.id||b.id.startsWith('edge-'))continue;
+      cast((x0+x1)*.5,z1-.13,(x1-x0)*1.29,.86,.52);
+      if(q)for(const x of [x0,x1])cast(x,(z0+z1)*.5,.67,(z1-z0)*1.33,.47);
+    }
+    for(const b of st.bushes||[])cast(b.x,b.z-.19,.92,.45,.61);
+    for(const pot of sc.zone?.flowers||sc.pots||[]){
+      if(!budget)break;
+      const x=sc.zone?pot.x:pot.x/TS,z=sc.zone?pot.z:pot.y/TS;
+      if(Number.isFinite(x+z)&&!pot.gone)cast(x,z,.49,.24,.77,pot.h||0);
+    }
+  },
+  frame(sc,st,F,env){
+    if(!sc?.cat||!['day','night'].includes(sc.kind))return;
+    const hm=sc.zone;
+    if(hm&&(!hm.isHome||hm.cview||st.kind!=='home'))return;
+    if(!hm&&!['shop','night'].includes(st.kind))return;
+    const q=this.quality();
+    this.contacts(sc,st,F,q);
+    if(hm)this.shafts(hm,st,F,env,q);
+    else if(sc.event==='rain'&&st.kind==='night')this.reflect(F,st);
+  },
+  draw(gl,F){
+    if(F.lattice86)gl.drawColor(F.lattice86,null,'add',{offset:true});
+    if(F.marks86?.length)gl.drawColor(F.marks86,this.paw(),'alpha',{offset:true});
+    if(F.rings86)gl.drawColor(F.rings86,this.ring(),'add',{offset:true});
+  }
+};
+
+// 個性、回訪與夜間委託。只在實際成交或夜晚結算時發放獎勵。
+const Life86={
+  traits:[['好奇','每晚帶回不同花種時，額外成長。'],['親人','有熟客回訪或在花園贈花時，額外成長。'],['沉著','沒被抓到並親自交花時，額外成長。']],
+  patrons:[['小琴','rose'],['宥安','sunflower'],['雨辰','tulip'],['美惠','peony'],['書妍','chrysanthemum'],['子洋','orchid'],['晴晴','lavender'],['阿凱','rose']],
+  letters:[
+    ['修車棚的光','林先生在龍頭上綁了一個舊車燈。「花喵，巷尾的小貓怕黑，我把燈留在哪裡好？」',['照著老單車','掛上花店門口'],['小貓鑽進車籃，踩出兩聲清脆的車鈴。','回家的客人停下腳步。花店門口，多了幾把避雨的傘。']],
+    ['一塊碎花布','王太太拆下舊窗簾。燈光透過布上的小洞，落在花喵的鼻尖。「你想把它變成什麼？」',['縫一頂車篷','裁成星星燈罩'],['風一吹，碎花布鼓成一面小船帆。','牆上出現一整片星空。小貓追著星星跑到茶巷。']],
+    ['星夜茶會','阿伯端來一壺桂花茶。「燈有了，布也有了。今晚，請誰來喝茶？」',['請鄰居坐一桌','給貓咪排水碟'],['三戶人家的窗同時亮了。美玲第一次坐下來，慢慢喝完一盞茶。','門外多了一排小水碟。月亮掉進每一碗，貓咪們喝到了星光。']]
+  ],
+  empty(){return {xp:0,trait:0,last:0,coat:0,letters:[],visits:Array(8).fill(0),favorites:0,wins:0,quiet:0,lastMsg:0,bonus:0};},
+  valid(o){
+    const int=(n,max=1e8)=>Number.isInteger(n)&&n>=0&&n<=max;
+    return !!o&&typeof o==='object'&&!Array.isArray(o)&&int(o.xp)&&int(o.trait,2)&&int(o.last)&&int(o.coat,1)&&
+      Array.isArray(o.letters)&&o.letters.length<=3&&o.letters.every(n=>int(n,1))&&
+      Array.isArray(o.visits)&&o.visits.length===8&&o.visits.every(n=>int(n))&&
+      int(o.favorites)&&int(o.wins)&&int(o.quiet)&&int(o.lastMsg,3)&&int(o.bonus,50);
+  },
+  state(r){return r.life86||(r.life86=this.empty());},
+  prefer(r,key,avail){
+    const i=SHOPPER_KEYS.indexOf(key),type=this.patrons[i]?.[1];
+    if(r.life86?.visits[i])return avail.find(f=>f.t===type);
+    return null;
+  },
+  checkout(s,h,key){
+    const i=SHOPPER_KEYS.indexOf(key),a=h.shop;
+    if(G.explore86||i<0||!a||(!a.carry?.length&&!a.carryB))return 0;
+    const o=this.state(s.run),returning=o.visits[i]++>0;
+    if(!returning)return 0;
+    const [name,type]=this.patrons[i];
+    if(!a.carry?.some(f=>f.t===type))return 0;
+    o.favorites++;o.xp+=o.trait===1?3:1;
+    UI.toast(name+'又來了！最愛的'+FLOWERS[type].name+'，多付 NT$ 35。',2300);
+    return 35;
+  },
+  // 季節種子與夜次決定插曲，讀檔不會反覆抽到新目標。
+  quest(r,n,w){
+    const t=World84.turn(r,n),seed=Season83.make(r).seed;
+    const x=(Math.imul(t,1664525)+Math.imul(seed,1013904223))>>>0;
+    const picked=(x^(x>>>16))>>>0;
+    const sky={
+      storm:['雨中送花','送回一朵新鮮度至少 80% 的花',a=>a.some(f=>f.fresh>=.8)],
+      typhoon:['避風的花','從風裡平安送回一朵花',a=>a.length>0],
+      fog:['霧中尋芳','沒被抓到並送回一朵花',(a,z)=>a.length>0&&!z.caught],
+      full:['月下花束','送回兩種不同的花',a=>new Set(a.map(f=>f.t)).size>=2]
+    };
+    const events=[
+      ['臨時訂單','送回兩朵花',a=>a.length>=2],
+      ['清晨的約定','送回一朵新鮮度至少 90% 的花',a=>a.some(f=>f.fresh>=.9)],
+      ['輕腳步','沒被抓到並送回一朵花',(a,z)=>a.length>0&&!z.caught]
+    ];
+    const q=sky[w]||events[picked%events.length];
+    const extra=['郵差順路送來一張明信片','小柴在門口發現了零錢袋','阿伯替美玲留了一份茶點'][picked%3];
+    return {title:q[0],task:q[1],done:q[2],extra,t,bonus:2+((picked>>>8)%3)};
+  },
+  tick(s,dt){
+    if(G.explore86||s.kind!=='night'||s.mode!=='play'||s.zone||s.hint86||UI.modalOpen)return;
+    s.wait86=(s.wait86||0)+dt;if(s.wait86<9)return;
+    s.hint86=true;
+    const q=this.quest(s.run,s.n,s.weather81?.id);
+    UI.toast(q.title+'　'+q.task+'，獎勵 '+q.bonus+' 罐。',3600);
+  },
+  finish(r,q,w){
+    if(G.explore86)return;
+    const o=this.state(r),quest=this.quest(r,q.n,w);
+    if(o.last>=quest.t)return;
+    const flowers=(q.deposited||[]).filter(f=>!f.gang&&!f.raid&&(!f.delivery84||f.delivery84==='hua')&&f.owner!=='gift');
+    const stats=q.stats||{},quiet=!!flowers.length&&!stats.caught;
+    const sent=r.neighborhood85?.folk.some(f=>f.harvest===quest.t&&f.hearts>0);
+    const perk=[new Set(flowers.map(f=>f.t)).size>=2,sent,quiet][o.trait];
+    o.last=quest.t;o.xp+=1+Math.min(5,flowers.length)+(perk?3:0);if(quiet)o.quiet++;
+    o.bonus=0;o.lastMsg=1;
+    if(quest.done(flowers,stats)){
+      o.wins++;o.xp+=2;o.bonus=quest.bonus;o.lastMsg=2;r.cans+=quest.bonus;
+    }
+  },
+  change(r,fn){
+    const prev=r.life86,o=JSON.parse(JSON.stringify(prev||this.empty()));
+    if(!fn(o)||!this.valid(o))return false;
+    r.life86=o;
+    if(Vault81.patch(r,['life86']))return true;
+    if(prev)r.life86=prev;else delete r.life86;
+    return false;
+  },
+  open(r,back,tab=0,msg=''){
+    const o=r.life86||this.empty(),s=G.scene,level=Math.min(10,1+Math.floor(o.xp/10));
+    const refresh=(k,note='')=>this.open(r,back,k,note);
+    const change=fn=>refresh(tab,this.change(r,fn)?'進度已記下。':'尚未儲存，請在安全處存檔後再試。');
+    let body='';
+    if(tab===0){
+      const q=s.kind==='night'?this.quest(r,s.n,s.weather81?.id):null;
+      body=`<div class="profile86"><div><small>花喵　·　${this.traits[o.trait][0]}</small>
+        <h3>${level<3?'見習小貓':level<6?'熟門熟路':level<10?'巷弄嚮導':'夜行大師'}　Lv.${level}</h3>
+        <progress max="10" value="${level===10?10:o.xp%10}"></progress><small>${level===10?'已滿級':(o.xp%10)+' / 10　成長'}</small></div>
+        <canvas width="164" height="128" aria-label="花喵"></canvas></div>
+        <nav class="nav81">${this.traits.map(([n],i)=>`<button data-trait86="${i}" aria-pressed="${o.trait===i}">${n}</button>`).join('')}</nav>
+        <p>${this.traits[o.trait][1]} 完成夜行與熟客訂單也能累積成長。</p>
+        <article class="ep83"><small>${q?'今晚插曲':'夜行回顧'}　·　完成 ${o.wins} 次</small>
+        ${q?`<h3>${q.title}</h3><p>${q.extra}。${q.task}，收工時可獲 ${q.bonus} 罐。</p>`:
+          `<p>${o.bonus?'上回達成委託，獲得 '+o.bonus+' 罐。':'天黑後到這裡查看天氣任務。'} 每晚只結算一次。</p>`}</article>
+        <p>${level>=3?'霧藍銀虎斑已解鎖。':'升至 Lv.3 解鎖霧藍銀虎斑。'}</p>
+        <button class="entry83" data-coat86 ${level<3?'disabled':''}>${o.coat?'換回橘虎斑':'換上霧藍銀虎斑'}</button>`;
+    }else if(tab===1){
+      const k=o.letters.length;
+      body='<h3>一盞燈的旅行　'+k+' / 3</h3>'+this.letters.map(([name,story,choices,replies],i)=>{
+        const who=Neighborhood85.places[i],met=r.neighborhood85?.folk[i]?.hearts>0;
+        if(i>k)return '';
+        return `<article class="ep83"><small>第 ${i+1} 封　·　${who.name}</small><h3>${name}</h3>
+          <p>${i===1?(o.letters[0]?'美玲把門口的燈借給了王太太。':'車籃裡的貓把燈帶到了裁縫弄。'):i===2?(o.letters[1]?'星光一路照到茶桌上。':'車篷下，幾隻小貓正打著盹。'):''}${story}</p>
+          ${i<k?'<p class="reply86">'+replies[o.letters[i]]+'</p>':met?`<nav class="nav81">${choices.map((v,n)=>`<button data-letter86="${n}">${v}</button>`).join('')}</nav><small>回信會決定下一段故事，寄出後無法修改。</small>`:'<p>到'+who.garden+'送一朵花給'+who.name+'，再回來寫信。</p>'}</article>`;
+      }).join('')+(k===3?'<p>星夜茶會落幕了。到花店「布置」領取星砂燈。</p>':'');
+    }else if(tab===2){
+      body='<h3>回頭客　·　'+o.favorites+' 次買到心愛的花</h3><p>熟客會優先挑選喜歡的單枝花，結帳時多付 NT$ 35。</p><div class="guest86">'+this.patrons.map(([n,f],i)=>
+        `<section><img src="${G.icons[f]}" alt=""><div><b>${n}</b><small>${o.visits[i]?FLOWERS[f].name+' · '+o.visits[i]+' 次':'還沒來過'}</small></div></section>`).join('')+'</div>';
+    }else{
+      const goals=[['無聲的肉球','3 晚沒被發現又帶回花朵',o.quiet>=3],['老朋友的花','讓熟客 5 次買到最愛的花',o.favorites>=5],
+        ['星夜茶會','回完 3 封信，解鎖星砂燈',o.letters.length===3],['追風的孩子','完成 8 次夜間委託',o.wins>=8],['銀色的月亮','花喵成長到 Lv.3',level>=3]];
+      body='<h3>隱藏足跡　'+goals.filter(a=>a[2]).length+' / 5</h3>'+goals.map(([n,tip,ok])=>
+        `<article class="ep83"><b>${ok?'✦ '+n:'？ 未揭曉'}</b><p>${tip}</p></article>`).join('');
+    }
+    UI.modal(`<header class="top83"><div><small>美玲花坊　·　生活手帳</small><h2>第二人生</h2></div><b>Lv.${level}</b></header>
+      <nav class="tabs83">${['成長','回信','熟客','足跡'].map((t,i)=>`<button data-tab86="${i}" aria-pressed="${tab===i}">${t}</button>`).join('')}</nav>
+      <div role="status">${msg}</div>${body}`,[{label:'返回',primary:true,onClick:back}],{pause:true,cancel:0,cls:'journal83 life86'});
+    const card=UI.cardEl;
+    const bind=(k,fn)=>card.querySelectorAll('[data-'+k+'86]').forEach(b=>b.onclick=()=>fn(+b.getAttribute('data-'+k+'86')));
+    bind('tab',i=>refresh(i));bind('trait',i=>change(a=>{a.trait=i;return true;}));
+    bind('letter',n=>UI.confirm('寄出這封回信？',this.letters[o.letters.length][2][n],'寄出','取消',ok=>{
+      if(!ok)return refresh(tab);
+      change(a=>{if(a.letters.length!==o.letters.length)return false;a.letters.push(n);return true;});
+    }));
+    bind('coat',()=>{change(a=>{if(a.xp<20)return false;a.coat=1-a.coat;return true;});Motion86.refreshCoat();});
+    if(tab===0){
+      const cv=card.querySelector('canvas'),g=cv.getContext('2d');
+      const [fur,furL,furD,stripe,eye]=o.coat?['#596d92','#b2c8e1','#364167','#34415a','#94efe5']:['#d98246','#ffd491','#aa5036','#793724','#c0f7b2'];
+      const im=gangLoaf({id:'journal86'+o.coat,pal:{fur,furL,furD,stripe,eye,eyeD:stripe,cream:'#fff2dc',creamS:'#e8c7ae'},scarf:1},1,'none').img;
+      const size=Math.min(150/im.width,120/im.height);g.drawImage(im,(164-im.width*size)/2,(128-im.height*size)/2,im.width*size,im.height*size);
+    }
+  }
+};
+Layout81.pieces.star86='星砂燈';
+Layout81.icons.star86='<path fill="#68aec9" d="M10 25h12l4 4H6zM15 11h2v14h-2z"/><path fill="#ffd887" d="m16 2 4 7 8 1-6 6 1 8-7-4-7 4 1-8-6-6 8-1z"/>';
+
+// 珍藏只會由本人確認後更新。它不參與自動輪替或開新局清理。
+const Progress86={
+  key:SAVE_KEY+'-favorite86',last:0,activeAt:0,
+  init(){
+    const touch=()=>{this.activeAt=performance.now();};
+    touch();
+    for(const ev of ['pointerdown','pointermove','keydown'])window.addEventListener(ev,touch,{passive:true});
+    document.addEventListener('visibilitychange',touch);
+    window.addEventListener('resize',()=>this.place());
+    window.addEventListener('storage',ev=>{
+      if(ev.key===this.key&&UI.cardEl.querySelector('[data-vault86]')){
+        const line=UI.cardEl.querySelector('[data-vault86]');
+        line.textContent='其他分頁已變更珍藏。請重新開啟存檔選單。';
+      }
+    });
+  },
+  rate(s,now){
+    if(R3.qMode!=='auto')return 0;
+    if(Air84.guard84(now)>=2)return 30;
+    const quiet=now-this.activeAt>8000;
+    if(s.kind==='title'||(quiet&&UI.modalOpen))return quiet?18:30;
+    if(!navigator.maxTouchPoints&&!matchMedia('(pointer: coarse)').matches)return 0;
+    if(quiet&&!s.cat?.moving&&!s.cat?.jump&&!s.cute&&!s.grab)return 30;
+    return R3.qLow>=2?30:60;
+  },
+  place(){
+    const el=Day84.note;
+    if(!el||el.hidden||el.classList.contains('fail84'))return;
+    //只在尺寸變動與面板切換時量測。窄螢幕留出技能列下方的空隙。
+    el.classList.toggle('compact86',window.innerWidth<480||window.innerHeight<480);
+  },
+  stamp(t){return new Date(t).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});},
+  indicator(el){
+    el.classList.remove('fail84');
+    el.textContent=G.explore86?'自由探索 · 不存檔':this.last?'✓ 已儲存 '+this.stamp(this.last):'等待存檔點';
+    this.place();
+  },
+  saved(d){
+    this.last=d.t||Date.now();
+    if(typeof document!=='undefined'&&UI.toastEl)Day84.status(true);
+  },
+  favorite(){return Safe83.inspect(Archive85.get(this.key))||Safe83.inspect(Archive85.items.favorite86);},
+  keep(raw,expected){
+    const s=Safe83.inspect(raw);
+    if(!s||Safe83.damaged||Safe83.conflict||Safe83.future||G.explore86)return false;
+    try{
+      Safe83.guard();
+      if(raw!==localStorage.getItem(SAVE_KEY)||expected!==localStorage.getItem(this.key))return false;
+      localStorage.setItem(this.key,raw);
+      if(localStorage.getItem(this.key)!==raw)return false;
+      Archive85.mirror(raw,'favorite86');return true;
+    }catch(_){return false;}
+  },
+  async bind(card,choose,back){
+    const area=card.querySelector('[data-vault86]');
+    await Archive85.pending;
+    if(!area?.isConnected)return;
+    const old=Archive85.get(this.key),fav=this.favorite(),raw=Archive85.get(SAVE_KEY),d=Safe83.inspect(raw);
+    const lock=Safe83.conflict||Safe83.future||G.explore86;
+    area.innerHTML=`<div class="stamp83"><b>★ 珍藏存檔</b><small>欄位 ${ACTIVE83} · 手動保留</small></div>
+      ${fav?`<p>${esc(saveLabel(fav))}<br>${Safe83.date(fav)}<br>${Archive85.summary(fav)}</p>`:'<p>保留一份重要進度，自動存檔不會輪替這一份。</p>'}
+      <nav class="nav81"><button data-keep86 ${!d||lock?'disabled':''}>${fav?'更新珍藏':'珍藏目前存檔'}</button>
+      ${fav?`<button data-take86 ${lock?'disabled':''}>還原珍藏</button><button data-export86>匯出珍藏</button>`:''}</nav>
+      <small>珍藏以最後一次成功寫入為準。清除網站資料也會清除珍藏，請另存重要進度。</small>`;
+    const get=k=>area.querySelector('[data-'+k+'86]');
+    get('keep').onclick=()=>UI.confirm(fav?'取代此欄的珍藏？':'將這份進度放進珍藏？',
+      saveLabel(d)+' · '+money(d.run.money)+' · '+Safe83.date(d)+(fav?'。這會取代原來的珍藏。':''),'確定珍藏','取消',
+      ok=>Vault81.open(back,!ok?'':this.keep(raw,old)?'已珍藏，不會被自動存檔覆蓋。':'珍藏未更新，請檢查空間或其他分頁。'));
+    if(fav){
+      get('take').onclick=()=>choose(fav,'還原');
+      get('export').onclick=()=>Vault81.export(fav);
+    }
+  },
+  title(card,back){
+    const b=document.createElement('button');b.type='button';b.className='btn roam86';b.dataset.roam86='';
+    b.textContent='自由探索';b.onclick=()=>this.menu(back);
+    card.querySelector('.btns').appendChild(b);
+  },
+  menu(back){
+    UI.modal(`<p class="eyebrow">花喵的第二人生　·　自由探索</p><h2>今晚慢慢走</h2>
+      <p>沒有宵禁，不用躲巡邏。可以跳上屋頂、叼花、拍照，也能從暫停選單前往暗巷。</p>
+      <p>使用獨立的體驗進度，離開後不會保存。正式存檔和獎勵都不會改變。</p>`,
+      [{label:'返回',onClick:back},...['薄霧','雨夜','停電'].map((label,i)=>({label,primary:i===0,onClick:()=>this.start(i)}))],
+      {cls:'small',cancel:0});
+  },
+  start(i){
+    UI.closeModal();G.explore86=true;Journey82.replacing=true;
+    const r=G.run=newRun();Object.assign(r,{month:2,night:2,nightIdx:6,nightEvents:{'2-2':null},cans:25});
+    r.upg.jump=1;r.upg.mouth=2;
+    const sc=new NightScene(2,['clear','rain','outage'][i]);
+    this.time=1410;sc.time=this.time;sc.cat.inv=60;sc.canSee=()=>false;sc.startCute=()=>{};
+    sc.finish=()=>this.pause();
+    setScene(sc,undefined,true);Day84.status(true);
+    if(Day84.note){Day84.note.hidden=false;this.indicator(Day84.note);}
+    else {const el=Day84.note=document.createElement('div');el.className='save84';document.body.append(el);this.indicator(el);}
+    UI.toast('自由探索中。按暫停可換地點或回到標題。',4000);
+  },
+  pause(){
+    const s=G.scene,back=()=>{UI.closeModal();this.pause();};
+    const buttons=[{label:'繼續漫步',primary:true},{label:'設定',onClick:()=>Prefs81.open(back)}];
+    if(Photo82.allowed(s))buttons.push({label:'拍照',onClick:()=>Photo82.open(back)});
+    if(!s.zone&&s.mode==='play'&&!s.cat.jump){
+      buttons.push({label:'換時段',onClick:()=>{this.time=this.time===1410?1450:this.time===1450?1640:1410;s.time=this.time;UI.toast('現在是 '+fmtTime(this.time));}});
+      for(const d of Neighborhood85.places)buttons.push({label:d.alley,onClick:()=>{
+        Object.assign(s.cat,{x:d.gate[0]*TS,y:d.gate[1]*TS,h:0,top:false,box:null,hidden:false,home:false});
+        s.snapCam=true;UI.toast('沿著貓掌進入'+d.alley);
+      }});
+    }
+    buttons.push({label:'回到標題',onClick:()=>this.exit()});
+    UI.modal('<p class="eyebrow">自由探索　·　'+fmtTime(this.time)+'</p><h2>想去哪裡？</h2><p>探索不寫入正式進度。'+(s.zone?'回到主街後可以換地點。':'')+'</p>',buttons,{pause:true,resume:true,cls:'small'});
+  },
+  exit(){Journey82.replacing=true;location.reload();}
+};
+
 // ================= 啟動 =================
 const G = { S: null, maps: {}, bg: {}, run: null, scene: null, icons: {}, paused: false };
 
@@ -50499,6 +51314,7 @@ function boot(data) {
   UI.init();
   Offline84.init();
   Archive85.init();
+  Progress86.init();
   Input.init($('touch'), $('stick'), $('knob'));
   Input.onAction = () => Flow.action();
   Input.onWait = () => Flow.wait();
@@ -50532,17 +51348,23 @@ function boot(data) {
     if (document.hidden) { last = now; requestAnimationFrame(loop); return; }
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
     // 更新和畫面分開接錯：其中一邊出錯，另一邊照樣跑，不會整個卡住
-    try { if (G.scene && !G.paused) G.scene.update(dt); } catch (err) { reportErr(err, 'u'); }
+    try { if (G.scene && !G.paused) {
+        if(G.explore86&&G.scene.kind==='night'){G.scene.time=Progress86.time;G.scene.cat.inv=60;}
+        G.scene.update(dt);
+        if(G.explore86&&G.scene.kind==='night')G.scene.time=Progress86.time;
+      } } catch (err) { reportErr(err, 'u'); }
     try {
       if (G.scene && !G.paused) {
         if (typeof Bond82 !== 'undefined') Bond82.tick(G.scene,dt);
         Life83.tick(G.scene,dt);
+        Motion86.tick(G.scene,dt);
+        Life86.tick(G.scene,dt);
         World84.step(G.scene,dt);
         if(G.scene.kind==='night'||G.scene.kind==='day'){
           Neighborhood85.tick(G.scene,dt);
           Ambient85.tick(G.scene,dt);
         }
-        Journey82.tick(G.scene,dt);
+        if(!G.explore86)Journey82.tick(G.scene,dt);
         Day84.tick(G.scene,dt);
       }
     } catch (err) { reportErr(err, 'journey'); }
@@ -50550,7 +51372,7 @@ function boot(data) {
       if (G.scene && (G.scene !== lastScene || now >= nextFrame - 0.5)) {
         lastScene = G.scene;
         // 只限制繪製頻率，偵測、輸入及空間音訊仍逐幀更新。
-        const hz = GL3.photo82 ? 30 : G.paused ? 12 : (R3.qMode === 'eco' || (R3.qMode==='auto' && R3.qLow===3 && typeof Air84!=='undefined' && Air84.guard84()>0)) ? 30 : R3.qMode === 'balanced' ? 45 : 0;
+        const hz = GL3.photo82 ? 30 : G.paused ? 6 : Progress86.rate(G.scene,now) || ( (R3.qMode === 'eco' || (R3.qMode==='auto' && R3.qLow===3 && typeof Air84!=='undefined' && Air84.guard84()>0)) ? 30 : R3.qMode === 'balanced' ? 45 : 0);
         nextFrame = hz ? Math.max(now, Math.min(nextFrame + 1000/hz, now + 1000/hz)) : now;
         if (R3.on && G.scene.render3D) G.scene.render3D();
         else { G.scene.render(View.ctx); View.present(); }
@@ -50560,7 +51382,7 @@ function boot(data) {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  window.__TH = { Archive85, Cloud85, Courtyard85, Ambient85, Neighborhood85, Offline84, Day84, get Air84(){return typeof Air84==="undefined"?null:Air84;}, get World84(){return typeof World84==="undefined"?null:World84;}, Season83, Lounge83, Life83, Air83, Access83, Safe83, Bundles83, Journey82, Photo82, Decor82, Secrets82, get Bond82(){return typeof Bond82==='undefined'?null:Bond82;}, Vault81, Prefs81, Layout81, NightWalk81, Soundscape, saveGame, fsSave, ALX: { pkPlan, pkAll, pkLoose, pkTie, pkOf: { regularScript, evKids, evPropose, bouquetEval, flowerValue, RECIPES, FLOWERS }, PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
+  window.__TH = { Life86, Progress86, Motion86, Atmosphere86, endingScript, newMonthScript, Archive85, Cloud85, Courtyard85, Ambient85, Neighborhood85, Offline84, Day84, get Air84(){return typeof Air84==="undefined"?null:Air84;}, get World84(){return typeof World84==="undefined"?null:World84;}, Season83, Lounge83, Life83, Air83, Access83, Safe83, Bundles83, Journey82, Photo82, Decor82, Secrets82, get Bond82(){return typeof Bond82==='undefined'?null:Bond82;}, Vault81, Prefs81, Layout81, NightWalk81, Soundscape, saveGame, fsSave, ALX: { pkPlan, pkAll, pkLoose, pkTie, pkOf: { regularScript, evKids, evPropose, bouquetEval, flowerValue, RECIPES, FLOWERS }, PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
     C3: { coat3, CG, CGW, CG_LIB, Pic3, use3: v => { USE3 = v; }, light: v => { L3 = v; }, L3W, M3_LIGHT, sync: v => { COAT_SYNC = v; }, coatPump, warm: () => WARM3, CharGL, charsLoad, man3, cat3, manKits },
     GL3, CATX: { drawMeowArt2, drawBellyArt2, drawRubArt2, rigHead, cuteHead, toonGang, toonOrange, jhCatArt, rivalArt, GANG, orangeCloseup, withGear, Cat, VXR, CRIGS, CharmCut, CuteCut, RivalDuel, coatOf, ORANGE_HEAD, drawLogo }, loadSave, clearSave, G, Flow, UI, Input, Cam, View, R3, GL3, DayScene, NightScene, setScene, newRun, CuteGame, CharmCut, OrangeCat, ART, RP: { repOf, repLv, repDayEnd }, JH: { JH, jhOf, jhHas, jhInit, jhAction }, NB: { nab, NabCut }, RIG: { cuteCat, catShade, cposeQ, layPose, headOn, CPOSE, CCLIP, catSolve, drawCatRig, CatRig, CAT_REST, coatNow, gearNow, catGearFor, withGear, rigHead, ctHead, withCat, gaitRun, makeCanvas, lookArt, propList, wornGear, catGearFor },EM: { moodOf, reactTo, POSES, PEOPLE, FOLK_MOOD, MOOD_LRU },PP: { FOLK, FINDS, folkTalk, folkState, townTap, MUSIC }, TW: { townOf, BRANCHES: TBR, TownScene, WorldScene, CITIES, worldOf, Expo, brIncome, townGoal, moonInit }, MN: { MOONS, moonStart, moonRush, moonDraw, moonOf }, DU: { MASTERS, duelOf, duelHas, masterPower, playerPower, masterSpec, duelBookHTML },HS: { heistEnter, HE }, ST: { setBranch, mLv, hasCombo, hasLegend, MASTERY }, FV: (r, t, f) => flowerValue(r, t, f), BE: (r, s) => bouquetEval(r, s), BC: (s, k) => bouquetCanvas(s, k), RENT: rentFor, EX: { startExped, expOf, EXPEDS }, RV: { rivalOf, chainOf, initRival, startDuel, chainDayEnd }, BR: { startBreed, breedTick, breedOf, HYBRIDS, HYBRID_ORDER, royaltyOf }, ZN: { zoneEnter, zonesOf, LOST_ITEMS, ZONES }, OUT: { pullGacha, equipOutfit, exchangeOutfit, hasSet, activeSets, wardrobe, OUTFITS }, GEAR: { drawMeowArt2, drawBellyArt2, drawRubArt2, VXR, orangeCloseup, cuteHead, withGear, catGearFor, catRefArt, toonOrangePal: ORANGE_PAL, TAB } };
 }
