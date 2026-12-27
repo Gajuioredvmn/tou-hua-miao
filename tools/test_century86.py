@@ -95,8 +95,8 @@ BATCH = r"""async ({start,count,cash}) => {
     check(!s.queue.length&&!s.bouquets.length&&s.daySales===ticket&&s.stock.length===2,'checkout restored');
     advanceUntil(s,()=>s.step84>=80,'close');
     const total=s.daySales;
-    check(total>ticket&&G.run.money===cash+total-ticket&&!s.stock.length,'closing sale');
-    cash+=total-ticket;
+    check(total>ticket&&Math.abs(G.run.money-(cash+(total-ticket)))<1e-6&&!s.stock.length,'closing sale');
+    cash=G.run.money;  // Check every persisted copy against the exact in-game balance.
     sales+=total;
     const closed=snapshot(s.step84);
     Flow.resume(closed);
@@ -167,7 +167,8 @@ def main():
             readings += result['checkpoints']
             paid += result['paid']
             sales += result['sales']
-            assert cash == reserve + sales - paid, (start, result)
+            # Aggregate in a different order. Floating point sales can carry fractional NT$.
+            assert abs(cash - (reserve + sales - paid)) < 1e-5, (start, result)
             assert not errors, errors
             # Full reload every five months, including after the final bill.
             page.reload()
