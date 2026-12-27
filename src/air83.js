@@ -143,7 +143,8 @@ const Air83 = {
       // 相機在樹梢內時保留樹幹，葉片沿距離一起淡出。
       const near=Math.hypot(GL3.camPos[0]-x,GL3.camPos[2]-z,Math.max(0,GL3.camPos[1]-2.7));
       const off=[x,0,z], w=(sc.event==='rain'?0.039:0.022)*Math.sin(t*1.85+x*7);
-      const flex83=[w,0.019*Math.cos(t*2+z),0.5];
+      const [wx,wz]=Ambient85.wind(sc,x,z,true);
+      const flex83=[.49*w+.19*wx,.012*Math.cos(t*2+z)+.23*wz,.5];
       if(near<1.71)continue;
       const trunk=near<2.6?{alpha:smooth((near-1.7)/0.9),blend:'alpha',alphaTest:0.08}:{};
       F.lit.push({...wood.trunk,o:{...trunk,off,minLight:shade},sh:true});
@@ -182,8 +183,9 @@ const Air83 = {
       const [x,y,z]=o.off;
       const [dx,dz,dist]=Air84.contact(body,x,z);
       const phase=x*3.62+z*1.54;
-      let ax=wind*(Math.sin(2*t+phase)+0.41*Math.sin(t*4.24+x));
-      let az=0.72*wind*Math.cos(2.7*t+phase);
+      const gust=Ambient85.wind(sc,x,z,night);
+      let ax=gust[0]+wind*(.69*Math.sin(2*t+phase)+.24*Math.sin(t*4.24+x));
+      let az=gust[1]+.58*wind*Math.cos(2.7*t+phase);
       if(dist<1.48 && Math.abs((c.h||0)+(c.hop||0)/TS-y)<0.74 && !c.und) {
         const id=x+'|'+z;
         let q=springs.get(id);

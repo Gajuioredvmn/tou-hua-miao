@@ -9,7 +9,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   const res=await fetch(entry84,{cache:'no-cache'});
   if(!res.ok||!res.headers.get('content-type')?.includes('text/html'))throw Error('page unavailable');
   const html=await res.clone().text();
-  if(!html.includes('const PROP_PACKS83=')||!html.includes('</html>'))throw Error('incomplete release');
+  if(!html.includes('const THM_BUILD85="VERSION84";const PROP_PACKS83=')||!html.includes('</html>'))throw Error('incomplete release');
   await (await caches.open(page84)).put(entry84,res);
   await self.skipWaiting();
 })()));
@@ -41,4 +41,8 @@ self.addEventListener('fetch',e=>{
       return res;
     })());
   }
+});
+
+self.addEventListener('message',e=>{
+  if(e.data==='thm-build85'&&e.ports[0])e.ports[0].postMessage('VERSION84');
 });

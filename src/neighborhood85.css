@@ -1,0 +1,28 @@
+.card.journal83.nb85{background:linear-gradient(142deg,#17394a,#16243c 52%,#191e36);border-color:#6bb6ad70}
+.nb85 .top83 small,.nb85 .nb85row b,.nb85 .nb85mail time,.nb85 p b{color:#9dedde}
+.nb85 .tabs83 button[aria-pressed=true]{background:#96f0d4;color:#153041}
+.nb85 .tabs83 button{white-space:nowrap;font-size:clamp(12px,3.2vw,14px)}
+.nb85cover{position:relative;overflow:hidden;border-radius:14px;background:#172541;isolation:isolate}
+.nb85cover canvas{width:100%;display:block}
+.nb85cover:after{position:absolute;content:"";inset:0;background:linear-gradient(90deg,#081725d9,transparent 71%)}
+.nb85cover strong,.nb85cover span{position:absolute;z-index:1;left:5%;color:#ffedbe}
+.nb85cover strong{top:23%;font-size:clamp(17px,5.3vw,23px);letter-spacing:.05em}
+.nb85cover span{top:55%;font-size:13px;color:#defff4}
+.nb85row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #fff2}
+.nb85row>span{color:#f3cc85;font:italic 19px Georgia,serif}
+.nb85row small{margin-left:auto;color:#ffda93;white-space:nowrap}
+.nb85row p{margin:0;font-size:12px}
+.nb85grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 14px}
+.nb85grid figure,.nb85mail{margin:0;padding:8px 3px;border:1px solid #abefe326;background:radial-gradient(ellipse at 50% 0,#32606a,#102036);border-radius:14px;text-align:center}
+.nb85grid canvas,.nb85grid img{width:100%;aspect-ratio:1.35;object-fit:contain;display:block;margin:0 auto 5px}
+.nb85grid img{height:53px}
+.nb85grid small{font-size:11px;color:#f6d299}
+.nb85grid .shade85{filter:brightness(.14) saturate(.6);opacity:.64}
+.nb85mail{margin:10px 0;padding:9px 13px;text-align:left;background:#101b32a8}
+.nb85mail h3 small{float:right;color:#ffadc2;font-size:17px;letter-spacing:2px}
+.nb85mail time{display:inline-block;font:13px monospace;margin-right:10px}
+.nb85mail blockquote{margin:9px 0 3px;padding-left:10px;border-left:2px solid #ffcb85;color:#fff0cc}
+.nb85hello{text-align:center}.nb85hello canvas{width:145px;filter:drop-shadow(0 4px 14px #71fbe446)}
+.nb85 .btns{background:linear-gradient(transparent,#191e36 20%)}
+.nb85 .btns button{min-width:38%;line-height:1.35;white-space:normal}
+@media(max-width:350px){.nb85row{gap:5px}.nb85row>span{display:none}.nb85grid small{font-size:10px}}

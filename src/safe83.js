@@ -25,7 +25,7 @@ const Safe83={
   inspect(raw) {
     try {
       const data=JSON.parse(raw);
-      if(!data || (data.release>=83 && !data.check83))return null;
+      if(!data || data.release>85 || (data.release>=83 && !data.check83))return null;
       const obj=this.unpack(data), r=obj.run;
       const record=x=>!!x && typeof x==='object' && !Array.isArray(x);
       if(!record(r)||!Number.isFinite(r.money)||!Number.isFinite(r.cans)||
@@ -33,7 +33,9 @@ const Safe83={
          (r.stock!==undefined&&(!Array.isArray(r.stock)||!r.stock.every(f=>record(f)&&typeof f.t==='string'&&Object.hasOwn(FLOWERS,f.t))))||
          (r.orders!==undefined&&(!record(r.orders)||!Object.values(r.orders).every(x=>Array.isArray(x)&&x.every(o=>o&&Object.hasOwn(FLOWERS,o.t)))))||
          ['upg','store','stats','flags'].some(k=>r[k]!==undefined&&!record(r[k])))return null;
-      if(obj?.day84&&(obj.kind!=='day'||!Day84.valid(obj.day84))||
+      if(r.courtyard85!=null&&!Courtyard85.valid(r.courtyard85)||
+        r.neighborhood85!=null&&!Neighborhood85.valid(r.neighborhood85)||
+        obj?.day84&&(obj.kind!=='day'||!Day84.valid(obj.day84))||
         obj?.mid82&&!Journey82.valid(obj.mid82)||
         obj?.run?.world84&&!World84.valid(obj.run.world84)||
         obj?.run?.season83&&!Season83.valid(obj.run.season83))return null;
@@ -44,6 +46,11 @@ const Safe83={
     const raw=localStorage.getItem(SAVE_KEY);
     if(boot||this.known===undefined)this.known=raw;
     const d=this.inspect(raw);
+    if(boot&&d)Archive85.backup(raw,d);
+    if(boot&&!d&&raw){
+      try{if(JSON.parse(raw)?.release>85){this.future=true;return null;}}catch(_){}
+    }
+    if(this.future)return null;
     if(boot&&d&&d.release===83){
       try{if(!localStorage.getItem(this.upgrade()))localStorage.setItem(this.upgrade(),raw);}
       catch(_){this.backupFailed=true;}
@@ -59,7 +66,7 @@ const Safe83={
     return Vault81.history()[0]||this.backup();
   },
   backup(){
-    try{return this.inspect(localStorage.getItem(this.upgrade()))||this.inspect(localStorage.getItem(this.before()));}catch(_){return null;}
+    try{return this.inspect(localStorage.getItem(Archive85.key()))||this.inspect(localStorage.getItem(this.upgrade()))||this.inspect(localStorage.getItem(this.before()));}catch(_){return null;}
   },
   changed(){
     this.conflict=true;Day84.status(false);
@@ -67,6 +74,7 @@ const Safe83={
   },
   guard() {
     const raw=localStorage.getItem(SAVE_KEY);
+    if(this.future)throw Error('存檔版本較新，已停止寫入。');
     if(this.conflict||this.known!==undefined&&this.known!==raw) {
       this.changed();throw Error('請重新載入最新存檔。');
     }
@@ -77,6 +85,7 @@ const Safe83={
   },
   written(raw) {
     this.known=raw;this.damaged=false;
+    if(raw)Archive85.mirror(raw);
   },
   date(d) {
     if(!d?.t)return '尚無時間紀錄';
@@ -86,7 +95,7 @@ const Safe83={
     return `<div class="slots83"><div class="nav81">${[1,2,3].map(i=>{
       let raw=null;try{raw=localStorage.getItem(this.key(i));}catch(_){}
       const d=this.inspect(raw);
-      return `<button type="button" data-file83="${i}" aria-pressed="${i===this.slot}">${i===this.slot?'● ':''}欄位 ${i}<small>${d?'第 '+d.run.month+' 月':raw?'需修復':'空白'}</small></button>`;
+      return `<button type="button" data-file83="${i}" aria-pressed="${i===this.slot}">${i===this.slot?'● ':''}欄位 ${i}<small>${d?'第 '+d.run.month+' 月<br>'+money(d.run.money)+'<br>擴建 Lv.'+(Number(d.run.store?.expand)||0):raw?'需修復':'空白'}</small></button>`;
     }).join('')}</div><p>${cur?'最後儲存　'+this.date(cur):'每個欄位都有自己的進度和備份。'}</p>
       ${this.conflict?'<p class="warn">其他分頁已更新進度。這個分頁已停止寫入。</p><button class="btn" data-reload83>讀取最新進度</button>':''}
       ${this.damaged?'<p class="warn">主檔校驗失敗，'+(cur?'已找到可用備份。':'請匯入先前的檔案。')+'</p>':''}

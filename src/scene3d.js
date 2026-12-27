@@ -371,6 +371,7 @@ NightScene.prototype.render3D = function () {
   AlleyLife.night(this, F, st, breeze);
   if (typeof weatherLight81 === 'function') weatherLight81(this, F, env);
   Scenery82.night(this,st,F,env);
+  Ambient85.scene(this,F,env);
   R3.render(st, F, moonEnv(this, env), lowDress(this, F, st, env, moonPost(this, Object.assign({}, NIGHT_POST, POST_BY_EVENT[ev] || {}))));
   // ---- 疊加層 ----
   const g = R3.ovBegin(); if (!g) return;
@@ -621,6 +622,7 @@ DayScene.prototype.render3D = function () {
   if (!lv && !eve) Object.assign(env, { shadow: 12, ao: 0.55, sunCol: [0.31, 0.28, 0.21], amb: [0.34, 0.35, 0.4] });
   const grade = eve ? [1.05, 0.96, 0.9] : lv === 0 ? [0.97, 0.98, 1.0] : [1.03, 0.99, 0.93];
   Scenery82.shop(this,st,F,env,eve);
+  Ambient85.scene(this,F,env);
   R3.render(st, F, env, { air: eve ? [0.56, 0.36, 0.32] : [0.54, 0.51, 0.5], bloom: lv === 2 ? 0.3 : 0.22, thresh: 0.9, tilt: [0.12, 0.93], vig: 0.42, grade, film: lv === 0 ? 0.52 : 1, exp: 0.86, sat: lv === 0 ? 0.98 : 1.08 });
   const g = R3.ovBegin(); if (!g) return;
   const sc = (R3.ppu || 40) / 44;

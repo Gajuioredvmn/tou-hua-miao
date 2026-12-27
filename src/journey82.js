@@ -18,10 +18,26 @@ const Journey82 = {
     if (s.nev?.phase==='on' && ['truck','meteor','temple'].includes(s.nev.id)) return false;
     return !UI.modalOpen || G.paused || UI.cardEl.classList.contains('folio81') || !!UI.cardEl.querySelector('.pause82');
   },
-  save(s) {
-    if(!this.ready(s)) return;
+  // 屋內只在貓門交貨時寫入，讀檔回到該戶門外，避免將室內格子套在街道上。
+  inside85(s,sent){
+    if(!s||s!==G.scene||s.run!==G.run||this.replacing||!s.mn||s.mode!=='zone'||s.time>=s.end||
+        s.cute||s.grab||s.raid||s.duel||s.jhDuel||s.cat.jump||!s.zone)return false;
+    const z=s.zone;
+    if(z.def?.lane85)return 'lane';
+    if(z instanceof Expo&&!z.left&&!z.pose&&z.life>0)return 'expo';
+    if(sent&&z instanceof Home&&z.D?.alley?.out&&!s.cat.carry.length)return 'home';
+    return false;
+  },
+  save(s,sent=false) {
+    const inside=this.inside85(s,sent);
+    if(!inside&&!this.ready(s)) return;
     try {
-      const mid=this.capture(s);
+      const mid=this.capture(s),z=s.zone;
+      if(inside==='home'||inside==='lane'){
+        const [x,y]=inside==='home'?z.D.alley.out:Neighborhood85.places[z.def.i].gate;
+        Object.assign(mid.cat,{x:x*TS,y:y*TS,dir:'down',h:0,top:false,hidden:false,home:false});
+        mid.box=null;
+      }else if(inside==='expo')mid.expo85=z.checkpoint85();
       if(!this.valid(mid)) return;
       const ok=saveGame('night',s.n,mid);
       if (ok) { s.savedAt82=s.time; s.savedCount82=s.deposited.length; }
@@ -105,6 +121,7 @@ const Journey82 = {
       (f.owner==null||typeof f.owner==='string'&&/^[a-zA-Z0-9_-]+$/.test(f.owner)&&!(f.owner in Object.prototype));
     const count=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
     const c=m?.cat;
+    if(m?.expo85!=null&&!Expo.valid85(m.expo85))return false;
     if(!obj(m)||!obj(c)||!num(c.x,0,15*TS)||!num(c.y,0,54*TS)||!['up','down','left','right'].includes(c.dir)
       ||!num(m.time,NIGHT_START,3000)||!num(m.end,m.time,3000)||!['clear','rain','outage','bbq'].includes(m.event)
       ||!arr(m.carry,flower,50)||!arr(m.orange,flower,50)||!arr(m.deposited,f=>flower(f)&&(f.raid===undefined||typeof f.raid==='boolean')
@@ -207,6 +224,11 @@ const Journey82 = {
     for(const [k,saved] of Object.entries(m.areas)) if(Object.prototype.hasOwnProperty.call(ZONES,k)&&!ZONES[k].secret82) {
       const z=(s.zones||(s.zones={}))[k]=new Zone(s,k);
       ZoneSave82.restore(z,saved);
+    }
+    if(m.expo85){
+      s.venueIn=true;s.jhInited=s.jhShopInited=true;s.jh=s.jhShop=null;
+      s.zone=new Expo(s);s.zone.restore85(m.expo85);
+      s.mode='zone';s.snapCam=true;
     }
     s.savedAt82=s.time; s.savedCount82=s.deposited.length;
     return s;

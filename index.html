@@ -1108,6 +1108,59 @@ body.fsidle #safe[data-hand83] #btn-act { transform:none; }
 .folio81 .floor81 [data-spot]{touch-action:manipulation}
 .shop .door84{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .shop .door84 .entry83{font-size:14px;min-width:0}
+.check85{background:linear-gradient(135deg,#1d3f49,#172540);border:1px solid #9ef1df30;border-radius:14px;padding:12px;margin:10px 0}
+.check85 b,.check85 summary{color:#ffdf94}.check85 small{color:#b3e8dc}
+.check85 summary{cursor:pointer;font-size:14px;padding:6px 0}.check85 p{margin:5px 0}
+.check85 .slot81{padding:9px 2px}.check85 button,.dav85 .entry83{min-height:44px}
+.folio81 .slots83 .nav81{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.folio81 .slots83 .nav81 button{overflow-wrap:anywhere;padding:8px 2px;min-width:0}
+.folio81 .slot81 div{min-width:0;overflow-wrap:anywhere}
+.dav85 label{display:block;font-size:14px;color:#f2ddbd;margin:12px 0}
+.dav85 input{display:block;border:1px solid #b9cbff50;border-radius:8px;background:#181a36;color:white;padding:10px;width:100%;font-size:16px;margin-top:4px}
+.dav85 .entry83{width:100%;margin-top:5px}
+.dav85 [data-result85]{font-size:14px;color:#ffde96;overflow-wrap:anywhere}
+.yard85 .patio85{position:relative;border-radius:16px;overflow:hidden;margin:12px 0;border:1px solid #fff4c73b}
+.patio85>svg{display:block;width:100%}
+.patio85>div{position:absolute;inset:40.7% 1% 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr}
+.journal83.yard85 button[data-bed85]{display:flex;align-items:flex-end;justify-content:center;padding:1px 0 2px;background:none;border:0;min-height:30px}
+.yard85 button[data-bed85] span{padding:1px 6px;background:#112636e8;color:white;font-size:12px;border-radius:8px}
+.yard85 button[data-bed85]:enabled span{background:#ffecb8;color:#472b42;box-shadow:0 2px #593140}
+.seeds85{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.yard85 .seeds85 svg{float:left;width:31px;margin:2px 0 0 4px}
+.yard85 .seeds85 small{display:block;font-size:12px;line-height:1;color:inherit;margin:4px 0 0}
+.yard85 .choices83 button:disabled{opacity:.56}
+.floor81 button[data-spot]{touch-action:none}
+.floor81 .drop85{box-shadow:inset 0 0 0 3px #6deee0!important}
+.folio81 .floor81 [data-spot]{touch-action:none}
+.floor81 button svg{pointer-events:none}
+.card.journal83.nb85{background:linear-gradient(142deg,#17394a,#16243c 52%,#191e36);border-color:#6bb6ad70}
+.nb85 .top83 small,.nb85 .nb85row b,.nb85 .nb85mail time,.nb85 p b{color:#9dedde}
+.nb85 .tabs83 button[aria-pressed=true]{background:#96f0d4;color:#153041}
+.nb85 .tabs83 button{white-space:nowrap;font-size:clamp(12px,3.2vw,14px)}
+.nb85cover{position:relative;overflow:hidden;border-radius:14px;background:#172541;isolation:isolate}
+.nb85cover canvas{width:100%;display:block}
+.nb85cover:after{position:absolute;content:"";inset:0;background:linear-gradient(90deg,#081725d9,transparent 71%)}
+.nb85cover strong,.nb85cover span{position:absolute;z-index:1;left:5%;color:#ffedbe}
+.nb85cover strong{top:23%;font-size:clamp(17px,5.3vw,23px);letter-spacing:.05em}
+.nb85cover span{top:55%;font-size:13px;color:#defff4}
+.nb85row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #fff2}
+.nb85row>span{color:#f3cc85;font:italic 19px Georgia,serif}
+.nb85row small{margin-left:auto;color:#ffda93;white-space:nowrap}
+.nb85row p{margin:0;font-size:12px}
+.nb85grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 14px}
+.nb85grid figure,.nb85mail{margin:0;padding:8px 3px;border:1px solid #abefe326;background:radial-gradient(ellipse at 50% 0,#32606a,#102036);border-radius:14px;text-align:center}
+.nb85grid canvas,.nb85grid img{width:100%;aspect-ratio:1.35;object-fit:contain;display:block;margin:0 auto 5px}
+.nb85grid img{height:53px}
+.nb85grid small{font-size:11px;color:#f6d299}
+.nb85grid .shade85{filter:brightness(.14) saturate(.6);opacity:.64}
+.nb85mail{margin:10px 0;padding:9px 13px;text-align:left;background:#101b32a8}
+.nb85mail h3 small{float:right;color:#ffadc2;font-size:17px;letter-spacing:2px}
+.nb85mail time{display:inline-block;font:13px monospace;margin-right:10px}
+.nb85mail blockquote{margin:9px 0 3px;padding-left:10px;border-left:2px solid #ffcb85;color:#fff0cc}
+.nb85hello{text-align:center}.nb85hello canvas{width:145px;filter:drop-shadow(0 4px 14px #71fbe446)}
+.nb85 .btns{background:linear-gradient(transparent,#191e36 20%)}
+.nb85 .btns button{min-width:38%;line-height:1.35;white-space:normal}
+@media(max-width:350px){.nb85row{gap:5px}.nb85row>span{display:none}.nb85grid small{font-size:10px}}
 
 </style>
 <div id="app">
@@ -2246,12 +2299,17 @@ const SFX = {
       this.master.connect(this.ctx.destination);
     } catch (e) { this.ctx = null; }
   },
-  resume() { try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { } },
+  resume() {
+    // 手機在鎖定畫面或中斷音訊時可能非同步拒絕，保留下次觸控重試的機會。
+    try {
+      if (this.ctx?.state === 'suspended' && !this.ctx.startRendering) this.ctx.resume()?.catch(() => {});
+    } catch (_) {}
+  },
   // 一次事件的合成音和錄音共用同一個聲源。按鈕和試聽直送主音量，配樂、人物與環境各有音量。
   emitters: new Set(), emitting: null,
-  route(node, end, channel) {
+  route(node, end, channel, via) {
     const e = this.emitting;
-    node.connect(e ? e.gain : channel ? Soundscape.bus(channel) : this.master);
+    node.connect(via || (e ? e.gain : channel ? Soundscape.bus(channel) : this.master));
     if (e) e.end = Math.max(e.end, end + 0.08);
   },
   at(name, source, height = 0.5, preview = false, channel = name === 'ex' || name === 'q' ? 'people' : 'ambient') {
@@ -2291,7 +2349,7 @@ const SFX = {
     const grid = zone && !zone.isHome && Number.isFinite(zone.cx + zone.cy);
     const level = preview ? null : Soundscape.floors(zone, source);
     const cfg = Soundscape.ears[e.speaker ? 'speaker' : 'headphones'];
-    const scale = preview && source.walk84 ? lerp(6, .7, clamp((this.ctx.currentTime-source.start84)/.94,0,1)) : 1;
+    const scale = preview && source.walk84 ? Soundscape.previewDistance(this.ctx.currentTime-source.start84) : 1;
     const dx = preview ? source.x*scale : grid ? source.x - zone.cx : level?.dx ?? (source.x - cat.x) / TS;
     const dz = preview ? source.y*scale : grid ? source.y - zone.cy : level?.dz ?? (source.y - cat.y) / TS;
     const ear = preview ? 0 : Soundscape.lift(cat) + (cat.und ? 0.24 : 0.38);
@@ -2316,19 +2374,27 @@ const SFX = {
     const back = Math.max(0, z / Math.max(1, d)), elevation = dy / Math.max(0.6, d);
     Soundscape.connect(e);
     const space = Soundscape.spaces[e.space];
+    e.coverage = 1;
     if (preview && source.layer84) {
       e.material = source.layer84; e.transmit = 1;
     } else if (level) {
       e.material = level.stairs ? 'stairs' : level.level > 0 ? 'ceiling' : 'floor';
       e.transmit = Math.pow(.55, Math.abs(level.level)-1);
-    } else e.material = preview || d >= 20 ? 'open' : Soundscape.material(e, ear, sy);
+    } else e.material = preview ? 'open' : Soundscape.material(e, ear, sy);
     const m = Soundscape.materials[e.material], transmission = e.material === 'open' ? 1 : e.transmit;
-    const approach = e.channel === 'people' ? (Soundscape.walkers.get(source)?.approach || 0) : 0;
-    const focus = 1 + .14 * approach * clamp((5-d)/3,0,1);
-    const cutoff = Math.min(space.cut, m.cutoff) * transmission * (1 + .18 * elevation * cfg.height) / (1 + .12 * d + 1.35 * back * cfg.depth);
-    smooth(e.shade.gain, clamp(3 * elevation * cfg.height - 5.2 * back * cfg.depth + approach, -11, 4));
-    smooth(e.gain.gain, focus * space.gain * m.gain * transmission / (1 + .24 * Math.max(0, d - 1.5)));
-    smooth(e.filter.frequency, Math.min(this.ctx.sampleRate * 0.49, cutoff));
+    const approach = preview && source.walk84 ? 1 : e.channel === 'people' ? (Soundscape.walkers.get(source)?.approach || 0) : 0;
+    const focus = 1 + .14*approach*clamp((5-d)/3,0,1);
+    // 近處保留動態，遠處距離加倍約減半，最高頻率也隨空氣傳播距離下降。
+    const distance = 1 / Math.hypot(1, d / 2.95);
+    const cutoffHz = lerp(Soundscape.materials.open.cutoff,m.cutoff,e.coverage);
+    const limit = Math.min(space.cut,cutoffHz)*transmission*(1 + .18*elevation*cfg.height);
+    const cutoff = limit / (1 + .13*d + .012*d*d + 1.65*back*cfg.depth);
+    const front = Math.max(0, -z / Math.max(1,d));
+    e.rear = clamp(back*cfg.depth,0,1.3);
+    if (e.sole) smooth(e.sole.gain,e.rear);
+    smooth(e.shade.gain,clamp(3*elevation*cfg.height + (1.7*front - 6.2*back)*cfg.depth + approach,-12,5));
+    smooth(e.gain.gain,focus*space.gain*lerp(1,m.gain,e.coverage)*transmission*distance);
+    smooth(e.filter.frequency,clamp(cutoff,240,this.ctx.sampleRate*.49));
     e.updated = now;
   },
   tickSpace() {
@@ -4326,10 +4392,18 @@ class CatRig {
     if (this.flickK > 0) { this.flickK -= dt; if (!o.moving) { G.ty += this.flickS * 1.2; G.tb += Math.abs(this.flickS) * 0.35; } }
     if (goal.sniff) { G.hp += Math.sin(t * 17) * 0.05; G.wk = Math.sin(t * 26) * 0.5; G.nl += Math.sin(t * 2.1) * 0.35; }
     // 舔手：舌頭往上刮，頭跟著一點一點
-    if (goal.lick) { const l = Math.sin(t * 12.5); G.hp += l * 0.13; G.np += l * 0.05; G.tg = clamp(0.35 + l * 0.75, 0, 1); G.mo = 0.18 + Math.max(0, l) * 0.12; G.ay += l * 0.25; }
+    const grooming=goal.groom85, lickBeat=grooming===undefined?t*12.5:12.5*grooming+.37*Math.sin(grooming*3.08);
+    if (goal.lick) { const l = Math.sin(lickBeat); G.hp += l * 0.13; G.np += l * 0.05; G.tg = clamp(0.35 + l * 0.75, 0, 1); G.mo = 0.18 + Math.max(0, l) * 0.12; G.ay += l * 0.25; }
     // 抹臉：手從耳朵後面繞上來，往前往下抹過耳朵、眼睛到鼻子，頭低低的湊過去
     if (goal.wipe) { const u = this.wpT = ((this.wpT || 0) + dt / 0.9) % 1, k = Math.sin(clamp((u - 0.05) / 0.85, 0, 1) * Math.PI); G.np = 0.52 - k * 0.1; G.hp = -0.46 + k * 0.16; G.hr = -0.06 - k * 0.4; G.ny = k * 0.12; G.eo = 0.02; G.arc = 0.12; G.er = u > 0.38 && u < 0.62 ? 1.2 : 0.1; G.tg = 0; G.mo = 0; G.la = 0.75; this.reach = { f: 'a', p: [0, 1, 2].map(i => keyW(WIPE.map(q => [q[0], q[1][i]]), u)) }; } else this.wpT = 0;
-    if (goal.lick) { G.la = 0.35; this.reach = { f: 'a', p: [0.9, -4.5 + Math.sin(t * 12.5 + 1) * 0.3, 7.6] }; }
+    if (goal.lick) { G.la = 0.35; this.reach = { f: 'a', p: [0.9, -4.5 + Math.sin(lickBeat + 1) * 0.3, 7.6] }; }
+    // 第二次改用另一隻前掌。抬手時肩膀、耳朵與逆向運動學的目標也要一起換側。
+    if(grooming>=3.65 && (goal.lick || goal.wipe)){
+      for(const [a,b] of [['ax','bx'],['ay','by'],['wa','wb'],['er','el']])[G[a],G[b]]=[G[b],G[a]];
+      [G.az,G.bz]=[-G.bz,-G.az];
+      G.hr=-G.hr;G.ny=-G.ny;G.rc=-G.rc;
+      this.reach.f='b'; this.reach.p[0]*=-1;
+    }
     // 手蓋住眼睛，輕輕抹兩下
     if (goal.cover) { G.la = 0.6; G.eo = 0.02; this.reach = { f: 'a', p: [1.7 + Math.sin(t * 5) * 0.5, 0.9 + Math.sin(t * 5 + 1) * 1.1, 7.9] }; }
     // 後腳抓癢：很快的一陣
@@ -4621,20 +4695,8 @@ const NPL = 10, NSL = 3;
 const ZERO3 = [0, 0, 0], ONE3 = [1, 1, 1];
 // 影子與實體模型沿用相同的花莖、樹枝彎曲量。
 const FLEX83 = `
-uniform vec3 uFlex83;
-vec3 flex83(vec3 p) {
-  float rise=max(0.0,p.y-uFlex83.z);
-  p.xz+=uFlex83.xy*(rise*rise);
-  return p;
-}`;
-const LIT_VS = FLEX83+`
-attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
-uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uBrush; uniform vec4 uBody84; uniform vec4 uTrail84; uniform float uGlassShift; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
-varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
-void main() {
-  vec3 q = flex83(aPos * uScl) + uOff + aNor * uFat;
-  // 風：花草的上半截輕輕搖
-  if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
+uniform float uTime; uniform float uSway; uniform vec3 uBrush; uniform vec4 uWind85; uniform vec4 uBody84; uniform vec4 uTrail84;
+vec3 grass85(vec3 q){
   // 草叢是一次繪製的靜態網格，在頂點著色器中只撥開接觸花喵的葉子。
   if (uSway < 0.0) {
     vec2 axis=uBody84.zw-uBody84.xy;
@@ -4644,15 +4706,35 @@ void main() {
     float wake=(1.0-smoothstep(0.2,0.72,length(q.xz-uTrail84.xy)))*uTrail84.z;
     q.xz+=min(0.32,q.y)*bend*d/max(length(d),0.055)+axis*wake*min(0.17,q.y);
     q.y*=1.0-min(0.68,0.45*bend+0.18*wake);
+    float wave=sin(uTime*1.98-dot(q.xz,vec2(.82,.38)));
+    vec2 wind=uWind85.xy+uWind85.w*vec2(wave,.28*wave);
+    q.xz+=min(q.y,.44)*wind*(1.0-.67*bend);
     q.x += q.y * uBrush.z * sin(uTime*2.1 + q.x + q.z);
   }
+  return q;
+}
+uniform vec3 uFlex83;
+vec3 flex83(vec3 p) {
+  float rise=max(0.0,p.y-uFlex83.z);
+  p.xz+=uFlex83.xy*(rise*rise);
+  return p;
+}`;
+const LIT_VS = FLEX83+`
+attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
+uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff;  uniform float uGlassShift; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
+varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
+void main() {
+  vec3 q = flex83(aPos * uScl) + uOff + aNor * uFat;
+  // 風：花草的上半截輕輕搖
+  if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
+  q=grass85(q);
   vPos = q; vNor = aNor; vUV = aUV + vec2(uGlassShift,0.0); gl_Position = uVP * vec4(q, 1.0);
   vec4 sp = uSVP * vec4(q + aNor * 0.05 + uShOff, 1.0); vSh = sp.xyz * 0.5 + 0.5;
 }`;
 // 月光／陽光的影子圖：深度塞進 RGBA
 const SHD_VS = FLEX83+`
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV; uniform mat4 uVP; uniform vec3 uOff; varying vec2 vUV;
-void main() { vUV = aUV; vec4 p = uVP * vec4(flex83(aPos) + uOff, 1.0); gl_Position = p; }`;
+void main() { vUV = aUV; vec4 p = uVP * vec4(grass85(flex83(aPos)+uOff),1.0); gl_Position = p; }`;
 const SHD_FS = `precision highp float;
 uniform sampler2D uTex; varying vec2 vUV;
 void main() { if (texture2D(uTex, vUV).a < 0.5) discard;
@@ -4668,7 +4750,7 @@ uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uCam;
 uniform float uAlphaTest; uniform float uUnlit; uniform vec4 uTint; uniform vec3 uMinLight; uniform float uAlpha; uniform float uToon;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
 uniform sampler2D uShadow; uniform float uShOn; uniform float uShPx; uniform float uTime; uniform float uCloud; uniform float uWindow; uniform float uWet; uniform vec4 uMist; uniform float uAO; uniform vec4 uRim; uniform vec2 uRimPx;
-uniform vec4 uRipples84[5]; uniform float uPane84;
+uniform vec4 uRipples84[5]; uniform float uPane84; uniform vec4 uWindow85;
 uniform vec4 uReveal; uniform vec2 uHorizon; uniform vec4 uPuddle; uniform vec3 uPoolBasis;
 uniform sampler2D uTorchMap; uniform mat4 uTorchVP; uniform float uTorchOn;
 float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 1.7); }
@@ -4808,16 +4890,26 @@ void main() {
   vec3 col = mix(tex.rgb * light, tex.rgb, uUnlit);
   if (wetN > 0.0) col = col * (1.0 - 0.3 * wetN) + (spec * 1.6 + uSunCol * 0.16 * sh) * wetN;
   // 店門窗格在地板上的投影。斜照方向和光色隨早晚移動，桌椅和人物仍能遮光。
-  if (uWindow != 0.0 && n.y > 0.94 && abs(vPos.y) < 0.04) {
-    float d = 16.2 - vPos.z;
-    float x = vPos.x + d * uWindow;
-    float pane = min(abs(x - 2.6), abs(x - 10.4));
-    float k = (1.0 - smoothstep(1.32, 1.62, pane)) * smoothstep(0.25, 1.3, d) * (1.0 - smoothstep(4.8, 6.9, d));
-    k *= smoothstep(0.015, 0.112, pane) * smoothstep(0.025, 0.14, abs(d - 3.05));
-    vec3 sun = uWindow > 0.0 ? vec3(1.0, 0.75, 0.40) : vec3(1.0, 0.45, 0.16);
-    vec2 sway=vec2(0.31*sin(uTime*1.7+d),0.18*cos(uTime*1.4+x));
-    k *= 0.57+0.79*smoothstep(0.29,0.77,vn(vPos.xz*3.15+sway));
-    col += (tex.rgb * 0.28 + 0.055) * sun * k * (0.17 + 0.83 * sh);
+  if (uWindow85.x>0.0 && n.y>0.94 && abs(vPos.y)<.04) {
+    float d=16.2-vPos.z;
+    float x=vPos.x+d*uWindow;
+    float pane=min(abs(x-2.6),abs(x-10.4));
+    float k=(1.0-smoothstep(1.27,1.55,pane))*smoothstep(.37,1.32,d)
+           *(1.0-smoothstep(.77,1.0,d/uWindow85.y));
+    // 窗格遮住陽光，遠離玻璃時影子的半影更寬。
+    float pen=.029+.019*max(0.0,d);
+    k*=smoothstep(.029,.048+pen,pane)*smoothstep(.04,.064+pen,abs(d-uWindow85.y*.49));
+    if(k>.002) {
+      vec2 sway=vec2(.29*sin(uTime*1.7+d*.62),.19*cos(uTime*1.4+x*.4));
+      float leaves=vn(vPos.xz*3.15+sway);
+      if(uWindow85.w>.5){
+        float branch=vn(vPos.xz*vec2(.93,1.21)+sway*.33);
+        leaves=leaves*.64+branch*.70-.13;
+      }
+      float scatter=.39+.93*smoothstep(.25,.66,leaves);
+      vec3 sun=mix(vec3(1.0,.83,.52),vec3(1.0,.48,.19),uWindow85.z);
+      col+=(tex.rgb*.31+.059)*sun*k*scatter*(.13+.87*sh)*uWindow85.x;
+    }
   }
   // 月光勾邊：朝月亮那一側的輪廓亮起來
   if (uRim.a > 0.0) { float e = tex.a - texture2D(uTex, vUV + uRimPx).a * uTint.a * uAlpha; col += uRim.rgb * clamp(e, 0.0, 1.0) * (0.25 + 0.75 * sh) * (1.0 - uUnlit); }
@@ -5102,6 +5194,8 @@ const GL3 = {
     gl.uniform1i(L.u.uTorchMap,2);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,torch?this.torchF.t:this.tex(this.white));
     gl.uniform3fv(L.u.uBrush, env.brush || ZERO3);
+    gl.uniform4fv(L.u.uWind85,env.wind85 || [0,0,0,0]);
+    gl.uniform4fv(L.u.uWindow85,this.q && env.window85 || [0,1,0,0]);
     gl.uniform4fv(L.u.uBody84,env.body84 || [0,0,0,0]);
     gl.uniform4fv(L.u.uTrail84,env.trail84 || [0,0,0,0]);
     gl.uniform1f(L.u.uWindow, this.q ? env.windowLight || 0 : 0);
@@ -5299,7 +5393,7 @@ const GL3 = {
     ex = Math.round(ex / ps) * ps; ey = Math.round(ey / ps) * ps; const ez = V0[2] * tx + V0[6] * uy + V0[10] * tz;
     const D = 30, O = new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / D, 0, -ex / R, -ey / R, ez / D, 1]);
     this.SVP = M4.mul(O, V0);
-    this.depthPass82(T, this.SVP, L, meshes, sprites);
+    this.depthPass82(T, this.SVP, L, meshes, sprites,env);
     this.shOn = true;
     const s=env.spots?.[0];
     if (!s?.torch || Math.hypot(s.x-this.target[0],s.z-this.target[2])>s.r+6) return;
@@ -5316,23 +5410,31 @@ const GL3 = {
       const dx=(p.v[0]+p.v[16])*0.5-s.x, dz=(p.v[2]+p.v[18])*0.5-s.z;
       return dx*s.dx+dz*s.dz>0.08 && dx*dx+dz*dz<s.r*s.r;
     });
-    this.depthPass82(tile,this.torchVP,[-s.dx,0,-s.dz],close,actors);
+    this.depthPass82(tile,this.torchVP,[-s.dx,0,-s.dz],close,actors,env);
     this.torchOn=true;
   },
-  depthPass82(T, vp, L, meshes, sprites) {
+  depthPass82(T, vp, L, meshes, sprites,env) {
     const gl=this.gl,S=this.shd;
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.viewport(0, 0, T.n, T.n);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clearColor(1, 1, 1, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(S.p); gl.uniformMatrix4fv(S.u.uVP, false, vp); gl.uniform1i(S.u.uTex, 0); gl.activeTexture(gl.TEXTURE0);
-    let bent=false;
+    // 擺動草葉的網格與投影套用同一份當幀參數。
+    gl.uniform1f(S.u.uTime,env.time||0);
+    gl.uniform3fv(S.u.uBrush,env.brush || ZERO3);
+    gl.uniform4fv(S.u.uWind85,env.wind85 || [0,0,0,0]);
+    gl.uniform4fv(S.u.uBody84,env.body84 || [0,0,0,0]);
+    gl.uniform4fv(S.u.uTrail84,env.trail84 || [0,0,0,0]);
+    let bent=false,grass=false;
     for (const m of meshes) {
       if (!m.mesh?.n) continue;
       this.upload(m.mesh); this.bindLitAttribs(m.mesh.buf);
       gl.uniform3fv(S.u.uOff, m.o?.off || ZERO3);
       if(bent || m.o?.flex83)gl.uniform3fv(S.u.uFlex83,m.o?.flex83 || ZERO3);
       bent=!!m.o?.flex83;
+      if(grass!==!!m.o?.hedge){grass=!!m.o?.hedge;gl.uniform1f(S.u.uSway,grass?-1:0);}
       gl.bindTexture(gl.TEXTURE_2D, this.tex(m.img || this.white)); gl.drawArrays(gl.TRIANGLES, 0, m.mesh.n);
     }
+    if(grass)gl.uniform1f(S.u.uSway,0);
     if(bent) gl.uniform3fv(S.u.uFlex83,ZERO3);
     gl.uniform3fv(S.u.uOff, ZERO3);
     if (sprites.length) {
@@ -6480,7 +6582,7 @@ Object.assign(MODEL_DATA,{"truck": {"s": 1.8534287214279175, "nv": 7453, "nf": 2
 const PROP_S = {"truck": 1.8534, "truckw": 1.21, "teatable": 1.0035, "stool": 0.445, "hatch": 0.6813, "sofa": 1.505, "ctable": 0.93, "tvcab": 1.275, "tv": 1.0, "flamp": 1.886, "shoecab": 1.02, "plant": 1.7213, "dtable": 1.2093, "bowls": 0.8361, "stobox": 0.41, "dchair": 1.3484, "counter": 1.55, "fridge": 2.25, "cupboard": 1.505, "bed": 1.8143, "quilt": 1.52, "quiltb": 1.52, "nstand": 1.26, "dresser": 2.1146, "vstool": 0.555, "wardrobe": 2.62, "toybench": 0.94, "bear": 0.4887, "bunny": 0.6782, "desk": 1.3, "monitor2": 1.055, "gchair": 1.2872, "lbed": 1.6584, "lquilt": 1.51, "lquiltb": 1.51, "lsofa": 1.27, "lctable": 0.8, "island": 1.2706, "bstool": 0.6991, "lcounter": 1.3466, "lfridge": 2.13, "sideb": 1.42, "robot": 0.2765, "rdock": 0.44, "dogbed": 0.5278, "monstera": 1.5219, "bookcase": 2.288, "triplamp": 1.6576, "foodbin": 0.502, "carton": 0.6316, "rattan": 1.1877, "altar": 1.7273, "basen": 0.82, "orchidst": 1.146, "orchidpt": 0.2882, "radiocab": 1.5282, "efan": 1.0868, "gauze": 2.0982, "tansu": 1.069, "trunk": 0.468, "bobed": 1.605, "chabu": 0.76, "sidet": 0.5381, "bbench": 0.9, "domeped": 0.9184, "plinth": 0.86, "console": 1.0, "jar": 0.62, "dumbw": 3.1, "ydesk": 0.95, "scope": 1.5755, "ybed": 1.6705, "yquilt": 1.51, "yquiltb": 1.51, "ynight": 0.608, "toyb": 0.52, "tent": 1.8468, "tallbook": 2.42, "pdesk": 1.3, "mchair": 1.4804, "globe": 0.806, "globeb": 0.3401, "firepl": 1.315, "mside": 0.9, "ltable": 2.482, "hbchair": 1.2918, "gstair": 3.2, "gclock": 2.5512, "chand": 0.6922, "piano": 0.996, "pbench": 0.5, "settee": 1.3447, "throwb": 0.8462, "armour": 1.9417, "mondesk": 1.55, "mstool": 0.5089, "kcount": 1.3, "stove": 1.22, "icebox": 1.8468, "wtable": 1.4, "sstair": 3.204, "winch": 3.1588, "basket": 0.5311, "chutep": 3.2724, "wrack": 1.706, "barrel": 0.85, "wcrate": 0.56, "jtable": 1.6, "jpole": 2.4288, "jroof": 2.488, "jfish": 0.7983, "jboard": 1.736, "jcrate": 0.96, "jreel": 0.6688, "jcool": 0.4602, "rcage": 2.1268, "rbase": 0.9, "rbuck": 0.9419, "rgram": 2.0243, "rthorn": 1.12, "rrack": 1.9148, "kring": 2.2617, "ktable": 0.94, "karch": 2.6292, "krack": 1.7439, "ktree": 1.4921, "qbench": 1.43, "qrack": 1.8081, "qbasin": 0.6, "qstep": 0.4452, "qjar": 1.0778, "gsieve": 1.44, "gheap": 0.9036, "gtree": 2.4925, "gsteam": 1.7497, "gjars": 1.8, "vconv": 1.0, "vgate": 1.6881, "vkiosk": 1.6298, "vlabel": 1.2795, "vagv": 0.4592, "vshelf": 1.92, "vcase": 0.807, "wped": 0.78, "wsand": 0.86, "wsofa": 1.1949, "wtrol": 1.7293, "wshelf": 1.8, "orock": 2.5356, "ostep": 0.6899, "oturt": 0.9074, "opad": 0.458, "olotus": 0.9778, "olant": 1.5031, "obench": 1.4499, "obell": 1.6087, "opipe": 0.9273, "ohang": 1.985, "obask": 1.1934, "ojar": 1.5737, "pvan": 2.24, "pmir": 1.9378, "pmirc": 1.82, "pped": 0.9399, "ppouf": 0.5172, "pscr": 1.74, "pvase": 1.9946, "pbox": 0.806, "pform": 1.9931, "stree": 2.7145, "sstump": 0.4613, "shut": 2.0998, "sfeast": 1.1, "aji": 2.0027, "arose": 2.45, "akui": 2.7, "aliu": 2.8543, "agui": 2.6991, "akevin": 2.33, "abai": 2.2878, "alin": 2.8493, "apeony": 2.6489, "asaint": 2.5165, "asign": 2.3098, "ttaxi": 1.6, "tmaneki": 0.6874, "tstall": 2.03, "tkasa": 2.0305, "tvend": 1.9, "tsig": 2.4, "nmill": 3.3172, "nclog": 1.401, "nbike": 1.19, "bneko": 4.0292, "bpaw": 1.6482, "btorii": 3.994, "bsaku": 3.8767, "bbrid": 1.3893, "phorse": 3.4413, "pstat": 3.2411, "nlib": 4.3989, "dcam": 2.7338, "dcleg": 1.2627, "dpalm": 3.2743, "rgull": 0.79, "rgoose": 1.1961, "rwing": 1.1558, "rwhale": 3.6013};   // 原尺寸（1＝一格）
 const PROP_HOME = {"wang": ["sofa", "ctable", "tvcab", "tv", "flamp", "shoecab", "plant", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "nstand", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"], "lin": ["desk", "monitor2", "gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin", "carton", "shoecab", "nstand"], "bo": ["rattan", "altar", "basen", "orchidst", "orchidpt", "radiocab", "efan", "gauze", "tansu", "trunk", "bobed", "chabu", "sidet", "bbench", "shoecab"], "mansion": ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "mchair", "globe", "globeb", "firepl", "mside", "ltable", "hbchair", "gstair", "gclock", "chand", "piano", "pbench", "settee", "throwb", "armour", "mondesk", "mstool", "kcount", "stove", "icebox", "wtable", "sstair", "winch", "basket", "chutep", "wrack", "barrel", "wcrate", "plant"], "s_ji": ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel", "jcool"], "s_rose": ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack", "mchair", "mside", "wtable"], "s_kui": ["kring", "ktable", "karch", "krack", "ktree", "desk", "monitor2", "carton"], "s_liu": ["qbench", "qrack", "qbasin", "qstep", "qjar", "gclock", "tansu", "mstool", "bbench", "wcrate"], "s_gui": ["gsieve", "gheap", "gtree", "gsteam", "gjars", "efan", "rattan", "basket", "wtable", "wcrate"], "s_kevin": ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase", "monitor2", "desk", "jcool"], "s_bai": ["wped", "wsand", "wsofa", "wtrol", "wshelf", "mstool"], "s_lin": ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar", "mstool", "sidet"], "s_peony": ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform", "mstool", "settee", "mside"], "s_saint": ["stree", "sstump", "shut", "sfeast", "carton"], "street": ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"], "s_tokyo": ["ttaxi", "tmaneki", "tstall", "tkasa", "tvend", "tsig"], "s_ams": ["nmill", "nclog", "nbike"], "s_b_tokyo": ["bneko", "bpaw", "btorii", "bsaku", "bbrid", "tmaneki", "rwing"], "s_b_paris": ["phorse", "pstat", "rwing"], "s_b_ams": ["nmill", "nclog", "rwing"], "s_b_ny": ["nlib", "piano", "ttaxi", "rwing"], "s_dubai": ["dcam", "dcleg", "dpalm"], "s_b_dubai": ["dcam", "dcleg", "dpalm", "rwing"], "s_sky": ["rgull", "rgoose", "rwing", "rwhale"], "s_ga_ams": ["bneko", "rwhale", "nlib"], "s_ga_paris": [], "s_ga_ny": ["nlib"], "s_bx": [], "s_bz": ["bneko", "bpaw", "rwing", "rgull"]};   // 每一家要用的家具
 
-const PROP_PACKS83={"wang": [["assets/props/ed69726a796de4b2.js", ["sofa", "ctable", "tvcab", "tv", "flamp", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"]], ["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]]], "lin": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]], ["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/b3081d08780389a1.js", ["gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin"]], ["assets/props/58e3550425948ec1.js", ["carton"]]], "bo": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/ad24a93d4e1eb6e4.js", ["altar", "basen", "orchidst", "orchidpt", "radiocab", "gauze", "trunk", "bobed", "chabu"]], ["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/59053f1b64489514.js", ["sidet"]]], "mansion": [["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/4fa33f23d3d7e3d3.js", ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "globe", "globeb", "firepl", "ltable", "hbchair", "gstair", "chand", "pbench", "throwb", "armour", "mondesk", "kcount", "stove", "icebox", "sstair", "winch", "chutep", "wrack", "barrel"]], ["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]]], "s_ji": [["assets/props/dc62e8bbdc4ba0fb.js", ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]]], "s_rose": [["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/bdee67182b02c4e9.js", ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack"]]], "s_kui": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/f25a9c9add05a97c.js", ["kring", "ktable", "karch", "krack", "ktree"]]], "s_liu": [["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/c6909f04e0e5a504.js", ["qbench", "qrack", "qbasin", "qstep", "qjar"]]], "s_gui": [["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/fe6d77fdea6ff0f2.js", ["gsieve", "gheap", "gtree", "gsteam", "gjars"]]], "s_kevin": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]], ["assets/props/b899a433305a1c86.js", ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase"]]], "s_bai": [["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/8bf626863d33c5e7.js", ["wped", "wsand", "wsofa", "wtrol", "wshelf"]]], "s_lin": [["assets/props/59053f1b64489514.js", ["sidet"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/dec442e98853aff8.js", ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar"]]], "s_peony": [["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/7667aeeb6092a8c6.js", ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform"]]], "s_saint": [["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/28eeecfff0d20520.js", ["stree", "sstump", "shut", "sfeast"]]], "street": [["assets/props/9c99f3b7ccff4da8.js", ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"]]], "s_tokyo": [["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/405ab31e8918932b.js", ["tstall", "tkasa", "tvend", "tsig"]]], "s_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/40312f7a14ef7b8d.js", ["nbike"]]], "s_b_tokyo": [["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/3eb311febf7c25be.js", ["btorii", "bsaku", "bbrid"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_paris": [["assets/props/af7420e4804031b7.js", ["phorse", "pstat"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ny": [["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]]], "s_b_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_sky": [["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/19e35d16d7430e3d.js", ["rgoose"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_ams": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_paris": [], "s_ga_ny": [["assets/props/b14b619047b97f55.js", ["nlib"]]], "s_bx": [], "s_bz": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]]};
+const THM_BUILD85="a911228299b85793";const PROP_PACKS83={"wang": [["assets/props/ed69726a796de4b2.js", ["sofa", "ctable", "tvcab", "tv", "flamp", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"]], ["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]]], "lin": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]], ["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/b3081d08780389a1.js", ["gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin"]], ["assets/props/58e3550425948ec1.js", ["carton"]]], "bo": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/ad24a93d4e1eb6e4.js", ["altar", "basen", "orchidst", "orchidpt", "radiocab", "gauze", "trunk", "bobed", "chabu"]], ["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/59053f1b64489514.js", ["sidet"]]], "mansion": [["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/4fa33f23d3d7e3d3.js", ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "globe", "globeb", "firepl", "ltable", "hbchair", "gstair", "chand", "pbench", "throwb", "armour", "mondesk", "kcount", "stove", "icebox", "sstair", "winch", "chutep", "wrack", "barrel"]], ["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]]], "s_ji": [["assets/props/dc62e8bbdc4ba0fb.js", ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]]], "s_rose": [["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/bdee67182b02c4e9.js", ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack"]]], "s_kui": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/f25a9c9add05a97c.js", ["kring", "ktable", "karch", "krack", "ktree"]]], "s_liu": [["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/c6909f04e0e5a504.js", ["qbench", "qrack", "qbasin", "qstep", "qjar"]]], "s_gui": [["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/fe6d77fdea6ff0f2.js", ["gsieve", "gheap", "gtree", "gsteam", "gjars"]]], "s_kevin": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]], ["assets/props/b899a433305a1c86.js", ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase"]]], "s_bai": [["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/8bf626863d33c5e7.js", ["wped", "wsand", "wsofa", "wtrol", "wshelf"]]], "s_lin": [["assets/props/59053f1b64489514.js", ["sidet"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/dec442e98853aff8.js", ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar"]]], "s_peony": [["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/7667aeeb6092a8c6.js", ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform"]]], "s_saint": [["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/28eeecfff0d20520.js", ["stree", "sstump", "shut", "sfeast"]]], "street": [["assets/props/9c99f3b7ccff4da8.js", ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"]]], "s_tokyo": [["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/405ab31e8918932b.js", ["tstall", "tkasa", "tvend", "tsig"]]], "s_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/40312f7a14ef7b8d.js", ["nbike"]]], "s_b_tokyo": [["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/3eb311febf7c25be.js", ["btorii", "bsaku", "bbrid"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_paris": [["assets/props/af7420e4804031b7.js", ["phorse", "pstat"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ny": [["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]]], "s_b_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_sky": [["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/19e35d16d7430e3d.js", ["rgoose"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_ams": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_paris": [], "s_ga_ny": [["assets/props/b14b619047b97f55.js", ["nlib"]]], "s_bx": [], "s_bz": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]]};
 // 道具分包只影響網站版。單檔版沿用原先的 MODEL_DATA。
 const Bundles83 = {
   inflight:new Map(),
@@ -6580,6 +6682,21 @@ const Offline84={
     const el=document.querySelector('[data-offline84]');
     if(el){el.textContent=t;el.disabled=!!this.running;}
   },
+  async current(reg){
+    if(!reg.active||typeof THM_BUILD85==='undefined')return false;
+    const key='thm-page-'+reg.scope+THM_BUILD85;
+    if(!await caches.has(key))return false;
+    const version=await new Promise(resolve=>{
+      const channel=new MessageChannel();
+      const done=id=>{clearTimeout(timer);channel.port1.close();resolve(id);};
+      const timer=setTimeout(()=>done(null),800);
+      channel.port1.onmessage=e=>done(e.data);
+      reg.active.postMessage('thm-build85',[channel.port2]);
+    });
+    if(version!==THM_BUILD85)return false;
+    const res=await caches.match(reg.scope+'index.html',{cacheName:key});
+    return !!res&&res.ok&&(await res.text()).includes('const THM_BUILD85="'+version+'";const PROP_PACKS83=');
+  },
   async get(){
     if(!this.supported||this.running)return;
     this.running=true;
@@ -6589,6 +6706,12 @@ const Offline84={
       this.message('正在準備離線遊戲…');
       if(!await this.registration)throw Error();
       const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,18000))]);
+      if(!await this.current(reg)){
+        this.message('正在更新離線主程式…');
+        await reg.update();
+        for(let i=0;i<80&&(reg.installing||reg.waiting||reg.active?.state==='activating');i++)await new Promise(resolve=>setTimeout(resolve,150));
+        if(!await this.current(reg))throw Error('version');
+      }
       const cache=await caches.open('thm-models-'+reg.scope);
       const todo=files.slice();
       const total=todo.length;
@@ -6606,7 +6729,7 @@ const Offline84={
         }
       };
       await Promise.all([job(),job(),job()]);
-      if(count!==total)throw Error();
+      if(count!==total||!await this.current(reg))throw Error();
       this.running=false;this.message('✓ 已可離線遊玩　·　重新檢查');
     }catch(_){
       this.running=false;this.message('未完成，請檢查網路和空間後重試');
@@ -7622,8 +7745,8 @@ const R3 = {
       if (!st.hedge) st.hedge = Greenery.hedge(st);
       F.lit.push(...st.hedge);
     }
-    env.time = (performance.now() / 1000) % 1000;
-    if (gl.q && env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => m.sh && !(m.o.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.torchOn = gl.shOn = false;
+    env.time = env.time85 ?? (performance.now() / 1000) % 1000;
+    if (gl.q && env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => (m.sh || (!gl.frugal83 && m.o?.hedge)) && !(m.o?.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.torchOn = gl.shOn = false;
     gl.begin(env, post);
     if (st.sky) for (const p of st.sky) gl.drawMesh(p.mesh, p.img, { unlit: 1, alphaTest: 0 });
     for (const p of st.ground) if (p.al === undefined) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 }); else if (p.al > 0.01) gl.drawMesh(p.mesh, p.img, { alphaTest: 0, blend: 'alpha', alpha: p.al });   // al：慢慢變出來的地面（四季）
@@ -7634,6 +7757,7 @@ const R3 = {
     gl.drawSilhouettes(F.sil, [1, 0.95, 0.85, 0.42]);
     gl.drawSprites(F.bushes, { sway: 0.035 });
     gl.drawColor(F.decal, TEX.shadow, 'alpha', { offset: true });
+    if(F.shadow85) gl.drawColor(F.shadow85,F.player.img,'alpha',{offset:true});
     if (F.flat.length) gl.drawColor(F.flat, null, 'alpha', { offset: true });
     if (F.decalCone.length) gl.drawColor(F.decalCone, TEX.cone, 'add', { offset: true });
     if (F.decalAdd.length) gl.drawColor(F.decalAdd, null, 'add', { offset: true });
@@ -14967,7 +15091,7 @@ const UI = {
     Day84.flush();
     const html = `<h2>暫停</h2>
       <nav class="nav81 pause82"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}
-        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button>':''}
+        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button><button data-page="neighborhood85">巷弄日記</button><button data-page="courtyard85">花喵庭院</button>':''}
         ${Photo82.allowed(G.scene)?'<button data-page="photo">拍照</button>':''}
         ${G.scene.kind==='night'?'<button data-page="secrets">祕境地圖</button>':''}
       </nav>
@@ -15001,6 +15125,7 @@ const UI = {
     const back = () => { this.closeModal(); this.pause(); };
     for (const b of this.cardEl.querySelectorAll('[data-page]')) b.onclick = () => ({
       settings: () => Prefs81.open(back), save: () => Vault81.open(back),
+      neighborhood85:()=>Neighborhood85.open(G.run,back),courtyard85:()=>Courtyard85.open(G.run,back),
       alley84: () => World84.open(G.run,back), spring83: () => Lounge83.open(G.run,back), bond: () => Bond82.open(back), photo: () => Photo82.open(back), secrets: () => Secrets82.guide(back),
       notes: () => NightWalk81.notes(back), layout: () => Layout81.open(G.run,back)
     })[b.dataset.page]();
@@ -15196,8 +15321,11 @@ const UI = {
           <button type="button" class="tab ${tab === 'garden' ? 'on' : ''} ${BD.garden ? 'dot' : ''}" data-tab="garden" role="tab" aria-selected="${tab === 'garden'}">頂樓花園<small>${gardenOpen(run) ? (gardenOf(run).lv ? GARDEN_LV[gardenOf(run).lv - 1].pots + ' 盆' : '還沒蓋') : '第二個月'}</small></button>
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
-        </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button></div>':''}${body}`;
+        </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button><button class="entry83" data-hub85>巷弄日記</button><button class="entry83" data-yard85>花喵庭院</button></div>':''}${body}`;
       this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), checkpoint) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      const open85=this.cardEl.querySelector('[data-hub85]'),yard85=this.cardEl.querySelector('[data-yard85]');
+      if(open85)open85.onclick=()=>Neighborhood85.open(run,()=>render(false));
+      if(yard85)yard85.onclick=()=>Courtyard85.open(run,()=>render(false));
       const open84=this.cardEl.querySelector('[data-hub84]');
       if(open84)open84.onclick=()=>World84.open(run,()=>render(false));
       const open83=this.cardEl.querySelector('[data-hub83]');
@@ -15335,7 +15463,7 @@ const UI = {
       <p class="lead">美玲的花店撐不過這個月了。四個晚上，叼鄰居家的花回來賣，湊出月底房租 NT$ 20,000。</p>
       <ul class="howto-mini"><li>拖曳畫面移動，推到底奔跑</li><li>白天靠近客人偷聽情報</li><li>被發現就賣萌</li></ul>`;
     if (save) {
-      const html2 = html + `<p class="save-note">上次玩到：<b>${esc(saveLabel(save))}</b>　現金 ${money(save.run.money || 0)}</p>`;
+      const html2 = html + `<p class="save-note"><b>${esc(saveLabel(save))}</b><br>${Archive85.summary(save)}</p>`;
       this.modal(html2, [
         { label: '重新開始', onClick: () => this.confirm('重新開始？', '上次的進度會被蓋掉，從第一個月重來。', '重新開始', '算了', ok => { if (ok) onStart(); else this.title(onStart, save, onContinue); }) },
         { label: '繼續', primary: true, onClick: onContinue },
@@ -15436,7 +15564,7 @@ const Cloud = {
 function saveGame(kind, n, mid82, day84) {
   if (!G.run||Safe83.conflict) return false;
   Season83.make(G.run);
-  const p = { v: 1, release: 84, kind, n, t: Date.now(), run: G.run, mid82, day84 };
+  const p = { v: 1, release: 85, kind, n, t: Date.now(), run: G.run, mid82, day84 };
   let stored = false;
   let snapshot;
   try {
@@ -15445,7 +15573,7 @@ function saveGame(kind, n, mid82, day84) {
   } catch (e) {
     // 配額不足或瀏覽器禁止寫入時，仍可在這個分頁匯出最近的完整快照。
     if(!Safe83.conflict&&snapshot){
-      try{Vault81.rescue84=Vault81.parse(snapshot);}catch(_){}
+      try{Vault81.rescue84=Vault81.parse(snapshot);Archive85.mirror(Safe83.pack(Vault81.rescue84),"rescue");}catch(_){}
     }
     if (!Safe83.conflict && !window.claude?.use) UI.toast(Vault81.rescue84?
       '寫入失敗。離開前請到「存檔」匯出救援檔。':'無法儲存，請檢查裝置空間與網站權限。',5200);
@@ -15486,9 +15614,9 @@ function loadSave(backupLegacy = false) {
       } catch (e) { /* 備份失敗不影響讀檔 */ }
     }
     return save;
-  } catch (e) { return null; }
+  } catch (e) { Archive85.blocked=true;return null; }
 }
-function clearSave() { try { Safe83.guard();localStorage.removeItem(SAVE_KEY); Safe83.written(null); } catch (e) { return; } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
+function clearSave() { try { Safe83.guard();Archive85.pin();localStorage.removeItem(SAVE_KEY); Safe83.written(null); } catch (e) { return; } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
 function saveLabel(d) {
   const m = d.run.month || 1, n = d.n || 1;
   if (d.kind === 'shop') return `第${cn(m)}個月・第${NUM[n]}天傍晚`;
@@ -15509,8 +15637,8 @@ function setScene(sc, hudMode, resume82) {
   UI.hud(hudMode || (sc.kind === 'title' ? 'none' : sc.kind));
 }
 const Flow = {
-  start(previous) { const save = previous || loadSave(), keep = (G.run && G.run.ach) || (save && save.run.ach); G.run = newRun(); if (keep) G.run.ach = keep; UI.fade(() => setScene(new DayScene(1))); },
-  restart() { UI.fade(() => { const keep = G.run && G.run.ach; G.run = newRun(); if (keep) G.run.ach = keep; setScene(new DayScene(1)); }); },
+  start(previous) { if(Safe83.future)return;Archive85.pin();const save = previous || loadSave(), keep = (G.run && G.run.ach) || (save && save.run.ach); G.run = newRun(); if (keep) G.run.ach = keep; UI.fade(() => setScene(new DayScene(1))); },
+  restart() { Archive85.pin();UI.fade(() => { const keep = G.run && G.run.ach; G.run = newRun(); if (keep) G.run.ach = keep; setScene(new DayScene(1)); }); },
   action() { if (G.scene && G.scene.onAction && !UI.modalOpen) G.scene.onAction(); },
   skill(i) { if (G.scene && G.scene.onSkill && !UI.modalOpen && UI.skIds[i]) G.scene.onSkill(UI.skIds[i]); },
   wait() { if (G.scene && G.scene.onWait && !UI.modalOpen) G.scene.onWait(); },
@@ -20809,6 +20937,7 @@ NightScene.prototype.render3D = function () {
   AlleyLife.night(this, F, st, breeze);
   if (typeof weatherLight81 === 'function') weatherLight81(this, F, env);
   Scenery82.night(this,st,F,env);
+  Ambient85.scene(this,F,env);
   R3.render(st, F, moonEnv(this, env), lowDress(this, F, st, env, moonPost(this, Object.assign({}, NIGHT_POST, POST_BY_EVENT[ev] || {}))));
   // ---- 疊加層 ----
   const g = R3.ovBegin(); if (!g) return;
@@ -21059,6 +21188,7 @@ DayScene.prototype.render3D = function () {
   if (!lv && !eve) Object.assign(env, { shadow: 12, ao: 0.55, sunCol: [0.31, 0.28, 0.21], amb: [0.34, 0.35, 0.4] });
   const grade = eve ? [1.05, 0.96, 0.9] : lv === 0 ? [0.97, 0.98, 1.0] : [1.03, 0.99, 0.93];
   Scenery82.shop(this,st,F,env,eve);
+  Ambient85.scene(this,F,env);
   R3.render(st, F, env, { air: eve ? [0.56, 0.36, 0.32] : [0.54, 0.51, 0.5], bloom: lv === 2 ? 0.3 : 0.22, thresh: 0.9, tilt: [0.12, 0.93], vig: 0.42, grade, film: lv === 0 ? 0.52 : 1, exp: 0.86, sat: lv === 0 ? 0.98 : 1.08 });
   const g = R3.ovBegin(); if (!g) return;
   const sc = (R3.ppu || 40) / 44;
@@ -26945,6 +27075,28 @@ class Expo {
     this.g = [{ x: 1.2, y: 26, p: [[1.2, 27.5], [1.2, 18.6]], k: 0 }, { x: 6.5, y: 9, p: [[4.0, 9.4], [9.2, 9.4], [9.2, 5.2], [4.0, 5.2]], k: 0 }].map(o => Object.assign(o, { ang: 1.57, s: 0, dir: 'down', moving: true, look: 0, lure: 0 }));
     this.sw = { st: 'calm', t: 13, y: 0, h: 0 }; this.pose = null; this.lz = 0; this.orange = sc.oranges || 0;
   }
+  checkpoint85(){
+    return {...Journey82.props(this,'cx cy t taken praise life dep ring streak orange'),
+      empty:this.ex.flatMap(e=>e.t&&!e.full?[e.i]:[]),
+      watch:this.g.map(g=>Journey82.props(g,'x y k s ang look la lure')),
+      sw:Journey82.props(this.sw,'st y h t hit')};
+  }
+  static valid85(e){
+    const num=(v,m=1e7)=>Number.isFinite(v)&&v>=0&&v<=m;
+    const n=(v,m)=>Number.isInteger(v)&&num(v,m);
+    return e&&num(e.cx,13)&&num(e.cy,44)&&num(e.ring)&&num(e.t)&&n(e.life,3)&&e.life>0&&n(e.taken,EXPO_POTS.length)&&
+      n(e.praise,10)&&n(e.streak,1e6)&&n(e.dep,1000)&&n(e.orange,1000)&&
+      Array.isArray(e.empty)&&e.empty.length===e.taken&&new Set(e.empty).size===e.taken&&e.empty.every(i=>n(i,EXPO_POTS.length-1))&&
+      e.sw&&['calm','warn','go'].includes(e.sw.st)&&num(e.sw.y,60)&&n(e.sw.h,2)&&Number.isFinite(e.sw.t)&&
+      Array.isArray(e.watch)&&e.watch.length===2&&e.watch.every((g,i)=>g&&n(g.k,i?3:1)&&num(g.x,13)&&num(g.y,44)&&num(g.s,1)&&Number.isFinite(g.ang));
+  }
+  restore85(e){
+    Object.assign(this,Journey82.props(e,'cx cy t taken praise life dep ring streak orange'));
+    this.sw=Journey82.props(e.sw,'st y h t hit');
+    for(const i of e.empty)this.ex[i].full=false;
+    this.g.forEach((g,i)=>Object.assign(g,Journey82.props(e.watch[i],'x y k s ang look la lure')));
+    Object.assign(this.sc.cat,{x:e.cx*TS,y:e.cy*TS,h:0,top:false,home:false,inv:0});
+  }
   hall(y) { return y >= 30 ? 0 : y >= 15 ? 1 : 2; }
   say(x, y, s, c = '#fff', h = 1.6) { this.pops.push({ x, y, s, c, h, t: 0 }); }
   gap() { return Math.max(5.5, 13 - this.taken * 0.7); }
@@ -27800,7 +27952,7 @@ function catDanger(c) {
   if ((s.time || 0) === c.dzT) return c.dz; c.dzT = s.time || 0; let d = false; for (const n of nightFolk(s)) if (n.active && (n.active() || n.state === 'alert') && Math.hypot(n.x - c.x, n.y - c.y) < 6 * TS) { d = true; break; } return c.dz = d;
 }
 catSprites = function (F, c, o = {}) {
-  const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = c.inv > 0 && !c.calm ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1, bd = c.bed && !c.box ? 0.13 : 0, hw = (c.h || 0) + bd, lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0), cy = c.y + 0.6 - bd * 11;   // 在自己的窩裡：墊著毯子、往裡面靠一點
+  const hop = (c.life83?.act?.lift||0) + (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = c.inv > 0 && !c.calm ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1, bd = c.bed && !c.box ? 0.13 : 0, hw = (c.h || 0) + bd, lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0), cy = c.y + 0.6 - bd * 11;   // 在自己的窩裡：墊著毯子、往裡面靠一點
   if (!c.box) { const r = catRigOf(c, coatNow()); r.danger = catDanger(c); if (c.und && r.clip && !/crouch/.test(r.clipName || '')) { r.clip = null; r.play('crouchLook'); } }   // 鑽到底下：坐著、舔毛的動作馬上停，不然頭會頂到床板
   const tint = catSense81(c, homeLive(), c.rig);
   const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.mlO || (c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5]);
@@ -32528,10 +32680,10 @@ class Home {
     if (hsUse(this, b.kind, b.o)) return; if (this.D.use) this.D.use(this, b.kind, b.o);
   }
   // 從貓門把花塞出去：直接算進店裡
-  passOut() { const c = this.cat, N = this.run.nightIdx || 0; for (const f of c.carry) if (f.pot && f.pot.zone === 'home' && f.pot.id) this.S.got[f.pot.id] = N; this.flap = 0.7; this.out = (this.out || 0) + c.carry.length; SFX.play('door'); this.sc.depositAll(); }
+  passOut() { const c = this.cat, N = this.run.nightIdx || 0; for (const f of c.carry) if (f.pot && f.pot.zone === 'home' && f.pot.id) this.S.got[f.pot.id] = N; this.flap = 0.7; this.out = (this.out || 0) + c.carry.length; SFX.play('door'); this.sc.depositAll(); if(Journey82.save(this.sc,true))this.sc.saveSoon82=false; }
   leave(o = {}) {
     if (this.left) return; this.left = true; this.tr = null; this.cat.calm = false; this.gone = false; hsReset(this); if (this.D.exit) this.D.exit(this, this.sc); this.ride = this.mount = null; if (this.cat.carry.length && !o.kicked) this.passOut(); const sc = this.sc, c = this.cat, A = this.D.alley; Object.assign(c, { jump: null, top: false, h: 0, und: null, pose: null, play: null, moving: false, mlO: null }); if (c.rig) c.rig.thO = undefined; this.doll = null;
-    if (!o.kicked) { UI.fade(() => { if (G.scene !== sc) return; sc.zone = null; sc.mode = 'play'; c.x = A.out[0] * TS; c.y = A.out[1] * TS; c.dir = 'down'; c.inv = 1.4; sc.snapCam = true; SFX.play('door'); UI.banner(this.D.outName || '巷子'); if (this.out) UI.toast(`從${this.D.name}帶出 ${this.out} 朵花`, 2400); }); sc.mode = 'homefade'; }
+    if (!o.kicked) { UI.fade(() => { if (G.scene !== sc) return; sc.zone = null; sc.mode = 'play'; c.x = A.out[0] * TS; c.y = A.out[1] * TS; c.dir = 'down'; c.inv = 1.4; sc.snapCam = true; sc.saveSoon82=true; SFX.play('door'); UI.banner(this.D.outName || '巷子'); if (this.out) UI.toast(`從${this.D.name}帶出 ${this.out} 朵花`, 2400); }); sc.mode = 'homefade'; }
     else sc.zone = null;
   }
   // ---------- 回憶 ----------
@@ -44262,21 +44414,28 @@ const Soundscape = {
     try { localStorage.setItem('thm-audio83', JSON.stringify(this.options)); } catch (_) {}
     this.stopPreview();
   },
-  previewSteps(id) {
+  // 和真實人物共用鞋底、步距衰減、遮音及方位處理。試聽時只有聽者和聲源，不受暫停畫面的牆壁影響。
+  stridePx:8.5, previewBeat:.235,
+  previewSteps(id, point) {
     if (SFX.muted) return;
     SFX.init(); SFX.resume();
     if (!SFX.ctx) return;
     const walk84 = id === 'front' || id === 'rear';
-    const layer84 = walk84 ? null : id === 'up' ? 'ceiling' : 'floor';
-    const src = { x:.1, y:walk84 ? (id === 'front' ? -1 : 1) : -.2, walk84, layer84, start84:SFX.ctx.currentTime };
+    const layer84 = ({up:'ceiling',down:'floor',door:'door',wall:'wall'})[id];
+    const level = id === 'up' || id === 'down';
+    const y = walk84 ? (id === 'front' ? -1 : 1) : level ? 0 : id === 'far' ? -5.5 : -2;
+    const src = { x:point?.[0] ?? 0, y:point?.[1] ?? y, walk84, layer84, start84:SFX.ctx.currentTime };
+    const height = (level ? (id === 'up' ? HM_WALL : -HM_WALL) : 0) - .34;
     SFX.at(() => {
-      for (const t of [0,.31,.62,.93]) {
-        this.rustle(360, .6, .17, .007, t, 2.4);
-        this.rustle(1480, .22, .12, .012, t+.026);
-        if (walk84) this.rustle(4200, .084, .1, .017, t+.061);
+      for (let i=0; i<(walk84 ? 5 : 2); i++) {
+        const t = i*(walk84 ? this.previewBeat : .31);
+        const d = walk84 ? this.previewDistance(t) : Math.hypot(src.x,src.y);
+        this.footfall('tile', this.strength(d), rnd(.91,1.09), level, d < 2.1, t);
       }
-    }, src, walk84 ? -.24 : id === 'up' ? HM_WALL : -HM_WALL, true);
+    }, src, height, true, 'people');
   },
+  previewDistance(t) { return .7 + this.stridePx/TS*clamp(4 - t/this.previewBeat,0,4); },
+  strength(d) { return clamp((6.6-d)/2, 0, 1); },
   stopPreview() {
     for (const e of SFX.emitters) if (e.preview) {
       (e.pan || e.filter).disconnect();
@@ -44342,59 +44501,100 @@ const Soundscape = {
     stairs: { gain:.81, cutoff:6550 }, ceiling: { gain:.62, cutoff:2380 }, floor: { gain:.52, cutoff:1480 },
     open: { gain: 1, cutoff: 17500 }, fence: { gain: 0.91, cutoff: 10500 },
     glass: { gain: 0.79, cutoff: 6600 }, door: { gain: 0.68, cutoff: 3900 },
-    furniture: { gain: 0.66, cutoff: 3400 }, wall: { gain: 0.48, cutoff: 2100 }
+    furniture: { gain: 0.66, cutoff: 3400 }, wall: { gain: 0.38, cutoff: 1550 }
   },
-  // 牆面和家具固定。兩端都沒移動時，轉動鏡頭只需更新方位。
+  // 同一聲源轉動鏡頭不用重算穿過的牆。開門或角色移動時讓舊結果失效。
   material(e, ear, sy) {
-    const { scene, source } = e, c = scene.cat, r = e.ray || (e.ray = {});
-    if (r.x !== c.x || r.y !== c.y || r.ear !== ear || r.sx !== source.x || r.sz !== source.y || r.sy !== sy) {
-      r.x = c.x; r.y = c.y; r.ear = ear; r.sx = source.x; r.sz = source.y; r.sy = sy;
-      r.hit = this.barrier(e, ear, sy);
+    const { scene, zone, source } = e, c = scene.cat, r = e.ray || (e.ray = {});
+    const grid = zone && !zone.isHome && Number.isFinite(zone.cx + zone.cy);
+    const x = grid ? zone.cx : c.x/TS, z = grid ? zone.cy : c.y/TS;
+    const sx = grid ? source.x : source.x/TS, sz = grid ? source.y : source.y/TS;
+    const door = !!zone?.doorT;
+    if (r.x !== x || r.z !== z || r.ear !== ear || r.sx !== sx || r.sz !== sz || r.sy !== sy || r.door !== door) {
+      Object.assign(r, {x,z,ear,sx,sz,sy,door});
+      r.hit = this.barrier(scene, zone, r, grid);
     }
+    e.transmit = r.transmit; e.coverage = r.coverage;
     return r.hit;
   },
-  // 每層遮擋有不同透音率，厚牆比單面牆更悶。衰減設有下限，隔牆仍能聽見警示。
-  barrier(e, ear, sy) {
-    const { scene, zone, source } = e, c = scene.cat, map = scene.map;
-    const ax = c.x / TS, az = c.y / TS, bx = source.x / TS, bz = source.y / TS;
-    let hit = 'open', thickness = 0, last, layers = 0;
-    e.transmit = 1;
+  transmission(layers, thickness) {
+    // 每多穿過一道牆，除了高音也會損失部分低音。留一點底聲讓玩家能察覺警示。
+    return 1 / (1 + Math.min(2.8, .43*Math.max(0,layers-1) + .78*Math.max(0,thickness-.55)));
+  },
+  barrier(scene, zone, r, grid) {
+    const { x, z, sx, sz, ear, sy } = r, map = scene.map;
+    let hit = 'open', thickness = 0, last, layers = 0, span = 0;
     const absorb = (material, length) => {
       if (material && last !== material) layers++;
       last = material;
       if (!material) return;
-      if (this.materials[material].gain < this.materials[hit].gain) hit = material;
-      thickness += length * (1 - this.materials[material].gain);
+      const m = this.materials[material];
+      if (m.gain < this.materials[hit].gain) { hit = material; span = 0; }
+      if (hit === material) span += length;
+      thickness += length * (1 - m.gain);
     };
-    if (zone) {
-      if (zone.isHome && zone.vis) for (const q of zone.vis) {
-        if (!segHit3(ax, ear, az, bx, sy, bz, q)) continue;
-        const wall = q[4] >= HM_WALL - 0.01;
-        absorb(wall ? 'wall' : 'furniture', wall ? 0.8 : 0.45);
+    if (zone?.isHome) {
+      const floor = zone.floor;
+      for (const q of zone.vis || []) {
+        if (!segHit3(x, ear, z, sx, sy, sz, q)) continue;
+        const wall = q[4] >= HM_WALL - .01;
+        let kind = wall ? 'wall' : 'furniture';
+        // 視線資料的外牆沒有門洞，聲音需另看大門有沒有開啟。
+        if (wall && floor?.gate && !floor.door && Math.abs(q[2]-floor.z1-.02)<.001 && sz !== z) {
+          const t = clamp((floor.z1-z)/(sz-z),0,1);
+          if (Math.abs(lerp(x,sx,t)-floor.gate.x) < .62 && lerp(ear,sy,t)<HM_DOOR) {
+            if (r.door) continue;
+            kind = 'door';
+          }
+        }
+        const width = Math.min(q[3]-q[0],q[5]-q[2]);
+        absorb(kind, wall ? .6 + width : Math.max(.25,width));
         last = null;
       }
-    }
-    if (!zone && !map) return hit;
-    const length = Math.hypot(bx - ax, bz - az), steps = zone ? 0 : Math.ceil(length * 5);
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps, x = lerp(ax, bx, t), z = lerp(az, bz, t), h = lerp(ear, sy, t);
-      const tx = Math.floor(x), tz = Math.floor(z), k = map.at?.(tx, tz);
-      const top = scene.topAt?.(tx, tz)?.h;
-      let material;
-      if (k === 'f' && h < 0.8) material = 'fence';
-      else if (k === 'G' && h < 1.5) material = 'glass';
-      else if ((k === 'h' || k === 'n') && h < 0.9) material = 'furniture';
-      else if (h < (top || (k === 'H' ? 1.75 : 2.7)) && map.opaquePx?.(x * TS, z * TS)) {
-        const pane = (k === 'w' || k === 'W') && h > 0.56 && h < 1.34;
-        const display = (k === 'Q' || k === 'q') && h > 0.42 && h < 2.3;
-        if (pane || display) material = 'glass';
-        else if (k === 'D' || k === 'E' || k === 'e' || k === 'k') material = 'door';
-        else material = 'wall';
+    } else if (grid || (!zone && map)) {
+      // 走過每段格線之間的實際長度，斜穿牆角、薄柵欄都能命中，且不必每格取樣五次。
+      const dx = sx-x, dz = sz-z, length = Math.hypot(dx,dz);
+      const stepX = Math.sign(dx), stepZ = Math.sign(dz);
+      const dtX = dx ? Math.abs(1/dx) : Infinity, dtZ = dz ? Math.abs(1/dz) : Infinity;
+      let tx = Math.floor(x), tz = Math.floor(z);
+      let nextX = dx ? (tx + (dx>0 ? 1 : 0) - x)/dx : Infinity;
+      let nextZ = dz ? (tz + (dz>0 ? 1 : 0) - z)/dz : Infinity;
+      // 足以覆蓋整張巷弄地圖，並限制不合理座標的運算量。
+      for (let t=0, i=0; i<160 && t<1 && length>.001; i++) {
+        const end = Math.min(nextX,nextZ,1);
+        if (end > t + 1e-8) {
+          const h = lerp(ear,sy,(t+end)/2);
+          const kind = grid ? this.zoneTile(zone.info?.(tx,tz),h) : this.streetTile(scene,tx,tz,h);
+          absorb(kind, length * (end-t));
+        }
+        if (nextX <= end) { tx += stepX; nextX += dtX; }
+        if (nextZ <= end) { tz += stepZ; nextZ += dtZ; }
+        t = end;
       }
-      absorb(material, length / steps);
     }
-    e.transmit = 1 / (1 + Math.min(1.1, 0.19 * Math.max(0, layers-1) + 0.58 * Math.max(0, thickness-0.45)));
+    // 耳朵剛繞過牆角時漸漸聽清楚，避免擦到格線就突然變成完整磚牆。
+    r.coverage = clamp(span / .18,0,1);
+    r.transmit = this.transmission(layers,thickness);
     return hit;
+  },
+  zoneTile(tile, h) {
+    if (tile?.win && h > .5 && h < 1.34) return 'glass';
+    if (tile?.fence && h < .8) return 'fence';
+    if ((tile?.bench || tile?.crate || tile?.stall) && h < .9) return 'furniture';
+    if (tile?.tree && h < 2.5) return 'furniture';
+    if (tile?.opaque && h < (tile.house ? 2.7 : 1.1)) return 'wall';
+  },
+  streetTile(scene, tx, tz, h) {
+    const map = scene.map, k = map.at?.(tx,tz);
+    if (k === 'f' && h < .8) return 'fence';
+    if (k === 'G' && h < 1.5) return 'glass';
+    if ((k === 'h' || k === 'n') && h < .9) return 'furniture';
+    if (!map.opaquePx?.((tx+.5)*TS,(tz+.5)*TS)) return;
+    if (h >= (scene.topAt?.(tx,tz)?.h || (k === 'H' ? 1.75 : 2.7))) return;
+    if ((k === 'w' || k === 'W') && h > .56 && h < 1.34) return 'glass';
+    if ((k === 'Q' || k === 'q') && h > .42 && h < 2.3) return 'glass';
+    if (k === 'D' || k === 'E' || k === 'e' || k === 'k') return 'door';
+    return 'wall';
   },
   setLevel(key, value) {
     if (!Object.prototype.hasOwnProperty.call(this.levels, key) || !Number.isFinite(value)) return;
@@ -44475,7 +44675,7 @@ const Soundscape = {
   },
 
   // 隨機擷取同一段白噪音。每個聲部有不同的起伏、頻帶與長度，沒有常駐播放的音源。
-  rustle(freq, vol, dur, attack, delay = 0, q = 0.8) {
+  rustle(freq, vol, dur, attack, delay = 0, q = 0.8, via) {
     const ctx = SFX.ctx, t = ctx.currentTime + delay;
     if (!this.buffer || this.buffer.sampleRate !== ctx.sampleRate) {
       this.buffer = ctx.createBuffer(1, 3 * ctx.sampleRate, ctx.sampleRate);
@@ -44487,7 +44687,7 @@ const Soundscape = {
     env.gain.setValueAtTime(0, t);
     env.gain.linearRampToValueAtTime(vol, t + attack);
     env.gain.linearRampToValueAtTime(0, t + dur);
-    src.connect(f); f.connect(env); SFX.route(env, t + dur);
+    src.connect(f); f.connect(env); SFX.route(env, t + dur, undefined, via);
     src.start(t, rnd(0, this.buffer.duration - dur), dur);
   },
   surface(area, actor) {
@@ -44533,31 +44733,41 @@ const Soundscape = {
       this.rustle(1840*k, .07*v, .046, .006, delay);
     }
   },
+  footfall(floor, v, k, level, near, delay = 0) {
+    const soft = floor === 'grass' || floor === 'mat';
+    SFX.tone(87*k, .1, { type:'sine', to:44, vol:(soft ? .056 : .11)*v, delay });
+    if (level) {
+      this.rustle(312*k,.64*v,.22,.008,delay,2.6);
+      this.rustle(674*k,.17*v,.12,.014,delay+.087,2.1);
+    } else {
+      if (near) this.rustle((soft ? 570 : 960)*k,.13*v,.09,.012,delay+.081,1.9);
+      // 後方腳步除了較暗，還多聽得到鞋底滾落的低中頻。轉身時同一腳的餘音會平滑跟著改變。
+      const e = SFX.emitting;
+      if (e) {
+        if (!e.sole) {
+          e.sole = SFX.ctx.createGain(); e.sole.gain.value = e.rear;
+          e.sole.connect(e.gain);
+        }
+        this.rustle(535*k,(soft ? .098 : .24)*v,.117,.012,delay+.061,2.1,e.sole);
+      }
+    }
+    if (floor === 'wood') {
+      this.rustle(320*k,.48*v,.125,.003,delay,3.8);
+      this.rustle(1250*k,.057*v,.06,.003,delay);
+    } else if (soft || floor === 'gravel') {
+      this.rustle(soft ? 940 : 1650,.088*v,.135,.025,delay);
+      this.rustle((soft ? 2400 : 4100)*k,.039*v,.095,.018,delay+.047);
+    } else {
+      this.rustle(2900*k,.092*v,.035,.002,delay);
+      this.rustle(1370*k,.064*v,.065,.006,delay+.026);
+    }
+  },
   step(area, actor, v, paw = false) {
-    const floor = this.surface(area, actor), k = rnd(0.91, 1.09);
+    const floor = this.surface(area, actor), k = rnd(.91,1.09);
     SFX.at(() => {
-      if (paw) return this.catStep(floor, v, k, this.paws.get(actor)?.side);
-      // 硬地有鞋跟的短促敲擊，木板多一聲共鳴，草叢與碎石則是前後兩次摩擦。
-      const soft = floor === 'grass' || floor === 'mat';
-      SFX.tone(87 * k, 0.1, { type: 'sine', to:44, vol: (soft ? 0.056 : 0.11) * v });
-      if (this.floors(area,actor)) {
-        this.rustle(312*k, .64*v, .22, .008, 0, 2.6);
-        this.rustle(674*k, .17*v, .12, .014, .087, 2.1);
-      } else if (Math.hypot(actor.x - area.cat.x, actor.y - area.cat.y) < 2.1 * TS) {
-        // 近處聽得到前腳掌晚一拍著地。
-        this.rustle((soft ? 570 : 960) * k, 0.13 * v, 0.09, 0.012, 0.081, 1.9);
-      }
-      if (floor === 'wood') {
-        this.rustle(320 * k, 0.48 * v, 0.125, 0.003, 0, 3.8);
-        this.rustle(1250 * k, 0.057 * v, 0.06, 0.003);
-      } else if (soft || floor === 'gravel') {
-        this.rustle(soft ? 940 : 1650, 0.088 * v, 0.135, 0.025);
-        this.rustle((soft ? 2400 : 4100) * k, 0.039 * v, 0.095, 0.018, 0.047);
-      } else {
-        this.rustle(2900 * k, 0.092 * v, 0.035, 0.002);
-        this.rustle(1370 * k, 0.064 * v, 0.065, 0.006, 0.026);
-      }
-    }, actor, 0.04, false, paw ? 'ambient' : 'people');
+      if (paw) return this.catStep(floor,v,k,this.paws.get(actor)?.side);
+      this.footfall(floor,v,k,this.floors(area,actor),Math.hypot(actor.x-area.cat.x,actor.y-area.cat.y)<2.1*TS);
+    }, actor, .04, false, paw ? 'ambient' : 'people');
   },
   // 單純補上可聽見的腳步，完全不改變遊戲中的警戒／噪音計算。
   walk(area, requested = false) {
@@ -44603,10 +44813,10 @@ const Soundscape = {
     if (moved > TS || d >= 6.6) { s.stride = 0; return; }
     const day = area.kind === 'day', near = d < 2.1, searching = phase === 'scan' || phase === 'kneel';
     s.stride = n.moving ? s.stride + moved : 0;
-    const step = s.stride >= 8.5;
+    const step = s.stride >= this.stridePx;
     if (step) {
-      s.stride %= 8.5; s.side = !s.side;
-      this.step(area, n, Math.min(1, (6.6 - d) / 2) * (day ? 0.48 : 1));
+      s.stride %= this.stridePx; s.side = !s.side;
+      this.step(area, n, this.strength(d) * (day ? 0.48 : 1));
     }
     if (day || level) return;
     if (near && (changing || (step && s.cloth <= 0))) {
@@ -44761,6 +44971,7 @@ const Prefs81 = {
     };
     const ears = { balance:'左右平衡', width:'音場寬度', depth:'前後差異', height:'高低差異' };
     const paths = {front:'前方靠近', rear:'後方靠近', up:'樓上', down:'樓下'};
+    const walls = {near:'近處',far:'遠處',door:'隔著門',wall:'隔著牆'};
     const samples = {
       '左前方': [-1.6, -1.2, 0], '右後方': [1.6, 1.2, 0], '頭頂': [0, -0.1, 2]
     };
@@ -44796,7 +45007,11 @@ const Prefs81 = {
             return `<label class="slider81">${label}<input type="range" data-ear="${k}" min="${a*100}" max="${b*100}" step="5"><output></output></label>`;
           }).join('')}
           ${SFX.muted ? '' : `<nav class="nav81" aria-label="試聽腳步">
-            ${Object.entries(paths).map(([k,label])=>`<button data-walk84="${k}">${label}</button>`).join('')}</nav>`}
+            ${Object.entries(paths).map(([k,label])=>`<button data-walk84="${k}">${label}</button>`).join('')}</nav>
+            <p>聽同一雙鞋踩在磁磚上。從背後走來時，鞋底的第二聲較沉。比一比遠近與門牆的差別。</p>
+            <nav class="nav81" aria-label="試聽距離和遮音">
+              ${Object.entries(walls).map(([k,label])=>`<button data-walk84="${k}">${label}</button>`).join('')}
+            </nav>`}
           <nav class="nav81"><button data-ear-reset>復原這組音場</button></nav>
         </details>
       </section>
@@ -44806,7 +45021,7 @@ const Prefs81 = {
       ${range('people','人物聲',Soundscape.levels.people)}
       <nav class="nav81"><button data-pulse></button></nav></section>
       <section>${range('haptic','震動強度',this.haptic)}<p>以震動長短調整手感，0% 關閉。${navigator.vibrate?'':'此瀏覽器不支援震動。'}</p></section>`,
-      [{ label: '完成', primary: true, onClick: back }], { cls: 'folio81', pause:true, cancel:0 });
+      [{ label: '完成', primary: true, onClick: () => { Soundscape.stopPreview(); back(); } }], { cls: 'folio81', pause:true, cancel:0 });
     const card = UI.cardEl;
     const hands = card.querySelectorAll('[data-hand]');
     const handState = () => {
@@ -44848,12 +45063,8 @@ const Prefs81 = {
       audioState();
     };
     for (const b of cal.querySelectorAll('[data-cal-test]')) b.onclick = () => {
-      const [x,y] = [[-2,0],[0,-2],[0,2],[2,0]][b.dataset.calTest];
-      SFX.init(); SFX.resume();
-      SFX.at(() => {
-        Soundscape.rustle(1600, .21, .21, .025);
-        Soundscape.rustle(5500, .12, .24, .035, .13);
-      }, {x,y}, 0, true);
+      const point = [[-2,0],[0,-2],[0,2],[2,0]][b.dataset.calTest];
+      Soundscape.previewSteps('direction',point);
     };
     const sliders = card.querySelectorAll('[data-ear]');
     const earsState = () => {
@@ -44939,6 +45150,9 @@ const Vault81 = {
         throw err;
       }
     }
+    if(localStorage.getItem(SAVE_KEY)!==raw){
+      Safe83.changed();throw Error('寫入後核對失敗。');
+    }
     Safe83.written(raw);
     if (!old && !previous.length) return;
     const id = d => JSON.stringify([d.kind,d.n,d.run,d.mid82,d.day84]);
@@ -44964,7 +45178,7 @@ const Vault81 = {
     const d=loadSave();
     if (!d||Safe83.conflict) return false;
     for (const key of keys) d.run[key]=run[key];
-    d.t=Date.now(); d.release=84;
+    d.t=Date.now(); d.release=85;
     try { this.write(JSON.stringify(d)); Cloud.save(d); return true; }
     catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); return false; }
   },
@@ -44996,7 +45210,7 @@ const Vault81 = {
     }
     visit(d, 0);
     if (!obj(d) || !obj(d.run) || d.v !== 1 || !Number.isInteger(d.n) ||
-        (d.release != null && !integer(d.release, 1, 84)) ||
+        (d.release != null && !integer(d.release, 1, 85)) ||
         (d.t != null && !integer(d.t, 0, 8640000000000000))) fail();
     const r = d.run, base = newRun();
     if (!Number.isInteger(r.month) || r.month < 1 || !Number.isFinite(r.money) || !Number.isFinite(r.cans)) fail();
@@ -45057,6 +45271,8 @@ const Vault81 = {
     if (r.instinct81 !== undefined && !rows(r.instinct81, n => n === 1 || n === true)) fail();
     if (d.day84 != null && (d.kind!=='day'||!Day84.valid(d.day84))) fail();
     if (d.mid82 != null && (d.kind!=='night'||!Journey82.valid(d.mid82))) fail();
+    if (r.neighborhood85!=null && !Neighborhood85.valid(r.neighborhood85)) fail();
+    if (r.courtyard85!=null && !Courtyard85.valid(r.courtyard85)) fail();
     if (r.world84!=null && !World84.valid(r.world84)) fail();
     if (r.season83!=null && !Season83.valid(r.season83)) fail();
     if (r.bond82 != null && !Bond82.valid(r.bond82)) fail();
@@ -45077,10 +45293,12 @@ const Vault81 = {
   },
   open(back,message='') {
     const cur = loadSave(), prev = this.history(), rescue=this.rescue84;
-    const line = (s,i) => `<section class="slot81"><div><h3>${i<0?'目前進度':'備份 '+(i+1)}</h3>
-      ${esc(saveLabel(s))}<small>${esc(new Date(s.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}　${money(s.run.money)}</small></div>
+    const line = (s,i) => `<section class="slot81"><div><h3>${i<0?(Safe83.damaged?'備份預覽':'目前進度'):'備份 '+(i+1)}</h3>
+      ${esc(saveLabel(s))}<small>${esc(new Date(s.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}　${Archive85.summary(s)}</small></div>
       <button data-slot="${i}">${i<0?'匯出檔案':'還原'}</button></section>`;
     UI.modal(`<p class="eyebrow">換裝置・找回進度</p><h2>花喵存檔</h2>${Safe83.panel(cur)}
+      <article class="check85" data-diagnosis85>正在核對進度與備份…</article>
+      <nav class="nav81"><button data-cloud85>換裝置・雲端備份</button></nav>
       ${rescue?`<section class="slot81"><div><h3>這次尚未寫入</h3>${esc(saveLabel(rescue))}<small>${Safe83.date(rescue)}　${money(rescue.run.money)}</small></div>
       <button data-rescue84>匯出救援檔</button></section><p class="warn">關頁後這份暫存會消失。請先匯出，再於有儲存空間時匯入。</p>`:''}
       ${Offline84.supported?'<nav class="nav81"><button data-offline84></button></nav>':''}
@@ -45103,7 +45321,7 @@ const Vault81 = {
     const choose = (s, verb) => {
       UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
         if (!ok) return this.open(back);
-        s.t = Date.now(); s.release = 84;
+        Archive85.pin();s.t = Date.now(); s.release = 85;
         try { this.write(JSON.stringify(s)); }
         catch (_) { return this.open(back,'儲存失敗，原有進度仍在。請檢查瀏覽器儲存空間。'); }
         // reload 會觸發 pagehide。不可把還原前仍在執行的夜晚重新覆寫回去。
@@ -45114,6 +45332,8 @@ const Vault81 = {
       });
     };
     Safe83.bind(card,back,choose);
+    Archive85.inspect(card,choose);
+    card.querySelector('[data-cloud85]').onclick=()=>Cloud85.open((msg='')=>this.open(back,msg),choose);
     for (const b of card.querySelectorAll('[data-slot]')) b.onclick = () => {
       if (b.dataset.slot === '-1') return this.export(cur);
       let save;
@@ -45138,12 +45358,31 @@ const Vault81 = {
 {
   const title = UI.title;
   UI.title = function (...args) {
-    title.apply(this,args);
+    const files=()=>Vault81.open(()=>this.title(...args));
+    const show=()=>Safe83.damaged?files():args[2]?.();
+    const start=async()=>{
+      if(!args[1]){
+        await Archive85.pending;
+        if(Archive85.best()||Safe83.damaged){
+          return UI.modal('<h2>先核對原有進度</h2><p>主檔無法讀取或已遺失。可以檢查備份，或從另一個裝置匯入。</p>',
+            [{label:'返回',onClick:()=>this.title(...args)},{label:'檢查備份',primary:true,onClick:files},
+             {label:'開始新遊戲',onClick:()=>UI.confirm('從頭開始？','原本可用的備份仍可在存檔選單查看。','開始','取消',
+               ok=>ok?args[0]():this.title(...args))}],{cls:'small',cancel:0});
+        }
+      }
+      args[0]();
+    };
+    title.call(this,start,args[1],show);
+    if(Safe83.damaged&&args[1])this.cardEl.querySelector('.primary').textContent='檢查備份';
     const b = document.createElement('button');
-    b.className='btn'; b.textContent='存檔'; b.type='button';
-    b.onclick=()=>Vault81.open(()=>this.title(...args));
+    b.className='btn'; b.dataset.titleFiles85='';b.textContent='存檔'; b.type='button';
+    b.onclick=files;
     this.cardEl.querySelector('.btns').appendChild(b);
     if (ACTIVE83!==1) b.textContent='存檔・'+ACTIVE83;
+    if(Safe83.future){
+      const note=document.createElement('p');note.className='warn';note.textContent=Archive85.report();
+      b.parentNode.before(note);this.cardEl.querySelector('.primary').disabled=true;
+    }
     if (Safe83.damaged||Safe83.backupFailed) {
       const msg=document.createElement('p');msg.className='warn';
       msg.textContent=Safe83.damaged?'存檔損壞，請到「存檔」查看可用的備份。':'備份空間不足，建議先匯出原有進度。';
@@ -45355,39 +45594,37 @@ const Layout81 = {
   open(run,back,checkpoint) {
     const draft=this.valid(run.layout81)?{...run.layout81}:{};
     const finish=Decor82.valid(run.decor82)?{...run.decor82}:{floor:0,wall:0};
+    finish.turn={...finish.turn};
     let pick='bench';
-    const items=Object.keys(this.pieces);
+    const items=Object.keys(this.pieces).filter(k=>k!=='arch'||draft.arch!=null||run.courtyard85?.harvest?.every(n=>n>0));
     const extension=run.world84?.extension||0;
     const undo=[];
-    const remember=()=>{undo.push({...draft});if(undo.length>30)undo.shift();};
+    const remember=()=>{undo.push({draft:{...draft},finish:{...finish,turn:{...finish.turn}}});if(undo.length>30)undo.shift();};
     const cells=Array.from({length:36+extension*9},(_,i)=>this.openSpot(i)?
       `<button class="${i>=36?'new84':''}" data-spot="${i}"></button>`:`<span>${i%9===4?'┊':'×'}</span>`).join('');
     const buttons=items.map(k=>`<button data-piece="${k}">${this.icon(k)}${this.pieces[k]}</button>`).join('');
     const apply=()=>{
-      run.decor82=finish;
-      if (checkpoint) { run.layout81=draft; checkpoint(); }
-      else {
-        // 白天暫停時只記錄布置，避免把已成交的訂單帶回當天早晨。
-        const d=loadSave();
-        if (d && d.run.month===run.month && d.kind==='day' && d.n===G.scene.n) {
-          d.run.layout81=draft; d.run.decor82=finish; d.t=Date.now(); d.release=84;
-          try { Vault81.write(JSON.stringify(d)); Cloud.save(d); }
-          catch (_) { UI.toast('儲存空間不足，布置會在下次自動存檔時再試。'); }
-        }
-        run.layout81=draft;
+      const old=run.layout81,material=run.decor82;
+      run.decor82=finish;run.layout81=draft;
+      // 不要把劇情或尚未結清的營業資料當作新一天寫入。
+      const ok=checkpoint?checkpoint():Vault81.patch(run,['layout81','decor82']);
+      if(ok===false){
+        run.layout81=old;run.decor82=material;
+        root.querySelector('[aria-live]').textContent='未能寫入，原本布置已保留。請檢查儲存空間或其他分頁。';return;
       }
-      back();
+      UI.closeModal();back();
     };
     UI.modal(`<p class="eyebrow">花店・入口區</p><h2>布置花店</h2>
-      <p>選家具，再點地板放置或移動。再點一次收回，也可交換位置。${extension===2?'最下排是騎樓庭院。':'到「巷口拾光」擴建店面。'}</p>
+      <p>點選家具後放到地板，也可拖曳已擺好的家具交換位置。再點原位收回。${extension===2?'最下排是騎樓庭院。':'到「巷口拾光」擴建店面。'}</p>
       ${Decor82.menu()}
       <div class="shelf81 nav81">${buttons}</div>
       <div class="room81"><small>花架　　　　櫃台</small><div class="floor81">${cells}</div><small>大門</small></div>
-      <div class="nav81"><button data-undo84>上一步</button><button data-clear>全部收回</button><button data-sample>試試窗邊茶座</button></div>
+      <div class="nav81"><button data-turn85>旋轉 90°</button><button data-undo84>上一步</button><button data-clear>全部收回</button></div>
+      <div class="nav81"><button data-sample>窗邊茶座</button><button data-garden85>庭園咖啡</button><button data-reading85>貓咪書房</button></div>
       <p aria-live="polite"></p>`, [
-      {label:'取消',onClick:back},{label:'套用布置',primary:true,onClick:apply}
+      {label:'取消',onClick:back},{label:'套用布置',primary:true,keep:true,onClick:apply}
     ],{pause:true,cls:'folio81',cancel:0});
-    const root=UI.cardEl; Decor82.attach(root,finish);
+    const root=UI.cardEl; const palette=Decor82.attach(root,finish,remember);
     const update=()=>{
       root.querySelector('[data-undo84]').disabled=!undo.length;
       for (const b of root.querySelectorAll('[data-piece]')) {
@@ -45397,13 +45634,17 @@ const Layout81 = {
       for (const b of root.querySelectorAll('[data-spot]')) {
         const i=Number(b.dataset.spot), k=items.find(key=>draft[key]===i);
         b.innerHTML=k?this.icon(k):'';
+        if(k)b.firstChild.style.transform='rotate('+90*(finish.turn[k]||0)+'deg)';
         b.setAttribute('aria-label',(1+Math.floor(i/9))+' 排 '+(1+i%9)+' 格，'+(this.pieces[k]||'空位'));
         b.setAttribute('aria-pressed',k===pick);
       }
-      root.querySelector('[aria-live]').textContent=`選取了${this.pieces[pick]}　・　已擺放 ${Object.keys(draft).length} / ${items.length}`;
+      root.querySelector('[aria-live]').textContent=`${this.pieces[pick]} ${90*(finish.turn[pick]||0)}°　・　已擺放 ${Object.keys(draft).length} / ${items.length}`;
     };
     for (const b of root.querySelectorAll('[data-piece]')) b.onclick=()=>{pick=b.dataset.piece;update();};
-    for (const b of root.querySelectorAll('[data-spot]')) b.onclick=()=>{
+    root.querySelector('[data-turn85]').onclick=()=>{
+      remember();finish.turn[pick]=((finish.turn[pick]||0)+1)%4;update();
+    };
+    const place=b=>{
       remember();
       const i=Number(b.dataset.spot), old=draft[pick], k=items.find(key=>draft[key]===i);
       if (k===pick) delete draft[pick];
@@ -45413,15 +45654,53 @@ const Layout81 = {
       }
       update(); SFX.play('ui');
     };
-    root.querySelector('[data-undo84]').onclick=()=>{if(!undo.length)return;items.forEach(k=>delete draft[k]);Object.assign(draft,undo.pop());update();};
+    const grid=root.querySelector('.floor81');let drag=null,suppress=0;
+    for(const b of grid.querySelectorAll('[data-spot]')){
+      b.onclick=()=>{if(performance.now()>suppress)place(b);};
+      b.onpointerdown=e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        const k=items.find(key=>draft[key]===+b.dataset.spot);
+        if(k){drag={k,x:e.clientX,y:e.clientY,b};b.setPointerCapture(e.pointerId);}
+      };
+      b.onpointermove=e=>{
+        if(!drag||!e.isPrimary)return;
+        if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){
+          drag.moved=true;pick=drag.k;update();
+          const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-spot]');
+          grid.querySelector('.drop85')?.classList.remove('drop85');
+          hit?.classList.add('drop85');
+        }
+      };
+      b.onpointercancel=()=>{drag=null;grid.querySelector('.drop85')?.classList.remove('drop85');};
+      b.onpointerup=e=>{
+        if(!drag||!e.isPrimary)return;
+        if(drag.moved){
+          suppress=performance.now()+300;
+          const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-spot]');
+          if(hit&&hit!==b&&grid.contains(hit))place(hit);
+        }
+        b.onpointercancel();
+      };
+    }
+    root.querySelector('[data-undo84]').onclick=()=>{
+      if(!undo.length)return;
+      const state=undo.pop();items.forEach(k=>delete draft[k]);
+      Object.assign(draft,state.draft);Object.assign(finish,state.finish);palette();update();
+    };
     root.querySelector('[data-clear]').onclick=()=>{remember();items.forEach(k=>delete draft[k]);update();};
     root.querySelector('[data-sample]').onclick=()=>{remember();items.forEach(k=>delete draft[k]);Object.assign(draft,{bench:25,rug:24,tea:33,bloom:35,light:26});update();};
+    const set=(pieces,floor,wall)=>{
+      remember();items.forEach(k=>delete draft[k]);Object.assign(draft,pieces);
+      Object.assign(finish,{turn:{},floor,wall});palette();update();
+    };
+    root.querySelector('[data-garden85]').onclick=()=>set({gardenSeat:10,tea:11,tree:18,bird:24,trellis:7,crate:33},2,2);
+    root.querySelector('[data-reading85]').onclick=()=>set({shelf:0,cushion:10,bench:20,tea:21,tall:28,clock85:26,rug:29},1,3);
     update();
   },
   // 一套小家具只建模一次。WebGL 重建後才需要重建網格。
-  mesh(k) {
+  mesh(k,turn=0) {
     if (this.gen!==GL3.gen) { this.cache={}; this.gen=GL3.gen; }
-    if (this.cache[k]) return this.cache[k];
+    const key=k+'-'+turn;if (this.cache[key]) return this.cache[key];
     const m=new MeshBuilder(), palette={};
     const surf=col=>palette[col] || (palette[col]={img:paintFlat(col)});
     const box=(col,x,h,z,w,t,d)=>{
@@ -45430,7 +45709,32 @@ const Layout81 = {
     };
     const disc=(col,x,y,z,r,h)=>m.cyl(surf(col).img,x,y,z,r,h,14,undefined,surf(col));
     const wood='#975436', gold='#eca759', cream='#ffe6b3', mint='#5fa498';
-    if (k==='bench') {
+    if (k==='gardenSeat'){
+      for(const x of [-.28,.28])for(const z of [-.22,.22])box(wood,x,0,z,.055,.4,.055);
+      box('#55949b',0,.34,0,.72,.1,.56);box('#ffdca6',0,.44,0,.64,.045,.45);
+      for(const x of [-.3,.3])box(wood,x,.35,-.23,.06,.52,.06);
+      for(const y of [.56,.72])box(mint,0,y,-.24,.7,.11,.05);
+    }else if(k==='clock85'){
+      box(wood,0,0,0,.46,1.12,.35);box(cream,0,.15,.17,.28,.77,.02);
+      disc(wood,0,1.1,0,.32,.1);box('#8d5540',0,.27,.2,.035,.48,.03);
+      box(gold,0,.23,.195,.14,.13,.05);box(cream,0,.73,.19,.36,.34,.02);
+      box(wood,0,.86,.21,.025,.17,.025);box(wood,.05,.86,.21,.12,.025,.025);
+    }else if(k==='bird'){
+      disc(cream,0,0,0,.25,.08);disc('#ae8478',0,.08,0,.1,.42);
+      disc(cream,0,.5,0,.42,.12);disc('#6dcada',0,.617,0,.37,.016);
+      disc('#597ca7',.22,.64,.19,.105,.13);disc('#375075',.19,.75,.19,.072,.075);
+      disc(gold,.11,.76,.19,.04,.03);
+    }else if(k==='trellis'||k==='arch'){
+      const arch=k==='arch',h=arch?1.65:1.01;
+      for(const x of [-.39,.39])box(wood,x,0,0,.07,h,.09);
+      box(gold,0,h,0,.94,.075,.14);
+      if(!arch)for(let i=0;i<4;i++)box(wood,0,.15+i*.23,0,.83,.045,.05);
+      for(let j=0;j<9;j++){
+        const x=j*.1-.4;
+        disc('#618761',x,h+.05,0,.088,.087);
+        for(let a=0;a<2+(j%4);a++)disc(arch?(a%2?'#c396ed':'#ead1ff'):'#ee9098',x,h-.064*a,.097,.052-a*.006,.059);
+      }
+    }else if (k==='bench') {
       for (const x of [-.31,.31]) for (const z of [-.14,.14]) box(wood,x,0,z,.075,.32,.075);
       for (const z of [-.15,0,.15]) box(gold,0,.3,z,.89,.07,.14);
       for (const z of [-.14,.14]) box(wood,0,.15,z,.65,.05,.055);
@@ -45483,13 +45787,17 @@ const Layout81 = {
         disc('#ffce5e',x,h+.03,z,.044,.065);
       }
     }
-    return this.cache[k]=m.build();
+    // 將角度烘入頂點和法線，每件家具每個方向只建一次。
+    for(let n=0;n<turn;n++)for(const v of m.groups.values())for(let i=0;i<v.length;i+=8){
+      const x=v[i],nx=v[i+3];v[i]=-v[i+2];v[i+2]=x;v[i+3]=-v[i+5];v[i+5]=nx;
+    }
+    return this.cache[key]=m.build();
   },
   paint(sc,F) {
     const o=sc.run.layout81; if (!this.valid(o)) return;
     for (const [k,i] of Object.entries(o)) {
       const [x,z]=this.xy(i);
-      for (const p of this.mesh(k)) F.lit.push({...p,sh:k!=='rug',o:{off:[x,0,z]}});
+      for (const p of this.mesh(k,sc.run.decor82?.turn?.[k]||0)) F.lit.push({...p,sh:k!=='rug',o:{off:[x,0,z]}});
       if (k!=='rug') shadowAt(F,x*TS,z*TS,.84,.52,.74);
       if (k==='tall') glowQuad(F.glow,x,1.19,z+.25,.64,[1,.74,.45,.62]);
       if (k==='light') {
@@ -45505,9 +45813,10 @@ const Layout81 = {
     for (const [k,i] of Object.entries(o)) {
       const [tx,tz]=this.xy(i), x=tx*TS-5,y=tz*TS-4;
       if (k==='bloom') {drawSpr(ctx,G.S.obj.smallPot,x+5,y+7);continue;}
+      ctx.save();ctx.translate(x+5,y+4);ctx.rotate((sc.run.decor82?.turn?.[k]||0)*Math.PI/2);ctx.translate(-x-5,-y-4);
       ctx.fillStyle='#783e37'; ctx.fillRect(x+1,y+3,8,6);
-      ctx.fillStyle=({bench:'#70b3a6',light:'#ffdc83',tea:'#ffd79c',rug:'#cb627d',cushion:'#ffa8a7',shelf:'#826443',tall:'#ffe28d',tree:'#75b271',crate:'#e6a876'})[k];
-      ctx.fillRect(x,y,10,7);ctx.fillStyle='#fff5cf';ctx.fillRect(x+3,y+2,4,3);
+      ctx.fillStyle=({bench:'#70b3a6',light:'#ffdc83',tea:'#ffd79c',rug:'#cb627d',cushion:'#ffa8a7',shelf:'#826443',tall:'#ffe28d',tree:'#75b271',crate:'#e6a876',trellis:'#eeb2aa',gardenSeat:'#68bdaa',bird:'#74cecd',clock85:'#ffcd74',arch:'#cd93d6'})[k];
+      ctx.fillRect(x,y,10,7);ctx.fillStyle='#fff5cf';ctx.fillRect(x+3,y+2,4,3);ctx.restore();
     }
     ctx.restore();
   }
@@ -46052,10 +46361,26 @@ const Journey82 = {
     if (s.nev?.phase==='on' && ['truck','meteor','temple'].includes(s.nev.id)) return false;
     return !UI.modalOpen || G.paused || UI.cardEl.classList.contains('folio81') || !!UI.cardEl.querySelector('.pause82');
   },
-  save(s) {
-    if(!this.ready(s)) return;
+  // 屋內只在貓門交貨時寫入，讀檔回到該戶門外，避免將室內格子套在街道上。
+  inside85(s,sent){
+    if(!s||s!==G.scene||s.run!==G.run||this.replacing||!s.mn||s.mode!=='zone'||s.time>=s.end||
+        s.cute||s.grab||s.raid||s.duel||s.jhDuel||s.cat.jump||!s.zone)return false;
+    const z=s.zone;
+    if(z.def?.lane85)return 'lane';
+    if(z instanceof Expo&&!z.left&&!z.pose&&z.life>0)return 'expo';
+    if(sent&&z instanceof Home&&z.D?.alley?.out&&!s.cat.carry.length)return 'home';
+    return false;
+  },
+  save(s,sent=false) {
+    const inside=this.inside85(s,sent);
+    if(!inside&&!this.ready(s)) return;
     try {
-      const mid=this.capture(s);
+      const mid=this.capture(s),z=s.zone;
+      if(inside==='home'||inside==='lane'){
+        const [x,y]=inside==='home'?z.D.alley.out:Neighborhood85.places[z.def.i].gate;
+        Object.assign(mid.cat,{x:x*TS,y:y*TS,dir:'down',h:0,top:false,hidden:false,home:false});
+        mid.box=null;
+      }else if(inside==='expo')mid.expo85=z.checkpoint85();
       if(!this.valid(mid)) return;
       const ok=saveGame('night',s.n,mid);
       if (ok) { s.savedAt82=s.time; s.savedCount82=s.deposited.length; }
@@ -46139,6 +46464,7 @@ const Journey82 = {
       (f.owner==null||typeof f.owner==='string'&&/^[a-zA-Z0-9_-]+$/.test(f.owner)&&!(f.owner in Object.prototype));
     const count=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
     const c=m?.cat;
+    if(m?.expo85!=null&&!Expo.valid85(m.expo85))return false;
     if(!obj(m)||!obj(c)||!num(c.x,0,15*TS)||!num(c.y,0,54*TS)||!['up','down','left','right'].includes(c.dir)
       ||!num(m.time,NIGHT_START,3000)||!num(m.end,m.time,3000)||!['clear','rain','outage','bbq'].includes(m.event)
       ||!arr(m.carry,flower,50)||!arr(m.orange,flower,50)||!arr(m.deposited,f=>flower(f)&&(f.raid===undefined||typeof f.raid==='boolean')
@@ -46241,6 +46567,11 @@ const Journey82 = {
     for(const [k,saved] of Object.entries(m.areas)) if(Object.prototype.hasOwnProperty.call(ZONES,k)&&!ZONES[k].secret82) {
       const z=(s.zones||(s.zones={}))[k]=new Zone(s,k);
       ZoneSave82.restore(z,saved);
+    }
+    if(m.expo85){
+      s.venueIn=true;s.jhInited=s.jhShopInited=true;s.jh=s.jhShop=null;
+      s.zone=new Expo(s);s.zone.restore85(m.expo85);
+      s.mode='zone';s.snapCam=true;
     }
     s.savedAt82=s.time; s.savedCount82=s.deposited.length;
     return s;
@@ -46366,12 +46697,14 @@ const Photo82 = {
 const Decor82 = {
   names:{wall:['原樣','茶花','鼠尾草','星夜'],floor:['原樣','白橡木','棋盤磚','胡桃木']},
   cache:new Map(),
-  valid(o){return !!o && !Array.isArray(o) && ['wall','floor'].every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<=3);},
+  valid(o){return !!o && !Array.isArray(o) && ['wall','floor'].every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<=3) &&
+    (o.turn===undefined||o.turn&&typeof o.turn==='object'&&!Array.isArray(o.turn)&&Object.entries(o.turn).every(([k,n])=>
+      Object.hasOwn(Layout81.pieces,k)&&Number.isInteger(n)&&n>=0&&n<4));},
   menu() {
     return `<details class="materials82"><summary>壁紙與地板　<span></span></summary>${['wall','floor'].map(k=>`<div class="nav81">
       ${this.names[k].map((n,i)=>`<button data-material="${k}" data-mat="${i}" aria-label="${k==='wall'?'壁紙':'地板'}・${n}"><canvas width="112" height="46"></canvas>${n}</button>`).join('')}</div>`).join('')}</details>`;
   },
-  attach(root,draft) {
+  attach(root,draft,remember=()=>{}) {
     const list=root.querySelectorAll('[data-material]');
     const update=()=>{
       root.querySelector('.materials82 span').textContent=this.names.wall[draft.wall]+' / '+this.names.floor[draft.floor];
@@ -46382,9 +46715,9 @@ const Decor82 = {
       const g=b.querySelector('canvas').getContext('2d');
       if(i) g.drawImage(this.tex(k,i),0,0,155,66,0,0,112,46);
       else { g.fillStyle='#484a65';g.fillRect(0,0,112,46);g.fillStyle='#fff';g.textAlign='center';g.font='22px sans-serif';g.fillText('↺',56,31); }
-      b.onclick=()=>{draft[k]=i;update();};
+      b.onclick=()=>{remember();draft[k]=i;update();};
     }
-    update();
+    update();return update;
   },
   tex(k,i,side=false) {
     const key=k+i+side;
@@ -46456,6 +46789,14 @@ Object.assign(Layout81.icons,{
   tall:'<path stroke="#f0c368" stroke-width="3" d="M16 12v15M9 28h14"/><circle fill="#fce49e" cx="16" cy="10" r="8"/><path stroke="#d6975f" d="M9 9h14m-13 4h12"/>',
   tree:'<path stroke="#bd7543" stroke-width="4" d="M16 9v16"/><path fill="#62b28a" d="M9 17C-2 12 6 5 10 6c2-8 14-6 13 2 9 1 7 12-2 10z"/><path fill="#e59366" d="M8 21h16l-3 8H11z"/>',
   crate:'<path fill="#ffb0bf" d="M5 16Q0 7 9 7q2-10 9 0 9-7 9 7z"/><path fill="#cc8e58" d="M3 14h26v13H3z"/><path d="M4 20h24M6 15l18 12m0-12L6 27"/>'
+});
+Object.assign(Layout81.pieces,{gardenSeat:'藤椅',trellis:'花架',bird:'鳥浴池',clock85:'座鐘',arch:'藤花拱門'});
+Object.assign(Layout81.icons,{
+  gardenSeat:'<path d="M8 5h16v15H8z" fill="#67ada8"/><path d="M9 20v8m14-8v8M8 10h16M8 15h16"/><rect x="6" y="17" width="20" height="6" rx="2" fill="#fce1aa"/>',
+  trellis:'<path stroke="#e2a66b" stroke-width="3" d="M6 28V6h20v22M6 14h20M6 21h20"/><path d="M4 10Q7 1 17 6Q26 1 29 9Q22 14 16 10Q8 15 4 10" fill="#83c893"/><circle cx="12" cy="10" r="4" fill="#ff98a1"/><circle cx="21" cy="8" r="4" fill="#f292a0"/>',
+  bird:'<path fill="#ffdeae" d="M4 12h24q0 7-9 7v5l5 4H8l5-4v-5Q4 19 4 12"/><ellipse cx="16" cy="12" rx="12" ry="3" fill="#91d9fc"/><path fill="#6595ec" d="M21 13q-5 0-4-9l4 3q8-7 6 1z"/>',
+  clock85:'<path fill="#c18148" d="M8 5h16v23H8z"/><circle cx="16" cy="11" r="7" fill="#ffe7ab"/><path d="M16 6v5h4m-4 7v6" fill="none"/><circle cx="16" cy="24" r="2.6" fill="#ffe099"/>',
+  arch:'<path stroke="#d29f60" stroke-width="3" d="M5 29V7h22v22"/><path stroke="#c2a4fb" stroke-width="4" stroke-linecap="round" d="M6 8v11m5-11v6m5-6v4m5-4v7m5-7v12"/><path d="M3 9q5-8 13-4q9-4 13 4" fill="#8bc68e"/>'
 });
 
 // 巷子裡另有三處小徑。入口都是能躲藏的草叢，不占用 V81 捷徑或人孔。
@@ -46795,7 +47136,7 @@ const Safe83={
   inspect(raw) {
     try {
       const data=JSON.parse(raw);
-      if(!data || (data.release>=83 && !data.check83))return null;
+      if(!data || data.release>85 || (data.release>=83 && !data.check83))return null;
       const obj=this.unpack(data), r=obj.run;
       const record=x=>!!x && typeof x==='object' && !Array.isArray(x);
       if(!record(r)||!Number.isFinite(r.money)||!Number.isFinite(r.cans)||
@@ -46803,7 +47144,9 @@ const Safe83={
          (r.stock!==undefined&&(!Array.isArray(r.stock)||!r.stock.every(f=>record(f)&&typeof f.t==='string'&&Object.hasOwn(FLOWERS,f.t))))||
          (r.orders!==undefined&&(!record(r.orders)||!Object.values(r.orders).every(x=>Array.isArray(x)&&x.every(o=>o&&Object.hasOwn(FLOWERS,o.t)))))||
          ['upg','store','stats','flags'].some(k=>r[k]!==undefined&&!record(r[k])))return null;
-      if(obj?.day84&&(obj.kind!=='day'||!Day84.valid(obj.day84))||
+      if(r.courtyard85!=null&&!Courtyard85.valid(r.courtyard85)||
+        r.neighborhood85!=null&&!Neighborhood85.valid(r.neighborhood85)||
+        obj?.day84&&(obj.kind!=='day'||!Day84.valid(obj.day84))||
         obj?.mid82&&!Journey82.valid(obj.mid82)||
         obj?.run?.world84&&!World84.valid(obj.run.world84)||
         obj?.run?.season83&&!Season83.valid(obj.run.season83))return null;
@@ -46814,6 +47157,11 @@ const Safe83={
     const raw=localStorage.getItem(SAVE_KEY);
     if(boot||this.known===undefined)this.known=raw;
     const d=this.inspect(raw);
+    if(boot&&d)Archive85.backup(raw,d);
+    if(boot&&!d&&raw){
+      try{if(JSON.parse(raw)?.release>85){this.future=true;return null;}}catch(_){}
+    }
+    if(this.future)return null;
     if(boot&&d&&d.release===83){
       try{if(!localStorage.getItem(this.upgrade()))localStorage.setItem(this.upgrade(),raw);}
       catch(_){this.backupFailed=true;}
@@ -46829,7 +47177,7 @@ const Safe83={
     return Vault81.history()[0]||this.backup();
   },
   backup(){
-    try{return this.inspect(localStorage.getItem(this.upgrade()))||this.inspect(localStorage.getItem(this.before()));}catch(_){return null;}
+    try{return this.inspect(localStorage.getItem(Archive85.key()))||this.inspect(localStorage.getItem(this.upgrade()))||this.inspect(localStorage.getItem(this.before()));}catch(_){return null;}
   },
   changed(){
     this.conflict=true;Day84.status(false);
@@ -46837,6 +47185,7 @@ const Safe83={
   },
   guard() {
     const raw=localStorage.getItem(SAVE_KEY);
+    if(this.future)throw Error('存檔版本較新，已停止寫入。');
     if(this.conflict||this.known!==undefined&&this.known!==raw) {
       this.changed();throw Error('請重新載入最新存檔。');
     }
@@ -46847,6 +47196,7 @@ const Safe83={
   },
   written(raw) {
     this.known=raw;this.damaged=false;
+    if(raw)Archive85.mirror(raw);
   },
   date(d) {
     if(!d?.t)return '尚無時間紀錄';
@@ -46856,7 +47206,7 @@ const Safe83={
     return `<div class="slots83"><div class="nav81">${[1,2,3].map(i=>{
       let raw=null;try{raw=localStorage.getItem(this.key(i));}catch(_){}
       const d=this.inspect(raw);
-      return `<button type="button" data-file83="${i}" aria-pressed="${i===this.slot}">${i===this.slot?'● ':''}欄位 ${i}<small>${d?'第 '+d.run.month+' 月':raw?'需修復':'空白'}</small></button>`;
+      return `<button type="button" data-file83="${i}" aria-pressed="${i===this.slot}">${i===this.slot?'● ':''}欄位 ${i}<small>${d?'第 '+d.run.month+' 月<br>'+money(d.run.money)+'<br>擴建 Lv.'+(Number(d.run.store?.expand)||0):raw?'需修復':'空白'}</small></button>`;
     }).join('')}</div><p>${cur?'最後儲存　'+this.date(cur):'每個欄位都有自己的進度和備份。'}</p>
       ${this.conflict?'<p class="warn">其他分頁已更新進度。這個分頁已停止寫入。</p><button class="btn" data-reload83>讀取最新進度</button>':''}
       ${this.damaged?'<p class="warn">主檔校驗失敗，'+(cur?'已找到可用備份。':'請匯入先前的檔案。')+'</p>':''}
@@ -47326,6 +47676,7 @@ const Life83 = {
   perform(a, side) {
     const t=a.t, rest=side>0?.62:Math.PI-.62, opt={k:1.2}, name=a.name;
     let goal, psi=rest;
+    if (name==='flutter85')return Ambient85.flutter(a);
     if (name === 'chase') {
       const u = smooth(clamp((t-.45)/2.65,0,1));
       psi = a.angle + 2*TAU*u;
@@ -47366,12 +47717,14 @@ const Life83 = {
         at-=duration;
       }
     }
+    if(goal && typeof Ambient85!=='undefined')Ambient85.detail(a,goal,opt);
     return {goal:goal || cposeQ('sit'), psi, opt};
   },
   // 花架和貓咪附近輪流停留。振翅時上下浮動，收翅後在花瓣上歇腳。
   butterfly(sc,s,dt) {
     const c=sc.cat, t=s.time;
     const f=s.fly || (s.fly={x:c.x+(c.x>7*TS?-16:16),y:c.y+6,h:.93,age:9,trip:0});
+    if(f.play85)return;
     f.age+=dt;
     if (f.age>5.4) {
       const list=sc.displays || [], pot=list.length && f.trip%2 ? list[(f.trip>>1)%list.length] : null;
@@ -47381,7 +47734,8 @@ const Life83 = {
       f.trip++; f.age=0;
     }
     const u=smooth(clamp(f.age/3.9,0,1)), flutter=Math.sin(Math.PI*u);
-    const drift=f.trip%2 ? 1 : 1-u;
+    const gain=f.resume85===undefined?1:smooth(clamp((t-f.resume85)/.68,0,1));
+    const drift=gain*(f.trip%2 ? 1 : 1-u);
     f.x=lerp(f.from[0],f.to[0],u)+Math.sin(t*2.74)*drift*7;
     f.y=lerp(f.from[1],f.to[1],u)+Math.sin(t*4.5)*drift*2.2;
     f.h=lerp(f.from[2],f.to[2],u)+flutter*.48+drift*(.14*Math.sin(4*t)+.041*Math.sin(13*t));
@@ -47416,6 +47770,7 @@ const Life83 = {
     return this.wings[i]=img;
   },
   drawFly(F,f) {
+    if(!GL3.frugal83 && f.clock85!==undefined && typeof Ambient85!=='undefined')return Ambient85.fly(F,f);
     const b=pushSprite(F.sprites,{img:this.wing(f.phase), w:.46,h:.383,ax:.5},f.x,f.y,
       {lift:f.h*Math.cos(R3.pitch)-.17,minLight:[.94,.83,.7],unlit:.42});
     if (b) b.noShadow=true;
@@ -47493,7 +47848,7 @@ if (typeof Cat!=='undefined') {
       }
       g.save();
       if(this.inv>0)g.globalAlpha=.55+.3*Math.sin(this.t*20);
-      g.drawImage(cv,this.x-20.5,this.y-21.5-(this.hop||0),41,34);
+      g.drawImage(cv,this.x-20.5,this.y-21.5-(this.hop||0)-(s.act?.lift||0)*TS,41,34);
       g.restore();
     } else oldDraw83.call(this,g);
     if (s.fly) g.drawImage(Life83.wing(s.fly.phase),s.fly.x-3,s.fly.y-s.fly.h*TS-2.5,6,5);
@@ -47645,7 +48000,8 @@ const Air83 = {
       // 相機在樹梢內時保留樹幹，葉片沿距離一起淡出。
       const near=Math.hypot(GL3.camPos[0]-x,GL3.camPos[2]-z,Math.max(0,GL3.camPos[1]-2.7));
       const off=[x,0,z], w=(sc.event==='rain'?0.039:0.022)*Math.sin(t*1.85+x*7);
-      const flex83=[w,0.019*Math.cos(t*2+z),0.5];
+      const [wx,wz]=Ambient85.wind(sc,x,z,true);
+      const flex83=[.49*w+.19*wx,.012*Math.cos(t*2+z)+.23*wz,.5];
       if(near<1.71)continue;
       const trunk=near<2.6?{alpha:smooth((near-1.7)/0.9),blend:'alpha',alphaTest:0.08}:{};
       F.lit.push({...wood.trunk,o:{...trunk,off,minLight:shade},sh:true});
@@ -47684,8 +48040,9 @@ const Air83 = {
       const [x,y,z]=o.off;
       const [dx,dz,dist]=Air84.contact(body,x,z);
       const phase=x*3.62+z*1.54;
-      let ax=wind*(Math.sin(2*t+phase)+0.41*Math.sin(t*4.24+x));
-      let az=0.72*wind*Math.cos(2.7*t+phase);
+      const gust=Ambient85.wind(sc,x,z,night);
+      let ax=gust[0]+wind*(.69*Math.sin(2*t+phase)+.24*Math.sin(t*4.24+x));
+      let az=gust[1]+.58*wind*Math.cos(2.7*t+phase);
       if(dist<1.48 && Math.abs((c.h||0)+(c.hop||0)/TS-y)<0.74 && !c.und) {
         const id=x+'|'+z;
         let q=springs.get(id);
@@ -48874,7 +49231,7 @@ const World84={
       <div class="scale83"><progress value="${o.count}" max="${[8,5,2][o.round%3]}"></progress>${o.count} / ${[8,5,2][o.round%3]}</div></article>
       <p>每四晚換一個目標，只計親自帶回的花。沒達成也可繼續經營。暫停時保留本輪紀錄。</p>`;
     }
-    UI.modal(`<header class="top83"><div><small>美玲花坊　/　V84</small><h2>巷口拾光</h2></div><b>✿　${s.stamps} 花章</b></header>
+    UI.modal(`<header class="top83"><div><small>美玲花坊　/　V85</small><h2>巷口拾光</h2></div><b>✿　${s.stamps} 花章</b></header>
       <nav class="tabs83">${title.map((t,i)=>`<button data-page84="${i}" aria-pressed="${tab===i}">${t}</button>`).join('')}</nav>
       ${note?`<p class="seal83" role="status">${note}</p>`:''}${body}`,[{label:'返回',primary:true,onClick:back}],{pause:true,cls:'journal83 alley84',cancel:0});
     const root=UI.cardEl,show=(i,msg)=>this.open(r,back,i,msg);
@@ -48930,6 +49287,1154 @@ const World84={
     glowQuad(F.glow,item[0],.45,item[1],.32,[.24,.64,1,.48]);
   };
 }
+
+// 每個欄位有自己的升級快照和 IndexedDB 副本。只從明確的還原操作取回副本。
+const Archive85={
+  pending:Promise.resolve(),db:null,openTask:null,items:{},unavailable:false,blocked:false,
+  key(){return ACTIVE83===1?'thm-save-before-v85':SAVE_KEY+'-before-v85';},
+  get(k){try{return localStorage.getItem(k);}catch(_){this.blocked=true;return null;}},
+  summary(d){
+    const r=d.run,st=r.store||{};
+    return `${money(r.money)}　·　花店擴建 Lv.${Number(st.expand)||0}　·　${Math.floor(r.cans)} 罐`;
+  },
+  open(){
+    if(this.openTask)return this.openTask;
+    this.openTask=new Promise(resolve=>{
+      const fail=()=>{this.unavailable=true;resolve(null);};
+      try{
+        const req=indexedDB.open('thm-progress-v1',1);
+        req.onupgradeneeded=()=>req.result.createObjectStore('saves');
+        req.onerror=req.onblocked=fail;
+        req.onsuccess=()=>{
+          const db=this.db=req.result;
+          db.onversionchange=()=>{db.close();this.openTask=null;this.db=null;};
+          resolve(db);
+        };
+      }catch(_){fail();}
+    });
+    return this.openTask;
+  },
+  // 依寫入順序更新。資料庫失敗不會取消主檔，分頁沒有寫入權時也不能取代其他分頁的備份。
+  queue(fn){
+    this.pending=this.pending.then(async()=>{
+      const db=await this.open();
+      if(db)await fn(db);
+    }).catch(()=>{this.unavailable=true;});
+    return this.pending;
+  },
+  mirror(raw,slot='last'){
+    return this.queue(db=>new Promise((resolve,reject)=>{
+      if(slot==='last'&&(Safe83.conflict||this.get(SAVE_KEY)!==raw))return resolve();
+      const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
+      store.put(raw,SAVE_KEY+'/'+slot);
+      tx.oncomplete=()=>{this.items[slot]=raw;resolve();};
+      tx.onabort=()=>reject(tx.error);
+    }));
+  },
+  init(){
+    this.queue(db=>new Promise((resolve,reject)=>{
+      const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
+      for(const k of ['protected','last','prior','rescue','upgrade']){
+        const get=store.get(SAVE_KEY+'/'+k);
+        get.onsuccess=()=>{
+          this.items[k]=get.result||null;
+          // 先保留一份獨立副本，之後選擇較舊的檔案也可以再回來。
+          if(k==='last'&&get.result&&!Safe83.inspect(this.get(SAVE_KEY))&&Safe83.inspect(get.result)){
+            this.items.protected=get.result;store.put(get.result,SAVE_KEY+'/protected');
+          }
+        };
+      }
+      tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+    })).then(()=>{
+      if(G.scene?.kind!=='title'||!UI.cardEl?.classList.contains('title'))return;
+      const raw=this.get(SAVE_KEY),latest=this.best(),saved=Safe83.inspect(raw);
+      if(latest&&(!saved||latest.t>saved.t)){
+        const btn=UI.cardEl.querySelector('[data-title-files85]');
+        if(btn)btn.textContent='存檔・可救回進度';
+        const p=document.createElement('p');
+        p.className='warn';p.textContent='找到可復原的備份，請先到「存檔」核對。';
+        btn?.parentNode.before(p);
+      }
+    });
+  },
+  backup(raw,d){
+    if((d.release||0)>=85)return;
+    const key=this.key();
+    try{
+      const saved=this.get(key);
+      if(!saved)localStorage.setItem(key,raw);
+      if(!saved||saved===raw)this.mirror(raw,'upgrade');
+    }catch(_){Safe83.backupFailed=true;this.mirror(raw,'upgrade');}
+  },
+  pin(){
+    const raw=this.get(SAVE_KEY);
+    if(!Safe83.inspect(raw)||Safe83.conflict)return;
+    try{localStorage.setItem(SAVE_KEY+'-prior85',raw);}catch(_){}
+    this.mirror(raw,'prior');
+  },
+  copies(){
+    const list=[],seen=new Set();
+    const add=(label,d)=>{
+      if(!d)return;
+      const key=JSON.stringify([d.kind,d.n,d.run,d.day84,d.mid82]);
+      if(seen.has(key))return;
+      seen.add(key);list.push({label,d});
+    };
+    add('寫入失敗時的救援檔',Safe83.inspect(this.items.rescue));
+    add('本機獨立副本',Safe83.inspect(this.items.last));
+    add('主檔異常前',Safe83.inspect(this.items.protected));
+    add('重開或還原前',Safe83.inspect(this.get(SAVE_KEY+'-prior85'))||Safe83.inspect(this.items.prior));
+    add('升級前副本',Safe83.inspect(this.get(this.key()))||Safe83.inspect(this.items.upgrade));
+    for(const d of Vault81.history())add('最近的歷史紀錄',d);
+    add('前期版本備份',Safe83.inspect(this.get(Safe83.upgrade()))||Safe83.inspect(this.get(Safe83.before())));
+    return list.sort((a,b)=>(b.d.t||0)-(a.d.t||0));
+  },
+  best(){return this.copies()[0]?.d;},
+  report(){
+    const raw=this.get(SAVE_KEY);
+    if(Safe83.future)return '此欄來自較新版本，已停止覆寫。請連線重新整理。';
+    if(this.blocked)return '瀏覽器禁止讀取進度，請檢查網站儲存權限。';
+    if(Safe83.conflict)return '另一個分頁已變更此欄，請先讀取最新進度。';
+    if(!raw)return '此欄沒有主檔。';
+    if(!Safe83.inspect(raw))return '此欄資料不完整或校驗失敗，已保留原檔。';
+    if(Vault81.rescue84)return '最近一次寫入失敗，請先匯出救援檔。';
+    return '主檔可讀，進度結構與版本檢查通過。';
+  },
+  async inspect(card,choose){
+    await this.pending;
+    const target=card.querySelector('[data-diagnosis85]');
+    if(!target||!target.isConnected)return;
+    const raw=this.get(SAVE_KEY),saved=Safe83.inspect(raw),copies=this.copies();
+    const other=copies.filter(({d})=>!saved||JSON.stringify([saved.run,saved.day84,saved.mid82,saved.kind,saved.n])!==
+      JSON.stringify([d.run,d.day84,d.mid82,d.kind,d.n]));
+    const newest=other[0],suggest=!!newest&&(!saved||newest.d.t>saved.t);
+    const state=this.unavailable?'獨立備份不可用':this.items.last&&Safe83.inspect(this.items.last)?'本機副本可讀':'尚無獨立副本';
+    target.innerHTML=`<div class="stamp83"><b>存檔健檢</b><small>${state}</small></div>
+      <p>${this.report()}</p>
+      ${newest?`<details ${suggest?'open':''}><summary>${suggest?'找到可救回的進度':'檢視可還原的進度'} · ${other.length} 筆</summary>
+        ${other.map(({d,label},i)=>`<section class="slot81"><div><h3>${label}</h3>${esc(saveLabel(d))}
+          <small>${Safe83.date(d)}<br>${this.summary(d)}</small></div>
+          <button data-restore85="${i}">${suggest&&!i?'救回進度':'還原'}</button></section>`).join('')}</details>`:''}`;
+    for(const b of target.querySelectorAll('[data-restore85]')){
+      b.disabled=!!(Safe83.future||Safe83.conflict);
+      b.onclick=()=>choose(other[+b.dataset.restore85].d,'還原');
+    }
+  }
+};
+
+// 雲端傳輸完全由玩家發起。只接受 HTTPS，不保存伺服器網址、帳號、應用程式密碼。
+// 不跟隨轉址。以 WebDAV 的 ETag 條件寫入，避免兩端同時玩時靜默覆寫。
+const Cloud85={
+  async share(d){
+    const file=new File([Safe83.pack(d)],'偷花喵-欄位'+ACTIVE83+'-'+d.t+'.json',{type:'application/json'});
+    if(navigator.canShare?.({files:[file]})){
+      try{await navigator.share({files:[file]});return;}
+      catch(e){if(e.name==='AbortError')return;}
+    }
+    Vault81.export(d);
+  },
+  async connect(url,user,secret,signal){
+    const u=new URL(url);
+    if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||!user||user.includes(':')||!secret)
+      throw Error('請填入 HTTPS 資料夾、帳號和應用程式密碼。');
+    if(!u.pathname.endsWith('/'))u.pathname+='/';
+    u.pathname+='tou-hua-miao-slot'+ACTIVE83+'.json';
+    const auth='Basic '+btoa(Array.from(new TextEncoder().encode(user+':'+secret),c=>String.fromCharCode(c)).join(''));
+    const send=(method,headers,body)=>fetch(u.href,{method,headers:{Authorization:auth,...headers},body,signal,
+      mode:'cors',cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
+    const read=async()=>{
+      const res=await send('GET',{});
+      if(res.status===404)return null;
+      if(!res.ok)throw Error('無法讀取雲端，請檢查路徑與權限（'+res.status+'）。');
+      if(+res.headers.get('Content-Length')>2*1024*1024)throw Error('檔案過大，已停止同步。');
+      const raw=await res.text();
+      return {d:Vault81.parse(raw,true),tag:res.headers.get('ETag'),raw};
+    };
+    const remote=await read();
+    return {remote,host:u.host,async upload(d){
+      if(remote&&!/^"[^"]+"$/.test(remote.tag||''))throw Error('雲端未提供可核對的版本標記，請改用匯出。');
+      const raw=Safe83.pack(d);
+      Vault81.parse(raw,true);
+      const headers=remote?{'If-Match':remote.tag}:{'If-None-Match':'*'};
+      const res=await send('PUT',{...headers,'Content-Type':'application/json'},raw);
+      if(res.status===412)throw Error('另一台裝置已變更檔案，請重新比較。');
+      if(!res.ok)throw Error('上傳未完成，請檢查雲端權限（'+res.status+'）。');
+      if((await read())?.raw!==raw)throw Error('無法核對雲端檔案，請重新比較。');
+    }};
+  },
+  open(back,choose){
+    const current=loadSave(),ctrl=new AbortController();
+    const exit=()=>{ctrl.abort();back();};
+    const row=(label,d)=>`<section class="ep83"><small>${label}</small><h3>${d?esc(saveLabel(d)):'尚無進度'}</h3>
+      ${d?`<p>${Safe83.date(d)}<br>${Archive85.summary(d)}</p>`:''}</section>`;
+    UI.modal(`<header class="top83"><div><small>欄位 ${ACTIVE83}　/　換裝置</small><h2>帶著花喵去旅行</h2></div></header>
+      ${row('本機',current)}
+      <p>儲存到 iCloud 或雲端硬碟，再到新裝置用「從檔案匯入」。</p>
+      ${current?'<button class="entry83" data-share85>分享或下載進度</button>':''}
+      <details class="mail83"><summary>連接私人 WebDAV 雲端</summary>
+      <p>需自備支援跨來源讀寫、ETag 和條件寫入的服務。請使用自己信任的 HTTPS 資料夾和專用密碼。</p>
+      <label>資料夾網址<input type="url" autocomplete="off" placeholder="https://…" data-dav85></label>
+      <label>帳號<input type="text" autocomplete="off" data-user85></label>
+      <label>應用程式密碼<input type="password" autocomplete="off" data-secret85></label>
+      <p>連線只會向填入的服務送出登入資料。遊戲不記住密碼。需確認才會上傳或還原，兩台裝置的進度不會合併。</p>
+      <button class="entry83" data-connect85>連線比較進度</button>
+      <div data-result85 aria-live="polite"></div></details>`,
+      [{label:'返回存檔',primary:true,onClick:exit}],{pause:true,cls:'journal83 dav85',cancel:0});
+    const root=UI.cardEl,q=k=>root.querySelector('[data-'+k+'85]'),btn=q('connect'),box=q('result');
+    if(current)q('share').onclick=()=>this.share(current);
+    const fail=err=>{if(box.isConnected)box.textContent=err instanceof TypeError?'連線失敗，請檢查網址、網路和跨來源權限。':err.message;};
+    btn.onclick=async()=>{
+      btn.disabled=true;box.textContent='正在檢查雲端存檔…';
+      const secret=q('secret').value;q('secret').value='';
+      try{
+        const link=await this.connect(q('dav').value.trim(),q('user').value.trim(),secret,ctrl.signal);
+        if(!box.isConnected)return;
+        const remote=link.remote?.d;
+        box.innerHTML=row('雲端 · '+esc(link.host),remote)+
+          (remote?'<button class="entry83" data-pull85>還原到這台裝置</button>':'')+
+          (current?'<button class="entry83" data-push85>備份到雲端</button>':'');
+        if(remote)q('pull').onclick=()=>{ctrl.abort();choose(remote,'還原');};
+        if(current)q('push').onclick=()=>{
+          UI.confirm('上傳欄位 '+ACTIVE83+'？',link.host+'　'+(remote?'將取代雲端的「'+saveLabel(remote)+'」。':'將建立一份新備份。')+
+            (remote?.t>current.t?'雲端進度比較新，請仔細核對。':''),'確定上傳','取消',async ok=>{
+            if(!ok)return exit();
+            const abort=()=>{ctrl.abort();back();};
+            UI.modal('<h2>正在上傳並核對…</h2>',[{label:'停止等待',onClick:abort}],{pause:true,cls:'small',cancel:0});
+            try{await link.upload(current);if(!ctrl.signal.aborted)back('雲端備份已核對完成。');}
+            catch(e){if(!ctrl.signal.aborted)back(e instanceof TypeError?'無法核對上傳狀態，請重新連線比較。':e.message);}
+            finally{ctrl.abort();}
+          });
+        };
+        for(const el of root.querySelectorAll('input'))el.oninput=()=>box.replaceChildren();
+      }catch(e){fail(e);}
+      finally{btn.disabled=false;}
+    };
+  }
+};
+
+// 庭院的一晚以完成夜行為準，不依賴裝置日期或實際等待時間。
+const Courtyard85={
+  seeds:[
+    ['杏桃波斯菊','#ff997d','#fff2af',1,2],
+    ['銀河矢車菊','#81c9ff','#f7f0b9',2,5],
+    ['檸檬大理花','#ffe28a','#b96038',2,5],
+    ['暮紫鐵線蓮','#ce9cff','#ffe7a1',3,9]
+  ],
+  empty(){return {level:0,petals:0,harvest:[0,0,0,0],beds:[null,null,null,null,null,null],last:0};},
+  valid(o){
+    const int=(v,n=1e9)=>Number.isInteger(v)&&v>=0&&v<=n;
+    return !!o&&int(o.level,2)&&int(o.petals)&&int(o.last)&&
+      Array.isArray(o.harvest)&&o.harvest.length===4&&o.harvest.every(v=>int(v))&&
+      Array.isArray(o.beds)&&o.beds.length===6&&o.beds.every((b,i)=>b===null||
+        b&&i<2+2*o.level&&int(b.id,3)&&int(b.age,this.seeds[b.id][3])&&typeof b.water==='boolean');
+  },
+  dawn(r,q){
+    const o=r.courtyard85,t=World84.turn(r,q.n);
+    if(!o||o.last>=t)return;
+    for(const b of o.beds)if(b?.water){b.age=Math.min(this.seeds[b.id][3],b.age+1);b.water=false;}
+    o.last=t;
+  },
+  // 花瓣只在庭院流通，收成和扣款寫入同一筆存檔。
+  change(r,fn){
+    const prev=r.courtyard85,o=JSON.parse(JSON.stringify(prev||this.empty()));
+    if(!fn(o)||!this.valid(o))return false;
+    r.courtyard85=o;
+    if(Vault81.patch(r,['courtyard85']))return true;
+    if(prev)r.courtyard85=prev;else delete r.courtyard85;
+    return false;
+  },
+  act(r,i,id){
+    return this.change(r,o=>{
+      if(!Number.isInteger(i)||i<0||i>=2+2*o.level||!this.seeds[id])return false;
+      const b=o.beds[i];
+      if(!b)o.beds[i]={id,age:0,water:true};
+      else if(b.age===this.seeds[b.id][3]){
+        o.petals+=this.seeds[b.id][4];o.harvest[b.id]++;o.beds[i]=null;
+      }else if(!b.water)b.water=true;
+      else return false;
+      return true;
+    });
+  },
+  exchange(r){
+    if(!r.courtyard85||r.courtyard85.petals<8)return false;
+    const o=r.courtyard85,s=Season83.make(r);
+    r.courtyard85={...o,petals:o.petals-8};
+    r.season83={...s,stamps:s.stamps+1};
+    if(Vault81.patch(r,['courtyard85','season83']))return true;
+    r.courtyard85=o;r.season83=s;return false;
+  },
+  flower(id,x,y,size){
+    const [,c,m]=this.seeds[id];
+    return `<g transform="translate(${x} ${y}) scale(${size})">${Array.from({length:8},(_,j)=>`<ellipse cy="-5" rx="3.2" ry="5.4" fill="${c}" transform="rotate(${45*j})"/>`).join('')}<circle r="3.4" fill="${m}"/></g>`;
+  },
+  picture(o,night){
+    const fence=Array.from({length:24},(_,i)=>`<path d="M${i*16} 79v-26l6-6 6 6v26" fill="${night?'#7d7796':'#fff0c9'}"/>`).join('');
+    let svg=`<svg aria-hidden="true" viewBox="0 0 360 226">
+      <defs><linearGradient id="sky85" x2="0" y2="1"><stop stop-color="${night?'#252953':'#91d7dc'}"/><stop offset="1" stop-color="${night?'#be8b9d':'#ffe6b7'}"/></linearGradient>
+      <linearGradient id="lawn85" x2="0" y2="1"><stop stop-color="${night?'#456269':'#add48a'}"/><stop offset="1" stop-color="${night?'#254351':'#569d7f'}"/></linearGradient></defs>
+      <path fill="url(#sky85)" d="M0 0h360v100H0z"/><circle cx="283" cy="30" r="20" fill="#fff6c1"/>
+      <path fill="${night?'#4e5577':'#72b6a6'}" d="M0 66Q85 6 182 54T360 29V87H0z"/>
+      <path stroke="#634454" fill="none" d="M0 5Q168 53 360 0"/>
+      ${Array.from({length:13},(_,i)=>{const t=(i+.35)/13;return `<circle cx="${360*t}" cy="${9+96*t-101*t*t}" r="3.7" fill="#ffe59f"/>`;}).join('')}
+      ${fence}<path fill="url(#lawn85)" d="M0 76h360v150H0z"/>
+      <path fill="${night?'#7b6a7b':'#d4bb88'}" d="M0 82h360v16H0zM0 149h360v11H0z"/>
+      <path d="M35 67Q6 57 23 42L20 26 33 35 49 32 58 23 59 43Q68 59 48 65Q61 75 52 81H27Z" fill="#4a3947"/>
+      <path d="M25 78Q4 81 12 65" fill="none" stroke="#4a3947" stroke-width="7" stroke-linecap="round"/>
+      <path d="M30 47l4 2m16-3-4 3" fill="none" stroke="#fff3ab" stroke-linecap="round" stroke-width="2.5"/>`;
+    const random=rng(948);
+    for(let i=0;i<130;i++){
+      const x=random()*360,y=101+random()*125;
+      svg+=`<path d="M${x} ${y}l-1 -3 3 2 2 -4" fill="none" stroke="#d7ffaf55" stroke-width="1.4"/>`;
+    }
+    for(let i=0;i<6;i++){
+      const x=61+(i%3)*119,y=117+(i>2?67:0),b=o.beds[i],on=i<2+o.level*2;
+      svg+=`<g transform="translate(${x} ${y})"><ellipse cy="14" rx="49" ry="11" fill="#142e4260"/>
+        <path d="M-48 0h96v12l-12 7h-72l-12-7z" fill="${on?'#914739':'#54434e'}"/>
+        <path d="M-47 0l9-10h76l9 10-9 9h-76z" fill="#654237" stroke="${on?'#f7bf76':'#95877d'}" stroke-width="4"/>`;
+      if(b){
+        for(let j=-1;j<=1;j++){
+          const h=b.age===this.seeds[b.id][3]?24-Math.abs(j)*6:9+4*b.age;
+          svg+=`<g transform="translate(${j*23} 0)"><path d="M0 1V-${h}M0-4Q-10 -2 -11 -12Q-2 -12 0 -4M0 -6Q10 -6 11 -14Q4 -15 0 -6" fill="#8ec678" stroke="#46986d" stroke-width="2"/>
+            ${b.age===this.seeds[b.id][3]?this.flower(b.id,0,-h,1.05):''}</g>`;
+        }
+      }else if(on)svg+='<path d="M-5 0h10M0-5v10" stroke="#fff1bf" stroke-width="2.8" stroke-linecap="round"/>';
+      svg+='</g>';
+    }
+    return svg+'</svg>';
+  },
+  open(r,back,id=0,note=''){
+    const o=r.courtyard85||this.empty(),cost=[4,12][o.level];
+    const beds=o.beds.map((b,i)=>{
+      const on=i<2+2*o.level,s=b&&this.seeds[b.id],done=b&&b.age>=s[3];
+      const tag=!on?'未開放':!b?'播種':done?'採收 +'+s[4]:b.water?'還要 '+(s[3]-b.age)+' 晚':'澆水';
+      return `<button data-bed85="${i}" aria-label="第 ${i+1} 畦 ${b?s[0]:''} ${tag}" ${!on||(!done&&b?.water)?'disabled':''}><span>${tag}</span></button>`;
+    }).join('');
+    UI.modal(`<header class="top83"><div><small>美玲花坊　/　庭院 Lv.${o.level+1}</small><h2>花喵庭院</h2></div><b>✿　${o.petals} 花瓣</b></header>
+      <div class="patio85">${this.picture(o,G.scene?.kind==='night')}<div>${beds}</div></div>
+      <p role="status">${esc(note||'選好種子，點空花床就會播種並澆水。每過一晚，澆過水的花會長大。')}</p>
+      <nav class="seeds85">${this.seeds.map(([n,c,m,t,v],j)=>`<button data-seed85="${j}" aria-pressed="${j===id}"><svg viewBox="0 0 28 28">${this.flower(j,14,14,1.2)}</svg>${n}<small>${t} 晚 · ${v} 花瓣</small></button>`).join('')}</nav>
+      <article class="ep83"><div class="stamp83"><h3>庭院手記</h3><small>已採收 ${o.harvest.reduce((a,b)=>a+b,0)} 畦</small></div>
+      <p>${o.harvest.filter(Boolean).length} / 4 種　·　收齊花種，解鎖花店家具「藤花拱門」。</p>
+      <div class="choices83">${cost?`<button data-grow85 ${o.petals<cost?'disabled':''}>擴建兩畦 · ${cost} 花瓣</button>`:''}<button data-exchange85 ${o.petals<8?'disabled':''}>換 1 花章 · 8 花瓣</button></div></article>`,
+      [{label:'返回',primary:true,onClick:back}],{pause:true,cls:'journal83 yard85',cancel:0});
+    const root=UI.cardEl,show=(ok,t)=>{if(ok)SFX.play('chime');this.open(r,back,id,ok?t:'未能完成，請檢查存檔。');};
+    for(const b of root.querySelectorAll('[data-seed85]'))b.onclick=()=>this.open(r,back,+b.dataset.seed85);
+    for(const b of root.querySelectorAll('[data-bed85]'))b.onclick=()=>{
+      const i=+b.dataset.bed85,bed=o.beds[i];
+      show(this.act(r,i,id),!bed?'種下了'+this.seeds[id][0]+'。':bed.age===this.seeds[bed.id][3]?'採收了'+this.seeds[bed.id][0]+'。':'澆好水了，明天見！');
+    };
+    const grow=root.querySelector('[data-grow85]');
+    if(grow)grow.onclick=()=>show(this.change(r,q=>{if(q.petals<cost||q.level!==o.level)return false;q.level++;q.petals-=cost;return true;}),'開墾了兩畦花床。');
+    root.querySelector('[data-exchange85]').onclick=()=>show(this.exchange(r),'得到 1 枚花章，可用來擴建花店。');
+  }
+};
+{
+  const settle85=World84.finish;
+  World84.finish=function(r,q){Courtyard85.dawn(r,q);return settle85.call(this,r,q);};
+}
+
+// 時間與動作只存在場景。暫停、拍照不會讓花喵多跑幾步。
+const Ambient85 = {
+  tick(sc,dt) {
+    if(!sc?.cat || !(dt>0) || G.paused || sc.zone || sc.isHome ||
+       sc.kind!=='day' && sc.kind!=='night')return;
+    const c=sc.cat,s=c.life83;
+    sc.elapsed85=(sc.elapsed85||0)+dt;
+    if(sc.kind!=='day' || !s?.fly)return;
+    const f=s.fly;
+    f.clock85=s.time;
+    if(f.play85 && !s.act)this.release(f);
+    if(!s.act && s.time>=(s.retry85||0) && s.still>=1.6 && !s.near && f.awake &&
+       Math.hypot(f.x-c.x,f.y-c.y)<2.8*TS && this.free(sc,c)) {
+      // 原本的待機循環仍然照順序播放。蝴蝶只在兩段動作之間邀玩。
+      s.retry85=s.time+2;
+      const a=this.path(sc,c,f);
+      if(a){s.act=a;s.retry85=s.time+32;}
+    }
+    if(s.act?.name==='flutter85'){
+      if(this.free(sc,c) && this.follow(sc,c,f,s.act))return;
+      s.act=null;s.still=0;
+    }
+    if(f.play85)this.release(f);
+  },
+  free(sc,c) {
+    return sc.mode==='play' && !sc.focus && !sc.hold84 && !sc.cutin && !sc.card && !sc.held &&
+      !sc.dog && !sc.bubbles?.length && (!sc.hide || sc.hide.done) && !sc.target && !Film.on &&
+      !c.moving && !c.play && !c.box && !c.jump && !c.und && !c.carry.length && !c.greet82 &&
+      !c.bed && !c.tight && !c.top && !c.hidden && !c.climb && (!c.pose || c.pose==='loaf') &&
+      !(c.h>0) && !c.senses81?.tense && !c.rig?.danger && typeof c.hits==='function' &&
+      typeof sc.solid==='function' && !Input.stick && Input.vector().mag<=0.15;
+  },
+  clear(sc,c,x,y) {
+    if(c.hits(sc,x,y))return false;
+    for(const p of sc.people || [])if(!p.hidden &&
+      Math.hypot(p.x-x,p.y-y)<(p===sc.meiling?1.5:.88)*TS)return false;
+    return true;
+  },
+  // 先找一小段真的能跑的地板，櫃檯或花架後面不抄近路。用相同路徑回到原位。
+  path(sc,c,f) {
+    const dir=Math.atan2(f.y-c.y,f.x-c.x);
+    for(const length of [1.48,1.07])for(const d of [0,.54,-.54,1,-1]) {
+      const angle=dir+d, dx=Math.cos(angle),dy=Math.sin(angle), span=length*TS;
+      let pass=true;
+      for(let i=0;i<=12;i++){
+        const u=span*i/12;
+        if(!this.clear(sc,c,c.x+dx*u,c.y+dy*u)){pass=false;break;}
+      }
+      if(pass)return {name:'flutter85',t:0,len:3.72,angle,dx,dy,span,
+        x:c.x,y:c.y,from:[f.x,f.y,f.h],lift:0,along:0};
+    }
+    return null;
+  },
+  release(f) {
+    // 避免離開追逐時突然跳回先前的花架。
+    f.play85=false; f.resume85=f.clock85; f.age=5.5; f.from=[f.x,f.y,f.h]; f.trip|=1;
+  },
+  follow(sc,c,f,a) {
+    const t=a.t, step=(l,h)=>smooth(clamp((t-l)/(h-l),0,1));
+    const stalk=step(.49,1.11),leap=clamp((t-1.17)/.49,0,1),home=step(2.41,3.43);
+    const along=a.span*(.39*stalk+.61*leap-home), x=a.x+along*a.dx,y=a.y+along*a.dy;
+    // 有客人穿越或玩家已經接手，立刻留在碰撞合法的位置。
+    if(Math.hypot(c.x-(a.x+a.along*a.dx),c.y-(a.y+a.along*a.dy))>.05)return false;
+    const n=Math.max(1,Math.ceil(Math.abs(along-a.along)/1.4));
+    for(let j=1;j<=n;j++)if(!this.clear(sc,c,lerp(c.x,x,j/n),lerp(c.y,y,j/n)))return false;
+    c.x=x;c.y=y;a.along=along;a.lift=4*leap*(1-leap)*.31;
+    const retreat=step(1.52,2.84),bend=Math.sin(Math.PI*retreat);
+    const advance=TS*(.84+.047*Math.sin(8*t)-.24*step(.78,1.29)+.28*step(1.51,1.71))+
+      a.span*(.42*stalk+.58*step(1.05,1.77));
+    const chase=lerp(advance,-.86*TS,retreat), arc=(.12*Math.sin(6.7*t)+.61*bend)*TS;
+    const u=step(0,.45);
+    f.x=lerp(a.from[0],a.x+chase*a.dx-arc*a.dy,u);
+    f.y=lerp(a.from[1],a.y+chase*a.dy+arc*a.dx,u);
+    f.h=lerp(a.from[2],.65+.075*Math.sin(9*t)+.24*step(.99,1.41)+.52*bend-.18*home,u);
+    f.play85=f.awake=true; f.phase=Math.round(4.5+4.5*Math.sin(36*t));
+    a.to=Math.atan2(f.y-y,f.x-x);
+    a.up=Math.atan2(f.h-.5-a.lift,Math.max(.36,Math.hypot(f.x-x,f.y-y)/TS));
+    return true;
+  },
+  flutter(a) {
+    const t=a.t, go=smooth(clamp((t-1.87)/.56,0,1)),psi=a.angle+Math.PI*go;
+    const side=clamp(wrapA(a.to-psi),-1.2,1.2), opt={k:1.46,turn:17,chase83:true};
+    const head={hy:side*.78,ny:side*.36,hp:clamp(a.up*.81,-.22,.72),
+      gx:side*.87,gy:clamp(a.up*1.48,-.7,1),er:-.18,el:-.13,cam:0,pu:1,eo:1.1};
+    let goal;
+    if(t<.49) {
+      goal=cposeQ('crouch',{...head,wig:t>.18?1:0,tk:.44,tb:.27,hr:.16});
+    } else if(t<1.17 || t>=2.41 && t<3.43) {
+      const back=t>=2.41, phase=(back?a.span-a.along:a.along)/(PAW_PX*(back?29:21));
+      goal=gaitWalk(phase,1,head,{L:back?29:21,sn:back?0:.92,tr:back?.52:0});
+      if(!back){goal.cy-=2.9;goal.py-=1.8;goal.tb=.34;goal.tk=.49;}
+      opt.moving=true;opt.direct=LAY_RATE;
+    } else if(t<1.66) {
+      const k=(t-1.17)/.49,reach=Math.sin(Math.PI*k);
+      goal=gaitJump(k,head,.61*a.span/PAW_PX,a.lift*TS/PAW_PX);
+      goal.ay+=8.65*reach;goal.ax+=4.81*reach;goal.wa-=.72*reach;goal.hr=-.16*reach;
+      opt.moving=true;opt.direct=LAY_RATE;
+    } else if(t<1.94) {
+      const p=smooth(clamp((t-1.66)/.26,0,1));
+      goal=cposeQ('stand',{...head,cy:9.6+3.3*p,py:13.7-2.5*Math.sin(p*Math.PI),
+        arch:2.14-p,ax:13.2-4*p,bx:11-3*p,eo:p<.21?.12:1.03,tb:.82,ty:-.55});
+    } else if(t<2.41) {
+      goal=gaitSpin(go*1.57,{...head,ty:-1.19,tb:.61});opt.moving=true;opt.direct=LAY_RATE;
+    } else {
+      goal=cposeQ('stand',{...head,hr:.26,tb:1.23,tk:1,ty:.31});
+    }
+    return {goal,psi,opt};
+  },
+  // 用同一段骨架片段加上提前吸氣、交替施力、放鬆後的回彈。
+  detail(a,q,opt) {
+    const t=a.t;
+    if(a.name==='yawn'){
+      const inhale=keyW([[0,0],[.29,.43],[.75,.95],[1.29,1],[1.65,.46],[1.9,-.28],[2.5,0]],t);
+      const open=keyW([[0,0],[.38,.03],[.77,1.23],[1.22,2],[1.5,1.88],[1.74,.22],[1.97,.08],[2.16,0]],t);
+      q.mo=open;q.hp=.034+.44*inhale;
+      q.cy+=.62*inhale;q.belly+=.065*inhale;q.arch+=.43*inhale;
+      q.hr=.105*Math.sin(t*2.8);q.el+=.18*Math.sin(t*4)*inhale;
+      q.ty+=.28*Math.sin(t*2.8-1.18);
+      if(t>1.68)q.tg=.9*Math.sin(Math.PI*clamp((t-1.68)/.39,0,1));
+      if(t>2.13){q.eo=1-.92*Math.exp(-Math.pow((t-2.35)*12,2));q.arc=.22;q.cam=.68;}
+      opt.direct={mo:21,tg:24,hp:18,eo:18};
+    } else if(a.name==='stretch'){
+      const pull=keyW([[0,0],[.47,.25],[1.13,1],[1.71,.88],[1.97,.56],[2.16,0]],t);
+      const paw=Math.sin(10*t)*pull, quiver=.17*Math.sin(27*t)*pull;
+      q.cx+=pull*.68; q.cy-=.48*pull+quiver;
+      q.arch-=.41*pull; q.np-=.13*pull;q.hp+=.08*pull;
+      q.ax+=.98*paw; q.bx-=.98*paw;q.rc+=.078*paw;q.cz+=.27*paw;
+      q.tb+=.14*pull; q.ty+=.48*Math.sin(3.6*t)*pull;
+      if(t>2.4 && t<4.25) {
+        const side=t<3.35?1:-1, k=Math.sin(Math.PI*clamp((t-(side>0?2.4:3.35))/.88,0,1));
+        q.yp+=.15*side*k;q.rp+=.11*side*k;q.hr-=.11*side*k;
+        q.ty+=.51*side*k;q.py-=.57*k;q[side>0?'dy':'ey']+=.44*k;
+      }
+    } else if(a.name==='groom') {
+      q.groom85=t;
+      const beat=12.5*t+.37*Math.sin(t*3.08);
+      q.hr+=.09*Math.sin(beat-.65);q.rc+=.051*Math.cos(beat);
+      q.ty+=.32*Math.sin(2.8*t);q.tk+=.14*Math.sin(4*t);
+      if(q.lick){q.eo=.13+.15*Math.cos(beat+.4);q.arc=.26;q.cy+=.27*Math.sin(beat);}
+      opt.direct={tg:31,hp:21,hr:17,mo:29};
+    }
+  },
+  // 共用一張翅膀貼圖。以胸部為鉸鏈，左右兩翅各自摺起，轉彎時外側的翅尖更高。
+  wing() {
+    if(this.wing85)return this.wing85;
+    const [img,g]=cvs(128,144);
+    g.translate(7,78);
+    g.lineJoin=g.lineCap='round';
+    for(const front of [false,true]){
+      const base=g.createRadialGradient(2,3,2,2,3,111);
+      base.addColorStop(0,'#562749');base.addColorStop(.52,front?'#ff8d46':'#37cac3');
+      base.addColorStop(.81,front?'#ffcf56':'#92fae8');base.addColorStop(1,'#77407b');
+      g.fillStyle=base;g.strokeStyle='#3b273c';g.lineWidth=8;
+      g.beginPath();g.moveTo(1,2);
+      if(front) {
+        g.bezierCurveTo(24,-36,94,-84,108,-66);
+        g.bezierCurveTo(123,-45,92,-2,57,2);
+      } else {
+        g.bezierCurveTo(96,-15,89,34,62,49);
+        g.bezierCurveTo(32,65,10,41,1,8);
+      }
+      g.closePath();g.fill();g.stroke();
+      g.save();g.clip();
+      g.lineWidth=2.3;g.strokeStyle='#3e234d9c';
+      for(let j=0;j<4;j++){
+        const a=front?-.88+.29*j:.26+.35*j;
+        g.beginPath();g.moveTo(3,2);g.quadraticCurveTo(49,front?-16:11,127*Math.cos(a),127*Math.sin(a));g.stroke();
+      }
+      g.fillStyle='#fffee8';
+      for(const [x,y,r] of front?[[101,-58,4],[98,-41,6],[88,-26,4],[74,-15,4],[57,-9,3]]:[[66,16,4],[61,29,5],[51,39,4],[40,42,3]]){
+        g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+      }
+      g.restore();
+    }
+    g.fillStyle='#301a31';
+    g.beginPath();g.ellipse(0,0,6,24,0,0,TAU);g.fill();
+    g.lineWidth=3;g.beginPath();g.moveTo(0,-17);g.quadraticCurveTo(0,-37,17,-45);g.stroke();
+    return this.wing85=img;
+  },
+  fly(F,f) {
+    const t=f.clock85,x=f.x/TS,z=f.y/TS,y=f.h;
+    const bank=.32*Math.sin(t*3.8), flap=f.awake?.41+.78*Math.cos((f.play85?36:32)*t):1.17+.12*Math.sin(5*t);
+    const shade=.29-.14*clamp(y,0,1);
+    for(const side of [-1,1]){
+      const b=billboard(this.wing(),x,z,.3,.33,{minLight:[.94,.85,.82],unlit:.49});
+      const wing=flap+side*bank*.39, reach=Math.cos(wing)*side;
+      const v=b.v, dx=(v[16]-v[0])/.30,dz=(v[18]-v[2])/.30;
+      for(let i=0;i<v.length;i+=8){
+        const u=(v[i+6]-.054)*.188, w=(.54-v[i+7])*.21;
+        const along=u*reach-w*bank, h=w*.81+u*Math.sin(wing),depth=w*.54;
+        v[i]=x+dx*along+dz*depth;
+        v[i+1]=y+h;
+        v[i+2]=z+dz*along-dx*depth;
+      }
+      b.noShadow=true;b.wing85=true;
+      F.sprites.push(b);
+      if(f.play85)groundQuad(F.decal,x+.10*reach,y*.12+z,.26,.26,.3*side,[.09,.04,.14,shade],.021);
+    }
+    if(f.play85){
+      glowQuad(F.glow,x,y,z,.35,[1,.63,.24,.21]);
+      for(let j=0;j<4;j++){
+        const a=t*2+j*2.4,u=(j*.25+t*1.2)%1;
+        glowQuad(F.glow,x+.23*Math.cos(a),y-.43*u,z+.15*Math.sin(a),.047,[1,.81,.46,.95*(1-u)]);
+      }
+    }
+  },
+  // 同一道風沿街掃過。前緣推開莖葉，後緣短暫回擺；進花店後受牆壁衰減。
+  wind(sc,x,z,outdoor=sc.kind==='night') {
+    const t=sc.cat.t, storm=sc.weather81?.id==='typhoon', rain=sc.event==='rain';
+    const season=seasonIdx(sc.run), direct=sc.nev?.gdir || (season===2?-1:1);
+    const force=outdoor?(storm?.26:rain?.151:[.108,.093,.13,.104][season]):
+      .025+.036*smooth(clamp((z-7.5)/8,0,1));
+    const phase=t*(storm?3.18:1.98)-.82*x*direct-.38*z;
+    const surge=Math.pow(.5+.5*Math.cos(.39*phase),3);
+    const push=force*(.28+.75*surge+.38*Math.sin(phase)+.10*Math.sin(2.37*phase));
+    return [direct*push,force*(.29*Math.sin(phase-.94)+.13*Math.cos(2*t+x)+.26*surge-.15)];
+  },
+  scene(sc,F,env) {
+    const c=sc.cat,night=sc.kind==='night',t=c.t;
+    const [wx,wz]=this.wind(sc,c.x/TS,c.y/TS);
+    const wet=sc.event==='rain',rich=GL3.q && !GL3.frugal83;
+    // 同一時間來源，停下拍照時葉片、草地和影子也停下。
+    env.wind85=[wx,wz,t,night?(wet?.17:.12):.04];
+    env.time85=t;
+    const day=sc.elapsed85 ?? t;
+    const cover=.5+.31*Math.cos(t*.39)+.19*Math.cos(t*.63+.91);
+    if(!night){
+      const late=sc.golden82||0, rise=smooth(clamp(day/69,0,1));
+      const season=seasonIdx(sc.run), winter=season===3, summer=season===1;
+      const rain=wet || (!sc.evening && sc.run?.lastNight?.event==='rain');
+      const strength=(.89+.26*cover)*(rain?.39:1);
+      const gold=late+(1-late)*(.3*(1-rise)+(winter?.08:0));
+      const slope=lerp(.56-.52*rise,-.61,late);
+      const length=lerp((winter?7.62:summer?5.74:6.97)-2.17*rise,7.98,late);
+      env.windowLight=slope;
+      env.window85=[strength,length,gold,rich?1:0];
+      env.sunDir=[slope*.88,.62+.23*rise-.29*late,.62];
+      env.sunCol=env.sunCol.map((k,i)=>(k+(.105-.076*i)*(1-late))*(.81+.19*strength));
+      env.amb=env.amb.map((k,i)=>k+(.035*(i-1)*rise+.024*(1-i)*gold)*(1-late));
+      env.cloud=rich?(rain?.43:.24):0;
+      if(env.beams83)for(const b of env.beams83) {
+        b.b=[b.a[0]-slope*length*.84,.02,16.3-length*.84];
+        b.k=(.113+.063*gold)*strength;
+        b.r=1.52;
+        if(rich)this.dust(F,b,t,gold);
+      }
+    }else{
+      const dx=env.sunDir[0],azz=env.sunDir[2];
+      const strength=sc.weather81?.id==='full'?1.17:wet?.93:1;
+      env.sunCol=env.sunCol.map(v=>v*(.90+.19*cover)*strength);
+      // 影子落點隨月亮漂移；樹梢的風擺也會微微改變光柱方向。
+      if(rich)for(const b of env.beams83||[])if(b.r<0){
+        const [x,,z]=b.a,v=this.wind(sc,x,z);
+        b.a=[x+v[0],2.5,z+v[1]];
+        b.b[0]+=.55*v[0]-.28*dx;b.b[2]+=.55*v[1]-.19*azz;
+        b.k*=.72+.45*cover;
+      }
+    }
+    if(rich && F.player && !c.box && !c.und && !c.hidden && !c.top && !c.bed && !sc.zone)
+      this.shadow(sc,F,env);
+  },
+  // 光束裡的金色微塵只附在現有的加法圖層上。各自有淡入和淡出，循環不囤積粒子。
+  dust(F,b,t,gold) {
+    const [x,y,z]=b.a;
+    if(Math.abs(x-R3.cam.x)>8 || R3.cam.z<6)return;
+    for(let j=0;j<26;j++){
+      const seed=j*3.19+x,life=(seed*.711+t*.136)%1;
+      const u=.11+.75*((seed*.91)%1), a=seed*5.189,u2=Math.sin(life*Math.PI);
+      const r=(.44+.73*u)*Math.sin(a+.28*t);
+      const xx=lerp(x,b.b[0],u)+r+.17*Math.sin(2*seed+t),zz=lerp(z,b.b[2],u)+.26*Math.cos(a);
+      const yy=y*(1-u)+(life-.5)*.72+.18*Math.cos(seed*8+t*.73);
+      glowQuad(F.glow,xx,yy,zz,.023+.021*Math.cos(seed*4.8)**2,[1,.84-.18*gold,.46,.71*u2*u2]);
+    }
+  },
+  // 接近燈源時由角色的即時畫布投射第二道低對比影子，腳底接觸點固定。
+  // 用原始貼圖的透明度保留鬍鬚、耳尖和起跳時伸直的四肢，遠端自然漸淡。
+  shadow(sc,F,env) {
+    const c=sc.cat,x=c.x/TS,z=c.y/TS+.05,night=sc.kind==='night';
+    let light,best=0;
+    for(const p of env.points){
+      if(p.y<1.05 || p.r<2.25)continue;
+      const d=Math.hypot(p.x-x,p.z-z);
+      if(d>p.r || d<.35)continue;
+      const k=smooth(1-d/p.r)*Math.min(1,(p.c[0]+p.c[1]+p.c[2])*.55)*smooth(clamp((d-.35)/1.1,0,1));
+      if(k>best){best=k;light=p;}
+    }
+    if(!light || best<.021)return;
+    const dx=x-light.x,dz=z-light.z,dist=Math.hypot(dx,dz),ux=dx/dist,uz=dz/dist;
+    const {v}=F.player, half=Math.hypot(v[16]-v[0],v[18]-v[2])*.48;
+    const lift=(c.hop||0)/TS+(c.life83?.act?.lift||0);
+    const scale=clamp(dist/(light.y-.25),.33,1.8),height=(v[1]-v[9])*Math.cos(R3.pitch)*scale;
+    const flip=(v[6]>v[22]?-1:1)*(uz>0?-1:1);
+    const alpha=best*(night?.44:.31)*(1-.63*clamp(lift,0,1));
+    const out=F.shadow85=[];
+    for(let j=0;j<6;j++){
+      const u=v[8*j+6],w=v[8*j+7];
+      const h=height*(1-w)+(v[9]*Math.cos(R3.pitch))*scale;
+      const off=flip*(u*2-1)*half*(1+.19*(1-w));
+      out.push(x+ux*h+uz*off,.018,z+uz*h-ux*off,.065,.044,.13,alpha*(.21+.79*w),u,w);
+    }
+  }
+};
+
+// 巷弄日記。每條巷子與花園共用夜晚的時鐘、行走碰撞、叼花格與送花結算。
+const Neighborhood85={
+  places:[
+    {key:'lin',name:'林先生',hint:'花店往南，林家北牆外',gate:[8.5,10.5],alley:'單車巷',garden:'風車花園',
+     cat:'豆輪',coat:['#bb7851','#f1bf82','#854941','#63353c','#b1f9ed'],scarf:1,
+     sign:'牠歪著頭，朝你伸出一隻前腳。',gesture:1,habit:'聽見單車的鈴聲，就會沿車輪跑三圈。',
+     times:['林家門前還留著小柴的牽繩。','林先生帶小柴去河堤散步了。','小柴跑回家，趴著等早餐。'],
+     ask:'小柴一出門就往南跑，你猜牠想去哪裡？',
+     story:['林先生把風車插在花店門口。小柴終於肯在這兒等他一起走了。','小柴帶他走過花店，停在暗巷口。一隻棕色小貓探頭，跟牠碰了碰鼻子。']},
+    {key:'wang',name:'王太太',hint:'王家東牆，紅玫瑰院子北側',gate:[6.5,20.5],alley:'裁縫弄',garden:'織霞花園',
+     cat:'紗糖',coat:['#f6e3dd','#fffefa','#deb9bb','#aa7282','#72dcfd'],scarf:2,
+     sign:'牠端端正正坐著，望著你慢慢瞇起眼。',gesture:0,habit:'喜歡靠著舊縫紉機，等線軸慢慢滾下來。',
+     times:['窗外透著追劇的藍光。','她掀開窗簾，往院子裡看。','電視關了，王太太已經入睡。'],
+     ask:'女兒寄回來一小塊碎花布。縫點什麼才好呢？',
+     story:['新圍裙有個大口袋。美玲伸手一摸，裡面還藏著小時候弄丟的那枚鈕扣。','王太太把布剪成三條領巾。第二天，每條暗巷都多了一個蝴蝶結。']},
+    {key:'bo',name:'阿伯',hint:'過橋後，阿伯家北牆外',gate:[8.5,30.5],alley:'老茶巷',garden:'浮月花園',
+     cat:'墨點',coat:['#394568','#747aa1','#28283e','#15182c','#ffcb57'],scarf:3,
+     sign:'牠往苔蘚上一躺，四隻腳朝著天。',gesture:2,habit:'茶水滾了才肯醒，總要先看水面上的月亮。',
+     times:['阿伯提著手電筒巡院子。','阿伯進屋泡茶，院子安靜了。','茶泡好了，阿伯回到院子裡。'],
+     ask:'這朵花曬乾後能泡三壺茶。第一壺要端到哪裡？',
+     story:['阿伯提著茶壺來到花店。天亮了，美玲才發現店外的板凳都坐滿了人。','阿伯帶了茶和三個水碟。月亮落進碟子裡，三對鬍鬚也湊了過去。']}
+  ],
+  thanks:[
+    '小柴把牽繩推到你面前。今天換你帶隊吧。',
+    '王太太用零碎的線頭做了一顆球，輕輕滾向你的前腳。',
+    '阿伯在門口添了一張小小的藤椅，椅背寫著「喵」。'
+  ],
+  letter(i,f){
+    return this.places[i].story[f.choice-1]+(f.hearts>1?'<br>'+this.thanks[i]:'')+
+      (f.hearts===3?'<br>門閂繫上了你的領巾。以後直接穿過花拱門就能入園。':'');
+  },
+  flowers:[
+    ['windbell85','風車草','#69dbd1',170,'每片花瓣都向右彎，起風時像要轉起來。'],
+    ['sunwheel85','蜜輪菊','#ffaf41',32,'花心泛著蜂蜜色，散發剛烤好的麵包香。'],
+    ['silk85','絲絨錦','#f277ad',337,'花瓣邊緣有一圈比繡線還細的白。'],
+    ['lace85','蕾絲藤','#ba97fa',263,'薄得透光，像是從窗簾剪下的一小角。'],
+    ['teabud85','茶香星','#9ad55a',91,'露水沿著星芒往下滴，帶著烏龍茶香。'],
+    ['mooncup85','月盞花','#86c7ff',210,'盛開時恰好能裝下一口水和一輪月亮。']
+  ],
+  endings:[
+    ['夜班花店','第一個來值班的是豆輪，牠會按鈴。接著，紗糖把訂單疊進籃子。打烊前墨點推開門，門牌背後刻著四枚大小不一的爪印。'],
+    ['一張加長的板凳','阿伯把板凳鋸成兩截，中間嵌了個軟墊。從此來喝茶的人，常常一坐下，就聽見身邊傳來小小的呼嚕聲。'],
+    ['巷口早市','單車載來花，碎花布搭成棚子，茶壺在一旁冒著熱氣。美玲翻開第一本帳簿，寫下早市的第一筆收入。一枚花喵送來的葉子。']
+  ],
+  empty(){return {folk:this.places.map(()=>({visits:0,met:0,harvest:0,hearts:0,choice:0,memory:[0,0,0]})),found:0};},
+  valid(m){
+    const n=(x,k=1e8)=>Number.isInteger(x)&&x>=0&&x<=k;
+    return !!m&&n(m.found,63)&&Array.isArray(m.folk)&&m.folk.length===3&&m.folk.every(f=>f&&
+      n(f.visits)&&n(f.met)&&n(f.harvest)&&f.harvest<=f.met&&f.met<=f.visits&&
+      n(f.hearts,3)&&n(f.choice,2)&&!!f.hearts===!!f.choice&&(!f.hearts||!!f.harvest)&&
+      Array.isArray(f.memory)&&f.memory.length===3&&f.memory.every(x=>n(x,3000)));
+  },
+  state(r){return r.neighborhood85||(r.neighborhood85=this.empty());},
+  turn(s){return ((s.run.month||1)-1)*4+s.n;},
+  ending(m){
+    if(!m.folk.every(f=>f.choice))return;
+    const home=m.folk.filter(f=>f.choice===1).length;
+    return this.endings[home===3?2:home===0?0:1];
+  },
+  // 在附近才能記住真正見到的作息，未到場的住戶不算。
+  tick(s,dt){
+    if(s.kind!=='night'||s.mode!=='play'||s.zone||s.cat.und||s.cat.jump)return;
+    s.observe85=(s.observe85||0)-dt;
+    if(s.observe85>0)return;
+    s.observe85=.3;
+    const x=s.cat.x/TS,y=s.cat.y/TS;
+    if(x<1||x>14)return;
+    if(!s.tips.lane85&&!s.tips.gate85&&this.places.some(p=>Math.hypot(x-p.gate[0],y-p.gate[1])<1.85)){
+      s.tips.gate85=true;UI.toast('靠近青綠貓掌，按「暗巷」去找守門貓。',2600);
+    }
+    let i=-1,k=0;
+    if(Math.abs(y-13)<3&&x>6){
+      i=0;k=!s.linWalked?0:s.lin.hidden?2:1;
+    }else if(!s.lin.hidden&&s.linWalked&&Math.hypot(s.cat.x-s.lin.x,s.cat.y-s.lin.y)<TS*3){
+      i=0;k=1;
+    }else if(Math.abs(y-23)<3&&x<8&&s.wang.state!=='away'){
+      i=1;k=s.wang.state==='sleep'?2:s.wang.state==='look'?1:0;
+    }else if(Math.abs(y-34)<3&&x>7){i=2;k=s.boTea;}
+    if(i<0)return;
+    const f=this.state(s.run).folk[i];
+    if(!f.memory[k]){
+      f.memory[k]=Math.floor(s.time);s.saveSoon82=true;
+      if(!s.tips.memory85){s.tips.memory85=true;UI.toast('記住了'+this.places[i].name+'的作息。暫停可看「巷弄日記」。',2700);}
+    }
+  },
+  near(s){
+    const c=s.cat;
+    if(s.mode!=='play'||s.zone||c.jump||c.und||c.top||c.box||c.home||s.grab||s.listening||s.mn?.rush||s.lookUp||s.pathWait81>0)return -1;
+    return this.places.findIndex(p=>Math.hypot(c.x/TS-p.gate[0],c.y/TS-p.gate[1])<.77);
+  },
+  member(i){
+    const d=this.places[i],[fur,furL,furD,stripe,eye]=d.coat;
+    return {id:'lane'+i,scarf:d.scarf,pal:{fur,furL,furD,stripe,eye,eyeD:stripe,cream:'#fff2dc',creamS:'#e8c7ae'}};
+  },
+  enter(s,i,garden=false){
+    if(s.waiting)s.stopWait();
+    // 使用短暫的 Zone，永久紀錄留在 run。離開後可直接在原來的位置續玩。
+    const z=new Zone(s,(garden?'grove85':'lane85')+i);
+    s.mode='zone';s.zone=z;s.target=null;
+    Object.assign(s.cat,{pose:null,moving:false,running:false,hidden:false,h:0,dir:'up'});
+    z.place(4.5,8.35);z.snap=true;
+    Input.release();z.findTarget();moonBtn(s);
+    UI.toastEl.hidden=true;UI.bannerEl.hidden=true;SFX.play('door');
+    Journey82.save(z.sc);
+  },
+  init(z,i,garden){
+    const f=this.state(z.run).folk[i],t=this.turn(z.sc);
+    f.visits=t;if(f.hearts===3)f.met=t;
+    z.folk85=f;z.turn85=t;
+    z.seat85=z.def.seat.slice();
+    z.friend85=Object.assign(new Cat(z.seat85[0]*TS,z.seat85[1]*TS),{pose:'sit',dir:'down'});
+    z.member85=this.member(i);
+    if(garden)z.pots=[0,1].map(j=>({t:this.flowers[2*i+j][0],x:j?6.25:2.75,y:3.5,avail:f.harvest!==t,glow:true}));
+  },
+  leave(z){
+    const s=z.sc;
+    if(s.zone!==z)return;
+    s.mode='play';s.zone=null;s.pathWait81=.85;s.snapCam=true;s.target=null;
+    s.cat.inv=1.2;s.cat.moving=false;s.cat.running=false;s.saveSoon82=true;
+    Input.release();UI.setAction(null);SFX.play('door');
+    if(Journey82.save(s))s.saveSoon82=false;
+    UI.toast('回到主街了。'+(s.cat.carry.length?'記得送花回店。':''));
+  },
+  target(z){
+    const {i,garden}=z.def,seat=z.seat85;
+    if(!garden&&Math.hypot(z.cx-4.5,z.cy-1.65)<1)
+      return {kind:'door85',label:'入園',x:4.5,y:1.7,act:()=>{
+        if(z.folk85.met===z.turn85)this.enter(z.sc,i,true);
+        else UI.toast('先去和巷子裡的貓打招呼。');
+      }};
+    if(Math.hypot(z.cx-seat[0],z.cy-seat[1])<1.1)
+      return {kind:'cat85',label:'招呼',x:seat[0],y:seat[1],act:()=>this.greet(z)};
+  },
+  greet(z){
+    const i=z.def.i,d=this.places[i],f=z.folk85;
+    if(f.met===z.turn85){SFX.play('purr');z.pop(...z.seat85,'♥','#ff96b9');return;}
+    const buttons=['慢慢眨眼','碰肉球','一起翻肚'].map((label,k)=>({label,onClick:()=>{
+      if(z.sc.zone!==z)return;
+      if(k!==d.gesture){SFX.play('q');UI.toast('牠還在等你模仿牠的動作，再試一次吧。');return;}
+      f.met=z.turn85;SFX.play('purr');z.pop(...z.seat85,'♥','#ff96b9');
+      z.guide85=z.path(...z.seat85,4.5,2.5);
+      Journey82.save(z.sc);
+      UI.toast(d.cat+'撥開了門閂，往北走到花拱門。',3000);
+    }}));
+    UI.modal('<div class="nb85hello"><canvas width="180" height="128"></canvas><h2>'+d.cat+'</h2><p>'+d.sign+'你要怎麼回應？</p></div>',
+      [...buttons,{label:'先離開'}],{pause:true,cancel:3,cls:'journal83 nb85'});
+    this.paintCat(UI.cardEl.querySelector('canvas'),i);
+  },
+  choose(z,p){
+    const {i}=z.def,d=this.places[i],f=z.folk85,id=i*2+z.pots.indexOf(p);
+    const first=!f.choice;
+    const gift=first?[['一起去花店','一起去暗巷'],['縫花店圍裙','縫貓領巾'],['送到花店','送到暗巷']][i]:['再送一朵'];
+    const commit=k=>{
+      if(z.sc.zone!==z||f.harvest===z.turn85||!p.avail)return;
+      if(!k){
+        if(z.sc.cat.carry.length>=z.sc.capacity()){UI.toast('嘴巴滿了，先把花帶回店，或選擇送給鄰居。');return;}
+        z.sc.cat.carry.push({t:p.t,fresh:1,pot:{owner:'garden',zone:z.id}});
+        SFX.play('pick');UI.toast('已叼起'+FLOWERS[p.t].name+'，送回店後可出售。');
+      }else{
+        f.choice ||= k; f.hearts=Math.min(3,f.hearts+1);
+        heatAdd(z.run,d.key,-(4+f.hearts*2));
+        SFX.play('chime');UI.toast(d.name+'收下了花，好感 '+f.hearts+' / 3，警戒降低。',3300);
+      }
+      f.harvest=z.turn85;this.state(z.run).found|=1<<id;
+      for(const q of z.pots)q.avail=false;
+      z.findTarget();Journey82.save(z.sc);
+      if(k){
+        const end=this.ending(this.state(z.run));
+        UI.modal('<h2>'+d.name+'的回信</h2><p>'+this.letter(i,f)+'</p>'+
+          (end?'<article class="ep83"><h3>'+end[0]+'</h3><p>'+end[1]+'</p></article>':'<p>再送花給其他鄰居，看看這條巷子會變成什麼樣子。</p>'),
+          [{label:'回花園',primary:true}],{pause:true,cancel:0,cls:'journal83 nb85'});
+      }
+    };
+    UI.modal('<small>'+d.garden+'　·　每晚擇一</small><h2>'+FLOWERS[p.t].name+'</h2><p>'+this.flowers[id][4]+'</p>'+
+      '<article class="ep83"><h3>送給'+d.name+'</h3><p>'+(first?d.ask:'再送一朵，讓鄰居更信任你。')+'</p><p>'+
+      (first?'第一次選擇會改變結局。':'')+'送花會降低警戒。也可以自己叼回店賣。</p></article>',
+      [...gift.map((label,k)=>({label:first?'贈花・'+label:label,onClick:()=>commit(k+1)})),
+       {label:'叼回店',onClick:()=>commit(0)},{label:'再看看'}],{pause:true,cancel:gift.length+1,cls:'journal83 nb85'});
+  },
+  status(z){
+    const f=z.folk85,d=this.places[z.def.i];
+    if(f.harvest===z.turn85)return '已採花，往南回到主街。';
+    if(z.def.garden)return '到北邊花台選一朵，可送人或叼回店。';
+    if(f.met===z.turn85)return '往北走，穿過花拱門入園。';
+    return '模仿'+(z.def.seat[0]<4?'左':'右')+'側的'+d.cat+'，請牠開門。';
+  },
+  paintCat(cv,i){
+    const g=cv.getContext('2d'),a=gangLoaf(this.member(i),1,'none').img;
+    const scale=Math.min(cv.width/a.width,cv.height/a.height);
+    g.drawImage(a,(cv.width-a.width*scale)/2,(cv.height-a.height*scale)/2,a.width*scale,a.height*scale);
+  },
+  open(run,back,tab=0){
+    const m=run.neighborhood85||this.empty(),end=this.ending(m);
+    const friends=m.folk.filter(f=>f.met).length,count=m.found.toString(2).split('1').length-1;
+    let body='';
+    if(tab===0){
+      body='<div class="nb85cover"><canvas width="720" height="206" aria-hidden="true"></canvas><strong>沿著青綠腳印</strong><span>從花店一路往南</span></div>'+
+        '<p>在主街靠近發光的貓掌，按「暗巷」。打個招呼，跟著貓進入花園。每座花園每晚只摘一朵。</p>'+
+        this.places.map((d,i)=>{
+          const f=m.folk[i];
+          return '<article class="nb85row"><span>0'+(i+1)+'</span><div><b>'+d.alley+'　›　'+d.garden+'</b><p>'+d.hint+'</p></div><small>'+(f.harvest?'已採花':f.met?'貓朋友':f.visits?'已踏訪':'未探訪')+'</small></article>';
+        }).join('')+'<p>夜裡的時間會繼續走。進巷、結交朋友和採花時會儲存，續玩時從主街入口出發。</p>';
+    }else if(tab===1){
+      body='<h3>守門貓　'+friends+' / 3</h3><div class="nb85grid">'+
+        this.places.map((d,i)=>'<figure><canvas width="168" height="124" data-cat85="'+i+'" class="'+(m.folk[i].met?'':'shade85')+'"></canvas><figcaption>'+(m.folk[i].met?d.cat:d.alley)+'</figcaption></figure>').join('')+
+        '</div>'+this.places.map((d,i)=>m.folk[i].met?'<p><b>'+d.cat+'</b>　'+d.habit+'</p>':'').join('')+
+        '<h3>祕園花譜　'+count+' / 6</h3><p>在花園裡贈花或叼起就會記下花名，賣花仍要帶回花店。</p><div class="nb85grid">'+
+        this.flowers.map(([key,name],i)=>{
+          const found=m.found&(1<<i);
+          return '<figure><img src="'+G.icons[key]+'" class="'+(found?'':'shade85')+'" alt=""><figcaption>'+(found?name:'未採集')+'</figcaption><small>'+this.places[i>>1].garden+'・'+(i%2?'右':'左')+'</small></figure>';
+        }).join('')+'</div>';
+    }else{
+      body='<p>路過住戶時，花喵會記住第一次看到的作息。從花園送花，能增進交情、減少警戒。第一份禮物決定回信內容。好感滿三顆心後，花園會為你留門。</p>'+
+        this.places.map((d,i)=>{
+          const f=m.folk[i];
+          return '<section class="nb85mail"><h3>'+d.name+'<small aria-label="好感 '+f.hearts+' / 3">'+'♥'.repeat(f.hearts)+'♡'.repeat(3-f.hearts)+'</small></h3>'+
+           (f.memory.some(Boolean)?f.memory.map((x,k)=>[x,d.times[k]]).filter(a=>a[0]).sort((a,b)=>a[0]-b[0]).map(([t,msg])=>'<p><time>'+fmtTime(t)+'</time>'+msg+'</p>').join(''):'<p>夜裡去'+d.name+'家附近看看。</p>')+
+           (f.choice?'<blockquote>'+this.letter(i,f)+'</blockquote>':'<p>在'+d.garden+'送出第一朵花，收到回信。</p>')+'</section>';
+        }).join('')+
+        '<article class="ep83"><small>巷子的結局　·　'+m.folk.filter(f=>f.choice).length+' / 3 封回信</small><h3>'+(end?end[0]:'還有空白的一頁')+'</h3><p>'+(end?end[1]:'三份禮物都送到花店、都留在暗巷，或送往不同地方，會寫出三種不同的結局。')+'</p></article>';
+    }
+    UI.modal('<header class="top83"><div><small>花喵的生活世界</small><h2>巷弄日記</h2></div><b>✿ '+count+'　♡ '+friends+'</b></header>'+
+      '<nav class="tabs83">'+['尋幽','花貓圖鑑','鄰里作息'].map((k,i)=>'<button data-tab85="'+i+'" aria-pressed="'+(i===tab)+'">'+k+'</button>').join('')+'</nav>'+body,
+      [{label:'返回',primary:true,onClick:back}],{pause:true,cls:'journal83 nb85',cancel:0});
+    const root=UI.cardEl;
+    root.querySelectorAll('[data-tab85]').forEach(b=>b.onclick=()=>this.open(run,back,+b.dataset.tab85));
+    root.querySelectorAll('[data-cat85]').forEach(cv=>this.paintCat(cv,+cv.dataset.cat85));
+    if(!tab)this.cover(root.querySelector('canvas'));
+  },
+  cover(cv){
+    const g=cv.getContext('2d'),r=rng(571),grad=g.createLinearGradient(0,0,0,206);
+    grad.addColorStop(0,'#132543');grad.addColorStop(.65,'#328382');grad.addColorStop(1,'#faab71');
+    g.fillStyle=grad;g.fillRect(0,0,720,206);
+    const dot=(x,y,w,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,w,0,TAU);g.fill();};
+    for(let i=0;i<90;i++)dot(720*r(),r()*170,r()*2,'#effffeaa');
+    for(const rad of [68,54,39])dot(525,70,rad,rad===39?'#ffedbd':'#ffd99e24');
+    for(let i=0;i<24;i++){
+      const x=i*32,y=115+r()*70;
+      g.fillStyle=i%2?'#244465':'#183351';g.fillRect(x,y,36,120);
+      for(let k=0;k<5;k++){g.fillStyle=r()>.6?'#ffdd93':'#5c7589';g.fillRect(x+4+k%2*13,y+6+Math.floor(k/2)*17,8,10);}
+    }
+    for(let i=0;i<100;i++){
+      const x=720*r(),y=55-(x-370)**2/1700-r()*67;
+      dot(x,y,r()*22+13,i%3?'#103548':'#145157');
+    }
+    for(let i=0;i<22;i++){
+      const x=i*35,y=67-(x-370)**2/1800;
+      dot(x,y,10,'#ffd73440');dot(x,y,4,'#ffd578');
+    }
+    g.fillStyle='#101c34';g.fillRect(0,189,720,17);
+    const cat=gangLoaf(this.member(0),1,'none').img;
+    g.fillStyle='#0d2b33';g.fillRect(435,174,168,32);
+    g.drawImage(cat,390,174-172*cat.height/cat.width,252,252*cat.height/cat.width);
+    for(let i=0;i<200;i++){
+      const x=720*r(),y=217-(x>600?105:30)*r();
+      dot(x,y,5+r()*12,['#0e3239','#136a69','#114355'][i%3]);
+      if(i%3===0)dot(x,y-8,3+r()*3,i%2?'#ffb1ac':'#fce39a');
+    }
+  }
+};
+
+// 花店、包花、花價、存檔共用正式花種；不改變原有花種的收集成就與訂單池。
+for(const [i,[key,name,color,hue]] of Neighborhood85.flowers.entries()){
+  const base=Season83.festivals[[1,2,0,3,2,1][i]][2];
+  FLOWERS[key]={name,color,hue,price:600+60*i,where:Neighborhood85.places[i>>1].garden,rare85:true};
+  SEASON_FLOWERS[key]=-1; // 僅在祕園取得，不進當季隨機贈花池。
+  PLANTS[key]=PLANTS[base];ICONS[key]=ICONS[base];PLANT3[key]=['stem','#5b8055','white',1.22];
+  HEAD2[key]=(x,y,s=1,r=0)=>{
+    const n=[5,11,6,8,5,7][i];
+    for(let layer=0;layer<3;layer++)for(let j=0;j<n;j++){
+      const a=r+TAU*(j+layer*.07)/n,d=layer===2?1.06:2.15;
+      O.e(x+s*d*Math.cos(a),y+s*d*.95*Math.sin(a),s*[2.36,1.97,1.45][layer],s*[1.47,1.1,.55][layer],
+        [CM.ink,color,'#ffefce'][layer],{rot:a+(!i?.42:0)});
+    }
+    O.dot(x,y,s*1.18,'#ca692b');O.dot(x-.22*s,y-.31*s,.8*s,'#ffe090');
+  };
+  BUNCH[key]={stem:'#527d52',leaf:true,head:HEAD2[key]};
+}
+{
+  const icons=vectorIcons,find=NightScene.prototype.findTarget,act=NightScene.prototype.onAction;
+  const N=Neighborhood85;
+  vectorIcons=function(){
+    const out=icons();
+    for(const [k] of N.flowers)out[k]=toonFrame('neighborhood-'+k,10,12.5,()=>{OT.set(0);drawSprig(k);}).toDataURL();
+    return out;
+  };
+  NightScene.prototype.findTarget=function(){
+    find.call(this);
+    const i=N.near(this);
+    if(i<0||this.target&&!['climb','listen'].includes(this.target.kind))return;
+    const [x,y]=N.places[i].gate;
+    this.target={kind:'lane85',i,ref:{x:x*TS,y:y*TS}};UI.setAction('暗巷');
+    if(!this.tips.lane85&&!this.tips.gate85){this.tips.lane85=true;UI.toast('青綠腳印！按「暗巷」認識守門貓。',2300);}
+  };
+  NightScene.prototype.onAction=function(){
+    if(this.target?.kind!=='lane85')return act.call(this);
+    const i=N.near(this);
+    if(i>=0)N.enter(this,i);
+  };
+  const action=Zone.prototype.action;
+  Zone.prototype.action=function(){
+    if(!this.def.lane85)return action.call(this);
+    this.findTarget();const t=this.target;
+    if(t?.kind==='exit')return N.leave(this);
+    if(t?.kind==='pot')return N.choose(this,t.ref);
+    t?.act?.();
+  };
+  const lights=weatherLight81,clue=World84.clue2D;
+  // 四趾和掌心共用同一組座標，兩種畫面都能循腳印進入。
+  const paw=[[0,.08,.18],[-.22,-.08,.075],[-.09,-.22,.08],[.09,-.22,.08],[.22,-.08,.075]];
+  weatherLight81=function(s,F,env){
+    lights(s,F,env);
+    for(const {gate:[x,y]} of N.places)if(Math.abs(s.cat.y/TS-y)<10){
+      for(const [u,v,r] of paw)glowQuad(F.glow,x+u,.24+Math.sin(s.cat.t*3)*.05,y+v,r*1.4,[.27,1,.76,1]);
+      ringVerts(F.flat,x,y,.44+.055*Math.sin(s.cat.t*3),.035,[.36,1,.81,.72]);
+    }
+  };
+  World84.clue2D=function(s,g){
+    clue.call(this,s,g);if(s.zone)return;
+    g.save();
+    for(const {gate:[x,y]} of N.places)for(const [u,v,r] of paw){
+      g.fillStyle='#80ffdc';g.beginPath();g.arc((x+u)*TS,(y+v)*TS-2,r*TS,0,TAU);g.fill();
+    }
+    g.restore();
+  };
+}
+
+// 三座庭園各有自己的水道。南口始終可以離開，不需通過猜動作才能回家。
+{
+  const N=Neighborhood85;
+  const waters=[
+    ['#g.....g#','#..g.g..#','#.......#','#~=~~~=~#','#..g.g..#','#.......#','#g.....g#','#..g.g..#','#.......#'],
+    ['#..g.g..#','#g.....g#','#...~...#','#...~...#','#...=...#','#...~...#','#.......#','#g.....g#','#.......#'],
+    ['#.......#','#...g...#','#.......#','#g..g..g#','#~~===~~#','#..~.~..#','#.......#','#g..g..g#','#.......#']
+  ];
+  for(const [i,p] of N.places.entries())for(const garden of [false,true]){
+    const id=(garden?'grove85':'lane85')+i;
+    const rows=garden?waters[i]:['#g.....g#','#.......#','#..g..g.#','#g.....g#','#.......#','#.......#','#g.....g#','#..g.g..#','#.......#'];
+    const seat=garden?[4.5,6.5]:[[2.5,5.5],[6.5,5.5],[2.5,6.5]][i];
+    const points=garden?[[1.6,3.4],[7.4,3.4]]:[[3.15,1.8],[5.85,1.8]];
+    ZONES[id]={i,garden,seat,points,lane85:true,owner:'garden',theme:garden?'park':'nb',dark:.37,
+      name:garden?p.garden:p.alley,rows:['#########',...rows,'####A####'],
+      lights:[...points,seat,[4.5,8]].map(([x,y])=>[x,y,2.8,[1,.75,.45]]),
+      exits:[{x:4,y:10,id:'A',label:'回主街',stand:[4,9],to:'alley'}]};
+    ZONE_INIT[id]=z=>N.init(z,i,garden);
+    ZONE_TGT[id]=z=>N.target(z);
+    ZONE_UPD[id]=(z,dt)=>{
+      const c=z.friend85,seat=z.seat85,goal=z.guide85?.[0];
+      c.moving=!!goal;
+      if(goal){
+        const dx=goal[0]-seat[0],dy=goal[1]-seat[1],len=Math.hypot(dx,dy),step=dt*(i===0?3.1:2.5);
+        c.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
+        c.pose=null;
+        if(len<=step){seat[0]=goal[0];seat[1]=goal[1];z.guide85.shift();}
+        else {seat[0]+=step*dx/len;seat[1]+=step*dy/len;}
+        c.x=seat[0]*TS;c.y=seat[1]*TS;
+      }else{
+        c.pose=garden?'loaf':z.folk85.met===z.turn85?'sit':['sit','loaf','belly'][i];
+        c.dir='down';
+      }
+    };
+    ZONE_SPR[id]=(z,push,S,cs,g)=>{
+      const seat=z.seat85;
+      push(seat[1],()=>{const [x,y]=S(...seat);zoneDrawArt(g,NeighborhoodArt85.friend(z),x,y,cs);
+        if(!garden&&z.folk85.met!==z.turn85)CM.marker(g,x,y-cs,z.t);});
+      if(!garden)push(1.6,()=>{
+        const [x,y]=S(4.5,1.6);
+        g.save();g.lineWidth=cs*.25;g.strokeStyle='#ab846b';g.beginPath();g.arc(x,y,cs,Math.PI,TAU);g.stroke();
+        for(let a=0;a<=10;a++){
+          g.fillStyle=a%2?'#ffbf81':'#f078af';g.beginPath();
+          g.arc(x+cs*Math.cos(Math.PI*a/10),y-cs*Math.sin(Math.PI*a/10),cs*.17,0,TAU);g.fill();
+        }
+        g.restore();if(z.folk85.met===z.turn85)CM.marker(g,x,y-cs,z.t);
+      });
+    };
+    ZONE_HUD[id]=(z,g,w,h,top)=>CM.text(g,w/2,top+42,N.status(z),'#e3fff7',Math.min(12,w/24),1);
+  }
+  const render=Zone.prototype.render;
+  Zone.prototype.render=function(g,w,h){
+    if(this.def.lane85&&R3.on)return NeighborhoodArt85.render(this);
+    return render.call(this,g,w,h);
+  };
+}
+const NeighborhoodArt85={
+  friend(z){
+    const c=z.friend85;
+    c.t=z.t;c.act=z.folk85.met===z.turn85?'blink':'ear';
+    return ART.fix(toonGang(z.member85,c));
+  },
+  // 庭園沿用花架與石板的繪製工具。兩側巷屋、花窗、屋瓦與燈籠各自建模。
+  build(z){
+    makeSharedTextures();
+    const st=SecretArt82.build(z);
+    if(st.done85)return st;
+    st.done85=true;
+    const {i,garden}=z.def,m=new MeshBuilder(),mat={};
+    const tile=['#24516b','#68425d','#335553'][i],plaster=['#8cb6bd','#c69592','#8bb696'][i];
+    const color=['#6bf7db','#ffadc0','#c3de87'][i],wood='#624354',gold='#ffa85e';
+    const box=(c,x,y,a,w,h,d)=>{
+      const v=mat[c]||(mat[c]={img:paintFlat(c)});
+      m.box(x-w/2,y,a-d/2,x+w/2,y+h,a+d/2,{top:v,left:v,right:v,front:v,back:v});
+    };
+    for(const sign of [-1,1]){
+      const x=4.5+sign*3.73;
+      if(garden){
+        for(let j=0;j<4;j++){
+          const a=1.55+2*j;
+          box(wood,x,.03,a,.12,1.86,.12);
+          box(tile,x,1.88,a,.29,.095,.29);
+          box(color,x,1.46,a+.09,.16,.32,.16);
+          for(let k=0;k<6;k++)Greenery.leaf(m,x,1.91,a,k*1.1,.55,.085,.25,j%4);
+        }
+        box(wood,x,1.75,4.6,.15,.14,6.6);
+        continue;
+      }
+      for(let a=2;a<10;a+=2){
+        const edge=x-sign*.54;
+        box(plaster,x+sign*.26,0,a,1.5,2.45,1.99);
+        box(wood,edge,0,a-.95,.17,2.5,.12);
+        box(wood,edge,0,a,.13,.31,1.93);
+        box(wood,edge,.81,a,.09,1.23,1.44);
+        box('#ffba77',edge-sign*.06,.9,a,.06,1.03,1.23);
+        for(let k=-1;k<=1;k++)box(tile,edge-sign*.12,.88,a+.31*k,.06,1.12,.047);
+        box(tile,edge-sign*.12,1.37,a,.075,.05,1.27);
+        for(let k=0;k<4;k++)box(tile,x+sign*(.59-k*.51),2.7-k*.093,a,.54,.12,2.05);
+        for(let k=0;k<4;k++)box(wood,edge-sign*.08,2.12,a-.73+k*.49,.6,.11,.09);
+        box(gold,edge-sign*.2,1.94,a-.91,.23,.33,.22);
+        box(color,edge-sign*.22,1.82,a-.91,.07,.16,.04);
+      }
+    }
+    // 各家的入口分別掛著紙風車、絲帶和茶色小燈。
+    for(const sign of [-1,1]){
+      const x=4.5+sign*2.37,a=garden?4.52:3.27;
+      box(wood,x,.02,a,.078,1.46,.078);
+      if(i===0){
+        const tex=paintFlat(color);
+        for(let k=0;k<4;k++){
+          const co=Math.cos(k*Math.PI/2),si=Math.sin(k*Math.PI/2);
+          const at=(u,v)=>[x+u*co-v*si,1.44+v*co+u*si,a+.04];
+          m.quad(tex,at(0,0),at(.4,.1),at(.44,.44),at(.19,.34));
+        }
+        box(gold,x,1.35,a+.07,.16,.16,.12);
+      }else if(i===1){
+        for(let j=-3;j<=3;j++){
+          box(j%2?color:'#ffcfce',x+j*.084,1.35-Math.abs(j)*.043,a,.083,.18+Math.abs(j)*.077,.15);
+        }
+        for(const h of [-1,1])box(color,x+h*.082,.84,a,.074,.64,.13);
+      }else{
+        for(let j=-2;j<=2;j++)box(Math.abs(j)===2?wood:gold,x,1.4+j*.115,a,.48-j*j*.06,.12,.4-j*j*.05);
+        box(color,x,.87,a,.055,.28,.055);
+      }
+    }
+    for(let j=0;j<=16;j++){
+      const x=1.15+j*.42,y=2.68-.71*Math.sin(j*Math.PI/16);
+      box(wood,x,y,2.14,.44,.043,.047);
+      if(j%2)box(j%4===1?color:gold,x,y-.21,2.14,.135,.19,.135);
+    }
+    st.statics.push(...m.build());
+    return st;
+  },
+  render(z){
+    const d=z.def,t=z.t,c=z.sc.cat,[px,py]=z.seat85;
+    const F=R3.newFrame(),st=this.build(z);
+    R3.pitch=d.garden?.8:.72;R3.cam.tzoom=1;
+    R3.follow(z.cx,z.cy-.28,R3.dt,!!z.snap,{w:d.garden?6.2:7.4,fov:.82,zmin:2.5,zmax:8.6,mx:1.8},{w:9,h:11});z.snap=false;
+    const tone=[[.35,1,.87],[1,.49,.74],[.79,.88,.47]][d.i];
+    const L=[{x:z.cx,y:1.7,z:z.cy,r:4,c:[.53,.5,.5]},{x:4.5,y:2,z:2,r:4.7,c:tone}];
+    for(const x of [1.55,7.45])for(let a=2;a<10;a+=2){
+      L.push({x,y:1.76,z:a,r:3.35,c:[1,.64,.34]});
+      glowQuad(F.glow,x,1.38,a,.75,[1,.63,.27,.49]);
+    }
+    for(let j=1;j<=16;j+=2)glowQuad(F.glow,1.15+j*.42,2.58-.71*Math.sin(j*Math.PI/16),2.16,.42,[...tone,.92]);
+    for(const p of z.pots)Greenery.planter(F,{...p,x:p.x*TS,y:p.y*TS},z.sc,.05);
+    const waiting=z.folk85.met!==z.turn85;
+    const goals=d.garden?z.pots.filter(p=>p.avail).map(p=>[p.x,p.y]):waiting?[[px,py]]:[[4.5,1.6]];
+    if(!goals.length)goals.push([4.5,9.5]);
+    for(const [x,y] of goals){
+      ringVerts(F.flat,x,y,.55,.04,[...tone,.78]);
+      for(let j=0;j<6;j++)glowQuad(F.glow,x+.42*Math.sin(t*1.6+j),.84+.27*Math.cos(t*2+j),y+.45*Math.cos(t*1.6+j),.115,[...tone,.95]);
+    }
+    for(let j=0;j<24;j++)glowQuad(F.glow,1+j*1.93%7+.23*Math.cos(t+j),.5+.37*Math.cos(j*2+t),1+j*1.13%8,.067,[...tone,.73]);
+    const a=this.friend(z);
+    pushSprite(F.sprites,{...a,w:a.w*1.16,h:a.h*1.16,lift:(a.lift||0)*1.16},px*TS,py*TS,{minLight:[.86,.8,.76]});shadowAt(F,px*TS,py*TS,.72,.25);
+    const ox=c.x,oy=c.y;
+    try{c.x=z.cx*TS;c.y=z.cy*TS;F.player=catSprites(F,c,{minLight:[.72,.68,.77]});}
+    finally{c.x=ox;c.y=oy;}
+    const env={...NIGHT_ENV,amb:[.24,.28,.39],sunCol:[.43,.46,.69],points:R3.pickLights(L,NPL),spots:[],fog:[GL3.dist+2,GL3.dist+9],fogCol:[.08,.09,.19]};
+    Scenery82.clearSight({cat:{x:z.cx*TS,y:z.cy*TS,running:c.running}},st,F,env);
+    R3.render(st,F,env,{...NIGHT_POST,exp:1.09});
+    const g=R3.ovBegin();if(!g)return;
+    const W=R3.W,H=R3.H,y=H<480?50:82,w=Math.min(310,W-22);
+    g.save();g.fillStyle='#101930e3';CM.rr(g,(W-w)/2,y,w,47,14);g.fill();
+    CM.text(g,W/2,y+13,d.name,'#a2fbe2',14,1);
+    CM.text(g,W/2,y+32,Neighborhood85.status(z),'#fff1d8',Math.min(12,W/28),1);
+    if(z.target){const [x,v]=R3.at(z.target.x*TS,z.target.y*TS,.94);CM.marker(g,x,v,t);}
+    for(const p of z.pops){const [x,v]=R3.at(p.x*TS,p.y*TS,1.1);CM.text(g,x,v-p.t*20,p.txt,p.col,16,1);}
+    g.restore();
+  }
+};
 
 // ================= 啟動 =================
 const G = { S: null, maps: {}, bg: {}, run: null, scene: null, icons: {}, paused: false };
@@ -48993,6 +50498,7 @@ function boot(data) {
   try { SFX.muted = localStorage.getItem('thm-mute') === '1'; const q = localStorage.getItem('thm-q'); if (Object.prototype.hasOwnProperty.call(Prefs81.modes,q) || q === 'low' || q === 'high') R3.setQ(q); } catch (e) { }
   UI.init();
   Offline84.init();
+  Archive85.init();
   Input.init($('touch'), $('stick'), $('knob'));
   Input.onAction = () => Flow.action();
   Input.onWait = () => Flow.wait();
@@ -49032,6 +50538,10 @@ function boot(data) {
         if (typeof Bond82 !== 'undefined') Bond82.tick(G.scene,dt);
         Life83.tick(G.scene,dt);
         World84.step(G.scene,dt);
+        if(G.scene.kind==='night'||G.scene.kind==='day'){
+          Neighborhood85.tick(G.scene,dt);
+          Ambient85.tick(G.scene,dt);
+        }
         Journey82.tick(G.scene,dt);
         Day84.tick(G.scene,dt);
       }
@@ -49050,7 +50560,7 @@ function boot(data) {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  window.__TH = { Offline84, Day84, get Air84(){return typeof Air84==="undefined"?null:Air84;}, get World84(){return typeof World84==="undefined"?null:World84;}, Season83, Lounge83, Life83, Air83, Access83, Safe83, Bundles83, Journey82, Photo82, Decor82, Secrets82, get Bond82(){return typeof Bond82==='undefined'?null:Bond82;}, Vault81, Prefs81, Layout81, NightWalk81, Soundscape, saveGame, fsSave, ALX: { pkPlan, pkAll, pkLoose, pkTie, pkOf: { regularScript, evKids, evPropose, bouquetEval, flowerValue, RECIPES, FLOWERS }, PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
+  window.__TH = { Archive85, Cloud85, Courtyard85, Ambient85, Neighborhood85, Offline84, Day84, get Air84(){return typeof Air84==="undefined"?null:Air84;}, get World84(){return typeof World84==="undefined"?null:World84;}, Season83, Lounge83, Life83, Air83, Access83, Safe83, Bundles83, Journey82, Photo82, Decor82, Secrets82, get Bond82(){return typeof Bond82==='undefined'?null:Bond82;}, Vault81, Prefs81, Layout81, NightWalk81, Soundscape, saveGame, fsSave, ALX: { pkPlan, pkAll, pkLoose, pkTie, pkOf: { regularScript, evKids, evPropose, bouquetEval, flowerValue, RECIPES, FLOWERS }, PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
     C3: { coat3, CG, CGW, CG_LIB, Pic3, use3: v => { USE3 = v; }, light: v => { L3 = v; }, L3W, M3_LIGHT, sync: v => { COAT_SYNC = v; }, coatPump, warm: () => WARM3, CharGL, charsLoad, man3, cat3, manKits },
     GL3, CATX: { drawMeowArt2, drawBellyArt2, drawRubArt2, rigHead, cuteHead, toonGang, toonOrange, jhCatArt, rivalArt, GANG, orangeCloseup, withGear, Cat, VXR, CRIGS, CharmCut, CuteCut, RivalDuel, coatOf, ORANGE_HEAD, drawLogo }, loadSave, clearSave, G, Flow, UI, Input, Cam, View, R3, GL3, DayScene, NightScene, setScene, newRun, CuteGame, CharmCut, OrangeCat, ART, RP: { repOf, repLv, repDayEnd }, JH: { JH, jhOf, jhHas, jhInit, jhAction }, NB: { nab, NabCut }, RIG: { cuteCat, catShade, cposeQ, layPose, headOn, CPOSE, CCLIP, catSolve, drawCatRig, CatRig, CAT_REST, coatNow, gearNow, catGearFor, withGear, rigHead, ctHead, withCat, gaitRun, makeCanvas, lookArt, propList, wornGear, catGearFor },EM: { moodOf, reactTo, POSES, PEOPLE, FOLK_MOOD, MOOD_LRU },PP: { FOLK, FINDS, folkTalk, folkState, townTap, MUSIC }, TW: { townOf, BRANCHES: TBR, TownScene, WorldScene, CITIES, worldOf, Expo, brIncome, townGoal, moonInit }, MN: { MOONS, moonStart, moonRush, moonDraw, moonOf }, DU: { MASTERS, duelOf, duelHas, masterPower, playerPower, masterSpec, duelBookHTML },HS: { heistEnter, HE }, ST: { setBranch, mLv, hasCombo, hasLegend, MASTERY }, FV: (r, t, f) => flowerValue(r, t, f), BE: (r, s) => bouquetEval(r, s), BC: (s, k) => bouquetCanvas(s, k), RENT: rentFor, EX: { startExped, expOf, EXPEDS }, RV: { rivalOf, chainOf, initRival, startDuel, chainDayEnd }, BR: { startBreed, breedTick, breedOf, HYBRIDS, HYBRID_ORDER, royaltyOf }, ZN: { zoneEnter, zonesOf, LOST_ITEMS, ZONES }, OUT: { pullGacha, equipOutfit, exchangeOutfit, hasSet, activeSets, wardrobe, OUTFITS }, GEAR: { drawMeowArt2, drawBellyArt2, drawRubArt2, VXR, orangeCloseup, cuteHead, withGear, catGearFor, catRefArt, toonOrangePal: ORANGE_PAL, TAB } };
 }

@@ -28,6 +28,7 @@ const Prefs81 = {
     };
     const ears = { balance:'左右平衡', width:'音場寬度', depth:'前後差異', height:'高低差異' };
     const paths = {front:'前方靠近', rear:'後方靠近', up:'樓上', down:'樓下'};
+    const walls = {near:'近處',far:'遠處',door:'隔著門',wall:'隔著牆'};
     const samples = {
       '左前方': [-1.6, -1.2, 0], '右後方': [1.6, 1.2, 0], '頭頂': [0, -0.1, 2]
     };
@@ -63,7 +64,11 @@ const Prefs81 = {
             return `<label class="slider81">${label}<input type="range" data-ear="${k}" min="${a*100}" max="${b*100}" step="5"><output></output></label>`;
           }).join('')}
           ${SFX.muted ? '' : `<nav class="nav81" aria-label="試聽腳步">
-            ${Object.entries(paths).map(([k,label])=>`<button data-walk84="${k}">${label}</button>`).join('')}</nav>`}
+            ${Object.entries(paths).map(([k,label])=>`<button data-walk84="${k}">${label}</button>`).join('')}</nav>
+            <p>聽同一雙鞋踩在磁磚上。從背後走來時，鞋底的第二聲較沉。比一比遠近與門牆的差別。</p>
+            <nav class="nav81" aria-label="試聽距離和遮音">
+              ${Object.entries(walls).map(([k,label])=>`<button data-walk84="${k}">${label}</button>`).join('')}
+            </nav>`}
           <nav class="nav81"><button data-ear-reset>復原這組音場</button></nav>
         </details>
       </section>
@@ -73,7 +78,7 @@ const Prefs81 = {
       ${range('people','人物聲',Soundscape.levels.people)}
       <nav class="nav81"><button data-pulse></button></nav></section>
       <section>${range('haptic','震動強度',this.haptic)}<p>以震動長短調整手感，0% 關閉。${navigator.vibrate?'':'此瀏覽器不支援震動。'}</p></section>`,
-      [{ label: '完成', primary: true, onClick: back }], { cls: 'folio81', pause:true, cancel:0 });
+      [{ label: '完成', primary: true, onClick: () => { Soundscape.stopPreview(); back(); } }], { cls: 'folio81', pause:true, cancel:0 });
     const card = UI.cardEl;
     const hands = card.querySelectorAll('[data-hand]');
     const handState = () => {
@@ -115,12 +120,8 @@ const Prefs81 = {
       audioState();
     };
     for (const b of cal.querySelectorAll('[data-cal-test]')) b.onclick = () => {
-      const [x,y] = [[-2,0],[0,-2],[0,2],[2,0]][b.dataset.calTest];
-      SFX.init(); SFX.resume();
-      SFX.at(() => {
-        Soundscape.rustle(1600, .21, .21, .025);
-        Soundscape.rustle(5500, .12, .24, .035, .13);
-      }, {x,y}, 0, true);
+      const point = [[-2,0],[0,-2],[0,2],[2,0]][b.dataset.calTest];
+      Soundscape.previewSteps('direction',point);
     };
     const sliders = card.querySelectorAll('[data-ear]');
     const earsState = () => {

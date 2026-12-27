@@ -54,6 +54,15 @@ with sync_playwright() as pw:
     p.evaluate("""()=>{
       const {G,R3,GL3,UI,Layout81}=__TH;
       if(!Layout81.valid(G.run.layout81)) throw Error('layout');
+      const {layout81,decor82}=G.run;
+      G.run.layout81={arch:30,trellis:7,gardenSeat:10,clock85:26,bird:24};
+      if(!Layout81.valid(G.run.layout81)) throw Error('new layout');
+      for(let t=0;t<4;t++){
+        G.run.decor82={floor:0,wall:0,turn:Object.fromEntries(Object.keys(G.run.layout81).map(k=>[k,t]))};
+        G.scene.render3D();
+        if(GL3.gl.getError()||!GL3.ok)throw Error('rotated furniture '+t);
+      }
+      Object.assign(G.run,{layout81,decor82});
       G.scene.cat.y=13*12; G.scene.cat.x=9.7*12;
       for(const q of ['balanced','ultra','eco']){
         R3.setQ(q); G.scene.render3D();

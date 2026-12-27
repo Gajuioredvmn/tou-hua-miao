@@ -20,39 +20,37 @@ const Layout81 = {
   open(run,back,checkpoint) {
     const draft=this.valid(run.layout81)?{...run.layout81}:{};
     const finish=Decor82.valid(run.decor82)?{...run.decor82}:{floor:0,wall:0};
+    finish.turn={...finish.turn};
     let pick='bench';
-    const items=Object.keys(this.pieces);
+    const items=Object.keys(this.pieces).filter(k=>k!=='arch'||draft.arch!=null||run.courtyard85?.harvest?.every(n=>n>0));
     const extension=run.world84?.extension||0;
     const undo=[];
-    const remember=()=>{undo.push({...draft});if(undo.length>30)undo.shift();};
+    const remember=()=>{undo.push({draft:{...draft},finish:{...finish,turn:{...finish.turn}}});if(undo.length>30)undo.shift();};
     const cells=Array.from({length:36+extension*9},(_,i)=>this.openSpot(i)?
       `<button class="${i>=36?'new84':''}" data-spot="${i}"></button>`:`<span>${i%9===4?'┊':'×'}</span>`).join('');
     const buttons=items.map(k=>`<button data-piece="${k}">${this.icon(k)}${this.pieces[k]}</button>`).join('');
     const apply=()=>{
-      run.decor82=finish;
-      if (checkpoint) { run.layout81=draft; checkpoint(); }
-      else {
-        // 白天暫停時只記錄布置，避免把已成交的訂單帶回當天早晨。
-        const d=loadSave();
-        if (d && d.run.month===run.month && d.kind==='day' && d.n===G.scene.n) {
-          d.run.layout81=draft; d.run.decor82=finish; d.t=Date.now(); d.release=84;
-          try { Vault81.write(JSON.stringify(d)); Cloud.save(d); }
-          catch (_) { UI.toast('儲存空間不足，布置會在下次自動存檔時再試。'); }
-        }
-        run.layout81=draft;
+      const old=run.layout81,material=run.decor82;
+      run.decor82=finish;run.layout81=draft;
+      // 不要把劇情或尚未結清的營業資料當作新一天寫入。
+      const ok=checkpoint?checkpoint():Vault81.patch(run,['layout81','decor82']);
+      if(ok===false){
+        run.layout81=old;run.decor82=material;
+        root.querySelector('[aria-live]').textContent='未能寫入，原本布置已保留。請檢查儲存空間或其他分頁。';return;
       }
-      back();
+      UI.closeModal();back();
     };
     UI.modal(`<p class="eyebrow">花店・入口區</p><h2>布置花店</h2>
-      <p>選家具，再點地板放置或移動。再點一次收回，也可交換位置。${extension===2?'最下排是騎樓庭院。':'到「巷口拾光」擴建店面。'}</p>
+      <p>點選家具後放到地板，也可拖曳已擺好的家具交換位置。再點原位收回。${extension===2?'最下排是騎樓庭院。':'到「巷口拾光」擴建店面。'}</p>
       ${Decor82.menu()}
       <div class="shelf81 nav81">${buttons}</div>
       <div class="room81"><small>花架　　　　櫃台</small><div class="floor81">${cells}</div><small>大門</small></div>
-      <div class="nav81"><button data-undo84>上一步</button><button data-clear>全部收回</button><button data-sample>試試窗邊茶座</button></div>
+      <div class="nav81"><button data-turn85>旋轉 90°</button><button data-undo84>上一步</button><button data-clear>全部收回</button></div>
+      <div class="nav81"><button data-sample>窗邊茶座</button><button data-garden85>庭園咖啡</button><button data-reading85>貓咪書房</button></div>
       <p aria-live="polite"></p>`, [
-      {label:'取消',onClick:back},{label:'套用布置',primary:true,onClick:apply}
+      {label:'取消',onClick:back},{label:'套用布置',primary:true,keep:true,onClick:apply}
     ],{pause:true,cls:'folio81',cancel:0});
-    const root=UI.cardEl; Decor82.attach(root,finish);
+    const root=UI.cardEl; const palette=Decor82.attach(root,finish,remember);
     const update=()=>{
       root.querySelector('[data-undo84]').disabled=!undo.length;
       for (const b of root.querySelectorAll('[data-piece]')) {
@@ -62,13 +60,17 @@ const Layout81 = {
       for (const b of root.querySelectorAll('[data-spot]')) {
         const i=Number(b.dataset.spot), k=items.find(key=>draft[key]===i);
         b.innerHTML=k?this.icon(k):'';
+        if(k)b.firstChild.style.transform='rotate('+90*(finish.turn[k]||0)+'deg)';
         b.setAttribute('aria-label',(1+Math.floor(i/9))+' 排 '+(1+i%9)+' 格，'+(this.pieces[k]||'空位'));
         b.setAttribute('aria-pressed',k===pick);
       }
-      root.querySelector('[aria-live]').textContent=`選取了${this.pieces[pick]}　・　已擺放 ${Object.keys(draft).length} / ${items.length}`;
+      root.querySelector('[aria-live]').textContent=`${this.pieces[pick]} ${90*(finish.turn[pick]||0)}°　・　已擺放 ${Object.keys(draft).length} / ${items.length}`;
     };
     for (const b of root.querySelectorAll('[data-piece]')) b.onclick=()=>{pick=b.dataset.piece;update();};
-    for (const b of root.querySelectorAll('[data-spot]')) b.onclick=()=>{
+    root.querySelector('[data-turn85]').onclick=()=>{
+      remember();finish.turn[pick]=((finish.turn[pick]||0)+1)%4;update();
+    };
+    const place=b=>{
       remember();
       const i=Number(b.dataset.spot), old=draft[pick], k=items.find(key=>draft[key]===i);
       if (k===pick) delete draft[pick];
@@ -78,15 +80,53 @@ const Layout81 = {
       }
       update(); SFX.play('ui');
     };
-    root.querySelector('[data-undo84]').onclick=()=>{if(!undo.length)return;items.forEach(k=>delete draft[k]);Object.assign(draft,undo.pop());update();};
+    const grid=root.querySelector('.floor81');let drag=null,suppress=0;
+    for(const b of grid.querySelectorAll('[data-spot]')){
+      b.onclick=()=>{if(performance.now()>suppress)place(b);};
+      b.onpointerdown=e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        const k=items.find(key=>draft[key]===+b.dataset.spot);
+        if(k){drag={k,x:e.clientX,y:e.clientY,b};b.setPointerCapture(e.pointerId);}
+      };
+      b.onpointermove=e=>{
+        if(!drag||!e.isPrimary)return;
+        if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){
+          drag.moved=true;pick=drag.k;update();
+          const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-spot]');
+          grid.querySelector('.drop85')?.classList.remove('drop85');
+          hit?.classList.add('drop85');
+        }
+      };
+      b.onpointercancel=()=>{drag=null;grid.querySelector('.drop85')?.classList.remove('drop85');};
+      b.onpointerup=e=>{
+        if(!drag||!e.isPrimary)return;
+        if(drag.moved){
+          suppress=performance.now()+300;
+          const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-spot]');
+          if(hit&&hit!==b&&grid.contains(hit))place(hit);
+        }
+        b.onpointercancel();
+      };
+    }
+    root.querySelector('[data-undo84]').onclick=()=>{
+      if(!undo.length)return;
+      const state=undo.pop();items.forEach(k=>delete draft[k]);
+      Object.assign(draft,state.draft);Object.assign(finish,state.finish);palette();update();
+    };
     root.querySelector('[data-clear]').onclick=()=>{remember();items.forEach(k=>delete draft[k]);update();};
     root.querySelector('[data-sample]').onclick=()=>{remember();items.forEach(k=>delete draft[k]);Object.assign(draft,{bench:25,rug:24,tea:33,bloom:35,light:26});update();};
+    const set=(pieces,floor,wall)=>{
+      remember();items.forEach(k=>delete draft[k]);Object.assign(draft,pieces);
+      Object.assign(finish,{turn:{},floor,wall});palette();update();
+    };
+    root.querySelector('[data-garden85]').onclick=()=>set({gardenSeat:10,tea:11,tree:18,bird:24,trellis:7,crate:33},2,2);
+    root.querySelector('[data-reading85]').onclick=()=>set({shelf:0,cushion:10,bench:20,tea:21,tall:28,clock85:26,rug:29},1,3);
     update();
   },
   // 一套小家具只建模一次。WebGL 重建後才需要重建網格。
-  mesh(k) {
+  mesh(k,turn=0) {
     if (this.gen!==GL3.gen) { this.cache={}; this.gen=GL3.gen; }
-    if (this.cache[k]) return this.cache[k];
+    const key=k+'-'+turn;if (this.cache[key]) return this.cache[key];
     const m=new MeshBuilder(), palette={};
     const surf=col=>palette[col] || (palette[col]={img:paintFlat(col)});
     const box=(col,x,h,z,w,t,d)=>{
@@ -95,7 +135,32 @@ const Layout81 = {
     };
     const disc=(col,x,y,z,r,h)=>m.cyl(surf(col).img,x,y,z,r,h,14,undefined,surf(col));
     const wood='#975436', gold='#eca759', cream='#ffe6b3', mint='#5fa498';
-    if (k==='bench') {
+    if (k==='gardenSeat'){
+      for(const x of [-.28,.28])for(const z of [-.22,.22])box(wood,x,0,z,.055,.4,.055);
+      box('#55949b',0,.34,0,.72,.1,.56);box('#ffdca6',0,.44,0,.64,.045,.45);
+      for(const x of [-.3,.3])box(wood,x,.35,-.23,.06,.52,.06);
+      for(const y of [.56,.72])box(mint,0,y,-.24,.7,.11,.05);
+    }else if(k==='clock85'){
+      box(wood,0,0,0,.46,1.12,.35);box(cream,0,.15,.17,.28,.77,.02);
+      disc(wood,0,1.1,0,.32,.1);box('#8d5540',0,.27,.2,.035,.48,.03);
+      box(gold,0,.23,.195,.14,.13,.05);box(cream,0,.73,.19,.36,.34,.02);
+      box(wood,0,.86,.21,.025,.17,.025);box(wood,.05,.86,.21,.12,.025,.025);
+    }else if(k==='bird'){
+      disc(cream,0,0,0,.25,.08);disc('#ae8478',0,.08,0,.1,.42);
+      disc(cream,0,.5,0,.42,.12);disc('#6dcada',0,.617,0,.37,.016);
+      disc('#597ca7',.22,.64,.19,.105,.13);disc('#375075',.19,.75,.19,.072,.075);
+      disc(gold,.11,.76,.19,.04,.03);
+    }else if(k==='trellis'||k==='arch'){
+      const arch=k==='arch',h=arch?1.65:1.01;
+      for(const x of [-.39,.39])box(wood,x,0,0,.07,h,.09);
+      box(gold,0,h,0,.94,.075,.14);
+      if(!arch)for(let i=0;i<4;i++)box(wood,0,.15+i*.23,0,.83,.045,.05);
+      for(let j=0;j<9;j++){
+        const x=j*.1-.4;
+        disc('#618761',x,h+.05,0,.088,.087);
+        for(let a=0;a<2+(j%4);a++)disc(arch?(a%2?'#c396ed':'#ead1ff'):'#ee9098',x,h-.064*a,.097,.052-a*.006,.059);
+      }
+    }else if (k==='bench') {
       for (const x of [-.31,.31]) for (const z of [-.14,.14]) box(wood,x,0,z,.075,.32,.075);
       for (const z of [-.15,0,.15]) box(gold,0,.3,z,.89,.07,.14);
       for (const z of [-.14,.14]) box(wood,0,.15,z,.65,.05,.055);
@@ -148,13 +213,17 @@ const Layout81 = {
         disc('#ffce5e',x,h+.03,z,.044,.065);
       }
     }
-    return this.cache[k]=m.build();
+    // 將角度烘入頂點和法線，每件家具每個方向只建一次。
+    for(let n=0;n<turn;n++)for(const v of m.groups.values())for(let i=0;i<v.length;i+=8){
+      const x=v[i],nx=v[i+3];v[i]=-v[i+2];v[i+2]=x;v[i+3]=-v[i+5];v[i+5]=nx;
+    }
+    return this.cache[key]=m.build();
   },
   paint(sc,F) {
     const o=sc.run.layout81; if (!this.valid(o)) return;
     for (const [k,i] of Object.entries(o)) {
       const [x,z]=this.xy(i);
-      for (const p of this.mesh(k)) F.lit.push({...p,sh:k!=='rug',o:{off:[x,0,z]}});
+      for (const p of this.mesh(k,sc.run.decor82?.turn?.[k]||0)) F.lit.push({...p,sh:k!=='rug',o:{off:[x,0,z]}});
       if (k!=='rug') shadowAt(F,x*TS,z*TS,.84,.52,.74);
       if (k==='tall') glowQuad(F.glow,x,1.19,z+.25,.64,[1,.74,.45,.62]);
       if (k==='light') {
@@ -170,9 +239,10 @@ const Layout81 = {
     for (const [k,i] of Object.entries(o)) {
       const [tx,tz]=this.xy(i), x=tx*TS-5,y=tz*TS-4;
       if (k==='bloom') {drawSpr(ctx,G.S.obj.smallPot,x+5,y+7);continue;}
+      ctx.save();ctx.translate(x+5,y+4);ctx.rotate((sc.run.decor82?.turn?.[k]||0)*Math.PI/2);ctx.translate(-x-5,-y-4);
       ctx.fillStyle='#783e37'; ctx.fillRect(x+1,y+3,8,6);
-      ctx.fillStyle=({bench:'#70b3a6',light:'#ffdc83',tea:'#ffd79c',rug:'#cb627d',cushion:'#ffa8a7',shelf:'#826443',tall:'#ffe28d',tree:'#75b271',crate:'#e6a876'})[k];
-      ctx.fillRect(x,y,10,7);ctx.fillStyle='#fff5cf';ctx.fillRect(x+3,y+2,4,3);
+      ctx.fillStyle=({bench:'#70b3a6',light:'#ffdc83',tea:'#ffd79c',rug:'#cb627d',cushion:'#ffa8a7',shelf:'#826443',tall:'#ffe28d',tree:'#75b271',crate:'#e6a876',trellis:'#eeb2aa',gardenSeat:'#68bdaa',bird:'#74cecd',clock85:'#ffcd74',arch:'#cd93d6'})[k];
+      ctx.fillRect(x,y,10,7);ctx.fillStyle='#fff5cf';ctx.fillRect(x+3,y+2,4,3);ctx.restore();
     }
     ctx.restore();
   }

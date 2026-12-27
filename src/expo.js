@@ -21,6 +21,28 @@ class Expo {
     this.g = [{ x: 1.2, y: 26, p: [[1.2, 27.5], [1.2, 18.6]], k: 0 }, { x: 6.5, y: 9, p: [[4.0, 9.4], [9.2, 9.4], [9.2, 5.2], [4.0, 5.2]], k: 0 }].map(o => Object.assign(o, { ang: 1.57, s: 0, dir: 'down', moving: true, look: 0, lure: 0 }));
     this.sw = { st: 'calm', t: 13, y: 0, h: 0 }; this.pose = null; this.lz = 0; this.orange = sc.oranges || 0;
   }
+  checkpoint85(){
+    return {...Journey82.props(this,'cx cy t taken praise life dep ring streak orange'),
+      empty:this.ex.flatMap(e=>e.t&&!e.full?[e.i]:[]),
+      watch:this.g.map(g=>Journey82.props(g,'x y k s ang look la lure')),
+      sw:Journey82.props(this.sw,'st y h t hit')};
+  }
+  static valid85(e){
+    const num=(v,m=1e7)=>Number.isFinite(v)&&v>=0&&v<=m;
+    const n=(v,m)=>Number.isInteger(v)&&num(v,m);
+    return e&&num(e.cx,13)&&num(e.cy,44)&&num(e.ring)&&num(e.t)&&n(e.life,3)&&e.life>0&&n(e.taken,EXPO_POTS.length)&&
+      n(e.praise,10)&&n(e.streak,1e6)&&n(e.dep,1000)&&n(e.orange,1000)&&
+      Array.isArray(e.empty)&&e.empty.length===e.taken&&new Set(e.empty).size===e.taken&&e.empty.every(i=>n(i,EXPO_POTS.length-1))&&
+      e.sw&&['calm','warn','go'].includes(e.sw.st)&&num(e.sw.y,60)&&n(e.sw.h,2)&&Number.isFinite(e.sw.t)&&
+      Array.isArray(e.watch)&&e.watch.length===2&&e.watch.every((g,i)=>g&&n(g.k,i?3:1)&&num(g.x,13)&&num(g.y,44)&&num(g.s,1)&&Number.isFinite(g.ang));
+  }
+  restore85(e){
+    Object.assign(this,Journey82.props(e,'cx cy t taken praise life dep ring streak orange'));
+    this.sw=Journey82.props(e.sw,'st y h t hit');
+    for(const i of e.empty)this.ex[i].full=false;
+    this.g.forEach((g,i)=>Object.assign(g,Journey82.props(e.watch[i],'x y k s ang look la lure')));
+    Object.assign(this.sc.cat,{x:e.cx*TS,y:e.cy*TS,h:0,top:false,home:false,inv:0});
+  }
   hall(y) { return y >= 30 ? 0 : y >= 15 ? 1 : 2; }
   say(x, y, s, c = '#fff', h = 1.6) { this.pops.push({ x, y, s, c, h, t: 0 }); }
   gap() { return Math.max(5.5, 13 - this.taken * 0.7); }

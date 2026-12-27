@@ -25,6 +25,9 @@ const Vault81 = {
         throw err;
       }
     }
+    if(localStorage.getItem(SAVE_KEY)!==raw){
+      Safe83.changed();throw Error('寫入後核對失敗。');
+    }
     Safe83.written(raw);
     if (!old && !previous.length) return;
     const id = d => JSON.stringify([d.kind,d.n,d.run,d.mid82,d.day84]);
@@ -50,7 +53,7 @@ const Vault81 = {
     const d=loadSave();
     if (!d||Safe83.conflict) return false;
     for (const key of keys) d.run[key]=run[key];
-    d.t=Date.now(); d.release=84;
+    d.t=Date.now(); d.release=85;
     try { this.write(JSON.stringify(d)); Cloud.save(d); return true; }
     catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); return false; }
   },
@@ -82,7 +85,7 @@ const Vault81 = {
     }
     visit(d, 0);
     if (!obj(d) || !obj(d.run) || d.v !== 1 || !Number.isInteger(d.n) ||
-        (d.release != null && !integer(d.release, 1, 84)) ||
+        (d.release != null && !integer(d.release, 1, 85)) ||
         (d.t != null && !integer(d.t, 0, 8640000000000000))) fail();
     const r = d.run, base = newRun();
     if (!Number.isInteger(r.month) || r.month < 1 || !Number.isFinite(r.money) || !Number.isFinite(r.cans)) fail();
@@ -143,6 +146,8 @@ const Vault81 = {
     if (r.instinct81 !== undefined && !rows(r.instinct81, n => n === 1 || n === true)) fail();
     if (d.day84 != null && (d.kind!=='day'||!Day84.valid(d.day84))) fail();
     if (d.mid82 != null && (d.kind!=='night'||!Journey82.valid(d.mid82))) fail();
+    if (r.neighborhood85!=null && !Neighborhood85.valid(r.neighborhood85)) fail();
+    if (r.courtyard85!=null && !Courtyard85.valid(r.courtyard85)) fail();
     if (r.world84!=null && !World84.valid(r.world84)) fail();
     if (r.season83!=null && !Season83.valid(r.season83)) fail();
     if (r.bond82 != null && !Bond82.valid(r.bond82)) fail();
@@ -163,10 +168,12 @@ const Vault81 = {
   },
   open(back,message='') {
     const cur = loadSave(), prev = this.history(), rescue=this.rescue84;
-    const line = (s,i) => `<section class="slot81"><div><h3>${i<0?'目前進度':'備份 '+(i+1)}</h3>
-      ${esc(saveLabel(s))}<small>${esc(new Date(s.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}　${money(s.run.money)}</small></div>
+    const line = (s,i) => `<section class="slot81"><div><h3>${i<0?(Safe83.damaged?'備份預覽':'目前進度'):'備份 '+(i+1)}</h3>
+      ${esc(saveLabel(s))}<small>${esc(new Date(s.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}　${Archive85.summary(s)}</small></div>
       <button data-slot="${i}">${i<0?'匯出檔案':'還原'}</button></section>`;
     UI.modal(`<p class="eyebrow">換裝置・找回進度</p><h2>花喵存檔</h2>${Safe83.panel(cur)}
+      <article class="check85" data-diagnosis85>正在核對進度與備份…</article>
+      <nav class="nav81"><button data-cloud85>換裝置・雲端備份</button></nav>
       ${rescue?`<section class="slot81"><div><h3>這次尚未寫入</h3>${esc(saveLabel(rescue))}<small>${Safe83.date(rescue)}　${money(rescue.run.money)}</small></div>
       <button data-rescue84>匯出救援檔</button></section><p class="warn">關頁後這份暫存會消失。請先匯出，再於有儲存空間時匯入。</p>`:''}
       ${Offline84.supported?'<nav class="nav81"><button data-offline84></button></nav>':''}
@@ -189,7 +196,7 @@ const Vault81 = {
     const choose = (s, verb) => {
       UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
         if (!ok) return this.open(back);
-        s.t = Date.now(); s.release = 84;
+        Archive85.pin();s.t = Date.now(); s.release = 85;
         try { this.write(JSON.stringify(s)); }
         catch (_) { return this.open(back,'儲存失敗，原有進度仍在。請檢查瀏覽器儲存空間。'); }
         // reload 會觸發 pagehide。不可把還原前仍在執行的夜晚重新覆寫回去。
@@ -200,6 +207,8 @@ const Vault81 = {
       });
     };
     Safe83.bind(card,back,choose);
+    Archive85.inspect(card,choose);
+    card.querySelector('[data-cloud85]').onclick=()=>Cloud85.open((msg='')=>this.open(back,msg),choose);
     for (const b of card.querySelectorAll('[data-slot]')) b.onclick = () => {
       if (b.dataset.slot === '-1') return this.export(cur);
       let save;
@@ -224,12 +233,31 @@ const Vault81 = {
 {
   const title = UI.title;
   UI.title = function (...args) {
-    title.apply(this,args);
+    const files=()=>Vault81.open(()=>this.title(...args));
+    const show=()=>Safe83.damaged?files():args[2]?.();
+    const start=async()=>{
+      if(!args[1]){
+        await Archive85.pending;
+        if(Archive85.best()||Safe83.damaged){
+          return UI.modal('<h2>先核對原有進度</h2><p>主檔無法讀取或已遺失。可以檢查備份，或從另一個裝置匯入。</p>',
+            [{label:'返回',onClick:()=>this.title(...args)},{label:'檢查備份',primary:true,onClick:files},
+             {label:'開始新遊戲',onClick:()=>UI.confirm('從頭開始？','原本可用的備份仍可在存檔選單查看。','開始','取消',
+               ok=>ok?args[0]():this.title(...args))}],{cls:'small',cancel:0});
+        }
+      }
+      args[0]();
+    };
+    title.call(this,start,args[1],show);
+    if(Safe83.damaged&&args[1])this.cardEl.querySelector('.primary').textContent='檢查備份';
     const b = document.createElement('button');
-    b.className='btn'; b.textContent='存檔'; b.type='button';
-    b.onclick=()=>Vault81.open(()=>this.title(...args));
+    b.className='btn'; b.dataset.titleFiles85='';b.textContent='存檔'; b.type='button';
+    b.onclick=files;
     this.cardEl.querySelector('.btns').appendChild(b);
     if (ACTIVE83!==1) b.textContent='存檔・'+ACTIVE83;
+    if(Safe83.future){
+      const note=document.createElement('p');note.className='warn';note.textContent=Archive85.report();
+      b.parentNode.before(note);this.cardEl.querySelector('.primary').disabled=true;
+    }
     if (Safe83.damaged||Safe83.backupFailed) {
       const msg=document.createElement('p');msg.className='warn';
       msg.textContent=Safe83.damaged?'存檔損壞，請到「存檔」查看可用的備份。':'備份空間不足，建議先匯出原有進度。';

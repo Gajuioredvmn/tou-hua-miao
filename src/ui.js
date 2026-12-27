@@ -198,7 +198,7 @@ const UI = {
     Day84.flush();
     const html = `<h2>暫停</h2>
       <nav class="nav81 pause82"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}
-        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button>':''}
+        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button><button data-page="neighborhood85">巷弄日記</button><button data-page="courtyard85">花喵庭院</button>':''}
         ${Photo82.allowed(G.scene)?'<button data-page="photo">拍照</button>':''}
         ${G.scene.kind==='night'?'<button data-page="secrets">祕境地圖</button>':''}
       </nav>
@@ -232,6 +232,7 @@ const UI = {
     const back = () => { this.closeModal(); this.pause(); };
     for (const b of this.cardEl.querySelectorAll('[data-page]')) b.onclick = () => ({
       settings: () => Prefs81.open(back), save: () => Vault81.open(back),
+      neighborhood85:()=>Neighborhood85.open(G.run,back),courtyard85:()=>Courtyard85.open(G.run,back),
       alley84: () => World84.open(G.run,back), spring83: () => Lounge83.open(G.run,back), bond: () => Bond82.open(back), photo: () => Photo82.open(back), secrets: () => Secrets82.guide(back),
       notes: () => NightWalk81.notes(back), layout: () => Layout81.open(G.run,back)
     })[b.dataset.page]();
@@ -427,8 +428,11 @@ const UI = {
           <button type="button" class="tab ${tab === 'garden' ? 'on' : ''} ${BD.garden ? 'dot' : ''}" data-tab="garden" role="tab" aria-selected="${tab === 'garden'}">頂樓花園<small>${gardenOpen(run) ? (gardenOf(run).lv ? GARDEN_LV[gardenOf(run).lv - 1].pots + ' 盆' : '還沒蓋') : '第二個月'}</small></button>
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
-        </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button></div>':''}${body}`;
+        </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button><button class="entry83" data-hub85>巷弄日記</button><button class="entry83" data-yard85>花喵庭院</button></div>':''}${body}`;
       this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), checkpoint) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      const open85=this.cardEl.querySelector('[data-hub85]'),yard85=this.cardEl.querySelector('[data-yard85]');
+      if(open85)open85.onclick=()=>Neighborhood85.open(run,()=>render(false));
+      if(yard85)yard85.onclick=()=>Courtyard85.open(run,()=>render(false));
       const open84=this.cardEl.querySelector('[data-hub84]');
       if(open84)open84.onclick=()=>World84.open(run,()=>render(false));
       const open83=this.cardEl.querySelector('[data-hub83]');
@@ -566,7 +570,7 @@ const UI = {
       <p class="lead">美玲的花店撐不過這個月了。四個晚上，叼鄰居家的花回來賣，湊出月底房租 NT$ 20,000。</p>
       <ul class="howto-mini"><li>拖曳畫面移動，推到底奔跑</li><li>白天靠近客人偷聽情報</li><li>被發現就賣萌</li></ul>`;
     if (save) {
-      const html2 = html + `<p class="save-note">上次玩到：<b>${esc(saveLabel(save))}</b>　現金 ${money(save.run.money || 0)}</p>`;
+      const html2 = html + `<p class="save-note"><b>${esc(saveLabel(save))}</b><br>${Archive85.summary(save)}</p>`;
       this.modal(html2, [
         { label: '重新開始', onClick: () => this.confirm('重新開始？', '上次的進度會被蓋掉，從第一個月重來。', '重新開始', '算了', ok => { if (ok) onStart(); else this.title(onStart, save, onContinue); }) },
         { label: '繼續', primary: true, onClick: onContinue },
@@ -667,7 +671,7 @@ const Cloud = {
 function saveGame(kind, n, mid82, day84) {
   if (!G.run||Safe83.conflict) return false;
   Season83.make(G.run);
-  const p = { v: 1, release: 84, kind, n, t: Date.now(), run: G.run, mid82, day84 };
+  const p = { v: 1, release: 85, kind, n, t: Date.now(), run: G.run, mid82, day84 };
   let stored = false;
   let snapshot;
   try {
@@ -676,7 +680,7 @@ function saveGame(kind, n, mid82, day84) {
   } catch (e) {
     // 配額不足或瀏覽器禁止寫入時，仍可在這個分頁匯出最近的完整快照。
     if(!Safe83.conflict&&snapshot){
-      try{Vault81.rescue84=Vault81.parse(snapshot);}catch(_){}
+      try{Vault81.rescue84=Vault81.parse(snapshot);Archive85.mirror(Safe83.pack(Vault81.rescue84),"rescue");}catch(_){}
     }
     if (!Safe83.conflict && !window.claude?.use) UI.toast(Vault81.rescue84?
       '寫入失敗。離開前請到「存檔」匯出救援檔。':'無法儲存，請檢查裝置空間與網站權限。',5200);
@@ -717,9 +721,9 @@ function loadSave(backupLegacy = false) {
       } catch (e) { /* 備份失敗不影響讀檔 */ }
     }
     return save;
-  } catch (e) { return null; }
+  } catch (e) { Archive85.blocked=true;return null; }
 }
-function clearSave() { try { Safe83.guard();localStorage.removeItem(SAVE_KEY); Safe83.written(null); } catch (e) { return; } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
+function clearSave() { try { Safe83.guard();Archive85.pin();localStorage.removeItem(SAVE_KEY); Safe83.written(null); } catch (e) { return; } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
 function saveLabel(d) {
   const m = d.run.month || 1, n = d.n || 1;
   if (d.kind === 'shop') return `第${cn(m)}個月・第${NUM[n]}天傍晚`;
@@ -740,8 +744,8 @@ function setScene(sc, hudMode, resume82) {
   UI.hud(hudMode || (sc.kind === 'title' ? 'none' : sc.kind));
 }
 const Flow = {
-  start(previous) { const save = previous || loadSave(), keep = (G.run && G.run.ach) || (save && save.run.ach); G.run = newRun(); if (keep) G.run.ach = keep; UI.fade(() => setScene(new DayScene(1))); },
-  restart() { UI.fade(() => { const keep = G.run && G.run.ach; G.run = newRun(); if (keep) G.run.ach = keep; setScene(new DayScene(1)); }); },
+  start(previous) { if(Safe83.future)return;Archive85.pin();const save = previous || loadSave(), keep = (G.run && G.run.ach) || (save && save.run.ach); G.run = newRun(); if (keep) G.run.ach = keep; UI.fade(() => setScene(new DayScene(1))); },
+  restart() { Archive85.pin();UI.fade(() => { const keep = G.run && G.run.ach; G.run = newRun(); if (keep) G.run.ach = keep; setScene(new DayScene(1)); }); },
   action() { if (G.scene && G.scene.onAction && !UI.modalOpen) G.scene.onAction(); },
   skill(i) { if (G.scene && G.scene.onSkill && !UI.modalOpen && UI.skIds[i]) G.scene.onSkill(UI.skIds[i]); },
   wait() { if (G.scene && G.scene.onWait && !UI.modalOpen) G.scene.onWait(); },

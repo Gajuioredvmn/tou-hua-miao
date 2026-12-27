@@ -2,12 +2,14 @@
 const Decor82 = {
   names:{wall:['原樣','茶花','鼠尾草','星夜'],floor:['原樣','白橡木','棋盤磚','胡桃木']},
   cache:new Map(),
-  valid(o){return !!o && !Array.isArray(o) && ['wall','floor'].every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<=3);},
+  valid(o){return !!o && !Array.isArray(o) && ['wall','floor'].every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<=3) &&
+    (o.turn===undefined||o.turn&&typeof o.turn==='object'&&!Array.isArray(o.turn)&&Object.entries(o.turn).every(([k,n])=>
+      Object.hasOwn(Layout81.pieces,k)&&Number.isInteger(n)&&n>=0&&n<4));},
   menu() {
     return `<details class="materials82"><summary>壁紙與地板　<span></span></summary>${['wall','floor'].map(k=>`<div class="nav81">
       ${this.names[k].map((n,i)=>`<button data-material="${k}" data-mat="${i}" aria-label="${k==='wall'?'壁紙':'地板'}・${n}"><canvas width="112" height="46"></canvas>${n}</button>`).join('')}</div>`).join('')}</details>`;
   },
-  attach(root,draft) {
+  attach(root,draft,remember=()=>{}) {
     const list=root.querySelectorAll('[data-material]');
     const update=()=>{
       root.querySelector('.materials82 span').textContent=this.names.wall[draft.wall]+' / '+this.names.floor[draft.floor];
@@ -18,9 +20,9 @@ const Decor82 = {
       const g=b.querySelector('canvas').getContext('2d');
       if(i) g.drawImage(this.tex(k,i),0,0,155,66,0,0,112,46);
       else { g.fillStyle='#484a65';g.fillRect(0,0,112,46);g.fillStyle='#fff';g.textAlign='center';g.font='22px sans-serif';g.fillText('↺',56,31); }
-      b.onclick=()=>{draft[k]=i;update();};
+      b.onclick=()=>{remember();draft[k]=i;update();};
     }
-    update();
+    update();return update;
   },
   tex(k,i,side=false) {
     const key=k+i+side;
@@ -92,4 +94,12 @@ Object.assign(Layout81.icons,{
   tall:'<path stroke="#f0c368" stroke-width="3" d="M16 12v15M9 28h14"/><circle fill="#fce49e" cx="16" cy="10" r="8"/><path stroke="#d6975f" d="M9 9h14m-13 4h12"/>',
   tree:'<path stroke="#bd7543" stroke-width="4" d="M16 9v16"/><path fill="#62b28a" d="M9 17C-2 12 6 5 10 6c2-8 14-6 13 2 9 1 7 12-2 10z"/><path fill="#e59366" d="M8 21h16l-3 8H11z"/>',
   crate:'<path fill="#ffb0bf" d="M5 16Q0 7 9 7q2-10 9 0 9-7 9 7z"/><path fill="#cc8e58" d="M3 14h26v13H3z"/><path d="M4 20h24M6 15l18 12m0-12L6 27"/>'
+});
+Object.assign(Layout81.pieces,{gardenSeat:'藤椅',trellis:'花架',bird:'鳥浴池',clock85:'座鐘',arch:'藤花拱門'});
+Object.assign(Layout81.icons,{
+  gardenSeat:'<path d="M8 5h16v15H8z" fill="#67ada8"/><path d="M9 20v8m14-8v8M8 10h16M8 15h16"/><rect x="6" y="17" width="20" height="6" rx="2" fill="#fce1aa"/>',
+  trellis:'<path stroke="#e2a66b" stroke-width="3" d="M6 28V6h20v22M6 14h20M6 21h20"/><path d="M4 10Q7 1 17 6Q26 1 29 9Q22 14 16 10Q8 15 4 10" fill="#83c893"/><circle cx="12" cy="10" r="4" fill="#ff98a1"/><circle cx="21" cy="8" r="4" fill="#f292a0"/>',
+  bird:'<path fill="#ffdeae" d="M4 12h24q0 7-9 7v5l5 4H8l5-4v-5Q4 19 4 12"/><ellipse cx="16" cy="12" rx="12" ry="3" fill="#91d9fc"/><path fill="#6595ec" d="M21 13q-5 0-4-9l4 3q8-7 6 1z"/>',
+  clock85:'<path fill="#c18148" d="M8 5h16v23H8z"/><circle cx="16" cy="11" r="7" fill="#ffe7ab"/><path d="M16 6v5h4m-4 7v6" fill="none"/><circle cx="16" cy="24" r="2.6" fill="#ffe099"/>',
+  arch:'<path stroke="#d29f60" stroke-width="3" d="M5 29V7h22v22"/><path stroke="#c2a4fb" stroke-width="4" stroke-linecap="round" d="M6 8v11m5-11v6m5-6v4m5-4v7m5-7v12"/><path d="M3 9q5-8 13-4q9-4 13 4" fill="#8bc68e"/>'
 });

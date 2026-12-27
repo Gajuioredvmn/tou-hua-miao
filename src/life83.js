@@ -125,6 +125,7 @@ const Life83 = {
   perform(a, side) {
     const t=a.t, rest=side>0?.62:Math.PI-.62, opt={k:1.2}, name=a.name;
     let goal, psi=rest;
+    if (name==='flutter85')return Ambient85.flutter(a);
     if (name === 'chase') {
       const u = smooth(clamp((t-.45)/2.65,0,1));
       psi = a.angle + 2*TAU*u;
@@ -165,12 +166,14 @@ const Life83 = {
         at-=duration;
       }
     }
+    if(goal && typeof Ambient85!=='undefined')Ambient85.detail(a,goal,opt);
     return {goal:goal || cposeQ('sit'), psi, opt};
   },
   // 花架和貓咪附近輪流停留。振翅時上下浮動，收翅後在花瓣上歇腳。
   butterfly(sc,s,dt) {
     const c=sc.cat, t=s.time;
     const f=s.fly || (s.fly={x:c.x+(c.x>7*TS?-16:16),y:c.y+6,h:.93,age:9,trip:0});
+    if(f.play85)return;
     f.age+=dt;
     if (f.age>5.4) {
       const list=sc.displays || [], pot=list.length && f.trip%2 ? list[(f.trip>>1)%list.length] : null;
@@ -180,7 +183,8 @@ const Life83 = {
       f.trip++; f.age=0;
     }
     const u=smooth(clamp(f.age/3.9,0,1)), flutter=Math.sin(Math.PI*u);
-    const drift=f.trip%2 ? 1 : 1-u;
+    const gain=f.resume85===undefined?1:smooth(clamp((t-f.resume85)/.68,0,1));
+    const drift=gain*(f.trip%2 ? 1 : 1-u);
     f.x=lerp(f.from[0],f.to[0],u)+Math.sin(t*2.74)*drift*7;
     f.y=lerp(f.from[1],f.to[1],u)+Math.sin(t*4.5)*drift*2.2;
     f.h=lerp(f.from[2],f.to[2],u)+flutter*.48+drift*(.14*Math.sin(4*t)+.041*Math.sin(13*t));
@@ -215,6 +219,7 @@ const Life83 = {
     return this.wings[i]=img;
   },
   drawFly(F,f) {
+    if(!GL3.frugal83 && f.clock85!==undefined && typeof Ambient85!=='undefined')return Ambient85.fly(F,f);
     const b=pushSprite(F.sprites,{img:this.wing(f.phase), w:.46,h:.383,ax:.5},f.x,f.y,
       {lift:f.h*Math.cos(R3.pitch)-.17,minLight:[.94,.83,.7],unlit:.42});
     if (b) b.noShadow=true;
@@ -292,7 +297,7 @@ if (typeof Cat!=='undefined') {
       }
       g.save();
       if(this.inv>0)g.globalAlpha=.55+.3*Math.sin(this.t*20);
-      g.drawImage(cv,this.x-20.5,this.y-21.5-(this.hop||0),41,34);
+      g.drawImage(cv,this.x-20.5,this.y-21.5-(this.hop||0)-(s.act?.lift||0)*TS,41,34);
       g.restore();
     } else oldDraw83.call(this,g);
     if (s.fly) g.drawImage(Life83.wing(s.fly.phase),s.fly.x-3,s.fly.y-s.fly.h*TS-2.5,6,5);

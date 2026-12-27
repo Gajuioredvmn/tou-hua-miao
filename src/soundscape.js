@@ -42,21 +42,28 @@ const Soundscape = {
     try { localStorage.setItem('thm-audio83', JSON.stringify(this.options)); } catch (_) {}
     this.stopPreview();
   },
-  previewSteps(id) {
+  // 和真實人物共用鞋底、步距衰減、遮音及方位處理。試聽時只有聽者和聲源，不受暫停畫面的牆壁影響。
+  stridePx:8.5, previewBeat:.235,
+  previewSteps(id, point) {
     if (SFX.muted) return;
     SFX.init(); SFX.resume();
     if (!SFX.ctx) return;
     const walk84 = id === 'front' || id === 'rear';
-    const layer84 = walk84 ? null : id === 'up' ? 'ceiling' : 'floor';
-    const src = { x:.1, y:walk84 ? (id === 'front' ? -1 : 1) : -.2, walk84, layer84, start84:SFX.ctx.currentTime };
+    const layer84 = ({up:'ceiling',down:'floor',door:'door',wall:'wall'})[id];
+    const level = id === 'up' || id === 'down';
+    const y = walk84 ? (id === 'front' ? -1 : 1) : level ? 0 : id === 'far' ? -5.5 : -2;
+    const src = { x:point?.[0] ?? 0, y:point?.[1] ?? y, walk84, layer84, start84:SFX.ctx.currentTime };
+    const height = (level ? (id === 'up' ? HM_WALL : -HM_WALL) : 0) - .34;
     SFX.at(() => {
-      for (const t of [0,.31,.62,.93]) {
-        this.rustle(360, .6, .17, .007, t, 2.4);
-        this.rustle(1480, .22, .12, .012, t+.026);
-        if (walk84) this.rustle(4200, .084, .1, .017, t+.061);
+      for (let i=0; i<(walk84 ? 5 : 2); i++) {
+        const t = i*(walk84 ? this.previewBeat : .31);
+        const d = walk84 ? this.previewDistance(t) : Math.hypot(src.x,src.y);
+        this.footfall('tile', this.strength(d), rnd(.91,1.09), level, d < 2.1, t);
       }
-    }, src, walk84 ? -.24 : id === 'up' ? HM_WALL : -HM_WALL, true);
+    }, src, height, true, 'people');
   },
+  previewDistance(t) { return .7 + this.stridePx/TS*clamp(4 - t/this.previewBeat,0,4); },
+  strength(d) { return clamp((6.6-d)/2, 0, 1); },
   stopPreview() {
     for (const e of SFX.emitters) if (e.preview) {
       (e.pan || e.filter).disconnect();
@@ -122,59 +129,100 @@ const Soundscape = {
     stairs: { gain:.81, cutoff:6550 }, ceiling: { gain:.62, cutoff:2380 }, floor: { gain:.52, cutoff:1480 },
     open: { gain: 1, cutoff: 17500 }, fence: { gain: 0.91, cutoff: 10500 },
     glass: { gain: 0.79, cutoff: 6600 }, door: { gain: 0.68, cutoff: 3900 },
-    furniture: { gain: 0.66, cutoff: 3400 }, wall: { gain: 0.48, cutoff: 2100 }
+    furniture: { gain: 0.66, cutoff: 3400 }, wall: { gain: 0.38, cutoff: 1550 }
   },
-  // 牆面和家具固定。兩端都沒移動時，轉動鏡頭只需更新方位。
+  // 同一聲源轉動鏡頭不用重算穿過的牆。開門或角色移動時讓舊結果失效。
   material(e, ear, sy) {
-    const { scene, source } = e, c = scene.cat, r = e.ray || (e.ray = {});
-    if (r.x !== c.x || r.y !== c.y || r.ear !== ear || r.sx !== source.x || r.sz !== source.y || r.sy !== sy) {
-      r.x = c.x; r.y = c.y; r.ear = ear; r.sx = source.x; r.sz = source.y; r.sy = sy;
-      r.hit = this.barrier(e, ear, sy);
+    const { scene, zone, source } = e, c = scene.cat, r = e.ray || (e.ray = {});
+    const grid = zone && !zone.isHome && Number.isFinite(zone.cx + zone.cy);
+    const x = grid ? zone.cx : c.x/TS, z = grid ? zone.cy : c.y/TS;
+    const sx = grid ? source.x : source.x/TS, sz = grid ? source.y : source.y/TS;
+    const door = !!zone?.doorT;
+    if (r.x !== x || r.z !== z || r.ear !== ear || r.sx !== sx || r.sz !== sz || r.sy !== sy || r.door !== door) {
+      Object.assign(r, {x,z,ear,sx,sz,sy,door});
+      r.hit = this.barrier(scene, zone, r, grid);
     }
+    e.transmit = r.transmit; e.coverage = r.coverage;
     return r.hit;
   },
-  // 每層遮擋有不同透音率，厚牆比單面牆更悶。衰減設有下限，隔牆仍能聽見警示。
-  barrier(e, ear, sy) {
-    const { scene, zone, source } = e, c = scene.cat, map = scene.map;
-    const ax = c.x / TS, az = c.y / TS, bx = source.x / TS, bz = source.y / TS;
-    let hit = 'open', thickness = 0, last, layers = 0;
-    e.transmit = 1;
+  transmission(layers, thickness) {
+    // 每多穿過一道牆，除了高音也會損失部分低音。留一點底聲讓玩家能察覺警示。
+    return 1 / (1 + Math.min(2.8, .43*Math.max(0,layers-1) + .78*Math.max(0,thickness-.55)));
+  },
+  barrier(scene, zone, r, grid) {
+    const { x, z, sx, sz, ear, sy } = r, map = scene.map;
+    let hit = 'open', thickness = 0, last, layers = 0, span = 0;
     const absorb = (material, length) => {
       if (material && last !== material) layers++;
       last = material;
       if (!material) return;
-      if (this.materials[material].gain < this.materials[hit].gain) hit = material;
-      thickness += length * (1 - this.materials[material].gain);
+      const m = this.materials[material];
+      if (m.gain < this.materials[hit].gain) { hit = material; span = 0; }
+      if (hit === material) span += length;
+      thickness += length * (1 - m.gain);
     };
-    if (zone) {
-      if (zone.isHome && zone.vis) for (const q of zone.vis) {
-        if (!segHit3(ax, ear, az, bx, sy, bz, q)) continue;
-        const wall = q[4] >= HM_WALL - 0.01;
-        absorb(wall ? 'wall' : 'furniture', wall ? 0.8 : 0.45);
+    if (zone?.isHome) {
+      const floor = zone.floor;
+      for (const q of zone.vis || []) {
+        if (!segHit3(x, ear, z, sx, sy, sz, q)) continue;
+        const wall = q[4] >= HM_WALL - .01;
+        let kind = wall ? 'wall' : 'furniture';
+        // 視線資料的外牆沒有門洞，聲音需另看大門有沒有開啟。
+        if (wall && floor?.gate && !floor.door && Math.abs(q[2]-floor.z1-.02)<.001 && sz !== z) {
+          const t = clamp((floor.z1-z)/(sz-z),0,1);
+          if (Math.abs(lerp(x,sx,t)-floor.gate.x) < .62 && lerp(ear,sy,t)<HM_DOOR) {
+            if (r.door) continue;
+            kind = 'door';
+          }
+        }
+        const width = Math.min(q[3]-q[0],q[5]-q[2]);
+        absorb(kind, wall ? .6 + width : Math.max(.25,width));
         last = null;
       }
-    }
-    if (!zone && !map) return hit;
-    const length = Math.hypot(bx - ax, bz - az), steps = zone ? 0 : Math.ceil(length * 5);
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps, x = lerp(ax, bx, t), z = lerp(az, bz, t), h = lerp(ear, sy, t);
-      const tx = Math.floor(x), tz = Math.floor(z), k = map.at?.(tx, tz);
-      const top = scene.topAt?.(tx, tz)?.h;
-      let material;
-      if (k === 'f' && h < 0.8) material = 'fence';
-      else if (k === 'G' && h < 1.5) material = 'glass';
-      else if ((k === 'h' || k === 'n') && h < 0.9) material = 'furniture';
-      else if (h < (top || (k === 'H' ? 1.75 : 2.7)) && map.opaquePx?.(x * TS, z * TS)) {
-        const pane = (k === 'w' || k === 'W') && h > 0.56 && h < 1.34;
-        const display = (k === 'Q' || k === 'q') && h > 0.42 && h < 2.3;
-        if (pane || display) material = 'glass';
-        else if (k === 'D' || k === 'E' || k === 'e' || k === 'k') material = 'door';
-        else material = 'wall';
+    } else if (grid || (!zone && map)) {
+      // 走過每段格線之間的實際長度，斜穿牆角、薄柵欄都能命中，且不必每格取樣五次。
+      const dx = sx-x, dz = sz-z, length = Math.hypot(dx,dz);
+      const stepX = Math.sign(dx), stepZ = Math.sign(dz);
+      const dtX = dx ? Math.abs(1/dx) : Infinity, dtZ = dz ? Math.abs(1/dz) : Infinity;
+      let tx = Math.floor(x), tz = Math.floor(z);
+      let nextX = dx ? (tx + (dx>0 ? 1 : 0) - x)/dx : Infinity;
+      let nextZ = dz ? (tz + (dz>0 ? 1 : 0) - z)/dz : Infinity;
+      // 足以覆蓋整張巷弄地圖，並限制不合理座標的運算量。
+      for (let t=0, i=0; i<160 && t<1 && length>.001; i++) {
+        const end = Math.min(nextX,nextZ,1);
+        if (end > t + 1e-8) {
+          const h = lerp(ear,sy,(t+end)/2);
+          const kind = grid ? this.zoneTile(zone.info?.(tx,tz),h) : this.streetTile(scene,tx,tz,h);
+          absorb(kind, length * (end-t));
+        }
+        if (nextX <= end) { tx += stepX; nextX += dtX; }
+        if (nextZ <= end) { tz += stepZ; nextZ += dtZ; }
+        t = end;
       }
-      absorb(material, length / steps);
     }
-    e.transmit = 1 / (1 + Math.min(1.1, 0.19 * Math.max(0, layers-1) + 0.58 * Math.max(0, thickness-0.45)));
+    // 耳朵剛繞過牆角時漸漸聽清楚，避免擦到格線就突然變成完整磚牆。
+    r.coverage = clamp(span / .18,0,1);
+    r.transmit = this.transmission(layers,thickness);
     return hit;
+  },
+  zoneTile(tile, h) {
+    if (tile?.win && h > .5 && h < 1.34) return 'glass';
+    if (tile?.fence && h < .8) return 'fence';
+    if ((tile?.bench || tile?.crate || tile?.stall) && h < .9) return 'furniture';
+    if (tile?.tree && h < 2.5) return 'furniture';
+    if (tile?.opaque && h < (tile.house ? 2.7 : 1.1)) return 'wall';
+  },
+  streetTile(scene, tx, tz, h) {
+    const map = scene.map, k = map.at?.(tx,tz);
+    if (k === 'f' && h < .8) return 'fence';
+    if (k === 'G' && h < 1.5) return 'glass';
+    if ((k === 'h' || k === 'n') && h < .9) return 'furniture';
+    if (!map.opaquePx?.((tx+.5)*TS,(tz+.5)*TS)) return;
+    if (h >= (scene.topAt?.(tx,tz)?.h || (k === 'H' ? 1.75 : 2.7))) return;
+    if ((k === 'w' || k === 'W') && h > .56 && h < 1.34) return 'glass';
+    if ((k === 'Q' || k === 'q') && h > .42 && h < 2.3) return 'glass';
+    if (k === 'D' || k === 'E' || k === 'e' || k === 'k') return 'door';
+    return 'wall';
   },
   setLevel(key, value) {
     if (!Object.prototype.hasOwnProperty.call(this.levels, key) || !Number.isFinite(value)) return;
@@ -255,7 +303,7 @@ const Soundscape = {
   },
 
   // 隨機擷取同一段白噪音。每個聲部有不同的起伏、頻帶與長度，沒有常駐播放的音源。
-  rustle(freq, vol, dur, attack, delay = 0, q = 0.8) {
+  rustle(freq, vol, dur, attack, delay = 0, q = 0.8, via) {
     const ctx = SFX.ctx, t = ctx.currentTime + delay;
     if (!this.buffer || this.buffer.sampleRate !== ctx.sampleRate) {
       this.buffer = ctx.createBuffer(1, 3 * ctx.sampleRate, ctx.sampleRate);
@@ -267,7 +315,7 @@ const Soundscape = {
     env.gain.setValueAtTime(0, t);
     env.gain.linearRampToValueAtTime(vol, t + attack);
     env.gain.linearRampToValueAtTime(0, t + dur);
-    src.connect(f); f.connect(env); SFX.route(env, t + dur);
+    src.connect(f); f.connect(env); SFX.route(env, t + dur, undefined, via);
     src.start(t, rnd(0, this.buffer.duration - dur), dur);
   },
   surface(area, actor) {
@@ -313,31 +361,41 @@ const Soundscape = {
       this.rustle(1840*k, .07*v, .046, .006, delay);
     }
   },
+  footfall(floor, v, k, level, near, delay = 0) {
+    const soft = floor === 'grass' || floor === 'mat';
+    SFX.tone(87*k, .1, { type:'sine', to:44, vol:(soft ? .056 : .11)*v, delay });
+    if (level) {
+      this.rustle(312*k,.64*v,.22,.008,delay,2.6);
+      this.rustle(674*k,.17*v,.12,.014,delay+.087,2.1);
+    } else {
+      if (near) this.rustle((soft ? 570 : 960)*k,.13*v,.09,.012,delay+.081,1.9);
+      // 後方腳步除了較暗，還多聽得到鞋底滾落的低中頻。轉身時同一腳的餘音會平滑跟著改變。
+      const e = SFX.emitting;
+      if (e) {
+        if (!e.sole) {
+          e.sole = SFX.ctx.createGain(); e.sole.gain.value = e.rear;
+          e.sole.connect(e.gain);
+        }
+        this.rustle(535*k,(soft ? .098 : .24)*v,.117,.012,delay+.061,2.1,e.sole);
+      }
+    }
+    if (floor === 'wood') {
+      this.rustle(320*k,.48*v,.125,.003,delay,3.8);
+      this.rustle(1250*k,.057*v,.06,.003,delay);
+    } else if (soft || floor === 'gravel') {
+      this.rustle(soft ? 940 : 1650,.088*v,.135,.025,delay);
+      this.rustle((soft ? 2400 : 4100)*k,.039*v,.095,.018,delay+.047);
+    } else {
+      this.rustle(2900*k,.092*v,.035,.002,delay);
+      this.rustle(1370*k,.064*v,.065,.006,delay+.026);
+    }
+  },
   step(area, actor, v, paw = false) {
-    const floor = this.surface(area, actor), k = rnd(0.91, 1.09);
+    const floor = this.surface(area, actor), k = rnd(.91,1.09);
     SFX.at(() => {
-      if (paw) return this.catStep(floor, v, k, this.paws.get(actor)?.side);
-      // 硬地有鞋跟的短促敲擊，木板多一聲共鳴，草叢與碎石則是前後兩次摩擦。
-      const soft = floor === 'grass' || floor === 'mat';
-      SFX.tone(87 * k, 0.1, { type: 'sine', to:44, vol: (soft ? 0.056 : 0.11) * v });
-      if (this.floors(area,actor)) {
-        this.rustle(312*k, .64*v, .22, .008, 0, 2.6);
-        this.rustle(674*k, .17*v, .12, .014, .087, 2.1);
-      } else if (Math.hypot(actor.x - area.cat.x, actor.y - area.cat.y) < 2.1 * TS) {
-        // 近處聽得到前腳掌晚一拍著地。
-        this.rustle((soft ? 570 : 960) * k, 0.13 * v, 0.09, 0.012, 0.081, 1.9);
-      }
-      if (floor === 'wood') {
-        this.rustle(320 * k, 0.48 * v, 0.125, 0.003, 0, 3.8);
-        this.rustle(1250 * k, 0.057 * v, 0.06, 0.003);
-      } else if (soft || floor === 'gravel') {
-        this.rustle(soft ? 940 : 1650, 0.088 * v, 0.135, 0.025);
-        this.rustle((soft ? 2400 : 4100) * k, 0.039 * v, 0.095, 0.018, 0.047);
-      } else {
-        this.rustle(2900 * k, 0.092 * v, 0.035, 0.002);
-        this.rustle(1370 * k, 0.064 * v, 0.065, 0.006, 0.026);
-      }
-    }, actor, 0.04, false, paw ? 'ambient' : 'people');
+      if (paw) return this.catStep(floor,v,k,this.paws.get(actor)?.side);
+      this.footfall(floor,v,k,this.floors(area,actor),Math.hypot(actor.x-area.cat.x,actor.y-area.cat.y)<2.1*TS);
+    }, actor, .04, false, paw ? 'ambient' : 'people');
   },
   // 單純補上可聽見的腳步，完全不改變遊戲中的警戒／噪音計算。
   walk(area, requested = false) {
@@ -383,10 +441,10 @@ const Soundscape = {
     if (moved > TS || d >= 6.6) { s.stride = 0; return; }
     const day = area.kind === 'day', near = d < 2.1, searching = phase === 'scan' || phase === 'kneel';
     s.stride = n.moving ? s.stride + moved : 0;
-    const step = s.stride >= 8.5;
+    const step = s.stride >= this.stridePx;
     if (step) {
-      s.stride %= 8.5; s.side = !s.side;
-      this.step(area, n, Math.min(1, (6.6 - d) / 2) * (day ? 0.48 : 1));
+      s.stride %= this.stridePx; s.side = !s.side;
+      this.step(area, n, this.strength(d) * (day ? 0.48 : 1));
     }
     if (day || level) return;
     if (near && (changing || (step && s.cloth <= 0))) {

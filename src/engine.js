@@ -24,12 +24,17 @@ const SFX = {
       this.master.connect(this.ctx.destination);
     } catch (e) { this.ctx = null; }
   },
-  resume() { try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { } },
+  resume() {
+    // 手機在鎖定畫面或中斷音訊時可能非同步拒絕，保留下次觸控重試的機會。
+    try {
+      if (this.ctx?.state === 'suspended' && !this.ctx.startRendering) this.ctx.resume()?.catch(() => {});
+    } catch (_) {}
+  },
   // 一次事件的合成音和錄音共用同一個聲源。按鈕和試聽直送主音量，配樂、人物與環境各有音量。
   emitters: new Set(), emitting: null,
-  route(node, end, channel) {
+  route(node, end, channel, via) {
     const e = this.emitting;
-    node.connect(e ? e.gain : channel ? Soundscape.bus(channel) : this.master);
+    node.connect(via || (e ? e.gain : channel ? Soundscape.bus(channel) : this.master));
     if (e) e.end = Math.max(e.end, end + 0.08);
   },
   at(name, source, height = 0.5, preview = false, channel = name === 'ex' || name === 'q' ? 'people' : 'ambient') {
@@ -69,7 +74,7 @@ const SFX = {
     const grid = zone && !zone.isHome && Number.isFinite(zone.cx + zone.cy);
     const level = preview ? null : Soundscape.floors(zone, source);
     const cfg = Soundscape.ears[e.speaker ? 'speaker' : 'headphones'];
-    const scale = preview && source.walk84 ? lerp(6, .7, clamp((this.ctx.currentTime-source.start84)/.94,0,1)) : 1;
+    const scale = preview && source.walk84 ? Soundscape.previewDistance(this.ctx.currentTime-source.start84) : 1;
     const dx = preview ? source.x*scale : grid ? source.x - zone.cx : level?.dx ?? (source.x - cat.x) / TS;
     const dz = preview ? source.y*scale : grid ? source.y - zone.cy : level?.dz ?? (source.y - cat.y) / TS;
     const ear = preview ? 0 : Soundscape.lift(cat) + (cat.und ? 0.24 : 0.38);
@@ -94,19 +99,27 @@ const SFX = {
     const back = Math.max(0, z / Math.max(1, d)), elevation = dy / Math.max(0.6, d);
     Soundscape.connect(e);
     const space = Soundscape.spaces[e.space];
+    e.coverage = 1;
     if (preview && source.layer84) {
       e.material = source.layer84; e.transmit = 1;
     } else if (level) {
       e.material = level.stairs ? 'stairs' : level.level > 0 ? 'ceiling' : 'floor';
       e.transmit = Math.pow(.55, Math.abs(level.level)-1);
-    } else e.material = preview || d >= 20 ? 'open' : Soundscape.material(e, ear, sy);
+    } else e.material = preview ? 'open' : Soundscape.material(e, ear, sy);
     const m = Soundscape.materials[e.material], transmission = e.material === 'open' ? 1 : e.transmit;
-    const approach = e.channel === 'people' ? (Soundscape.walkers.get(source)?.approach || 0) : 0;
-    const focus = 1 + .14 * approach * clamp((5-d)/3,0,1);
-    const cutoff = Math.min(space.cut, m.cutoff) * transmission * (1 + .18 * elevation * cfg.height) / (1 + .12 * d + 1.35 * back * cfg.depth);
-    smooth(e.shade.gain, clamp(3 * elevation * cfg.height - 5.2 * back * cfg.depth + approach, -11, 4));
-    smooth(e.gain.gain, focus * space.gain * m.gain * transmission / (1 + .24 * Math.max(0, d - 1.5)));
-    smooth(e.filter.frequency, Math.min(this.ctx.sampleRate * 0.49, cutoff));
+    const approach = preview && source.walk84 ? 1 : e.channel === 'people' ? (Soundscape.walkers.get(source)?.approach || 0) : 0;
+    const focus = 1 + .14*approach*clamp((5-d)/3,0,1);
+    // 近處保留動態，遠處距離加倍約減半，最高頻率也隨空氣傳播距離下降。
+    const distance = 1 / Math.hypot(1, d / 2.95);
+    const cutoffHz = lerp(Soundscape.materials.open.cutoff,m.cutoff,e.coverage);
+    const limit = Math.min(space.cut,cutoffHz)*transmission*(1 + .18*elevation*cfg.height);
+    const cutoff = limit / (1 + .13*d + .012*d*d + 1.65*back*cfg.depth);
+    const front = Math.max(0, -z / Math.max(1,d));
+    e.rear = clamp(back*cfg.depth,0,1.3);
+    if (e.sole) smooth(e.sole.gain,e.rear);
+    smooth(e.shade.gain,clamp(3*elevation*cfg.height + (1.7*front - 6.2*back)*cfg.depth + approach,-12,5));
+    smooth(e.gain.gain,focus*space.gain*lerp(1,m.gain,e.coverage)*transmission*distance);
+    smooth(e.filter.frequency,clamp(cutoff,240,this.ctx.sampleRate*.49));
     e.updated = now;
   },
   tickSpace() {

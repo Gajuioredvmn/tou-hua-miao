@@ -97,6 +97,21 @@ const Offline84={
     const el=document.querySelector('[data-offline84]');
     if(el){el.textContent=t;el.disabled=!!this.running;}
   },
+  async current(reg){
+    if(!reg.active||typeof THM_BUILD85==='undefined')return false;
+    const key='thm-page-'+reg.scope+THM_BUILD85;
+    if(!await caches.has(key))return false;
+    const version=await new Promise(resolve=>{
+      const channel=new MessageChannel();
+      const done=id=>{clearTimeout(timer);channel.port1.close();resolve(id);};
+      const timer=setTimeout(()=>done(null),800);
+      channel.port1.onmessage=e=>done(e.data);
+      reg.active.postMessage('thm-build85',[channel.port2]);
+    });
+    if(version!==THM_BUILD85)return false;
+    const res=await caches.match(reg.scope+'index.html',{cacheName:key});
+    return !!res&&res.ok&&(await res.text()).includes('const THM_BUILD85="'+version+'";const PROP_PACKS83=');
+  },
   async get(){
     if(!this.supported||this.running)return;
     this.running=true;
@@ -106,6 +121,12 @@ const Offline84={
       this.message('正在準備離線遊戲…');
       if(!await this.registration)throw Error();
       const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,18000))]);
+      if(!await this.current(reg)){
+        this.message('正在更新離線主程式…');
+        await reg.update();
+        for(let i=0;i<80&&(reg.installing||reg.waiting||reg.active?.state==='activating');i++)await new Promise(resolve=>setTimeout(resolve,150));
+        if(!await this.current(reg))throw Error('version');
+      }
       const cache=await caches.open('thm-models-'+reg.scope);
       const todo=files.slice();
       const total=todo.length;
@@ -123,7 +144,7 @@ const Offline84={
         }
       };
       await Promise.all([job(),job(),job()]);
-      if(count!==total)throw Error();
+      if(count!==total||!await this.current(reg))throw Error();
       this.running=false;this.message('✓ 已可離線遊玩　·　重新檢查');
     }catch(_){
       this.running=false;this.message('未完成，請檢查網路和空間後重試');

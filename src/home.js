@@ -227,10 +227,10 @@ class Home {
     if (hsUse(this, b.kind, b.o)) return; if (this.D.use) this.D.use(this, b.kind, b.o);
   }
   // 從貓門把花塞出去：直接算進店裡
-  passOut() { const c = this.cat, N = this.run.nightIdx || 0; for (const f of c.carry) if (f.pot && f.pot.zone === 'home' && f.pot.id) this.S.got[f.pot.id] = N; this.flap = 0.7; this.out = (this.out || 0) + c.carry.length; SFX.play('door'); this.sc.depositAll(); }
+  passOut() { const c = this.cat, N = this.run.nightIdx || 0; for (const f of c.carry) if (f.pot && f.pot.zone === 'home' && f.pot.id) this.S.got[f.pot.id] = N; this.flap = 0.7; this.out = (this.out || 0) + c.carry.length; SFX.play('door'); this.sc.depositAll(); if(Journey82.save(this.sc,true))this.sc.saveSoon82=false; }
   leave(o = {}) {
     if (this.left) return; this.left = true; this.tr = null; this.cat.calm = false; this.gone = false; hsReset(this); if (this.D.exit) this.D.exit(this, this.sc); this.ride = this.mount = null; if (this.cat.carry.length && !o.kicked) this.passOut(); const sc = this.sc, c = this.cat, A = this.D.alley; Object.assign(c, { jump: null, top: false, h: 0, und: null, pose: null, play: null, moving: false, mlO: null }); if (c.rig) c.rig.thO = undefined; this.doll = null;
-    if (!o.kicked) { UI.fade(() => { if (G.scene !== sc) return; sc.zone = null; sc.mode = 'play'; c.x = A.out[0] * TS; c.y = A.out[1] * TS; c.dir = 'down'; c.inv = 1.4; sc.snapCam = true; SFX.play('door'); UI.banner(this.D.outName || '巷子'); if (this.out) UI.toast(`從${this.D.name}帶出 ${this.out} 朵花`, 2400); }); sc.mode = 'homefade'; }
+    if (!o.kicked) { UI.fade(() => { if (G.scene !== sc) return; sc.zone = null; sc.mode = 'play'; c.x = A.out[0] * TS; c.y = A.out[1] * TS; c.dir = 'down'; c.inv = 1.4; sc.snapCam = true; sc.saveSoon82=true; SFX.play('door'); UI.banner(this.D.outName || '巷子'); if (this.out) UI.toast(`從${this.D.name}帶出 ${this.out} 朵花`, 2400); }); sc.mode = 'homefade'; }
     else sc.zone = null;
   }
   // ---------- 回憶 ----------

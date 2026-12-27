@@ -111,7 +111,7 @@ const World84={
       <div class="scale83"><progress value="${o.count}" max="${[8,5,2][o.round%3]}"></progress>${o.count} / ${[8,5,2][o.round%3]}</div></article>
       <p>每四晚換一個目標，只計親自帶回的花。沒達成也可繼續經營。暫停時保留本輪紀錄。</p>`;
     }
-    UI.modal(`<header class="top83"><div><small>美玲花坊　/　V84</small><h2>巷口拾光</h2></div><b>✿　${s.stamps} 花章</b></header>
+    UI.modal(`<header class="top83"><div><small>美玲花坊　/　V85</small><h2>巷口拾光</h2></div><b>✿　${s.stamps} 花章</b></header>
       <nav class="tabs83">${title.map((t,i)=>`<button data-page84="${i}" aria-pressed="${tab===i}">${t}</button>`).join('')}</nav>
       ${note?`<p class="seal83" role="status">${note}</p>`:''}${body}`,[{label:'返回',primary:true,onClick:back}],{pause:true,cls:'journal83 alley84',cancel:0});
     const root=UI.cardEl,show=(i,msg)=>this.open(r,back,i,msg);

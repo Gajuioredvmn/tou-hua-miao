@@ -259,10 +259,18 @@ class CatRig {
     if (this.flickK > 0) { this.flickK -= dt; if (!o.moving) { G.ty += this.flickS * 1.2; G.tb += Math.abs(this.flickS) * 0.35; } }
     if (goal.sniff) { G.hp += Math.sin(t * 17) * 0.05; G.wk = Math.sin(t * 26) * 0.5; G.nl += Math.sin(t * 2.1) * 0.35; }
     // 舔手：舌頭往上刮，頭跟著一點一點
-    if (goal.lick) { const l = Math.sin(t * 12.5); G.hp += l * 0.13; G.np += l * 0.05; G.tg = clamp(0.35 + l * 0.75, 0, 1); G.mo = 0.18 + Math.max(0, l) * 0.12; G.ay += l * 0.25; }
+    const grooming=goal.groom85, lickBeat=grooming===undefined?t*12.5:12.5*grooming+.37*Math.sin(grooming*3.08);
+    if (goal.lick) { const l = Math.sin(lickBeat); G.hp += l * 0.13; G.np += l * 0.05; G.tg = clamp(0.35 + l * 0.75, 0, 1); G.mo = 0.18 + Math.max(0, l) * 0.12; G.ay += l * 0.25; }
     // 抹臉：手從耳朵後面繞上來，往前往下抹過耳朵、眼睛到鼻子，頭低低的湊過去
     if (goal.wipe) { const u = this.wpT = ((this.wpT || 0) + dt / 0.9) % 1, k = Math.sin(clamp((u - 0.05) / 0.85, 0, 1) * Math.PI); G.np = 0.52 - k * 0.1; G.hp = -0.46 + k * 0.16; G.hr = -0.06 - k * 0.4; G.ny = k * 0.12; G.eo = 0.02; G.arc = 0.12; G.er = u > 0.38 && u < 0.62 ? 1.2 : 0.1; G.tg = 0; G.mo = 0; G.la = 0.75; this.reach = { f: 'a', p: [0, 1, 2].map(i => keyW(WIPE.map(q => [q[0], q[1][i]]), u)) }; } else this.wpT = 0;
-    if (goal.lick) { G.la = 0.35; this.reach = { f: 'a', p: [0.9, -4.5 + Math.sin(t * 12.5 + 1) * 0.3, 7.6] }; }
+    if (goal.lick) { G.la = 0.35; this.reach = { f: 'a', p: [0.9, -4.5 + Math.sin(lickBeat + 1) * 0.3, 7.6] }; }
+    // 第二次改用另一隻前掌。抬手時肩膀、耳朵與逆向運動學的目標也要一起換側。
+    if(grooming>=3.65 && (goal.lick || goal.wipe)){
+      for(const [a,b] of [['ax','bx'],['ay','by'],['wa','wb'],['er','el']])[G[a],G[b]]=[G[b],G[a]];
+      [G.az,G.bz]=[-G.bz,-G.az];
+      G.hr=-G.hr;G.ny=-G.ny;G.rc=-G.rc;
+      this.reach.f='b'; this.reach.p[0]*=-1;
+    }
     // 手蓋住眼睛，輕輕抹兩下
     if (goal.cover) { G.la = 0.6; G.eo = 0.02; this.reach = { f: 'a', p: [1.7 + Math.sin(t * 5) * 0.5, 0.9 + Math.sin(t * 5 + 1) * 1.1, 7.9] }; }
     // 後腳抓癢：很快的一陣

@@ -1,0 +1,25 @@
+.check85{background:linear-gradient(135deg,#1d3f49,#172540);border:1px solid #9ef1df30;border-radius:14px;padding:12px;margin:10px 0}
+.check85 b,.check85 summary{color:#ffdf94}.check85 small{color:#b3e8dc}
+.check85 summary{cursor:pointer;font-size:14px;padding:6px 0}.check85 p{margin:5px 0}
+.check85 .slot81{padding:9px 2px}.check85 button,.dav85 .entry83{min-height:44px}
+.folio81 .slots83 .nav81{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.folio81 .slots83 .nav81 button{overflow-wrap:anywhere;padding:8px 2px;min-width:0}
+.folio81 .slot81 div{min-width:0;overflow-wrap:anywhere}
+.dav85 label{display:block;font-size:14px;color:#f2ddbd;margin:12px 0}
+.dav85 input{display:block;border:1px solid #b9cbff50;border-radius:8px;background:#181a36;color:white;padding:10px;width:100%;font-size:16px;margin-top:4px}
+.dav85 .entry83{width:100%;margin-top:5px}
+.dav85 [data-result85]{font-size:14px;color:#ffde96;overflow-wrap:anywhere}
+.yard85 .patio85{position:relative;border-radius:16px;overflow:hidden;margin:12px 0;border:1px solid #fff4c73b}
+.patio85>svg{display:block;width:100%}
+.patio85>div{position:absolute;inset:40.7% 1% 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr}
+.journal83.yard85 button[data-bed85]{display:flex;align-items:flex-end;justify-content:center;padding:1px 0 2px;background:none;border:0;min-height:30px}
+.yard85 button[data-bed85] span{padding:1px 6px;background:#112636e8;color:white;font-size:12px;border-radius:8px}
+.yard85 button[data-bed85]:enabled span{background:#ffecb8;color:#472b42;box-shadow:0 2px #593140}
+.seeds85{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.yard85 .seeds85 svg{float:left;width:31px;margin:2px 0 0 4px}
+.yard85 .seeds85 small{display:block;font-size:12px;line-height:1;color:inherit;margin:4px 0 0}
+.yard85 .choices83 button:disabled{opacity:.56}
+.floor81 button[data-spot]{touch-action:none}
+.floor81 .drop85{box-shadow:inset 0 0 0 3px #6deee0!important}
+.folio81 .floor81 [data-spot]{touch-action:none}
+.floor81 button svg{pointer-events:none}

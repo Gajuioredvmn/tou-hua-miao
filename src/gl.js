@@ -36,20 +36,8 @@ const NPL = 10, NSL = 3;
 const ZERO3 = [0, 0, 0], ONE3 = [1, 1, 1];
 // 影子與實體模型沿用相同的花莖、樹枝彎曲量。
 const FLEX83 = `
-uniform vec3 uFlex83;
-vec3 flex83(vec3 p) {
-  float rise=max(0.0,p.y-uFlex83.z);
-  p.xz+=uFlex83.xy*(rise*rise);
-  return p;
-}`;
-const LIT_VS = FLEX83+`
-attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
-uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uBrush; uniform vec4 uBody84; uniform vec4 uTrail84; uniform float uGlassShift; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
-varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
-void main() {
-  vec3 q = flex83(aPos * uScl) + uOff + aNor * uFat;
-  // 風：花草的上半截輕輕搖
-  if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
+uniform float uTime; uniform float uSway; uniform vec3 uBrush; uniform vec4 uWind85; uniform vec4 uBody84; uniform vec4 uTrail84;
+vec3 grass85(vec3 q){
   // 草叢是一次繪製的靜態網格，在頂點著色器中只撥開接觸花喵的葉子。
   if (uSway < 0.0) {
     vec2 axis=uBody84.zw-uBody84.xy;
@@ -59,15 +47,35 @@ void main() {
     float wake=(1.0-smoothstep(0.2,0.72,length(q.xz-uTrail84.xy)))*uTrail84.z;
     q.xz+=min(0.32,q.y)*bend*d/max(length(d),0.055)+axis*wake*min(0.17,q.y);
     q.y*=1.0-min(0.68,0.45*bend+0.18*wake);
+    float wave=sin(uTime*1.98-dot(q.xz,vec2(.82,.38)));
+    vec2 wind=uWind85.xy+uWind85.w*vec2(wave,.28*wave);
+    q.xz+=min(q.y,.44)*wind*(1.0-.67*bend);
     q.x += q.y * uBrush.z * sin(uTime*2.1 + q.x + q.z);
   }
+  return q;
+}
+uniform vec3 uFlex83;
+vec3 flex83(vec3 p) {
+  float rise=max(0.0,p.y-uFlex83.z);
+  p.xz+=uFlex83.xy*(rise*rise);
+  return p;
+}`;
+const LIT_VS = FLEX83+`
+attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
+uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff;  uniform float uGlassShift; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
+varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
+void main() {
+  vec3 q = flex83(aPos * uScl) + uOff + aNor * uFat;
+  // 風：花草的上半截輕輕搖
+  if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
+  q=grass85(q);
   vPos = q; vNor = aNor; vUV = aUV + vec2(uGlassShift,0.0); gl_Position = uVP * vec4(q, 1.0);
   vec4 sp = uSVP * vec4(q + aNor * 0.05 + uShOff, 1.0); vSh = sp.xyz * 0.5 + 0.5;
 }`;
 // 月光／陽光的影子圖：深度塞進 RGBA
 const SHD_VS = FLEX83+`
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV; uniform mat4 uVP; uniform vec3 uOff; varying vec2 vUV;
-void main() { vUV = aUV; vec4 p = uVP * vec4(flex83(aPos) + uOff, 1.0); gl_Position = p; }`;
+void main() { vUV = aUV; vec4 p = uVP * vec4(grass85(flex83(aPos)+uOff),1.0); gl_Position = p; }`;
 const SHD_FS = `precision highp float;
 uniform sampler2D uTex; varying vec2 vUV;
 void main() { if (texture2D(uTex, vUV).a < 0.5) discard;
@@ -83,7 +91,7 @@ uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uCam;
 uniform float uAlphaTest; uniform float uUnlit; uniform vec4 uTint; uniform vec3 uMinLight; uniform float uAlpha; uniform float uToon;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
 uniform sampler2D uShadow; uniform float uShOn; uniform float uShPx; uniform float uTime; uniform float uCloud; uniform float uWindow; uniform float uWet; uniform vec4 uMist; uniform float uAO; uniform vec4 uRim; uniform vec2 uRimPx;
-uniform vec4 uRipples84[5]; uniform float uPane84;
+uniform vec4 uRipples84[5]; uniform float uPane84; uniform vec4 uWindow85;
 uniform vec4 uReveal; uniform vec2 uHorizon; uniform vec4 uPuddle; uniform vec3 uPoolBasis;
 uniform sampler2D uTorchMap; uniform mat4 uTorchVP; uniform float uTorchOn;
 float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 1.7); }
@@ -223,16 +231,26 @@ void main() {
   vec3 col = mix(tex.rgb * light, tex.rgb, uUnlit);
   if (wetN > 0.0) col = col * (1.0 - 0.3 * wetN) + (spec * 1.6 + uSunCol * 0.16 * sh) * wetN;
   // 店門窗格在地板上的投影。斜照方向和光色隨早晚移動，桌椅和人物仍能遮光。
-  if (uWindow != 0.0 && n.y > 0.94 && abs(vPos.y) < 0.04) {
-    float d = 16.2 - vPos.z;
-    float x = vPos.x + d * uWindow;
-    float pane = min(abs(x - 2.6), abs(x - 10.4));
-    float k = (1.0 - smoothstep(1.32, 1.62, pane)) * smoothstep(0.25, 1.3, d) * (1.0 - smoothstep(4.8, 6.9, d));
-    k *= smoothstep(0.015, 0.112, pane) * smoothstep(0.025, 0.14, abs(d - 3.05));
-    vec3 sun = uWindow > 0.0 ? vec3(1.0, 0.75, 0.40) : vec3(1.0, 0.45, 0.16);
-    vec2 sway=vec2(0.31*sin(uTime*1.7+d),0.18*cos(uTime*1.4+x));
-    k *= 0.57+0.79*smoothstep(0.29,0.77,vn(vPos.xz*3.15+sway));
-    col += (tex.rgb * 0.28 + 0.055) * sun * k * (0.17 + 0.83 * sh);
+  if (uWindow85.x>0.0 && n.y>0.94 && abs(vPos.y)<.04) {
+    float d=16.2-vPos.z;
+    float x=vPos.x+d*uWindow;
+    float pane=min(abs(x-2.6),abs(x-10.4));
+    float k=(1.0-smoothstep(1.27,1.55,pane))*smoothstep(.37,1.32,d)
+           *(1.0-smoothstep(.77,1.0,d/uWindow85.y));
+    // 窗格遮住陽光，遠離玻璃時影子的半影更寬。
+    float pen=.029+.019*max(0.0,d);
+    k*=smoothstep(.029,.048+pen,pane)*smoothstep(.04,.064+pen,abs(d-uWindow85.y*.49));
+    if(k>.002) {
+      vec2 sway=vec2(.29*sin(uTime*1.7+d*.62),.19*cos(uTime*1.4+x*.4));
+      float leaves=vn(vPos.xz*3.15+sway);
+      if(uWindow85.w>.5){
+        float branch=vn(vPos.xz*vec2(.93,1.21)+sway*.33);
+        leaves=leaves*.64+branch*.70-.13;
+      }
+      float scatter=.39+.93*smoothstep(.25,.66,leaves);
+      vec3 sun=mix(vec3(1.0,.83,.52),vec3(1.0,.48,.19),uWindow85.z);
+      col+=(tex.rgb*.31+.059)*sun*k*scatter*(.13+.87*sh)*uWindow85.x;
+    }
   }
   // 月光勾邊：朝月亮那一側的輪廓亮起來
   if (uRim.a > 0.0) { float e = tex.a - texture2D(uTex, vUV + uRimPx).a * uTint.a * uAlpha; col += uRim.rgb * clamp(e, 0.0, 1.0) * (0.25 + 0.75 * sh) * (1.0 - uUnlit); }
@@ -517,6 +535,8 @@ const GL3 = {
     gl.uniform1i(L.u.uTorchMap,2);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,torch?this.torchF.t:this.tex(this.white));
     gl.uniform3fv(L.u.uBrush, env.brush || ZERO3);
+    gl.uniform4fv(L.u.uWind85,env.wind85 || [0,0,0,0]);
+    gl.uniform4fv(L.u.uWindow85,this.q && env.window85 || [0,1,0,0]);
     gl.uniform4fv(L.u.uBody84,env.body84 || [0,0,0,0]);
     gl.uniform4fv(L.u.uTrail84,env.trail84 || [0,0,0,0]);
     gl.uniform1f(L.u.uWindow, this.q ? env.windowLight || 0 : 0);
@@ -714,7 +734,7 @@ const GL3 = {
     ex = Math.round(ex / ps) * ps; ey = Math.round(ey / ps) * ps; const ez = V0[2] * tx + V0[6] * uy + V0[10] * tz;
     const D = 30, O = new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / D, 0, -ex / R, -ey / R, ez / D, 1]);
     this.SVP = M4.mul(O, V0);
-    this.depthPass82(T, this.SVP, L, meshes, sprites);
+    this.depthPass82(T, this.SVP, L, meshes, sprites,env);
     this.shOn = true;
     const s=env.spots?.[0];
     if (!s?.torch || Math.hypot(s.x-this.target[0],s.z-this.target[2])>s.r+6) return;
@@ -731,23 +751,31 @@ const GL3 = {
       const dx=(p.v[0]+p.v[16])*0.5-s.x, dz=(p.v[2]+p.v[18])*0.5-s.z;
       return dx*s.dx+dz*s.dz>0.08 && dx*dx+dz*dz<s.r*s.r;
     });
-    this.depthPass82(tile,this.torchVP,[-s.dx,0,-s.dz],close,actors);
+    this.depthPass82(tile,this.torchVP,[-s.dx,0,-s.dz],close,actors,env);
     this.torchOn=true;
   },
-  depthPass82(T, vp, L, meshes, sprites) {
+  depthPass82(T, vp, L, meshes, sprites,env) {
     const gl=this.gl,S=this.shd;
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.viewport(0, 0, T.n, T.n);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clearColor(1, 1, 1, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(S.p); gl.uniformMatrix4fv(S.u.uVP, false, vp); gl.uniform1i(S.u.uTex, 0); gl.activeTexture(gl.TEXTURE0);
-    let bent=false;
+    // 擺動草葉的網格與投影套用同一份當幀參數。
+    gl.uniform1f(S.u.uTime,env.time||0);
+    gl.uniform3fv(S.u.uBrush,env.brush || ZERO3);
+    gl.uniform4fv(S.u.uWind85,env.wind85 || [0,0,0,0]);
+    gl.uniform4fv(S.u.uBody84,env.body84 || [0,0,0,0]);
+    gl.uniform4fv(S.u.uTrail84,env.trail84 || [0,0,0,0]);
+    let bent=false,grass=false;
     for (const m of meshes) {
       if (!m.mesh?.n) continue;
       this.upload(m.mesh); this.bindLitAttribs(m.mesh.buf);
       gl.uniform3fv(S.u.uOff, m.o?.off || ZERO3);
       if(bent || m.o?.flex83)gl.uniform3fv(S.u.uFlex83,m.o?.flex83 || ZERO3);
       bent=!!m.o?.flex83;
+      if(grass!==!!m.o?.hedge){grass=!!m.o?.hedge;gl.uniform1f(S.u.uSway,grass?-1:0);}
       gl.bindTexture(gl.TEXTURE_2D, this.tex(m.img || this.white)); gl.drawArrays(gl.TRIANGLES, 0, m.mesh.n);
     }
+    if(grass)gl.uniform1f(S.u.uSway,0);
     if(bent) gl.uniform3fv(S.u.uFlex83,ZERO3);
     gl.uniform3fv(S.u.uOff, ZERO3);
     if (sprites.length) {
