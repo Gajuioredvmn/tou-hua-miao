@@ -44,7 +44,7 @@ vec3 flex83(vec3 p) {
 }`;
 const LIT_VS = FLEX83+`
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
-uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uBrush; uniform float uGlassShift; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
+uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uBrush; uniform vec4 uBody84; uniform vec4 uTrail84; uniform float uGlassShift; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
 void main() {
   vec3 q = flex83(aPos * uScl) + uOff + aNor * uFat;
@@ -52,10 +52,13 @@ void main() {
   if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
   // 草叢是一次繪製的靜態網格，在頂點著色器中只撥開接觸花喵的葉子。
   if (uSway < 0.0) {
-    vec2 d = q.xz - uBrush.xy;
-    float bend = (1.0-smoothstep(0.1,0.72,length(d))) * smoothstep(0.06,0.45,q.y);
-    q.xz += 0.25 * bend * d / max(length(d),0.08);
-    q.y -= 0.17 * bend;
+    vec2 axis=uBody84.zw-uBody84.xy;
+    vec2 d=q.xz-uBody84.xy;
+    d-=axis*clamp(dot(d,axis)/max(0.01,dot(axis,axis)),0.0,1.0);
+    float bend=(1.0-smoothstep(0.08,0.60,length(d)))*smoothstep(0.01,0.22,q.y)*uTrail84.w;
+    float wake=(1.0-smoothstep(0.2,0.72,length(q.xz-uTrail84.xy)))*uTrail84.z;
+    q.xz+=min(0.32,q.y)*bend*d/max(length(d),0.055)+axis*wake*min(0.17,q.y);
+    q.y*=1.0-min(0.68,0.45*bend+0.18*wake);
     q.x += q.y * uBrush.z * sin(uTime*2.1 + q.x + q.z);
   }
   vPos = q; vNor = aNor; vUV = aUV + vec2(uGlassShift,0.0); gl_Position = uVP * vec4(q, 1.0);
@@ -80,6 +83,7 @@ uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uCam;
 uniform float uAlphaTest; uniform float uUnlit; uniform vec4 uTint; uniform vec3 uMinLight; uniform float uAlpha; uniform float uToon;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
 uniform sampler2D uShadow; uniform float uShOn; uniform float uShPx; uniform float uTime; uniform float uCloud; uniform float uWindow; uniform float uWet; uniform vec4 uMist; uniform float uAO; uniform vec4 uRim; uniform vec2 uRimPx;
+uniform vec4 uRipples84[5]; uniform float uPane84;
 uniform vec4 uReveal; uniform vec2 uHorizon; uniform vec4 uPuddle; uniform vec3 uPoolBasis;
 uniform sampler2D uTorchMap; uniform mat4 uTorchVP; uniform float uTorchOn;
 float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 1.7); }
@@ -113,6 +117,20 @@ vec4 puddle() {
   float rim=length(q)+0.15*vn(vPos.xz*6.3)+0.06*sin(13.0*q.x+q.y*7.0);
   float mask=1.0-smoothstep(0.86,0.97,rim);
   vec2 wave=vec2(vn(vPos.xz*vec2(8.0,24.0)+uTime*2.2),vn(vPos.zx*vec2(31.0,9.0)-uTime*2.8))-0.5;
+  float glint=0.0;
+  for(int i=0;i<5;i++){
+    vec4 hit=uRipples84[i];
+    if(hit.w>0.0){
+      vec2 delta=vPos.xz-hit.xy;
+      float dist=length(delta);
+      float offset=dist-0.48*hit.z;
+      float amp=hit.w*(1.0-hit.z)*smoothstep(0.0,0.08,hit.z);
+      float front=1.0-smoothstep(0.008,0.038,abs(offset));
+      float back=1.0-smoothstep(0.01,0.033,abs(offset+0.079));
+      wave+=delta/max(0.025,dist)*amp*(front-0.60*back);
+      glint+=amp*(0.65*front+0.27*back);
+    }
+  }
   vec3 ray=reflect(normalize(vPos-uCam), normalize(vec3(0.06*wave.x,1.0,0.13*wave.y)));
   vec3 col=mix(vec3(0.071,0.104,0.205),vec3(0.44,0.56,0.83),0.24+0.56*max(0.0,ray.y));
   float stripe=sin(5.0*vPos.z+wave.y*5.0)*0.04;
@@ -133,11 +151,35 @@ vec4 puddle() {
       col=mix(col,sprite.rgb*vec3(0.57,0.62,0.77),0.86*sprite.a);
     }
   }
-  return vec4(col,mask*0.68);
+  col+=vec3(0.48,0.67,0.95)*glint;
+  return vec4(col,mask*0.72);
 }
 void main() {
   if (uPuddle.w>0.0) { gl_FragColor=puddle(); return; }
+  if (uPuddle.w<0.0) {
+    vec3 ray=vPos-uCam;
+    float depth=(vPos.z-uPuddle.y)/max(0.01,ray.z);
+    vec2 hit=vPos.xy+depth*ray.xy;
+    vec2 uv=vec2(0.5+(hit.x-uPuddle.x)/uPuddle.z,1.0+(hit.y-uPoolBasis.z)/uPuddle.w);
+    if(min(uv.x,uv.y)<0.0 || max(uv.x,uv.y)>1.0)discard;
+    vec4 actor=texture2D(uTex,uv);
+    gl_FragColor=vec4(actor.rgb*vec3(0.74,0.88,0.99)+0.09,actor.a*uAlpha);
+    return;
+  }
   vec4 tex = texture2D(uTex, vUV) * uTint;
+  if(uPane84>0.0) {
+    float angle=abs(normalize(uCam-vPos).z);
+    float grazing=pow(1.0-angle,3.0);
+    if(uPane84<1.5) {
+      vec2 edge=min(vUV,1.0-vUV);
+      float bevel=1.0-smoothstep(0.004,0.018,min(edge.x,edge.y));
+      float sheen=smoothstep(0.55,1.0,sin(4.71*vPos.x-1.94*vPos.y+uCam.x*0.22));
+      tex=vec4(mix(vec3(0.58,0.79,0.88),vec3(1.0,0.98,0.87),bevel+0.19*sheen),
+        0.065+0.24*grazing+0.073*sheen+0.38*bevel);
+    }else{
+      tex.a*=0.64+0.74*grazing+0.31*vUV.y;
+    }
+  }
   if (uReveal.w>0.0) {
     vec3 view=uCam-uReveal.xyz;
     float t=clamp(dot(vPos-uReveal.xyz,view)/max(0.01,dot(view,view)),0.0,1.0);
@@ -188,6 +230,8 @@ void main() {
     float k = (1.0 - smoothstep(1.32, 1.62, pane)) * smoothstep(0.25, 1.3, d) * (1.0 - smoothstep(4.8, 6.9, d));
     k *= smoothstep(0.015, 0.112, pane) * smoothstep(0.025, 0.14, abs(d - 3.05));
     vec3 sun = uWindow > 0.0 ? vec3(1.0, 0.75, 0.40) : vec3(1.0, 0.45, 0.16);
+    vec2 sway=vec2(0.31*sin(uTime*1.7+d),0.18*cos(uTime*1.4+x));
+    k *= 0.57+0.79*smoothstep(0.29,0.77,vn(vPos.xz*3.15+sway));
     col += (tex.rgb * 0.28 + 0.055) * sun * k * (0.17 + 0.83 * sh);
   }
   // 月光勾邊：朝月亮那一側的輪廓亮起來
@@ -235,7 +279,7 @@ varying vec2 vUV;
 uniform highp sampler2D uDepth;
 uniform vec4 uLens; // 投影矩陣的 z 係數、對焦距離、鏡頭目標距離
 uniform vec2 uRadius;
-uniform vec3 uAir;
+uniform vec3 uAir; uniform vec4 uLens84;
 uniform vec4 uBeamA[2]; uniform vec4 uBeamB[2]; uniform float uFocus83;
 // 以視線和光柱中心線的最近點估算散射，場景的實際深度會截短光路。
 float shaft83(vec3 ray,float depth,vec4 a,vec4 b){
@@ -245,13 +289,34 @@ float shaft83(vec3 ray,float depth,vec4 a,vec4 b){
   float t=clamp(-dot(a.xyz,lateral)/max(0.015,dot(lateral,lateral)),0.0,1.0);
   vec3 p=a.xyz+axis*t;
   float along=dot(ray,p)*inv;
-  float w=b.w*mix(0.16,1.0,t);
+  float w=abs(b.w)*mix(0.16,1.0,t);
   float r=length(p-ray*along)/w;
   float clip=smoothstep(-w,w,depth-along)*smoothstep(0.0,1.0,along);
+  if(b.w<0.0) {
+    vec3 offset=(p-ray*along)/w;
+    float bands=sin(dot(offset,vec3(14.,4.,11.))+uLens84.w*0.74)
+               +sin(dot(offset,vec3(24.,6.,19.))-uLens84.w);
+    clip*=0.26+0.74*smoothstep(-0.8,1.26,bands);
+  }
   return a.w*(1.0-smoothstep(0.05,1.0,r))*clip*(1.0-0.77*t);
 }
 float viewDepth(vec2 uv) {
   return uLens.y / (texture2D(uDepth, uv).r * 2.0 - 1.0 + uLens.x);
+}
+// 只在高畫質室內取樣六角光圈，依深度排除前景，避免店貓外緣染上玻璃反光。
+vec3 lens84(float z,float m,vec3 base) {
+  vec3 sum=base;
+  float weight=1.0;
+  for(int i=0;i<6;i++){
+    float a=1.0472*float(i);
+    vec2 uv=vUV+vec2(cos(a),sin(a))*uLens84.xy*(1.5+6.0*m);
+    vec3 col=texture2D(uScene,uv).rgb;
+    float k=(1.0-smoothstep(0.34,1.45,abs(z-viewDepth(uv))))
+            *(1.0+smoothstep(0.60,1.0,max(col.r,max(col.g,col.b))));
+    sum+=k*col;
+    weight+=k;
+  }
+  return sum/weight;
 }
 // 一對相反的視線一起估算遮蔽。同一個斜面上的斜率會抵銷，遠離接觸點的深度跳變也不留黑框。
 float cavity(float z, vec2 offset, float radius) {
@@ -265,7 +330,7 @@ void main() {
   vec3 s = texture2D(uScene, vUV).rgb;
   vec3 bl = texture2D(uBlur, vUV).rgb;
   float y = vUV.y;
-  float light83=0.0;
+  float light83=0.0,tree84=0.0;
   float m = 1.0 - smoothstep(uTilt.x - 0.22, uTilt.x, y) + smoothstep(uTilt.y, uTilt.y + 0.18, y);
   if (uLens.z > 0.0) {
     float z = viewDepth(vUV);
@@ -276,7 +341,10 @@ void main() {
       float fine=cavity(z,span*vec2(0.024,0.024),0.033)+cavity(z,span*vec2(-0.024,0.024),0.033);
       occ+=0.39*fine;
       vec3 ray=vec3((vUV-0.5)/uRadius,-1.0);
-      for(int j=0;j<2;j++)if(uBeamA[j].w>0.0)light83+=shaft83(ray,z,uBeamA[j],uBeamB[j]);
+      for(int j=0;j<2;j++)if(uBeamA[j].w>0.0){
+        float v=shaft83(ray,z,uBeamA[j],uBeamB[j]);
+        if(uBeamB[j].w<0.0)tree84+=v;else light83+=v;
+      }
     }
     s *= 1.0 - vec3(0.93, 0.87, 0.76) * min(0.42, 0.153 * occ);
     // 依照世界距離對焦，保留主角附近的花和移動路線。高處遠景泛出一點空氣色。
@@ -285,12 +353,16 @@ void main() {
     float nearBlur = smoothstep(1.6, 4.5, -d);
     m = (0.33+0.085*uFocus83)*farBlur+(0.48+0.07*uFocus83)*nearBlur;
     if (uFocus83>1.5) m+=0.20*smoothstep(0.8,3.9,abs(d));
+    if(uFocus83>0.0 && uLens84.z>0.5 && abs(d)>0.95){
+      m+=0.16*smoothstep(0.95,3.9,abs(d));
+      bl=mix(bl,lens84(z,m,s),0.65);
+    }
     float haze = smoothstep(0.45, 7.0, z - uLens.w);
     s = mix(s, uAir, haze * 0.34);
     bl = mix(bl, uAir, haze * 0.34);
   }
   vec3 c = mix(s, bl, clamp(m, 0.0, 1.0));
-  c += texture2D(uBloom, vUV).rgb * uBloomK + vec3(1.0,0.73,0.43)*light83;
+  c += texture2D(uBloom, vUV).rgb * uBloomK + vec3(1.0,0.73,0.43)*light83+vec3(0.42,0.67,1.0)*tree84;
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(vec3(l), c, uSat) * uGrade;
   // 電影感：亮部柔和收住、暗部偏冷、亮部偏暖
@@ -364,6 +436,7 @@ const GL3 = {
   // 貼圖：canvas 第一次用到時上傳；canvas.__dirty = true 時重傳
   tex(canvas) {
     const gl = this.gl;
+    if(canvas.__lw)Air84.touched.set(canvas,Air84.tick);
     let e = this.texMap.get(canvas);
     if (e && !canvas.__dirty) return e;
     if (!e) { e = gl.createTexture(); this.texMap.set(canvas, e); }
@@ -444,6 +517,8 @@ const GL3 = {
     gl.uniform1i(L.u.uTorchMap,2);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,torch?this.torchF.t:this.tex(this.white));
     gl.uniform3fv(L.u.uBrush, env.brush || ZERO3);
+    gl.uniform4fv(L.u.uBody84,env.body84 || [0,0,0,0]);
+    gl.uniform4fv(L.u.uTrail84,env.trail84 || [0,0,0,0]);
     gl.uniform1f(L.u.uWindow, this.q ? env.windowLight || 0 : 0);
     gl.uniform1f(L.u.uCloud, env.cloud || 0); gl.uniform1f(L.u.uWet, this.q === 0 ? 0 : env.wet || 0); gl.uniform4fv(L.u.uMist, env.mist || [0, 0, 0, 0]); gl.uniform1f(L.u.uAO, env.ao || 0);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.shOn ? this.shF.t : this.tex(this.white)); gl.activeTexture(gl.TEXTURE0);
@@ -458,9 +533,13 @@ const GL3 = {
       gl.uniform4fv(L.u.uReveal,reveal || [0,0,0,0]);
       this.revealing82=!!reveal; this.lastReveal82=this.env?.reveal;
     }
-    if (o.puddle || this.inPuddle82) gl.uniform4fv(L.u.uPuddle,o.puddle || [0,0,0,0]);
-    if (o.puddle) gl.uniform3fv(L.u.uPoolBasis,o.basis);
-    this.inPuddle82=!!o.puddle;
+    const pane=o.puddle || o.mirror84;
+    if (pane || this.inPuddle82) gl.uniform4fv(L.u.uPuddle,pane || [0,0,0,0]);
+    if (pane) gl.uniform3fv(L.u.uPoolBasis,o.basis);
+    if(o.ripples84)gl.uniform4fv(L.u.uRipples84,o.ripples84);
+    if(this.pane84 || o.pane84)gl.uniform1f(L.u.uPane84,o.pane84 || 0);
+    this.pane84=!!o.pane84;
+    this.inPuddle82=!!pane;
     if(o.flex83 || this.flex83)gl.uniform3fv(L.u.uFlex83,o.flex83 || ZERO3);
     this.flex83=!!o.flex83;
     gl.uniform1f(L.u.uGlassShift, o.glassShift || 0);
@@ -814,7 +893,8 @@ const GL3 = {
       gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.useDepth ? F.depth : F.scene); gl.uniform1i(u.uDepth, 3);
       gl.uniform4f(u.uLens, this.P[10], this.P[14], this.useDepth ? focus || this.dist : 0, this.dist);
       gl.uniform2f(u.uRadius, this.P[0] * 0.5, this.P[5] * 0.5);
-      gl.uniform3fv(u.uAir, o.air || [0.28, 0.34, 0.5]);
+      gl.uniform4f(u.uLens84,1/F.W,1/F.H,this.env?.indoor84?1:0,this.env?.time||0);
+      gl.uniform3fv(u.uAir, this.env?.air84 || o.air || [0.28, 0.34, 0.5]);
       const rich=this.useDepth && !this.frugal83 && this.env?.beams83;
       gl.uniform1f(u.uFocus83,rich?(this.photo82?2:1):0);
       if(rich){

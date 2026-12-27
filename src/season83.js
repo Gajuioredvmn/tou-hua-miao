@@ -62,7 +62,9 @@ const Season83={
     const s=this.quests(r,now),turn=((r.month||1)-1)*4+res.n;
     if(s.last>=turn)return 0;
     s.last=turn;
-    const flowers=(res.deposited||[]).filter(a=>!a.gang&&!a.raid);
+    // V83 以前的夜間存檔沒有送花者，保留無法判斷來源的舊進度。
+    const flowers=(res.deposited||[]).filter(a=>!a.gang&&!a.raid&&a.owner!=='gift'&&
+      (a.delivery84===undefined||a.delivery84==='hua'));
     if(!flowers.length)return 0;
     const types=new Set(flowers.map(x=>x.t)),safe=!res.stats?.caught;
     const season=seasonIdx(r),fest=this.festivals[season],prev=s.stamps;

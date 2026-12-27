@@ -38,7 +38,7 @@ const SMALL_POT_PRICE = 100;
 const BQ_BROWSE = [10.7, 8.75];   // 想買花束的客人站在櫃台前面
 
 class DayScene {
-  constructor(n, evening = false) {
+  constructor(n, evening = false, day84 = null) {
     this.kind = 'day'; this.n = n; this.run = G.run;
     this.map = G.maps.shop; this.bg = G.bg.shop;
     this.fx = new FX(); this.mode = 'play'; this.skip = false; this.tint = 'morning';
@@ -53,6 +53,7 @@ class DayScene {
     else { this.stock = []; this.run.stock = this.stock; }
     if (evening) { this.tint = 'evening'; this.monthStart = n === 1; }
     else { if (n === 5) this.run.roseDone = true; if (n > 1) tdDay(this.run, this.stock); }
+    if(day84)this.stock.push(...day84.unpaid);
     for (const k of STAND_TILES) this.blocked.add(k);
     // 花桶：每一種花一桶（貴的放前面）；賣完的桶子會空掉
     this.dispTypes = n === 1 ? ['wilt', 'wilt'] : [...new Set(this.stock.map(f => f.t))].sort((a, b) => FLOWERS[b].price - FLOWERS[a].price);
@@ -68,6 +69,7 @@ class DayScene {
     Cam.zoom = 1; Cam.follow(this.cat.x, this.cat.y, this.map, 0, true);
     if (R3.on) PREWARM.add([...warmCat(), ...warmPeople(['meiling'], false)]);
     if (R3.on && n > 1) PREWARM.add(warmPeople(SHOPPER_KEYS, false));
+    if(day84)Day84.apply(this,day84);
     this.runner = new Runner(dayScript(this, n));
   }
   // 花桶的位置跟著店面佈置等級（3D 揭曉動畫時會先畫舊的樣子，所以兩種都算得出來）
@@ -149,7 +151,7 @@ class DayScene {
   }
   updateShoppers(dt) {
     const st = storeOf(this.run);
-    if (this.shopOn && !(this.hide && !this.hide.done) && !this.focus) {
+    if (this.shopOn && !this.hold84 && !(this.hide && !this.hide.done) && !this.focus) {
       this.shopT -= dt;
       if (this.shopT <= 0) {
         const max = this.rush ? 4 : 3;
@@ -198,7 +200,7 @@ class DayScene {
   }
   sell(v, pot, wrap) {
     if (v <= 0) return;
-    this.run.money += v; this.daySales += v;
+    this.run.money += v; this.daySales += v; Day84.mark(this);
     this.fx.coin(REGISTER[0] * TS, REGISTER[1] * TS, '+' + Math.round(v).toLocaleString('en-US'), 1.55, 1.15);
     if (pot) this.fx.text(REGISTER[0] * TS - 20, REGISTER[1] * TS + 8, '小盆栽', '#a8f0bc', 1.3, 1.1);
     if (wrap) this.fx.text(REGISTER[0] * TS + 4, REGISTER[1] * TS + 16, '包裝費', '#f6d0a8', 1.3, 1.1);
@@ -240,7 +242,7 @@ class DayScene {
   }
   // ---- 花束 ----
   sellableCount() { return this.stock.filter(f => this.canSell(f)).length; }
-  canBouquet() { return this.n > 1 && this.mode === 'play' && !this.focus && !(this.hide && !this.hide.done) && this.sellableCount() >= BQ_MIN; }
+  canBouquet() { return !this.hold84 && this.n > 1 && this.mode === 'play' && !this.focus && !(this.hide && !this.hide.done) && this.sellableCount() >= BQ_MIN; }
   openStudio(done) { UI.bouquetStudio(this, () => { if (done) done(); }); }
   // 熟客指定：今天店裡的花湊得出來的花束（優先沒做過的）
   pickRequest() {
@@ -263,7 +265,7 @@ class DayScene {
     this.request = Object.assign(c, { bonus: 300 + this.n * 150, done: false });
   }
   requestOk(bq) { const r = this.request; return !!r && (r.kind === 'recipe' ? bq.recipe === r.id : bq.scheme === r.id); }
-  bouquetMade(bq) { this.bouquetFx(bq); }
+  bouquetMade(bq) { Day84.mark(this); this.bouquetFx(bq); }
   bouquetFx(bq) {
     const x = 11 * TS, y = 7.4 * TS;
     this.fx.text(x, y - 18, bq.name + '！', '#ffb3c8', 1.5, 1.4);
@@ -276,6 +278,7 @@ class DayScene {
     const o = (ORDERS[this.n] || []).find(x => x.id === id); if (!o) return;
     const list = this.run.orders[this.n] || (this.run.orders[this.n] = []);
     if (list.some(x => x.id === id)) return;
+    Day84.mark(this);
     list.push(Object.assign({}, o, who ? { who } : {}));
     SFX.play('ui'); SFX.play('coin');
     const k = storeOf(this.run).scooter ? 2 : 1;
@@ -283,6 +286,7 @@ class DayScene {
   }
   addOrderObj(o, night = this.n) {
     const list = this.run.orders[night] || (this.run.orders[night] = []);
+    Day84.mark(this);
     list.push(Object.assign({}, o));
     SFX.play('ui'); SFX.play('coin');
     const k = storeOf(this.run).scooter ? 2 : 1;
@@ -331,7 +335,10 @@ class DayScene {
           if (who && who !== self.meiling) { who.face(o.faceX || self.meiling.x, o.faceY || self.meiling.y); if (who.dir === 'up') who.dir = self.meiling.x >= who.x ? 'right' : 'left'; }
           if (o.listener) o.listener.face(who.x, who.y);
           if (o.intel && !self.run.intel[o.intel] && who) self.spawnBubble(who, o.intel);
-          else if (!o.intel && who && who !== self.meiling && !o.always && Math.random() < (self.n === 1 ? 0.12 : 0.2)) self.spawnBubble(who, null, false, 'gold');
+          else if (!o.intel && who && who !== self.meiling && !o.always) {
+            const gold = self.goldBubble84(who, text);
+            if (gold) self.spawnBubble(...gold);
+          }
         }
         const md = o.mood || moodOf(text), ls = o.listener || (who === self.meiling ? null : self.meiling);
         if (who) { who.bubble = this.t < text.length * 0.1 + 0.2; setMood(who, md); } if (ls && this.t > 0.35) setMood(ls, reactTo(md));
@@ -369,10 +376,19 @@ class DayScene {
   }
   // ---- 情報泡泡 ----
   // 每種泡泡躲法不一樣：一般的會飄、時間的會衝刺、喜好的害羞躲在人後面、警告的一碰就分裂、橘貓的會瞬間移動、金色的跑很快但有罐罐
-  spawnBubble(who, key, practice = false, kind) {
+  // 小電影和一般對話共用同一筆獎勵。隨機訂單重播時客人和台詞可能改變，改以接單順序辨識。
+  goldBubble84(who, text) {
+    if (Math.random() >= (this.n === 1 ? 0.12 : 0.2)) return;
+    const order = this.delivered84 || 0;
+    const source = order < this.orderCount84 ? 'order:' + order : who.key + ':' + text;
+    const id = tdHash((this.step84 || 0) + ':' + source);
+    if (!this.gold84?.has(id)) return [who, null, false, 'gold', id];
+  }
+  spawnBubble(who, key, practice = false, kind, goldId) {
     const type = kind || (practice ? 'rent' : (INTEL_TYPE[key] || 'time'));
     const side = Math.random() < 0.5 ? -1 : 1;
     const b = { key, type, practice, x: who.x, y: who.y - 24, vx: side * rnd(10, 22), vy: rnd(-24, -12), t: 0, life: practice ? 1e9 : type === 'gold' ? 4.6 : 8.5, seed: rnd(0, 6), who, dashT: rnd(0.5, 0.9), blinkT: rnd(1.4, 1.9) };
+    if (type === 'gold') b.goldId = goldId;
     this.bubbles.push(b);
     SFX.play(type === 'gold' ? 'coin' : 'q');
     const hint = { time: '時間泡泡會突然衝刺！看準了再撲', heart: '喜好泡泡很害羞，會躲在說話的人後面', alert: '警告泡泡一碰就分成兩半，兩半都要抓到', cat: '這顆泡泡會瞬間移動！', gold: '金色泡泡！抓到有罐罐，但跑很快' }[type];
@@ -458,6 +474,11 @@ class DayScene {
   popBubble(b, by, pounce) {
     b.dead = true;
     if (by === 'cat') {
+      if (b.type === 'gold' && b.goldId !== undefined) {
+        const claimed = this.gold84 ||= new Set();
+        if (claimed.has(b.goldId)) return;
+        claimed.add(b.goldId);
+      }
       SFX.play('pick'); SFX.play('coin');
       this.fx.ring(b.x, b.y, 14, 'rgba(255,214,90,0.9)', 0.4);
       if (b.practice) { this.fx.text(b.x, b.y - 8, '記下了！', '#ffd25a'); this.practiceDone = true; return; }
@@ -472,7 +493,7 @@ class DayScene {
       if (this.bubbleCombo >= 2) words.push('連抓 ×' + this.bubbleCombo);
       this.fx.text(b.x, b.y - 8, words.length ? words.join('　') : '記下了！', pounce ? '#ff9fcb' : '#ffd25a', 1.6);
       if (cans) this.fx.coin(b.x, b.y + 4, '+' + cans + ' 罐罐', 1.0, 0.9);
-      if (b.type === 'gold') return;
+      if (b.type === 'gold') { Day84.mark(this); return; }
       if (!this.run.intel[b.key]) { this.run.intel[b.key] = this.n; this.heardCount++; }
       UI.toast('記下了：' + INTEL[b.key], 2600);
     } else {
@@ -790,63 +811,74 @@ class DayScene {
 function* dayScript(S, n) {
   if (S.evening) return;   // 從升級店續玩，不能重置訂單或再做一次早上的結算
   const run = S.run, M = S.meiling, mo = run.month || 1;
-  if (n < 5) run.orders[n] = [];
+  if (n < 5 && !S.resumed84) run.orders[n] = [];
   if (n > 1 && n < 5) {
     // 口碑和市佔率看開店時的品種，包花、熟客買走、論劍都不該讓今天變成空店。
-    S.dayStart = S.stock.map(f => f.t);
-    S.pickRequest();
-    yield S.modal(done => UI.tally(run, done, S));
-    S.startShop();
+    if(!S.resumed84)S.dayStart = S.stock.map(f => f.t);
+    if(!S.resumed84)S.pickRequest();
+    if(!S.opened84){
+      yield S.modal(done => UI.tally(run, done, S));
+      S.opened84=true;S.startShop();
+      Day84.mark(S);
+    }
     if (S.stock.length) setTimeout(() => UI.toast(storeOf(run).neon ? '開店！霓虹招牌一亮，客人一個接一個進來' : '開店！客人會進來買昨晚的花', 2600), 300);
     if (mo > 1) { yield* monthDayScript(S, n); return; }
   }
-  if (n === 5) yield S.modal(done => UI.tally(run, done, S));
+  if (n===5 && !S.opened84){yield S.modal(done=>UI.tally(run,done,S));S.opened84=true;}
   if (n === 1) {
-    UI.banner('第一天・早上');
-    yield wait(1.0);
-    yield S.say('花喵，早安。店裡只剩這兩桶快謝的花了……');
-    yield S.say('月底要繳兩萬塊房租，再沒花賣，這間店就要收起來了。');
-    S.spawnBubble(S.meiling, 'rent', true);
-    UI.hideDialog();
-    UI.toast('講到重點會冒出泡泡。拖曳畫面靠近，按「撲」撲過去抓！', 6000);
-    yield until(() => S.practiceDone);
-    UI.toast('就是這樣！跑太快泡泡會被嚇跑，慢慢走近再撲', 3000);
-    yield wait(1.4);
-    // 王太太
-    const w = S.customer('wang');
-    yield S.walkIn(w);
-    yield* S.talk(w, '王太太', [
-      ['美玲啊，我女兒下禮拜結婚，想訂一束紅玫瑰。'],
-      ['歹勢……最近都批不到貨。', null, 'M'],
-      ['唉，我家院子那兩盆紅玫瑰開得正好，可是那是我的寶貝，捨不得剪。', 'wangRose'],
-      ['我每天晚上都在窗邊追劇，追到十二點才睡。', 'wangTV'],
-      ['對了，你們家貓好可愛！我最喜歡貓咪翻肚了～', 'wangCute'],
-    ]);
-    yield S.walkOut(w);
-    // 林先生 + 小柴
-    const l = S.customer('lin');
-    S.dog = new Dog(SHOP_DOOR_OUT[0] + 9, SHOP_DOOR_OUT[1]); S.dog.state = 'walk'; S.dogOwner = l;
-    yield S.walkIn(l, COUNTER_SPOT2);
-    yield* S.talk(l, '林先生', [
-      ['老闆娘，有沒有茉莉？我家院子那兩盆快被小柴啃光了。', 'linJasmine'],
-      ['這傢伙鼻子超靈，一點花香都聞得到。', 'linNose'],
-      ['我每天晚上十一點帶牠出去散步，繞巷子一圈，四十分鐘。', 'linWalk'],
-      ['我是狗派的啦，貓咪撒嬌對我沒用……喵喵叫倒是有點可憐。', 'linDog'],
-    ]);
-    yield S.walkOut(l);
-    for (const bb of S.bubbles) if (bb.held) S.popBubble(bb, 'eaten');
-    S.bubbles = S.bubbles.filter(bb => !bb.dead);
-    S.dog = null;
-    // 阿伯
-    const b = S.customer('bo');
-    yield S.walkIn(b);
-    yield* S.talk(b, '阿伯', [
-      ['美玲，我那盆曇花今晚要開了，十二點開，一個鐘頭就謝。', 'boTanhua'],
-      ['人老了睡不著，半夜都拿手電筒在院子走來走去。', 'boPace'],
-      ['十二點半我一定進去泡茶，老習慣了。', 'boTea'],
-      ['以前我也養過一隻貓，最愛蹭我的腳……', 'boRub'],
-    ]);
-    yield S.walkOut(b);
+    yield* Day84.part(S,1,function*(){
+      UI.banner('第一天・早上');
+      yield wait(1.0);
+      yield S.say('花喵，早安。店裡只剩這兩桶快謝的花了……');
+      yield S.say('月底要繳兩萬塊房租，再沒花賣，這間店就要收起來了。');
+      S.spawnBubble(S.meiling, 'rent', true);
+      UI.hideDialog();
+      UI.toast('講到重點會冒出泡泡。拖曳畫面靠近，按「撲」撲過去抓！', 6000);
+      yield until(() => S.practiceDone);
+      UI.toast('就是這樣！跑太快泡泡會被嚇跑，慢慢走近再撲', 3000);
+      yield wait(1.4);
+      // 王太太
+    });
+    yield* Day84.part(S,2,function*(){
+      const w = S.customer('wang');
+      yield S.walkIn(w);
+      yield* S.talk(w, '王太太', [
+        ['美玲啊，我女兒下禮拜結婚，想訂一束紅玫瑰。'],
+        ['歹勢……最近都批不到貨。', null, 'M'],
+        ['唉，我家院子那兩盆紅玫瑰開得正好，可是那是我的寶貝，捨不得剪。', 'wangRose'],
+        ['我每天晚上都在窗邊追劇，追到十二點才睡。', 'wangTV'],
+        ['對了，你們家貓好可愛！我最喜歡貓咪翻肚了～', 'wangCute'],
+      ]);
+      yield S.walkOut(w);
+      // 林先生 + 小柴
+    });
+    yield* Day84.part(S,3,function*(){
+      const l = S.customer('lin');
+      S.dog = new Dog(SHOP_DOOR_OUT[0] + 9, SHOP_DOOR_OUT[1]); S.dog.state = 'walk'; S.dogOwner = l;
+      yield S.walkIn(l, COUNTER_SPOT2);
+      yield* S.talk(l, '林先生', [
+        ['老闆娘，有沒有茉莉？我家院子那兩盆快被小柴啃光了。', 'linJasmine'],
+        ['這傢伙鼻子超靈，一點花香都聞得到。', 'linNose'],
+        ['我每天晚上十一點帶牠出去散步，繞巷子一圈，四十分鐘。', 'linWalk'],
+        ['我是狗派的啦，貓咪撒嬌對我沒用……喵喵叫倒是有點可憐。', 'linDog'],
+      ]);
+      yield S.walkOut(l);
+      for (const bb of S.bubbles) if (bb.held) S.popBubble(bb, 'eaten');
+      S.bubbles = S.bubbles.filter(bb => !bb.dead);
+      S.dog = null;
+      // 阿伯
+    });
+    yield* Day84.part(S,4,function*(){
+      const b = S.customer('bo');
+      yield S.walkIn(b);
+      yield* S.talk(b, '阿伯', [
+        ['美玲，我那盆曇花今晚要開了，十二點開，一個鐘頭就謝。', 'boTanhua'],
+        ['人老了睡不著，半夜都拿手電筒在院子走來走去。', 'boPace'],
+        ['十二點半我一定進去泡茶，老習慣了。', 'boTea'],
+        ['以前我也養過一隻貓，最愛蹭我的腳……', 'boRub'],
+      ]);
+      yield S.walkOut(b);
+    });
     S.tint = 'evening';
     UI.banner('傍晚');
     yield wait(1);
@@ -854,13 +886,18 @@ function* dayScript(S, n) {
     yield S.say('花喵，晚安。明天再想辦法吧。');
     UI.hideDialog();
     yield wait(0.5);
-    Flow.dayDone(n);
+    S.finished84=true; Flow.dayDone(n);
     return;
   }
 
   UI.banner(monthPre(run) + ['', '', '第二天', '第三天', '第四天', '月底'][n] + '・早上');
   yield wait(1);
-  if (n === 5) { yield* S.rushSale(); yield* endingScript(S); return; }
+  if(n===5){
+    if(S.step84===86){S.settling84=true;yield* newMonthScript(S);return;}
+    yield* S.rushSale();Day84.save(S);S.settling84=true;
+    yield* endingScript(S);return;
+  }
+  if(!S.step84){
   const nightBefore = run.lastNight || {};
   if (nightBefore.total > 0) yield S.say(n === 2 ? '咦？門口怎麼多了這些花……難道真的有花店小精靈？' : '門口又有花了！小精靈今天也來了耶。');
   else yield S.say('今天門口還是沒有花……');
@@ -928,17 +965,19 @@ function* dayScript(S, n) {
     S.addOrder('o4b');
     yield wait(0.8);
   }
+  S.step84=1;Day84.mark(S);
+  }
   // 王太太認花：昨晚有偷到她家的玫瑰，而且還沒發生過
   let roseToday = false;
   if (run.rosePending && !run.roseDone) {
     roseToday = true;
-    yield* roseScript(S);
+    Day84.save(S);S.hold84=true;yield* roseScript(S);S.hold84=false;Day84.mark(S);
   }
   // 警戒一顆星以上的鄰居會上門盤問
-  { const vo = pickVisit(run); if (vo && !(vo === 'wang' && roseToday)) yield* visitScript(S, vo); }
-  yield* homeGiftScript(S);
-  yield* staffScript(S, n);   // 搶輸花喵的店貓，今天來上班
-  if (n === 2) {
+  yield* Day84.event(S,2,function*(){const vo=pickVisit(run);if(vo&&!(vo==='wang'&&roseToday))yield* visitScript(S,vo);});
+  yield* Day84.event(S,3,()=>homeGiftScript(S));
+  yield* Day84.event(S,4,()=>staffScript(S, n));   // 搶輸花喵的店貓，今天來上班
+  if (n === 2 && S.step84<5) {
     const cu = S.customer('cust2');
     yield S.walkIn(cu, COUNTER_SPOT2);
     yield* S.talk(cu, '熟客', [
@@ -946,22 +985,21 @@ function* dayScript(S, n) {
       ['只要給牠罐罐，牠什麼都肯做。'],
       ['啊，我想訂三朵日日春，放在辦公室。'],
     ]);
-    S.addOrder('o2b');
+    S.addOrder('o2b');S.step84=5;
     yield wait(0.6);
     yield S.walkOut(cu);
   }
   // 讓客人再逛一下，然後收店
-  if (S.stock.some(f => S.canSell(f)) || S.bouquets.length || storeOf(run).neon) { let w = 0; yield { update: dt => { if (!UI.modalOpen) w += dt; return w > 10 || (!S.stock.length && !S.bouquets.length && !storeOf(run).neon && !S.shoppers.length); } }; }
-  yield* S.closeShop();
+  yield* Day84.selling(S);
   S.tint = 'evening';
   UI.banner('傍晚');
   yield wait(0.8);
-  yield* staffPickup(S);
+  yield* Day84.event(S,82,()=>staffPickup(S));
   if (S.daySales > 0) yield S.say(`今天賣了 ${money(S.daySales)}！` + ['', '', '花喵，賞你罐罐。', '店好像越來越有樣子了。', '明天就要繳房租了……'][n]);
   else yield S.say(['', '', '今天一朵花都沒賣……花喵，罐罐還是給你。', '今天沒花可賣……', '明天就要繳房租了……'][n] || '花喵，罐罐給你。');
   UI.hideDialog();
   yield wait(0.4);
-  Flow.dayDone(n);
+  S.finished84=true; Flow.dayDone(n);
 }
 
 function* roseScript(S) {
@@ -1018,15 +1056,16 @@ function* endingScript(S) {
   const run = S.run;
   const cf = commissionFail(run);
   if (cf) { yield S.say(`「${cf.who}」的花沒湊齊……${cf.client}很失望，說下次不會再找我們了。`); UI.hideDialog(); }
-  const due = rentDue(run), ok = run.money >= due;
-  yield S.say('今天要繳房租了……我來算算這個月賺了多少。');
+  const due = rentDue(run), ok = !due || run.money >= due;
+  yield S.say(due?'今天要繳房租了……我來算算這個月賺了多少。':'這個月免租，來看看花店的帳本吧。');
   yield S.say('總共是…… ' + money(run.money) + '！');
   if (ok) {
-    yield S.say((run.month || 1) <= 1 ? '夠了！房租夠了！花店保住了！' : '房租夠了！這個月也撐過去了！');
+    yield S.say(!due?'下個月也要一起開店喔，花喵。':(run.month || 1) <= 1 ? '夠了！房租夠了！花店保住了！' : '房租夠了！這個月也撐過去了！');
     yield S.say('花喵，謝謝你每天晚上都乖乖陪著我。');
     S.cat.pose = 'belly'; S.fx.hearts(S.cat.x, S.cat.y - 10, 8); SFX.play('heart');
     run.money -= due; run.debt = 0; run.rentPaid.push(due);
-    UI.toast(`繳了房租 ${money(due)}，剩下 ${money(run.money)}`, 3000);
+    S.step84=86;S.settling84=false;Day84.save(S);S.settling84=true;
+    UI.toast(due?`繳了房租 ${money(due)}，剩下 ${money(run.money)}`:'本月免租，結算完成。', 3000);
     yield wait(1.4);
     S.cat.pose = null;
     yield* newMonthScript(S);
@@ -1037,6 +1076,7 @@ function* endingScript(S) {
     yield S.say('還差 ' + money(short) + '……');
     yield S.say('房東說可以寬限一個月，差的錢加到下個月一起繳。花喵，我們要更努力了。');
     run.graceUsed = true; run.debt = short; run.rentPaid.push(run.money); run.money = 0;
+    S.step84=86;S.settling84=false;Day84.save(S);S.settling84=true;
     yield* newMonthScript(S);
     return;
   }
@@ -1056,7 +1096,7 @@ function* newMonthScript(S) {
   const th = themeOf(run);
   UI.banner(`第${cn(run.month)}個月`);
   yield wait(1.2);
-  if (run.town && run.town.own) yield S.say('房租……啊，不用付了！這間店是我們的。'); else yield S.say(`這個月的房租是 ${money(rentDue(run))}${run.debt ? '（含上個月欠的）' : ''}……房東又漲價了。`);
+  if (World84.allowed(run)&&!run.debt) yield S.say('這個月也免房租，可以專心照顧花了。'); else if (run.town && run.town.own) yield S.say('房租……啊，不用付了！這間店是我們的。'); else yield S.say(`這個月的房租是 ${money(rentDue(run))}${run.debt ? '（含上個月欠的）' : ''}……房東又漲價了。`);
   if (th) yield S.say(th.line);
   if (run.month === 2) setTimeout(() => UI.toast('偷熟的人家可以「熟門熟路」一鍵帶回；但偷太兇，鄰居會起疑、上門盤問、裝防貓設施', 5200), 400);
   UI.hideDialog();
@@ -1067,6 +1107,7 @@ function* newMonthScript(S) {
   yield S.walkIn(cu, COUNTER_SPOT2);
   yield* S.talk(cu, o.who, [[orderLine(o)]]);
   S.addOrderObj(o, 1);
+  saveGame("shop",1);
   yield wait(0.6);
   yield S.walkOut(cu);
   S.tint = 'evening';
@@ -1081,49 +1122,60 @@ function orderLine(o) { return `我想訂${FLOWERS[o.t].name} ${o.n} 朵，今�
 // 第二個月起的白天：鄰居盤問、客人訂花、慢慢賣花
 function* monthDayScript(S, n) {
   const run = S.run;
-  if (duelPending(run, n)) { S.shopOn = false; S.duelHold = true; }   // 論劍日：先論劍再開門，花不會先被買走
-  UI.banner(`第${cn(run.month)}個月・第${NUM[n]}天`);
-  yield wait(1);
-  yield* duelDayScript(S, n);
-  const nb = run.lastNight || {};
-  yield S.say(nb.total > 0 ? pick(['門口又有花了！小精靈今天也來了耶。', '今天的花也好漂亮～花喵，你知道是誰放的嗎？', '花店小精靈又來了！']) : '今天門口沒有花……');
-  UI.hideDialog();
-  yield* gardenMorningScript(S);
-  yield* lostFoundScript(S);
-  yield* homeGiftScript(S);
-  yield* staffScript(S, n);
-  yield* chainMorningScript(S, n);
-  yield* equipDayScript(S, n);
-  if (!(yield* gangRescueScript(S)) && !(yield* gangIntroScript(S)) && !(yield* zoneStoryScript(S)) && !(yield* breedStoryScript(S)) && !(yield* obstStoryScript(S)) && !(yield* repStoryScript(S)) && !(yield* heistStoryScript(S)) && !(yield* seasonStartScript(S)) && !(yield* newYearScript(S, n)) && !(yield* chainStoryScript(S)) && !(yield* rivalStoryScript(S)) && !(yield* gardenStoryScript(S)) && !(yield* storeStoryScript(S)) && !(yield* nmStoryScript(S)) && !(yield* neighborStoryScript(S))) yield* dayEventScript(S);
-  const vo = pickVisit(run);
-  if (vo) yield* visitScript(S, vo);
-  yield* commissionScript(S, n);
-  yield* flowerShowScript(S, n);
-  const k = 1 + (Math.random() < 0.5 ? 1 : 0);
-  for (let i = 0; i < k; i++) {
+  if(!S.step84){
+    if (duelPending(run,n)) { S.shopOn=false; S.duelHold=true; }
+    UI.banner('第'+cn(run.month)+'個月・第'+NUM[n]+'天');
+    yield wait(1);
+    if(S.duelHold) {Day84.save(S);S.hold84=true;}
+    yield* duelDayScript(S,n);
+    S.hold84=false;S.step84=1;Day84.mark(S);
+    const nb=run.lastNight||{};
+    yield S.say(nb.total>0?pick(['門口又有花了！小精靈今天也來了耶。','今天的花也好漂亮～花喵，你知道是誰放的嗎？','花店小精靈又來了！']):'今天門口沒有花……');
+    UI.hideDialog();
+  }
+  // 每個只結算一次的早晨事件都使用獨立編號。回店時不重複發獎。
+  yield* Day84.event(S,2,()=>gardenMorningScript(S));
+  yield* Day84.event(S,3,()=>lostFoundScript(S));
+  yield* Day84.event(S,4,()=>homeGiftScript(S));
+  yield* Day84.event(S,5,()=>staffScript(S,n));
+  yield* Day84.event(S,6,()=>chainMorningScript(S,n));
+  yield* Day84.event(S,7,()=>equipDayScript(S,n));
+  yield* Day84.event(S,8,function*(){
+    if (!(yield* gangRescueScript(S)) && !(yield* gangIntroScript(S)) && !(yield* zoneStoryScript(S)) && !(yield* breedStoryScript(S)) && !(yield* obstStoryScript(S)) && !(yield* repStoryScript(S)) && !(yield* heistStoryScript(S)) && !(yield* seasonStartScript(S)) && !(yield* newYearScript(S, n)) && !(yield* chainStoryScript(S)) && !(yield* rivalStoryScript(S)) && !(yield* gardenStoryScript(S)) && !(yield* storeStoryScript(S)) && !(yield* nmStoryScript(S)) && !(yield* neighborStoryScript(S))) yield* dayEventScript(S);
+  });
+  yield* Day84.event(S,9,function*(){const vo=pickVisit(run);if(vo)yield* visitScript(S,vo);});
+  yield* Day84.event(S,10,()=>commissionScript(S,n));
+  yield* Day84.event(S,11,()=>flowerShowScript(S,n));
+  S.batch84=false;
+  const k=S.orderCount84 ||= (1 + (Math.random() < 0.5 ? 1 : 0));
+  for (let i = S.delivered84||0; i < k; i++) {
     const o = genOrder(run, n), cu = S.customer(pick(['cust1', 'cust2', 'shopA', 'shopC', 'shopE', 'shopF']));
     yield S.walkIn(cu, COUNTER_SPOT2);
     yield* S.talk(cu, o.who, [[orderLine(o)]]);
-    S.addOrderObj(o);
+    S.addOrderObj(o);S.delivered84=i+1;
     yield wait(0.6);
     yield S.walkOut(cu);
   }
-  yield* regularScript(S, n);
-  if (n === 4) { const left = Math.max(0, rentDue(run) - run.money); yield S.say(left > 0 ? `這個月還差 ${money(left)}……還有最後一晚。` : '房租夠了！可是多存一點總是好的。'); UI.hideDialog(); }
-  if (S.stock.some(f => S.canSell(f)) || S.bouquets.length || storeOf(run).neon) { let w = 0; yield { update: dt => { if (!UI.modalOpen) w += dt; return w > 10 || (!S.stock.length && !S.bouquets.length && !storeOf(run).neon && !S.shoppers.length); } }; }
-  yield* S.closeShop();
-  const chr = chainDayEnd(S), rpr = repDayEnd(S);
+  yield* Day84.event(S,12,()=>regularScript(S,n));
+  if (n === 4 && rentDue(run)) { const left = Math.max(0, rentDue(run) - run.money); yield S.say(left > 0 ? `這個月還差 ${money(left)}……還有最後一晚。` : '房租夠了！可是多存一點總是好的。'); UI.hideDialog(); }
+  yield* Day84.selling(S);
+  const chr=S.step84<81&&chainDayEnd(S),rpr=S.step84<81&&repDayEnd(S);
+  if(S.step84<81){S.step84=81;Day84.mark(S);}
   S.tint = 'evening';
   UI.banner('傍晚');
   yield wait(0.8);
-  yield* staffPickup(S);
+  yield* Day84.event(S,82,()=>staffPickup(S));
   if (chr) { const d = Math.round(chr.after - chr.before); UI.toast(`對面的花漾：今天市佔率 ${Math.round(chr.after)}%（${d >= 0 ? '+' : ''}${d}）${chr.parts.filter(p => p[1] && p[0] > 0).slice(0, 3).map(p => p[1]).join('、')}`, 3400); yield wait(0.6); }
   if (rpr) { const r0 = rpr.revs[0]; UI.toast(`口碑 ${rpr.delta >= 0 ? '+' : ''}${rpr.delta}${rpr.after > rpr.before ? `・升到 Lv.${rpr.after}！` : ''}　${r0 ? `${'★'.repeat(r0.s)}「${r0.text}」` : ''}`, 3800); yield wait(0.6); }
+  if(S.step84<83){
+  S.step84=83;
   const tuition = classIncome(run) + regularDaily(run) + catCornerIncome(run);
   if (tuition) { run.money += tuition; S.daySales += tuition; UI.toast(`花藝教室的學費 +${money(tuition)}`, 2400); SFX.play('coin'); }
-  const ddy = duelDaily(run); if (ddy) { if (tuition) yield wait(1.2); run.money += ddy.v; S.daySales += ddy.v; UI.toast(ddy.msg, 2400); SFX.play('coin'); }
+  const ddy = duelDaily(run); if (ddy) { run.money += ddy.v; S.daySales += ddy.v; UI.toast(ddy.msg, 2400); SFX.play('coin'); }
+  Day84.mark(S);
+  }
   yield S.say(S.daySales > 0 ? `今天賣了 ${money(S.daySales)}！花喵，賞你罐罐。` : '今天沒什麼生意……花喵，罐罐還是給你。');
   UI.hideDialog();
   yield wait(0.4);
-  Flow.dayDone(n);
+  S.finished84=true; Flow.dayDone(n);
 }

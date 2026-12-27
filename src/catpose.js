@@ -305,7 +305,7 @@ class CatRig {
     const q = this.q, cs = Math.cos(this.psi), sn = Math.sin(this.psi), W = (x, z) => [cs * x - sn * z, sn * x + cs * z], In = (X, Z) => [cs * X + sn * Z, cs * Z - sn * X];
     // 支撐期把腳印留在地圖上。步幅變化或小轉彎時，抵銷身體實際移動的距離。
     // 後跟抬起、急轉或已經超出腳能伸到的距離，就鬆開腳印，交回擺腿動作。
-    if (o.stride && Math.abs(this.turnRate || 0) < 4) {
+    if (o.stride && Math.abs(this.turnRate || 0) < (o.pivot84 ? 9 : 4)) {
       const feet = this.stride || (this.stride = {});
       for (const [n, x, y, z, w] of CFEET) {
         if (G[y] > 0.06 || q[y] > 0.55 || G[w] > 0.42) { feet[n] = null; continue; }
@@ -313,7 +313,11 @@ class CatRig {
         q[y] = 0;
         if (p) {
           const [u, v] = In(p[0] - o.stride[0], p[1] - o.stride[1]);
-          if (Math.abs(u - G[x]) < 2.4 && Math.abs(v - G[z]) < 1.0) { q[x] = u; q[z] = v; }
+          // 外腳支撐急轉時允許較寬的步幅。接近可伸展上限，逐漸把落腳點交還給步態。
+          const turn=o.pivot84?Math.min(1,Math.abs(this.turnRate||0)/7):0;
+          const limit=Math.max(Math.abs(u-G[x])/(2.4+.5*turn),Math.abs(v-G[z])/(1+1.18*turn));
+          const hold=o.pivot84?1-smooth(clamp((limit-.88)/.56,0,1)):Number(limit<1);
+          q[x]=lerp(q[x],u,hold); q[z]=lerp(q[z],v,hold);
         }
         feet[n] = W(q[x], q[z]);
       }
@@ -338,6 +342,7 @@ class CatRig {
   // reach：手（腳）要剛好碰到臉上的某個地方，先算出頭在哪，再把手擺過去
   solve() {
     const q = this.pose();
+    if(this.stress84>0) {q.stress84=this.stress84; q.bank84=this.bank84||0;}
     q.pressF83 = this.pressF83 || 0; q.pressH83 = this.pressH83 || 0;
     if (this.paws82) fitPaws82(q, this.paws82);
     // 相機繞著貓轉時，世界裡的視線和腳印要留在原處。

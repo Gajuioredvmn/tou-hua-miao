@@ -2,6 +2,7 @@
 const Safe83={
   slot:ACTIVE83, known:undefined, conflict:false, damaged:false, backupFailed:false,
   key(n) { return n===1?'thm-save-v1':'thm-save-v1-slot'+n; },
+  upgrade() {return this.slot===1?'thm-save-before-v84':SAVE_KEY+'-before-v84';},
   before() {return this.slot===1?'thm-save-before-v83':SAVE_KEY+'-before-v83';},
   // 用校驗碼偵測意外變動，不涉及帳號、密碼或網路。
   sum(text) {
@@ -32,7 +33,9 @@ const Safe83={
          (r.stock!==undefined&&(!Array.isArray(r.stock)||!r.stock.every(f=>record(f)&&typeof f.t==='string'&&Object.hasOwn(FLOWERS,f.t))))||
          (r.orders!==undefined&&(!record(r.orders)||!Object.values(r.orders).every(x=>Array.isArray(x)&&x.every(o=>o&&Object.hasOwn(FLOWERS,o.t)))))||
          ['upg','store','stats','flags'].some(k=>r[k]!==undefined&&!record(r[k])))return null;
-      if(obj?.mid82&&!Journey82.valid(obj.mid82)||
+      if(obj?.day84&&(obj.kind!=='day'||!Day84.valid(obj.day84))||
+        obj?.mid82&&!Journey82.valid(obj.mid82)||
+        obj?.run?.world84&&!World84.valid(obj.run.world84)||
         obj?.run?.season83&&!Season83.valid(obj.run.season83))return null;
       return normSave(obj);
     } catch(_){return null;}
@@ -41,6 +44,10 @@ const Safe83={
     const raw=localStorage.getItem(SAVE_KEY);
     if(boot||this.known===undefined)this.known=raw;
     const d=this.inspect(raw);
+    if(boot&&d&&d.release===83){
+      try{if(!localStorage.getItem(this.upgrade()))localStorage.setItem(this.upgrade(),raw);}
+      catch(_){this.backupFailed=true;}
+    }
     if(boot&&d&&(!d.release||d.release<83)) {
       try{
         if(!localStorage.getItem(this.before()))localStorage.setItem(this.before(),raw);
@@ -52,10 +59,10 @@ const Safe83={
     return Vault81.history()[0]||this.backup();
   },
   backup(){
-    try{return this.inspect(localStorage.getItem(this.before()));}catch(_){return null;}
+    try{return this.inspect(localStorage.getItem(this.upgrade()))||this.inspect(localStorage.getItem(this.before()));}catch(_){return null;}
   },
   changed(){
-    this.conflict=true;
+    this.conflict=true;Day84.status(false);
     if(UI.toastEl)UI.toast('另一個分頁已更新這個欄位。這邊已停止寫入，請到「存檔」重新載入。',6200);
   },
   guard() {

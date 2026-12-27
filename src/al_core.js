@@ -45,7 +45,7 @@ class WorkScene extends NightScene {
   finish() { }
 }
 // 先把那家店的模型準備好，再走進去
-function alGo(run, id, ret) { return MDL.only('s_' + id).then(() => setScene(new WorkScene(run, id, ret), 'work')); }
+function alGo(run, id, ret) { return MDL.only('s_' + id).then(ok => ok && setScene(new WorkScene(run, id, ret), 'work')); }
 class MsWork extends MsHome {
   constructor(sc, id) {
     const B = MSHOP[id], W = AL[id], D = Object.create(B); Object.assign(D, { start: null, tick: null, bye: null, onCrash: null, onNoise: null, cover: null, see: null, spots: null, song: hm => (hm.ph === 'play' || hm.ph === 'teach' ? W.song || 'msji' : W.calm || 'day'), bumps: W.bumps || B.bumps });

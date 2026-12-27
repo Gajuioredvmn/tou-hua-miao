@@ -98,7 +98,7 @@ const Scenery82 = {
     if (!st.pools82) st.pools82=PUDDLES.map(([x,z,r])=>{
       const m=new MeshBuilder(), h=0.016, d=r*0.76;
       m.quad(GL3.white,[x-r,h,z-d],[x+r,h,z-d],[x+r,h,z+d],[x-r,h,z+d],[0,1,0]);
-      return {mesh:m.build()[0].mesh,x,z};
+      return {mesh:m.build()[0].mesh,x,z,r};
     });
     const v=F.player?.v;
     // 直接取角色當幀的四角，保留翻面、離地高度與環繞拍照的角度。
@@ -106,7 +106,7 @@ const Scenery82 = {
     const puddle=w?[(v[0]+v[16])/2,(v[2]+v[18])/2,v[6]>v[22]?-w:w,v[1]-v[9]]:[0,0,1,1];
     const basis=w?[(v[16]-v[0])/w,(v[18]-v[2])/w,v[9]]:ZERO3;
     for (const p of st.pools82) if (Math.abs(p.z-z)<11 && Math.abs(p.x-x)<8)
-      F.blend.push({mesh:p.mesh,img:F.player?.img || GL3.white,o:{puddle,basis,keepSolid:true}});
+      F.blend.push({mesh:p.mesh,img:F.player?.img || GL3.white,o:{puddle,basis,ripples84:Air84.ripples(sc,F,p),keepSolid:true}});
     if (!st.paw82) st.paw82=this.paw();
     const last=sc.step82, marks=(sc.prints82 || []).filter(p=>t-p.time<4);
     const dist=last && Math.hypot(x-last.x,z-last.z);

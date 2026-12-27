@@ -153,7 +153,8 @@ function catSolve(q, psi, th) {
     }
     if (tuck < 0.98 && tuck > 0.02) L = go(V3.mul(off, tuck), V3.mul(pk, tuck));
     const contact = clamp(1 - (L.paw[1]/BODY_K-ground-.9)*2,0,1);
-    L.press83 = ((fr ? q.pressF83 : q.pressH83) || 0) * contact * (1-L.lm);
+    const support=q.stress84 ? q.stress84*(fr?1:.92)*(1-.53*sd*q.bank84) : 0;
+    L.press83 = Math.max(support,(fr ? q.pressF83 : q.pressH83) || 0) * contact * (1-L.lm);
     return L;
   });
   // 尾巴：從骨盆後面長出來；麒麟尾只有短短一截，尾端折一個角

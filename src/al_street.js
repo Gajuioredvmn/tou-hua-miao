@@ -130,7 +130,7 @@ StreetScene.prototype.render3D = function () {
 StreetScene.prototype.render = function (ctx) { ctx.fillStyle = '#4a7450'; ctx.fillRect(0, 0, View.w, View.h); };
 
 // ---------- 接到傍晚 ----------
-function alStreet(run, n, town, at) { MDL.only('street').then(() => setScene(new StreetScene(run, n, { town, at }), 'none')); }
+function alStreet(run, n, town, at) { return MDL.only('street').then(ok => ok && setScene(new StreetScene(run, n, { town, at }), 'none')); }
 {
   const d0 = Flow.dayDone; Flow.dayDone = function (n) { const run = G.run; if (townOpen(run) || !alAny(run) || !R3.on) return d0.call(this, n); UI.shop(run, () => UI.fade(() => alStreet(run, n, null)), n); };
   // 小鎮上的「花街」按鈕、合作的店分的錢

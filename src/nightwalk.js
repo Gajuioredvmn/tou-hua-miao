@@ -32,7 +32,7 @@ const NightWalk81 = {
   hint(run) {
     return this.watches.map(w=>{
       const fave=this.learned(run,w);
-      return fave ? w.name+'今晚會多看一眼'+fave[2]+'。' : '';
+      return fave ? w.name+'今晚會折返查看'+fave[2]+'。' : '';
     }).join('');
   },
   brief(run,n,rules,ev) {
@@ -46,6 +46,20 @@ const NightWalk81 = {
     sc.weather81={id,age:0,next:6,flash:0,strike:0,mask:0};
     if (id==='fog') sc.visMult *= .72;
     sc.watch81=this.watches.map(w=>({w, learned:this.learned(sc.run,w), seen:new Set(), checked:false}));
+    // 記住常走的巷口。沿既有、可通行的路折返，不穿牆、不傳送。
+    for(const a of sc.watch81){
+      const npc=sc[a.w.id];
+      if(!npc?.route?.length)continue;
+      npc.normal84 ||= npc.route.slice();npc.route=npc.normal84.slice();
+      if(!a.learned)continue;
+      if(a.w.id==='lin'){
+        const x=npc.route[2][0],y=clamp(a.learned[1],15,35)*TS;
+        npc.route.splice(3,0,[x,y],[x,y-1.3*TS],[x,y]);
+      }else{
+        const near=a.learned[1]>34?3:1;
+        npc.route.splice(near+1,0,npc.route[near-1],npc.route[near]);
+      }
+    }
     sc.pathWait81=0;
   },
   step(sc,dt) {

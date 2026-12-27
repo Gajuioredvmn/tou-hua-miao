@@ -11,7 +11,7 @@ const Vault81 = {
     Safe83.guard();
     const input=Safe83.unpack(JSON.parse(raw));
     raw=Safe83.pack(input);
-    const current = normSave(input);
+    const current = Safe83.inspect(raw);
     if (!current) throw Error('無法儲存進度。');
     const old = loadSave(), previous = this.history();
     try { localStorage.setItem(SAVE_KEY,raw); }
@@ -27,13 +27,13 @@ const Vault81 = {
     }
     Safe83.written(raw);
     if (!old && !previous.length) return;
-    const id = d => JSON.stringify([d.kind,d.n,d.run,d.mid82]);
+    const id = d => JSON.stringify([d.kind,d.n,d.run,d.mid82,d.day84]);
     // 同晚的定時存檔只留上一個時間點，給出門前、傍晚等進度保留空間。
     let sameNight = false;
     const seen = new Set([id(current)]);
     const keep = [...(old?[old]:[]),...previous].filter(d => {
       const k = id(d);
-      if (d.mid82 && current.mid82 && d.n===current.n && d.run.month===current.run.month && !seen.has(k)) {
+      if (((d.mid82 && current.mid82)||(d.day84 && current.day84)) && d.n===current.n && d.run.month===current.run.month && !seen.has(k)) {
         if (sameNight) return false;
         sameNight = true;
       }
@@ -50,7 +50,7 @@ const Vault81 = {
     const d=loadSave();
     if (!d||Safe83.conflict) return false;
     for (const key of keys) d.run[key]=run[key];
-    d.t=Date.now(); d.release=83;
+    d.t=Date.now(); d.release=84;
     try { this.write(JSON.stringify(d)); Cloud.save(d); return true; }
     catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); return false; }
   },
@@ -82,7 +82,7 @@ const Vault81 = {
     }
     visit(d, 0);
     if (!obj(d) || !obj(d.run) || d.v !== 1 || !Number.isInteger(d.n) ||
-        (d.release != null && !integer(d.release, 1, 83)) ||
+        (d.release != null && !integer(d.release, 1, 84)) ||
         (d.t != null && !integer(d.t, 0, 8640000000000000))) fail();
     const r = d.run, base = newRun();
     if (!Number.isInteger(r.month) || r.month < 1 || !Number.isFinite(r.money) || !Number.isFinite(r.cans)) fail();
@@ -141,7 +141,9 @@ const Vault81 = {
     if (r.paths81 !== undefined && (!obj(r.paths81) || !Object.entries(r.paths81).every(([k, found]) =>
       NightWalk81.paths.some(p => p.key === k) && typeof found === 'boolean'))) fail();
     if (r.instinct81 !== undefined && !rows(r.instinct81, n => n === 1 || n === true)) fail();
+    if (d.day84 != null && (d.kind!=='day'||!Day84.valid(d.day84))) fail();
     if (d.mid82 != null && (d.kind!=='night'||!Journey82.valid(d.mid82))) fail();
+    if (r.world84!=null && !World84.valid(r.world84)) fail();
     if (r.season83!=null && !Season83.valid(r.season83)) fail();
     if (r.bond82 != null && !Bond82.valid(r.bond82)) fail();
     if (r.wet82 != null && !(typeof r.wet82 === 'number' && r.wet82>=0 && r.wet82<=1)) fail();
@@ -160,28 +162,34 @@ const Vault81 = {
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   },
   open(back,message='') {
-    const cur = loadSave(), prev = this.history();
+    const cur = loadSave(), prev = this.history(), rescue=this.rescue84;
     const line = (s,i) => `<section class="slot81"><div><h3>${i<0?'目前進度':'備份 '+(i+1)}</h3>
       ${esc(saveLabel(s))}<small>${esc(new Date(s.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}　${money(s.run.money)}</small></div>
       <button data-slot="${i}">${i<0?'匯出檔案':'還原'}</button></section>`;
     UI.modal(`<p class="eyebrow">換裝置・找回進度</p><h2>花喵存檔</h2>${Safe83.panel(cur)}
-      <p>匯出目前存檔，就可以到新裝置匯入。夜間每隔 20 秒在巷子裡安全存檔，跳躍、追逐和特殊場景會暫緩。</p>
-      ${G.scene?.kind==='night' ? '<nav class="nav81"><button data-now82>儲存這一刻</button></nav>':''}
+      ${rescue?`<section class="slot81"><div><h3>這次尚未寫入</h3>${esc(saveLabel(rescue))}<small>${Safe83.date(rescue)}　${money(rescue.run.money)}</small></div>
+      <button data-rescue84>匯出救援檔</button></section><p class="warn">關頁後這份暫存會消失。請先匯出，再於有儲存空間時匯入。</p>`:''}
+      ${Offline84.supported?'<nav class="nav81"><button data-offline84></button></nav>':''}
+      <p>匯出目前存檔，就可以到新裝置匯入。白天成交、晚上送花及暫停時自動存檔。追逐、小遊戲與劇情轉場會等到安全時再存。</p>
+      ${(['night','day'].includes(G.scene?.kind)&&!G.scene.finished84&&!G.scene.evening) ? '<nav class="nav81"><button data-now82>儲存這一刻</button></nav>':''}
       ${cur ? line(cur,-1) : '<p>目前沒有自動存檔。</p>'}
       <label class="file81">從檔案匯入<input aria-label="從檔案匯入" type="file" accept=".json,application/json"></label>
       <div role="alert">${esc(message)}</div>
       <p>瀏覽器空間足夠時，另保留前三次不同的進度。</p>${prev.map(line).join('')}`,
       [{label:'返回',primary:true,onClick:back}],{pause:true,cancel:0,cls:'folio81'});
     const card = UI.cardEl, input = card.querySelector('input');
+    if(rescue)card.querySelector('[data-rescue84]').onclick=()=>this.export(rescue);
+    const offline=card.querySelector('[data-offline84]');
+    if(offline){Offline84.message(Offline84.text||'下載全部場景供離線玩（約 10 MB）');offline.onclick=()=>Offline84.get();}
     const now=card.querySelector('[data-now82]');
     if (now) now.onclick=()=>{
-      const result=Journey82.save(G.scene);
-      this.open(back,result===true?'已記錄 '+fmtTime(G.scene.time)+' 的位置和花朵。':result===false?'無法寫入，請檢查儲存空間。':'請先回到巷子，等花喵站穩、脫離追逐再儲存。');
+      const result=Day84.flush();
+      this.open(back,result===true?(G.scene.kind==='day'?'已儲存花店營收、庫存和目前進度。':'已記錄 '+fmtTime(G.scene.time)+' 的位置和花朵。'):result===false?'無法寫入，請檢查儲存空間。':G.scene.kind==='day'?'劇情或帳款結算中。完成後會自動存檔，中途離開會從上個存檔點續玩。':'請先回到巷子，等花喵站穩、脫離追逐再儲存。');
     };
     const choose = (s, verb) => {
       UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
         if (!ok) return this.open(back);
-        s.t = Date.now(); s.release = 83;
+        s.t = Date.now(); s.release = 84;
         try { this.write(JSON.stringify(s)); }
         catch (_) { return this.open(back,'儲存失敗，原有進度仍在。請檢查瀏覽器儲存空間。'); }
         // reload 會觸發 pagehide。不可把還原前仍在執行的夜晚重新覆寫回去。

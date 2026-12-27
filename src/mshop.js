@@ -291,11 +291,12 @@ function msCut(sc, cut, cb) {
 
 // ================= 進去、出來 =================
 function msGo(sc) {
-  const P = sc.msg; if (!P || sc.zone || sc.nab) return; const id = P.id; sc.mode = 'homefade'; Input.release(); UI.setAction(null); UI.setSkills([]); UI.setWait(false, false); if (sc.waiting) sc.stopWait(); MDL.only(MSHOP[id].id); CATV.say('mew', { vol: 0.6 }); SFX.play('meowR'); msCut(sc, new MsTrip(sc, id, 'go'), () => msEnter(sc, id));
+  const P = sc.msg; if (!P || sc.zone || sc.nab) return; const id = P.id; Journey82.save(sc); sc.mode = 'homefade'; Input.release(); UI.setAction(null); UI.setSkills([]); UI.setWait(false, false); if (sc.waiting) sc.stopWait(); Bundles83.warm(MSHOP[id].id); CATV.say('mew', { vol: 0.6 }); SFX.play('meowR'); msCut(sc, new MsTrip(sc, id, 'go'), () => msEnter(sc, id));
 }
 function msEnter(sc, id) {
   const D = MSHOP[id]; if (!D || sc.zone) return; const c = sc.cat; sc.mode = 'homefade';
-  UI.fade(() => MDL.only(D.id).then(() => {
+  UI.fade(() => MDL.only(D.id).then(ok => {
+    if(!ok)return;
     if (G.scene !== sc || sc.mode !== 'homefade') return; const hm = new MsHome(sc, D), g = D.gate; hm.S.n++; hm.MS.n++; sc.zone = hm; sc.mode = 'zone'; const z0 = Math.min(g.z + 0.5, hm.L - 0.2); Object.assign(c, { box: null, pose: null, top: false, h: 0, hidden: false, home: false, und: null, play: null, climb: null, inv: 1.6, dir: 'up', x: g.x * TS, y: z0 * TS, jump: { x0: g.x * TS, y0: z0 * TS, x1: (g.x + (g.in ? g.in[0] : 0)) * TS, y1: (g.z + (g.in ? g.in[1] : -0.55)) * TS, t: 0, dur: 0.42, h0: 0, h1: 0, top: false, hopPx: 5 } }); hm.flap = 0.8; sc.snapCam = true; R3.cam.ready = false; if (D.enter) D.enter(hm, sc);
     UI.banner(hm.pt ? '賞花會' : D.name); const hi = typeof D.hello === 'function' ? D.hello(hm) : D.hello; setTimeout(() => { if (sc.zone === hm && hi) UI.toast(hi, 5200); }, 1300);
   }));

@@ -63,13 +63,39 @@ body:is(.alcine,.cuteon,.hrcine) #safe .pad, body:is(.hriai,.sfjob) #safe .pad.s
 .board83 [data-pad83=extra] { width:62px; height:62px; border-radius:50%; font-size:12px; line-height:1; padding:4px 0 9px; color:#34254e; background:#ffe0c1; }
 .board83 [data-pad83=extra] i { font:26px/1 sans-serif; }
 .folio81 .padChoices83 button { min-width:0; padding-inline:5px; }
-.folio81 .cal83 { margin:8px 0; }
-.cal83 summary { font-size:14px; color:var(--lamp); cursor:pointer; padding:8px 0; }
-.cal83 .nav81 button { padding-inline:5px; }
+.folio81 :is(.cal83,.ears84) { margin:8px 0; }
+:is(.cal83,.ears84) summary { font-size:14px; color:var(--lamp); cursor:pointer; padding:8px 0; }
+:is(.cal83,.ears84) .nav81 button { padding-inline:5px; }
 @media (max-height:420px) {
   .padHint83 { margin-top:max(8px,env(safe-area-inset-top)); }
   .padHint83 b { font-size:17px; }
   .padHint83 p { display:none; }
   .padEditor83 .btns { padding-top:7px; }
   .padEditor83 .btn { min-height:39px; }
+}
+
+/* 分店選單和跳躍鍵分屬兩側。直向時把招牌和店長靠到同側，讓出一條拇指區。 */
+body.fsidle #safe[data-hand83] #btn-act { transform:none; }
+#safe[data-hand83] #fsui {
+  display:flex; flex-direction:column; align-items:flex-start; bottom:12px;
+  left:0; right:0; width:100%; max-width:none; margin:0;
+}
+#safe[data-hand83=left] #fsui { align-items:flex-end; margin-left:auto; }
+#safe[data-hand83=left] #fsui .sw-btn { left:auto; right:6px; }
+#safe.wide84[data-hand83] #fsui { width:min(366px,100% - 106px); }
+#safe #fsui .fs-btns { width:100%; box-sizing:border-box; }
+#safe #fsui .fs-board {
+  box-sizing:border-box; margin:0 5px 14px; max-width:calc(100% - 10px);
+  padding:6px 10px; pointer-events:none;
+}
+#safe:not(.wide84) #fsui .fs-board { max-width:calc(100% - 100px); }
+#safe:not(.wide84) #fsui .fs-name { flex-wrap:wrap; gap:5px; font-size:15px; }
+#safe:not(.wide84) #fsui .fs-pips { gap:3px; }
+#safe:not(.wide84) #fsui .fs-pips i { width:8px; height:8px; }
+#safe:not(.wide84) #fsui .fs-btns { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto; gap:5px; }
+#safe:not(.wide84) #fsui .fs-btns button { font-size:14px; padding:6px 3px; }
+#safe:not(.wide84) #fsui .fs-tag { font-size:11px; padding:2px 4px 2px 12px; }
+/* 賣萌、橘貓指令、出擊選擇或花車選色時，底下的動作鍵暫停接受點擊。 */
+#safe:has(#sheet:not([hidden]),#gaui:not([hidden])) :is(#controls,#skills,#btn-oc,#btn-moon) {
+  visibility:hidden; pointer-events:none;
 }

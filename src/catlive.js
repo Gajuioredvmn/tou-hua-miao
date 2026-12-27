@@ -109,6 +109,8 @@ CatRig.prototype.drive = function (c) {
     const w = Math.sin(this.t * 3.6), w2 = Math.sin(this.t * 3.6 - 0.9); goal = cposeQ('rub', { cx: 7.6 + w * 1.9, px: -8.8 + w2 * 1.3, cz: w * 1.1, pz: w2 * 0.9, yc: w * 0.3, yp: -w * 0.18, rc: w * 0.12, rp: w2 * 0.1, hr: 0.4 + w * 0.3, ny: w * 0.4, hp: -0.06 + w * 0.18, py: 14.5 + Math.abs(w2) * 0.4, tb: 1.42 + Math.sin(this.t * 31) * 0.035 }); psi = S > 0 ? 0.25 : Math.PI - 0.25; this.clip = null;
   } else if (!walking && !c.und && !this.landT && c.senses81 && c.senses81.active && (c.senses81.tense || c.senses81.shake || c.senses81.sniff)) {
     [goal, psi] = catPause81(this, c.senses81, head, opt);
+  } else if (!walking && c.feel84?.shake && !c.warn && !c.greet82) {
+    [goal,psi]=catPause81(this,c.feel84,head,opt);
   } else if (!walking && c.greet82) {
     const p = Bond82.greetPose(c.greet82);
     goal = cposeQ(p.n, p.o); psi = p.psi; opt.turn = p.turn; opt.k = p.k;
@@ -225,7 +227,10 @@ CatRig.prototype.drive = function (c) {
     if (c.senses81.tense) (opt.direct || (opt.direct = {})).pu = 13;
   }
   if (!c.play && !c.climb && !c.jump && !c.box && c.spin === undefined && (!c.pose || c.pose === 'loaf')) {
-    if (c.carry && c.carry.length) carryPose82(c,this,goal,walking);
+    if (c.carry && c.carry.length) {
+      carryPose82(c,this,goal,walking);
+      if (!walking) opt.still=true;  // 穩住花梗，視線可以轉動，嘴巴不亂晃。
+    }
     if (c.senses81 && c.senses81.active && c.senses81.wet) {
       const wet = c.senses81.wet;
       goal.puff = (goal.puff || 0) - 0.37 * wet;
@@ -234,9 +239,11 @@ CatRig.prototype.drive = function (c) {
     }
   }
   if (c.life83) Life83.look(c,this,goal,psi,opt,walking);
+  this.stress84=0;this.bank84=fresh?0:this.bank84;
+  if (typeof Paws84!=='undefined') Paws84.motion(c,this,goal,opt,walking,dt);
   if (fresh) { this.snap(goal, psi); this.owner = c.keep; }
   else if (dt > 0) this.step(dt, goal, Object.assign(opt, { psi }));
-  this.paws82 = c.senses81 && c.senses81.active ? catPaws82(c, this) : null;
+  this.paws82 = c.senses81?.active || c.feel84 ? catPaws82(c,this) : null;
   this.dt = dt; return this;
 };
 function mirrorLegs(q) { for (const [a, b] of [['ax', 'bx'], ['ay', 'by'], ['dx', 'ex'], ['dy', 'ey'], ['oa', 'ob']]) { const A = q[a], B = q[b]; q[a] = B; q[b] = A; } for (const [a, b] of [['az', 'bz'], ['dz', 'ez']]) { const A = q[a], B = q[b]; q[a] = -B; q[b] = -A; } }
@@ -299,6 +306,8 @@ catSprites = function (F, c, o = {}) {
   if (c.life83?.fly) Life83.drawFly(F,c.life83.fly);
   if (c.box) return b;
   if (c.senses81 && c.senses81.active && c.senses81.shake) wetDrops81(F, c, hw, c.senses81.shake);
+  const sc84=homeLive(), partner84=sc84?.cat===c&&sc84.orange;
+  if(partner84?.feel84?.shake) wetDrops81(F,partner84,partner84.h||0,partner84.feel84.shake);
   if (!o.noGear) gearEyeGlow(F, c, lift0);
   if (c.carry.length) mouthFlowers(F, c, r, c.carry.map(f => f.t), hop + lift0);
   // 奔跑時腳邊揚起的小煙

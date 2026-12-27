@@ -7,12 +7,15 @@ const Life83 = {
     if ((!day && sc.kind !== 'night') || sc.mode !== 'play' || sc.zone || Film.on || sc.held || sc.card ||
         sc.tr || sc.doll || sc.focus || sc.cutin || sc.gone || sc.hs?.gone || sc.cute || c.play) {
       if (c.life83) c.life83 = null;
+      if (c.feel84) c.feel84=null;
+      if (root.orange?.feel84) root.orange.feel84=null;
       return;
     }
     const s = c.life83 || (c.life83 = { time:0, next:0, still:0, wait:3.3, near:0, affection:0 });
     s.time += dt;
     s.affection = Math.max(0, s.affection - dt);
     if (day) this.butterfly(sc, s, dt);
+    if (typeof Paws84!=='undefined') Paws84.tick(sc,dt);
     const hidden = c.und || c.box || c.hidden || c.bed || c.climb || c.jump || c.spin !== undefined ||
       (c.pose && c.pose !== 'loaf') || c.greet82;
     s.target = hidden ? null : this.attend(sc, s);
@@ -98,7 +101,7 @@ const Life83 = {
       q.hy = lerp(q.hy || 0,clamp(delta*.88,-1.72,1.72),gain);
       q.ny = lerp(q.ny || 0,clamp(delta*.45,-.8,.8),gain);
       q.cam = (q.cam || 0)*(1-gain);
-      q.hp = lerp(q.hp || 0,clamp(u.up*.65,-.45,.62),gain);
+      if(!c.carry.length) q.hp = lerp(q.hp || 0,clamp(u.up*.65,-.45,.62),gain);
       q.hr = (q.hr || 0) + (u.kind==='butterfly' ? .20 : .085)*Math.sin(delta*1.6)*gain;
       if (!walking) opt.still = true;
       Object.assign(opt.direct || (opt.direct={}),{gx:27,gy:27,pu:9});
@@ -271,6 +274,7 @@ if (typeof Cat!=='undefined') {
   Cat.prototype.draw=function (g) {
     const s=this.life83;
     if (!s || R3.on) return oldDraw83.call(this,g);
+    if (G.scene?.cat===this && G.scene.play84) Paws84.flat(g,G.scene);
     if (!this.play && !this.box && !this.und && !this.carry.length && !this.climb && !this.bed) {
       const coat=coatNow(), rig=catRigOf(this,coat);
       rig.long=coat.long;rig.danger=catDanger(this);

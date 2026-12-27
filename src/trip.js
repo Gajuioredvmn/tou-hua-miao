@@ -51,7 +51,7 @@ class TripZone extends MsWork {
 }
 const tpLine = (hm, S) => { const W = hm.AL; return !S.st && !S.was ? W.fail : S.st > S.was ? `罐罐 +${S.cans}　這裡的裝潢便宜 ${S.st} 成` : S.st >= 3 ? '滿分！' : `下一顆星：${W.next[S.st]}`; };
 for (const k of TRIPS) AL_ZONE[k] = TripZone;
-function tpGo(run, id, ret) { return MDL.only('s_' + id).then(() => setScene(new WorkScene(run, id, ret), 'work')); }
+function tpGo(run, id, ret) { return MDL.only('s_' + id).then(ok => ok && setScene(new WorkScene(run, id, ret), 'work')); }
 
 // ---------- 從世界地圖飛過去 ----------
 const TP_TW = [23.8, 121];

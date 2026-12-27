@@ -90,6 +90,8 @@ const UI = {
     if (sc.n === 1) {
       const got = DAY1_INTEL.filter(k => run.intel[k]).length;
       this.setHTML(this.moneyEl, 'money', `<span class="lbl">情報</span><b class="px">${got}</b><span class="of">/${DAY1_INTEL.length}</span>`);
+    } else if(!rentDue(run)){
+      this.setHTML(this.moneyEl,'money',`<span class="lbl">免租</span><b class="px">${Math.round(run.money).toLocaleString('en-US')}</b>`);
     } else this.setHTML(this.moneyEl, 'money', `<span class="lbl">房租</span><b class="px">${Math.round(run.money).toLocaleString('en-US')}</b><span class="of">/${Math.round(rentDue(run) / 1000)}k</span>`);
     this.setHTML(this.cansEl, 'cans', `<img src="${G.icons.can}" alt=""><b class="px">${run.cans}</b>`);
     // 店裡還有幾束花、今晚的訂單
@@ -193,9 +195,10 @@ const UI = {
   pause() {
     if (this.modalOpen || !G.scene || G.scene.kind === 'title') return;
     if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
+    Day84.flush();
     const html = `<h2>暫停</h2>
       <nav class="nav81 pause82"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}
-        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button>':''}
+        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button>':''}
         ${Photo82.allowed(G.scene)?'<button data-page="photo">拍照</button>':''}
         ${G.scene.kind==='night'?'<button data-page="secrets">祕境地圖</button>':''}
       </nav>
@@ -229,7 +232,7 @@ const UI = {
     const back = () => { this.closeModal(); this.pause(); };
     for (const b of this.cardEl.querySelectorAll('[data-page]')) b.onclick = () => ({
       settings: () => Prefs81.open(back), save: () => Vault81.open(back),
-      spring83: () => Lounge83.open(G.run,back), bond: () => Bond82.open(back), photo: () => Photo82.open(back), secrets: () => Secrets82.guide(back),
+      alley84: () => World84.open(G.run,back), spring83: () => Lounge83.open(G.run,back), bond: () => Bond82.open(back), photo: () => Photo82.open(back), secrets: () => Secrets82.guide(back),
       notes: () => NightWalk81.notes(back), layout: () => Layout81.open(G.run,back)
     })[b.dataset.page]();
     for (const b of this.cardEl.querySelectorAll('[data-listen]')) b.onclick = () => {
@@ -296,7 +299,9 @@ const UI = {
   },
   // ---------- 各種結算畫面 ----------
   rentBar(run, extra = 0, pending = 0) {
-    const R = rentDue(run), p = clamp((run.money + extra) / R, 0, 1), q = clamp((run.money + extra + pending) / R, 0, 1) - p;
+    const R = rentDue(run);
+    if(!R)return `<div class="rent"><div class="rent-top"><span>本月免租</span><b class="px">${money(run.money+extra)}</b></div><div class="rent-bar"><i style="width:100%"></i></div></div>`;
+    const p = clamp((run.money + extra) / R, 0, 1), q = clamp((run.money + extra + pending) / R, 0, 1) - p;
     return `<div class="rent"><div class="rent-top"><span>${(run.month || 1) > 1 ? '第' + cn(run.month) + '個月房租' : '月底房租'}${run.debt ? '<small>（含上個月欠的）</small>' : ''}</span><b class="px">${Math.round(run.money + extra).toLocaleString('en-US')} / ${R.toLocaleString('en-US')}</b></div><div class="rent-bar"><i style="width:${(p * 100).toFixed(1)}%"></i>${pending > 0 ? `<s style="width:${(q * 100).toFixed(1)}%"></s>` : ''}</div>${pending > 0 ? `<p class="rent-note">淡色：今天賣完花之後（+${Math.round(pending).toLocaleString('en-US')}）</p>` : ''}</div>`;
   },
   tally(run, done, S) {
@@ -332,6 +337,8 @@ const UI = {
     const prev = run.nightTotals && run.nightTotals.length > 1 ? run.nightTotals[run.nightTotals.length - 2] : 0;
     const growth = prev > 0 && R.total > 0 ? `<p class="growth">這一晚的總價值 <b class="px">${N(R.total)}</b>，是上一晚的 <b class="px">×${(R.total / prev).toFixed(1)}</b></p>` : '';
     const html = `<p class="eyebrow">第${NUM[R.n]}晚的成果</p><h2>${title}</h2>${gradeHTML(R.grade)}
+      ${R.small84?'<p class="seal83">巷口委託　'+esc(R.small84)+'　罐罐 +2</p>':''}
+      ${R.free84?'<p class="seal83">'+(R.free84===2?'無盡經營達標　花章 +2、罐罐 +10':'新一輪經營目標已開放')+'</p>':''}
       ${R.stamps83?`<p class="seal83">四季花語　花章 +${R.stamps83}　・　暫停可讀來信</p>`:''}
       ${items.length ? `<h3>今天店裡要賣的花</h3><ul class="tally">${rows}</ul>` : (R.deposited.length ? '' : '<p class="lead">店裡今天又是空的……</p>')}
       ${mults.length ? `<p class="mults">${mults.map(esc).join('<span>・</span>')}</p>` : ''}
@@ -355,8 +362,9 @@ const UI = {
       totEl.textContent = '+' + N(R.now * e);
       canEl.textContent = '+' + Math.round(R.cans * e);
       const m = from + R.now * e;
-      bar.style.width = (clamp(m / rentDue(run), 0, 1) * 100).toFixed(1) + '%';
-      top.textContent = N(m) + ' / ' + rentDue(run).toLocaleString('en-US');
+      const due=rentDue(run);
+      bar.style.width = due?(clamp(m/due,0,1)*100).toFixed(1)+'%':'100%';
+      top.textContent = due?N(m)+' / '+due.toLocaleString('en-US'):money(m);
       if (R.now > 0 && Math.floor(t * 60) % 4 === 0) SFX.play('coin');
       if (k < 1) requestAnimationFrame(step);
     };
@@ -364,6 +372,7 @@ const UI = {
   },
   shop(run, done, n) {
     // 月初從上一個月的第 5 天進入這裡，存的是即將出門的那一晚。
+    if(G.scene?.kind==='day')G.scene.finished84=true;
     const checkpoint = () => saveGame('shop', n);
     const st = storeOf(run);
     let tab = 'store', pickIdx = -1, BD = {};
@@ -418,8 +427,10 @@ const UI = {
           <button type="button" class="tab ${tab === 'garden' ? 'on' : ''} ${BD.garden ? 'dot' : ''}" data-tab="garden" role="tab" aria-selected="${tab === 'garden'}">頂樓花園<small>${gardenOpen(run) ? (gardenOf(run).lv ? GARDEN_LV[gardenOf(run).lv - 1].pots + ' 盆' : '還沒蓋') : '第二個月'}</small></button>
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
-        </div>${tab==='store'?'<button class="entry83" data-hub83>四季花語　·　委託、來信與擴建　 ›</button>':''}${body}`;
+        </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button></div>':''}${body}`;
       this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), checkpoint) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      const open84=this.cardEl.querySelector('[data-hub84]');
+      if(open84)open84.onclick=()=>World84.open(run,()=>render(false));
       const open83=this.cardEl.querySelector('[data-hub83]');
       if(open83)open83.onclick=()=>Lounge83.open(run,()=>render(false));
       this.cardEl.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { SFX.play('ui'); tab = b.dataset.tab; pickIdx = -1; render(false); }));
@@ -511,7 +522,7 @@ const UI = {
       th ? `這個月是${th.name}：${Object.keys(th.boost).map(t => FLOWERS[t].name + ' ×' + th.boost[t]).join('、')}` : null,
       `巡守隊今晚巡 ${rules.patrol.length} 次。`,
       rules.butler ? '大宅管家今晚在花園巡。' : null,
-      n === 4 ? `明天月底要繳房租 ${money(rentDue(run))}！` : null,
+      n === 4 && rentDue(run) ? `明天月底要繳房租 ${money(rentDue(run))}！` : null,
     ].filter(Boolean);
     const news = newsList.map(t => `<li>${esc(t)}</li>`).join('');
     const known = Object.keys(INTEL).filter(k => run.intel[k]);
@@ -640,7 +651,7 @@ const Cloud = {
       while (this.pending) {
         const p = this.pending; this.pending = null;
         const d = await this.doc(); if (!d) break;
-        try { await d.set({ v: 1, release: p.release, kind: p.kind, n: p.n, t: p.t, run: JSON.stringify(p.run), mid82: p.mid82 ? JSON.stringify(p.mid82) : null }); } catch (e) { }
+        try { await d.set({ v: 1, release: p.release, kind: p.kind, n: p.n, t: p.t, run: JSON.stringify(p.run), day84:p.day84?JSON.stringify(p.day84):null, mid82: p.mid82 ? JSON.stringify(p.mid82) : null }); } catch (e) { }
       }
     } finally { this.busy = false; }
   },
@@ -649,23 +660,29 @@ const Cloud = {
       const d = await this.doc(); if (!d) return null;
       const snap = await d.get(); if (!snap || !snap.exists) return null;
       const x = snap.data(); if (!x || !x.run) return null;
-      return { v: x.v, release: x.release, kind: x.kind, n: x.n, t: x.t, run: JSON.parse(x.run), mid82: x.mid82 ? JSON.parse(x.mid82) : undefined };
+      return { v: x.v, release: x.release, kind: x.kind, n: x.n, t: x.t, run: JSON.parse(x.run), day84:x.day84?JSON.parse(x.day84):undefined,mid82: x.mid82 ? JSON.parse(x.mid82) : undefined };
     } catch (e) { return null; }
   },
 };
-function saveGame(kind, n, mid82) {
+function saveGame(kind, n, mid82, day84) {
   if (!G.run||Safe83.conflict) return false;
   Season83.make(G.run);
-  const p = { v: 1, release: 83, kind, n, t: Date.now(), run: G.run, mid82 };
+  const p = { v: 1, release: 84, kind, n, t: Date.now(), run: G.run, mid82, day84 };
   let stored = false;
   let snapshot;
   try {
     snapshot = JSON.stringify(p);
-    Vault81.write(snapshot); stored = true;
+    Vault81.write(snapshot); stored = true; Vault81.rescue84=null;
   } catch (e) {
-    if (!window.claude?.use) UI.toast('無法儲存進度，請確認瀏覽器允許網站儲存資料並有足夠空間。', 5200);
+    // 配額不足或瀏覽器禁止寫入時，仍可在這個分頁匯出最近的完整快照。
+    if(!Safe83.conflict&&snapshot){
+      try{Vault81.rescue84=Vault81.parse(snapshot);}catch(_){}
+    }
+    if (!Safe83.conflict && !window.claude?.use) UI.toast(Vault81.rescue84?
+      '寫入失敗。離開前請到「存檔」匯出救援檔。':'無法儲存，請檢查裝置空間與網站權限。',5200);
   }
   if (!Safe83.conflict && snapshot && window.claude && window.claude.use) Cloud.save(JSON.parse(snapshot));
+  Day84.status(stored);
   return stored;
 }
 function normSave(d) {
@@ -708,6 +725,8 @@ function saveLabel(d) {
   if (d.kind === 'shop') return `第${cn(m)}個月・第${NUM[n]}天傍晚`;
   if (d.kind === 'night' && d.mid82) return `第${cn(m)}個月・第${NUM[n]}晚 ${fmtTime(d.mid82.time)}`;
   if (d.kind === 'night') return `第${cn(m)}個月・第${NUM[n]}晚出門前`;
+  if (d.day84?.step===86) return '第'+cn(m)+'個月・租金已結算';
+  if (d.day84) return '第'+cn(m)+'個月・第'+NUM[n]+'天'+(d.day84.step>=81?'收店':'營業中');
   if (n >= 5) return `第${cn(m)}個月・月底繳房租`;
   return `第${cn(m)}個月・第${NUM[n]}天早上`;
 }
@@ -800,7 +819,10 @@ const Flow = {
   resume(d) {
     G.run = d.run;
     UI.fade(() => {
-      if (d.kind==='night' && d.mid82) {
+      if (d.kind==='day' && d.day84) {
+        setScene(new DayScene(d.n,false,d.day84),undefined,true);
+        UI.toast('接續花店，今日營收 '+money(d.day84.sales)+'。');
+      } else if (d.kind==='night' && d.mid82) {
         const sc = Journey82.restore(d);
         setScene(sc, undefined, true);
         UI.toast('接續 '+fmtTime(sc.time)+' 的夜行，已送回 '+sc.deposited.length+' 朵花。');

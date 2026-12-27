@@ -71,7 +71,7 @@ class BzZone extends MsWork {
 }
 AL_ZONE.bz = BzZone;
 MUSIC.M.bzsong = { bpm: 146, ch: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 56]], sc: [69, 71, 72, 76, 77, 81], d: 0.78, w: 'sawtooth', v: 0.022, pad: 0.02 };
-function bzGo(run, ret) { return MDL.only('s_bz').then(() => setScene(new WorkScene(run, 'bz', ret), 'work')); }
+function bzGo(run, ret) { return MDL.only('s_bz').then(ok => ok && setScene(new WorkScene(run, 'bz', ret), 'work')); }
 // 不謝號飄在地球上；打完以後，整顆地球都在下花雨
 function bzShip() { if (TEX.bzsh) return TEX.bzsh; const c = makeCanvas(420, 260), g = c.getContext('2d'); g.scale(100, 100); g.lineWidth = 0.05; g.strokeStyle = '#2a3048'; g.lineJoin = 'round'; const q = g.createLinearGradient(0, 0.1, 0, 1.6); q.addColorStop(0, '#ffffff'); q.addColorStop(1, '#8a94b0'); g.fillStyle = q; g.beginPath(); g.ellipse(2.1, 0.85, 1.9, 0.72, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#6a7696'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0.42, 0.85); g.lineTo(0.04, 0.85 + s * 0.6); g.lineTo(0.5, 0.85 + s * 0.42); g.fill(); g.stroke(); } g.fillStyle = '#4a5474'; CM.rr(g, 1.45, 1.6, 1.4, 0.45, 0.14); g.fill(); g.stroke(); g.fillStyle = '#ffd98a'; for (let i = 0; i < 4; i++) g.fillRect(1.6 + i * 0.3, 1.72, 0.18, 0.16); g.fillStyle = '#5a6484'; g.font = `900 0.56px ${BOLD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('不謝花', 2.15, 0.88); c.__mip = true; return (TEX.bzsh = { img: c, w: 1.5, h: 0.93, lift: 0 }); }
 {

@@ -129,6 +129,7 @@ const Air83 = {
     if(!this.leaves)this.leaves=[];
     if(!this.leaves[i])this.leaves[i]={canopy:this.foliage(i),ground:this.carpet(i)};
     const art=this.leaves[i], floor=this.floor(st);
+    art.used84=Air84.tick;
     const shade=night?[0.45,0.47,0.67]:[0.73,0.72,0.76];
     for(const mesh of [floor.all,i===3 && floor.snow]) if(mesh)
       F.lit.push({mesh,img:art.ground,o:{blend:'alpha',alphaTest:0.025,minLight:shade,
@@ -173,12 +174,13 @@ const Air83 = {
   wind(sc,F,night) {
     if(!GL3.q)return;
     const c=sc.cat,t=c.t, wind=night?(sc.weather81?.id==='typhoon'?0.16:sc.event==='rain'?0.085:0.047):0.021;
+    const body=Air84.body(sc);
     const springs=sc.springs83 || (sc.springs83=new Map());
     for(const p of F.lit) {
       const o=p.o;
       if(!o?.plant83 || o.flex83)continue;
       const [x,y,z]=o.off;
-      const dx=x-c.x/TS,dz=z-c.y/TS,dist=Math.hypot(dx,dz);
+      const [dx,dz,dist]=Air84.contact(body,x,z);
       const phase=x*3.62+z*1.54;
       let ax=wind*(Math.sin(2*t+phase)+0.41*Math.sin(t*4.24+x));
       let az=0.72*wind*Math.cos(2.7*t+phase);
@@ -186,9 +188,12 @@ const Air83 = {
         const id=x+'|'+z;
         let q=springs.get(id);
         if(!q) springs.set(id,q={t:t-0.036,x:0,z:0,vx:0,vz:0});
-        const h=clamp(t-q.t,0,0.045), force=(0.23+(c.running?0.12:0))*smooth(clamp((1-dist)*2,0,1))/Math.max(dist,0.07);
-        q.vx=(q.vx+h*160*(dx*force-q.x))*Math.exp(-h*10);
-        q.vz=(q.vz+h*160*(dz*force-q.z))*Math.exp(-h*10);
+        const h=clamp(t-q.t,0,0.045);
+        // 以接觸深度與奔跑方向決定偏移；鬆手時枝葉仍會晃幾下。
+        const touch=smooth(clamp((0.84-dist)/0.53,0,1));
+        const force=(0.24+(c.running?0.14:0))*touch/Math.max(dist,0.065),drag=0.12*body.weight*touch;
+        q.vx=(q.vx+h*160*(dx*force+drag*body.dx-q.x))*Math.exp(-h*9);
+        q.vz=(q.vz+h*160*(dz*force+drag*body.dz-q.z))*Math.exp(-h*9);
         q.x+=q.vx*h; q.z+=q.vz*h; q.t=t;
         ax+=q.x;az+=q.z;
       }
@@ -412,6 +417,7 @@ const Air83 = {
   prepare(sc,st,F,env) {
     const i=seasonIdx(sc.run), night=st.kind==='night';
     env.season83=i;
+    Air84.prepare(sc,st,F,env);
     this.grove(sc,st,F,i);
     this.wind(sc,F,night);
     if(night){
@@ -420,5 +426,6 @@ const Air83 = {
     }
     this.rainGlass(sc,st,F);
     this.beams(sc,st,F,env);
+    Air84.canopy(sc,F,env);
   }
 };

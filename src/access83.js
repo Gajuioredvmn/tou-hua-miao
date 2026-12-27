@@ -87,9 +87,35 @@ const Access83 = {
       set(k + '-x', b.x); set(k + '-y', b.y); set(k + '-top', b.y + b.h);
     }
   },
+  // 分店會依裝修、店長及字型增加或減少按鈕，只在面板改變時重算安全位置。
+  branch(panel) {
+    this.store = panel;
+    this.observer?.observe(panel);
+    this.storeChanges = new MutationObserver(() => this.refresh());
+    this.storeChanges.observe(panel, { childList:true, attributes:true, attributeFilter:['hidden'] });
+  },
+  clearStore(m, boxes) {
+    const panel = this.store;
+    if (!panel || panel.hidden) return boxes;
+    const blocked = [];
+    for (const node of panel.querySelectorAll('.fs-board,.sw-btn,.fs-btns,.fs-tag')) {
+      const r = node.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const x = this.prefs.hand === 'left' ? r.left - m.left : m.left + m.w - r.right;
+      blocked.push({ x, y:m.bottom - r.bottom, w:r.width, h:r.height+3 });
+    }
+    // 此處只有「跳／下來」鍵。現場避讓不會改寫玩家儲存的直橫向設定。
+    const b = boxes.act, x = b.x, y = b.y;
+    const safe = this.fit(b, x, y, blocked, m);
+    if (safe) return { ...boxes, act:safe };
+    const above = Math.max(10, ...blocked.map(r => r.y + r.h + 10));
+    return { ...boxes, act:{ ...b, x:0, y:above } };
+  },
   refresh() {
     const m = this.measure();
-    this.paint(this.safe, m, this.layout(m, this.prefs));
+    this.safe.dataset.hand83 = this.prefs.hand;
+    this.safe.classList.toggle('wide84',m.w >= 430);
+    this.paint(this.safe, m, this.clearStore(m, this.layout(m, this.prefs)));
     const d = this.edit;
     if (!d) return;
     d.drag = null; d.m = m; d.boxes = this.layout(m, d.draft);

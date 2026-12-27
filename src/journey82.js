@@ -16,7 +16,7 @@ const Journey82 = {
         s.listening || s.raid || s.grab || s.cute || s.duel || s.jhDuel || s.cat.jump || s.cat.und || s.orange?.busy ||
         s.cat.climb || s.mn.rush || s.pcut || s.lookUp || s.tail?.on || s.viewers.some(v=>v?.state==='alert')) return false;
     if (s.nev?.phase==='on' && ['truck','meteor','temple'].includes(s.nev.id)) return false;
-    return !UI.modalOpen || UI.cardEl.classList.contains('folio81') || !!UI.cardEl.querySelector('.pause82');
+    return !UI.modalOpen || G.paused || UI.cardEl.classList.contains('folio81') || !!UI.cardEl.querySelector('.pause82');
   },
   save(s) {
     if(!this.ready(s)) return;
@@ -84,7 +84,7 @@ const Journey82 = {
         friend:!!s.ob.dog?.friend, fragrant:s.pots.findIndex(p=>p.fragrant)} : undefined,
       state:this.props(s,this.fields),cat:this.props(c,'x y dir t top h hidden home noiseT petalT'),
       box:c.box?c.box.t:null,carry:carried(c),orange:carried(s.orange),
-      deposited:s.deposited.map(f=>({t:f.t,fresh:f.fresh,owner:f.owner,idx:f.idx,raid:!!f.raid})),
+      deposited:s.deposited.map(f=>({t:f.t,fresh:f.fresh,owner:f.owner,idx:f.idx,raid:!!f.raid,delivery84:f.delivery84})),
       pots:s.pots.map(p=>[p.t,!!p.avail,!!p.gold,!!p.again,!!p.gone,p.tx,p.ty]),
       used:s.objs.map(o=>!!o.used),stats:{...s.stats},petals:{...s.petalsByType},heat:{...s.heatHit},seen:{...s.seenWith},
       patrol:s.patrolDone||[],watch:s.watch81.map(a=>({seen:[...a.seen],checked:a.checked})),
@@ -107,7 +107,8 @@ const Journey82 = {
     const c=m?.cat;
     if(!obj(m)||!obj(c)||!num(c.x,0,15*TS)||!num(c.y,0,54*TS)||!['up','down','left','right'].includes(c.dir)
       ||!num(m.time,NIGHT_START,3000)||!num(m.end,m.time,3000)||!['clear','rain','outage','bbq'].includes(m.event)
-      ||!arr(m.carry,flower,50)||!arr(m.orange,flower,50)||!arr(m.deposited,f=>flower(f)&&(f.raid===undefined||typeof f.raid==='boolean'),800)
+      ||!arr(m.carry,flower,50)||!arr(m.orange,flower,50)||!arr(m.deposited,f=>flower(f)&&(f.raid===undefined||typeof f.raid==='boolean')
+        &&(f.delivery84===undefined||['hua','orange','bonus'].includes(f.delivery84)),800)
       ||!arr(m.pots,p=>Array.isArray(p)&&type(p[0])&&p.slice(1,5).every(v=>typeof v==='boolean')&&num(p[5],0,15)&&num(p[6],0,54),ALL_POTS.length+20)
       ||m.pots.length<ALL_POTS.length ||!arr(m.used,x=>typeof x==='boolean')||!arr(m.patrol,x=>typeof x==='boolean')
       ||![m.state,m.moon,m.weather,m.heat,m.seen,m.petals,m.stats].every(dict)
@@ -180,7 +181,7 @@ const Journey82 = {
     s.motions.forEach((light,i)=>light.on=m.lights[i]||0);
     const carry=list=>list.map(f=>({t:f.t,fresh:f.fresh,pot:s.pots[f.idx]||{owner:f.owner,idx:f.idx}}));
     if(s.orange) s.orange.carry=carry(m.orange);
-    s.deposited=m.deposited.map(f=>({t:f.t,owner:f.owner,idx:f.idx,fresh:f.fresh,raid:!!f.raid}));
+    s.deposited=m.deposited.map(f=>({t:f.t,owner:f.owner,idx:f.idx,fresh:f.fresh,raid:!!f.raid,delivery84:f.delivery84}));
     const c=s.cat; Object.assign(c,this.props(m.cat,'x y dir t top h hidden home noiseT petalT'));
     c.carry=carry(m.carry); c.inv=1.5;
     if (Number.isFinite(m.box)) c.box={t:m.box};

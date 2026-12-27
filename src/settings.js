@@ -26,6 +26,8 @@ const Prefs81 = {
       headphones:'戴上耳機，試聽貓咪四周與頭頂的聲音。',
       speaker:'縮小左右聲道差距，讓腳步和衣服摩擦聲更清楚。'
     };
+    const ears = { balance:'左右平衡', width:'音場寬度', depth:'前後差異', height:'高低差異' };
+    const paths = {front:'前方靠近', rear:'後方靠近', up:'樓上', down:'樓下'};
     const samples = {
       '左前方': [-1.6, -1.2, 0], '右後方': [1.6, 1.2, 0], '頭頂': [0, -0.1, 2]
     };
@@ -52,6 +54,17 @@ const Prefs81 = {
             <button data-cal="swap">左右互換</button><button data-cal="reverse">前後互換</button>
             <button data-cal="reset">復原</button>
           </nav><p data-cal-info role="status"></p>
+        </details>
+        <details class="ears84">
+          <summary>個人化試聽・<span data-ear-mode></span></summary>
+          <p>兩種輸出各自儲存。${SFX.muted ? '請先從暫停選單開啟音效。' : '試聽腳步，調到容易分辨的程度。'}</p>
+          ${Object.entries(ears).map(([k,label]) => {
+            const [a,b] = Soundscape.limits[k];
+            return `<label class="slider81">${label}<input type="range" data-ear="${k}" min="${a*100}" max="${b*100}" step="5"><output></output></label>`;
+          }).join('')}
+          ${SFX.muted ? '' : `<nav class="nav81" aria-label="試聽腳步">
+            ${Object.entries(paths).map(([k,label])=>`<button data-walk84="${k}">${label}</button>`).join('')}</nav>`}
+          <nav class="nav81"><button data-ear-reset>復原這組音場</button></nav>
         </details>
       </section>
       <section><h3>音量</h3>${SFX.muted || !MUSIC.on ? `<p>${SFX.muted?'音效已關閉':'音樂已關閉'}，可從暫停選單開啟。</p>` : ''}
@@ -109,9 +122,31 @@ const Prefs81 = {
         Soundscape.rustle(5500, .12, .24, .035, .13);
       }, {x,y}, 0, true);
     };
+    const sliders = card.querySelectorAll('[data-ear]');
+    const earsState = () => {
+      card.querySelector('[data-ear-mode]').textContent = outputs[Soundscape.output];
+      for (const i of sliders) {
+        const key = i.dataset.ear, value = Math.round(100*Soundscape.ears[Soundscape.output][key]);
+        i.value = value;
+        const label = key !== 'balance' ? value+'%' : value === 0 ? '置中' : (value<0?'左':'右')+Math.abs(value);
+        i.nextElementSibling.value = label;
+        i.setAttribute('aria-valuetext',label);
+      }
+    };
+    earsState();
+    for (const i of sliders) i.oninput = () => {
+      Soundscape.tune(Soundscape.output,{[i.dataset.ear]:Number(i.value)/100});
+      earsState();
+    };
+    card.querySelector('[data-ear-reset]').onclick = () => {
+      Soundscape.tune(Soundscape.output,Soundscape.defaults(Soundscape.output));
+      earsState();
+    };
+    for (const b of card.querySelectorAll('[data-walk84]')) b.onclick = () => Soundscape.previewSteps(b.dataset.walk84);
     const sound = card.querySelectorAll('[data-output]');
     for (const b of sound) b.onclick = () => {
       Soundscape.setOutput(b.dataset.output);
+      earsState();
       cal.hidden = Soundscape.output !== 'headphones';
       sound.forEach(el => el.setAttribute('aria-pressed',el===b));
       card.querySelector('#outputTip82').textContent = outputTips[Soundscape.output];

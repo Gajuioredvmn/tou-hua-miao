@@ -151,4 +151,4 @@ class RtZone extends MsWork {
   hud() { if (UI.mode !== 'work') return; UI.setHTML(UI.phaseEl, 'phase', `<span class="lbl">飛往</span><b>${rtName(this.w9.to)}</b>`); UI.setHTML(UI.moneyEl, 'money', `<span class="lbl">箱子裡的花</span><b class="px">${this.n9}</b>`); UI.setHTML(UI.cansEl, 'cans', ''); }
 }
 AL_ZONE.sky = RtZone;
-function rtSky(run, w, ret, ev) { RT_ARG = { w, ev, pay: rtPay(run, w) }; return MDL.only('s_sky').then(() => setScene(new WorkScene(run, 'sky', ret), 'work')); }
+function rtSky(run, w, ret, ev) { RT_ARG = { w, ev, pay: rtPay(run, w) }; return MDL.only('s_sky').then(ok => ok && setScene(new WorkScene(run, 'sky', ret), 'work')); }

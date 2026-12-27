@@ -112,7 +112,11 @@ const Film = {
       if (!L) {
         self.skip = false; if (who !== self.meiling) { who.face(o.faceX || self.meiling.x, o.faceY || self.meiling.y); if (who.dir === 'up') who.dir = self.meiling.x >= who.x ? 'right' : 'left'; } if (o.listener) o.listener.face(who.x, who.y);
         const md = o.mood || moodOf(text); let ls = o.listener || (who === self.meiling ? null : self.meiling); if (!ls && who === self.meiling) { let bd = 3.2 * TS; for (const p of self.people) if (p !== who && !p.hidden && !p.moving && !p.shop) { const d = Math.hypot(p.x - who.x, p.y - who.y); if (d < bd) { bd = d; ls = p; } } }
-        if (o.intel && !self.run.intel[o.intel]) Film.bubbles.push([who, o.intel]); else if (!o.intel && who !== self.meiling && !o.always && Math.random() < (self.n === 1 ? 0.12 : 0.2)) Film.bubbles.push([who, null, false, 'gold']);
+        if (o.intel && !self.run.intel[o.intel]) Film.bubbles.push([who, o.intel]);
+        else if (!o.intel && who !== self.meiling && !o.always) {
+          const gold = self.goldBubble84(who, text);
+          if (gold) Film.bubbles.push(gold);
+        }
         L = Film.say(self, who, name, text, md, ls, o);
       } return L.done;
     } };

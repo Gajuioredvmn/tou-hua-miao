@@ -7,6 +7,7 @@ const R3 = {
     this.ovCv = ovCanvas;
     if (!/[?&]gl=0/.test(location.search) && GL3.init(glCanvas)) {
       this.on = true;
+      Air84.install();
       this.device83=this.profile83(navigator.deviceMemory,navigator.hardwareConcurrency,GL3.gl2,GL3.maxTex);
       if(this.qMode==='auto')this.tune83(this.device83.level);
       PPU = GL3.maxTex >= 4096 && this.device83.level<2 ? 64 : 40;
@@ -87,6 +88,7 @@ const R3 = {
   newFrame() {
     PREWARM.run();
     const now = performance.now();
+    Air84.frame(now);
     this.dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0.016; this.last = now;
     return { sprites: [], bushes: [], over: [], decal: [], flat: [], decalAdd: [], decalCone: [], decalGlow: [], glow: [], soft: [], sil: [], lit: [], blend: [] };
   },
@@ -124,7 +126,7 @@ const R3 = {
     if (F.soft.length) gl.drawColor(F.soft, TEX.glow, 'alpha');
     gl.drawSprites(F.over);
     // 半透明：溫室玻璃、被擋住而變淡的房子（遠的先畫）
-    if (st.glassMeshes) for (const p of st.glassMeshes) gl.drawMesh(p.mesh, p.img, { blend: 'alpha', alphaTest: 0 });
+    if (st.glassMeshes) for (const p of st.glassMeshes) gl.drawMesh(p.mesh, p.img, { pane84:gl.q && st.kind==='shop'?1:0, blend: 'alpha', alphaTest: 0 });
     const faded = st.blocks.filter(b => b.fade <= 0.97).sort((a, b) => a.box[2] - b.box[2]);
     for (const b of faded) for (const p of b.meshes) gl.drawMesh(p.mesh, p.img, { blend: 'alpha', alphaTest: 0.02, alpha: b.fade });
     if (F.blend.length) for (const m of F.blend) { if (m.pre) { gl.depthOnly(m.mesh, m.img, m.o); if (m.rim) gl.rimOnly(m.mesh, m.img, m.o, m.rim); } gl.drawMesh(m.mesh, m.img, Object.assign({ blend: 'alpha', alphaTest: 0 }, m.o || {})); }
@@ -155,6 +157,7 @@ const R3 = {
   },
   setQ(m) {
     this.qMode=m;
+    Air84.syncPressure?.();
     this.tune83(m==='auto'?this.device83?.level||0:0);
     try {localStorage.setItem('thm-q',m);} catch(e) {}
   },
@@ -163,6 +166,8 @@ const R3 = {
     if(G.paused || document.hidden || GL3.photo82){this.skipSample82=true;return;}
     if(this.skipSample82){this.skipSample82=false;return;}
     if(this.qMode!=='auto'||!(this.dt>0))return;
+    const guard=Air84.guard84();
+    if(guard>this.qLow){this.tune83(guard);return;}
     this.qA+=Math.min(this.dt,0.10);this.qN++;
     if(this.qA<2.4 || this.qN<30)return;
     const mean=this.qA/this.qN;
@@ -170,7 +175,7 @@ const R3 = {
     // 慢約兩秒降一級，連續五段都夠快才回升，避免畫質在臨界值反覆切換。
     if(mean>0.032 && this.qLow<3){this.tune83(this.qLow+1);return;}
     this.stable83=mean<0.019?this.stable83+1:0;
-    const floor=this.device83?.level===2?1:0;
+    const floor=Math.max(guard,this.device83?.level===2?1:0);
     if(this.stable83>=5 && this.qLow>floor)this.tune83(this.qLow-1);
   },
   // ---- 疊在 3D 上面的 2D 圖層（CSS 像素）----

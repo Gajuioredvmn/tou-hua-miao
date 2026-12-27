@@ -852,8 +852,10 @@ class NightScene {
     const all = c.carry.concat(theirs);
     let v = 0;
     const book = bookOf(this.run), fresh = [];
-    for (const f of all) {
-      this.deposited.push({ t: f.t, fresh: f.fresh, owner: f.pot.owner, idx: f.pot.idx }); v += flowerValue(this.run, f.t, f.fresh);
+    // 一起回店會合併入庫，花曆要能分辨是哪隻貓親自叼回來的。
+    for (let i=0;i<all.length;i++) {
+      const f=all[i];
+      this.deposited.push({ t: f.t, fresh: f.fresh, owner: f.pot.owner, idx: f.pot.idx, delivery84:i<c.carry.length?'hua':'orange' }); v += flowerValue(this.run, f.t, f.fresh);
       if (!book.flowers[f.t]) fresh.push(f.t);
       book.flowers[f.t] = (book.flowers[f.t] || 0) + 1;
     }
@@ -1083,6 +1085,7 @@ class NightScene {
     if (this.mode !== 'raid') L.push({ y: this.cat.y + 0.5, d: g => { if (this.cat.box) { shadow(g, this.cat.x, this.cat.y, 12); drawSpr(g, G.S.obj.box, this.cat.x, this.cat.y + 1); } else this.cat.draw(g); } });
     L.sort((a, b) => a.y - b.y);
     for (const it of L) it.d(ctx);
+    World84.clue2D(this,ctx);
     Cam.end(ctx);
 
     // 光

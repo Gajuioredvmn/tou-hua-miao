@@ -728,7 +728,14 @@ const AlleyLife = {
       if(phase<0.65) {
         const q=phase/0.65, y=h*(1-q*q);
         this.thread(F.decalAdd,[x,y,z],[x,Math.min(h,y+0.045+0.14*q),z],0.008,[0.62,0.78,1,0.68]);
-      } else splash(x,0,z,0.77,(phase-0.65)/0.35);
+        glowQuad(F.glow,x,y,z,0.035+0.016*q,[0.65,0.84,1,0.88]);
+      } else {
+        const age=(phase-0.65)/0.35;
+        (F.drips84 ||= []).push([x,z,age,1.07]);
+        splash(x,0,z,0.77,age);
+        // 先在簷口聚成水珠，下一滴再加速落下。
+        if(age>0.32)glowQuad(F.glow,x,h-0.012,z,0.048*age,[0.73,0.91,1,0.84]);
+      }
     }
     const trail=sc.pawSplash || (sc.pawSplash=[]), now=c.t;
     if(c.moving && !c.jump && !c.hop && !c.box && !sc.zone && sc.mode==='play' && (now >= (sc.nextSplash||0))) {
@@ -771,7 +778,8 @@ const AlleyLife = {
     if (!GL3.q || R3.cam.z<7) return;
     if (!st.reflections) st.reflections=this.streetReflection();
     const a = clamp((R3.cam.z-7)/6,0,1);
-    const o = {unlit:1,glassShift:(R3.cam.x-7.5)*0.017,alpha:a*(sc.cat.y/TS>13?0.14:0.26),
+    const o = {unlit:1,pane84:2,glassShift:clamp((GL3.camPos[0]-7.5)*0.015,-0.10,0.10),
+      alpha:a*(GL3.camPos[2]<16.3?0.08:sc.cat.y/TS>13?0.21:0.31),
       tint:eve?[1,0.74,0.63,1]:[0.91,0.97,1,1]};
     for (const part of st.reflections) F.blend.push({...part,o});
     const t=sc.cat.t;

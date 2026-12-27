@@ -25,13 +25,13 @@ function fsCard(run, id) {
   return `<div class="fs-row">${fsPips(S.lv)}<b>${D.lv[S.lv - 1]}</b></div><p>每天 <em>+${Math.round(fsDay(run, id)).toLocaleString('en-US')}</em>　架上的花 ${S.fl} 朵</p><button type="button" class="tw-buy" data-shop="1">去店裡</button><button type="button" class="tw-buy alt" data-trip="1">去偷花　${'★'.repeat(q.st)}${'☆'.repeat(3 - q.st)}</button>`;
 }
 const fsCan = (run, x) => (FSH[x.id] ? fsHas(run, x.id) && fsS(run, x.id).lv < 5 && run.money >= fsCost(run, x.id) : !worldOf(run)[x.id] && run.money >= x.cost);
-function fsGo(run, id, ret, o) { FS_ARG = o || {}; return MDL.only('s_b_' + id).then(() => setScene(new WorkScene(run, 'b_' + id, ret), 'work')); }
+function fsGo(run, id, ret, o) { FS_ARG = o || {}; return MDL.only('s_b_' + id).then(ok => ok && setScene(new WorkScene(run, 'b_' + id, ret), 'work')); }
 
 // ---------- 店裡的按鈕 ----------
 const fsUI = {
   el: null, hide() { if (this.el) this.el.hidden = true; },
   draw(hm) {
-    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'fsui'; document.getElementById('btn-act').closest('#safe').appendChild(this.el); }
+    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'fsui'; document.getElementById('btn-act').closest('#safe').appendChild(this.el); Access83.branch(this.el); }
     const el = this.el, run = hm.run, id = hm.cid, S = fsS(run, id), D = FSH[id], c = fsCost(run, id), mx = S.lv >= 5; el.hidden = false; el.className = 'fs-' + id;
     el.innerHTML = `<div class="fs-board"><div class="fs-name"><b>${D.lv[S.lv - 1]}</b>${fsPips(S.lv)}</div><p>每天 +${fsDay(run, id).toLocaleString('en-US')}　・　架上的花 ${S.fl} 朵</p></div><div class="fs-btns">${mx ? '' : `<button type="button" class="fs-up" data-k="up" ${run.money >= c ? '' : 'disabled'}><small>裝修成</small><b>${D.lv[S.lv]}</b><span class="fs-tag">${c ? (run.money >= c ? money(c) : `還差 ${money(c - run.money)}`) : '免費'}</span></button>`}<button type="button" class="fs-biz ${mx ? 'wide' : ''}" data-k="biz"><b>${D.bizName}</b><small>${S.st ? '★'.repeat(S.st) + '☆'.repeat(3 - S.st) : '開店做生意'}</small></button><button type="button" class="fs-home" data-k="home">回家</button></div>`;
     el.querySelectorAll('[data-k]').forEach(b => { b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', () => { SFX.init(); SFX.resume(); SFX.play('ui'); hm.pick = b.dataset.k; }); });

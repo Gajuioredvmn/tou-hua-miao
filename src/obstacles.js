@@ -330,10 +330,10 @@ function obRender3D(sc, F, L) {
     const c = this.cat, carried = c.carry.slice(), before = this.deposited.length;
     _dep.call(this);
     if (this.deposited.length === before) return;
-    for (const f of carried) if (f.pot && f.pot.fragrant) { this.deposited.push({ t: f.t, fresh: f.fresh, owner: null }); this.fx.text(c.x, c.y - 26, `香氣最濃的${FLOWERS[f.t].name}：算兩朵！`, '#ffd25a', 1.4); }
+    for (const f of carried) if (f.pot && f.pot.fragrant) { this.deposited.push({ t: f.t, fresh: f.fresh, owner: null, delivery84:'bonus' }); this.fx.text(c.x, c.y - 26, `香氣最濃的${FLOWERS[f.t].name}：算兩朵！`, '#ffd25a', 1.4); }
     if ((this.run.upg.gentle || 0) >= 2) {
       this.gentleN = (this.gentleN || 0) + carried.length;
-      while (this.gentleN >= 4) { this.gentleN -= 4; const f = carried[carried.length - 1]; this.deposited.push({ t: f.t, fresh: 1, owner: null }); this.fx.text(c.x, c.y - 34, '花況完美：多算一朵！', '#ffe2ea', 1.3); }
+      while (this.gentleN >= 4) { this.gentleN -= 4; const f = carried[carried.length - 1]; this.deposited.push({ t: f.t, fresh: 1, owner: null, delivery84:'bonus' }); this.fx.text(c.x, c.y - 34, '花況完美：多算一朵！', '#ffe2ea', 1.3); }
     }
   };
 })();

@@ -3,8 +3,30 @@ const Soundscape = {
   levels: { music: 1, ambient: 1, people: 1 },
   tracks: {}, walkers: new WeakMap(), skies: new WeakMap(), windows: new WeakMap(),
   output: 'headphones', speakers: new WeakMap(), pulses: new WeakMap(),
+  // 左右平衡只套用到遊戲中的方位音效，兩種裝置分別記住上次的手動調整。
+  ears: {}, paws: new WeakMap(), balances: new WeakMap(),
+  defaults(mode) {
+    return mode === 'speaker'
+      ? { balance:0, width:.65, depth:1.25, height:1.2 }
+      : { balance:0, width:1, depth:1, height:1 };
+  },
+  limits: { balance:[-.5,.5], width:[.4,1.6], depth:[.5,1.75], height:[.5,1.75] },
+  tune(mode, values, save = true) {
+    if (mode !== 'headphones' && mode !== 'speaker') return;
+    const cfg = this.ears[mode] || (this.ears[mode] = this.defaults(mode));
+    for (const k of Object.keys(this.limits)) {
+      if (Number.isFinite(values?.[k])) cfg[k] = clamp(values[k], ...this.limits[k]);
+    }
+    if (save) {
+      try { localStorage.setItem('thm-ears84', JSON.stringify(this.ears)); } catch (_) {}
+      for (const e of SFX.emitters) if (e.preview) SFX.place(e, false);
+    }
+  },
   options: { swap: false, reverse: false, heartbeat: true },
   load() {
+    let ears;
+    try { ears = JSON.parse(localStorage.getItem('thm-ears84')); } catch (_) {}
+    for (const mode of ['headphones','speaker']) this.tune(mode, ears?.[mode], false);
     try {
       if (localStorage.getItem('thm-output') === 'speaker') this.output = 'speaker';
       const audio = JSON.parse(localStorage.getItem('thm-audio83'));
@@ -19,6 +41,21 @@ const Soundscape = {
     for (const k of Object.keys(this.options)) if (typeof patch[k] === 'boolean') this.options[k] = patch[k];
     try { localStorage.setItem('thm-audio83', JSON.stringify(this.options)); } catch (_) {}
     this.stopPreview();
+  },
+  previewSteps(id) {
+    if (SFX.muted) return;
+    SFX.init(); SFX.resume();
+    if (!SFX.ctx) return;
+    const walk84 = id === 'front' || id === 'rear';
+    const layer84 = walk84 ? null : id === 'up' ? 'ceiling' : 'floor';
+    const src = { x:.1, y:walk84 ? (id === 'front' ? -1 : 1) : -.2, walk84, layer84, start84:SFX.ctx.currentTime };
+    SFX.at(() => {
+      for (const t of [0,.31,.62,.93]) {
+        this.rustle(360, .6, .17, .007, t, 2.4);
+        this.rustle(1480, .22, .12, .012, t+.026);
+        if (walk84) this.rustle(4200, .084, .1, .017, t+.061);
+      }
+    }, src, walk84 ? -.24 : id === 'up' ? HM_WALL : -HM_WALL, true);
   },
   stopPreview() {
     for (const e of SFX.emitters) if (e.preview) {
@@ -43,6 +80,31 @@ const Soundscape = {
     }
     return input;
   },
+  // 大宅的樓層資料在地圖上前後排列，聽覺空間則上下堆疊。二樓的索引最小。
+  floors(area, source) {
+    if (!area?.isHome || !(area.floors?.length > 1) || !area.fl) return null;
+    const listener = area.floor, emitter = area.fl(source.y / TS);
+    if (!emitter || !listener || listener === emitter) return null;
+    const level = listener.i - emitter.i;
+    if (!level) return null;
+    let dx = (source.x-area.cat.x)/TS, dz = (source.y-area.cat.y)/TS + listener.z0-emitter.z0;
+    // 樓梯兩端的聲音走梯間傳過來，木板的遮音較少。
+    let stairs = false;
+    for (const link of area.D.stairs || []) {
+      const i = link.fl.indexOf(listener.i);
+      if (i < 0 || link.fl[1-i] !== emitter.i) continue;
+      const [x,z] = link.at[i], [sx,sz] = link.at[1-i];
+      if (Math.hypot(area.cat.x/TS - x, area.cat.y/TS - z) < 1.9 &&
+          Math.hypot(source.x/TS - sx, source.y/TS - sz) < 1.9) {
+        // 梯口在兩張平面圖上不一定對齊，聲音由聽者這一端的入口傳出。
+        stairs = true;
+        dx = x - area.cat.x/TS + .35*(source.x/TS - sx);
+        dz = z - area.cat.y/TS + .35*(source.y/TS - sz);
+        break;
+      }
+    }
+    return { level, dx, dz, stairs };
+  },
   lift(actor) {
     const base = Number.isFinite(actor.h) ? actor.h : 0;
     if (Number.isFinite(actor.hop)) return base + actor.hop / TS * (actor.jump?.big ? 1.5 : 1);
@@ -57,6 +119,7 @@ const Soundscape = {
     return p.ph === 'scan' || p.ph === 'found' ? 0.32 : 1;
   },
   materials: {
+    stairs: { gain:.81, cutoff:6550 }, ceiling: { gain:.62, cutoff:2380 }, floor: { gain:.52, cutoff:1480 },
     open: { gain: 1, cutoff: 17500 }, fence: { gain: 0.91, cutoff: 10500 },
     glass: { gain: 0.79, cutoff: 6600 }, door: { gain: 0.68, cutoff: 3900 },
     furniture: { gain: 0.66, cutoff: 3400 }, wall: { gain: 0.48, cutoff: 2100 }
@@ -148,12 +211,22 @@ const Soundscape = {
   },
   connect(e) {
     const space = e.preview ? 'dry' : this.space(e.scene);
-    if (e.space === space) return;
+    const balance = this.ears[e.speaker ? 'speaker' : 'headphones'].balance;
+    if (e.space === space && e.balance === balance) return;
     const node = e.pan || e.filter;
-    const out = e.preview ? SFX.master : this.bus(e.channel, space);
+    let out = e.preview ? SFX.master : this.bus(e.channel, space);
+    if (e.speaker) out = this.speakerBus(out);
+    if (balance && SFX.ctx.createStereoPanner && e.pan) {
+      let bal = this.balances.get(out);
+      if (!bal) {
+        bal = SFX.ctx.createStereoPanner();
+        bal.connect(out); this.balances.set(out, bal);
+      }
+      bal.pan.setTargetAtTime(balance, SFX.ctx.currentTime, .015);
+      out = bal;
+    }
     if (e.space) node.disconnect();
-    node.connect(e.speaker ? this.speakerBus(out) : out);
-    e.space = space;
+    node.connect(out); e.balance = balance; e.space = space;
   },
   bus(key, space = 'dry') {
     const ctx = SFX.ctx;
@@ -208,19 +281,49 @@ const Soundscape = {
       return room === 'tata' ? 'mat' : 'wood';
     }
     if (area.kind === 'day') return area.run?.store?.decor >= 1 ? 'wood' : 'tile';
+    if (actor.top && area.topAt?.(Math.floor(x), Math.floor(z))?.kind === 'roof') return 'roof';
     const tile = area.map?.at?.(Math.floor(x), Math.floor(z));
     if (!actor.top && ['"', '~', 'b'].includes(tile)) return 'grass';
     const gravel = area.gravel;
     if (!actor.top && gravel && actor.x > gravel[0] && actor.y > gravel[1] && actor.x < gravel[2] && actor.y < gravel[3]) return 'gravel';
+    if (area.event === 'rain' || area.weather81?.id === 'typhoon') return 'wet';
     return 'tile';
+  },
+  // 貓咪的肉墊先落地，趾尖再輕擦地面。左右步微微錯開，音量隨步速改變。
+  catStep(floor, v, k, side) {
+    const soft = floor === 'grass' || floor === 'mat';
+    this.rustle((soft ? 400 : 535) * k, .23 * v, .085, .009, 0, 1.8);
+    const delay = side ? .041 : .032;
+    if (floor === 'wood') {
+      this.rustle(330*k, .43*v, .13, .005, 0, 3.5);
+      this.rustle(1440*k, .079*v, .06, .006, delay);
+    } else if (floor === 'roof') {
+      this.rustle(910*k, .24*v, .13, .002, 0, 6.1);
+      this.rustle(3270*k, .106*v, .055, .003, delay);
+    } else if (floor === 'wet') {
+      this.rustle(920*k, .17*v, .065, .006);
+      this.rustle(3900*k, .082*v, .127, .022, delay);
+    } else if (floor === 'gravel') {
+      for (let i=0;i<3;i++) this.rustle(rnd(1540,4400), .12*v, .048, .006, .033*i, 2.2);
+    } else if (soft) {
+      this.rustle((floor === 'mat' ? 880 : 1700)*k, .085*v, .114, .026, delay);
+      if (floor === 'grass') this.rustle(4100*k, .04*v, .125, .038);
+    } else {
+      this.rustle(2670*k, .104*v, .032, .002);
+      this.rustle(1840*k, .07*v, .046, .006, delay);
+    }
   },
   step(area, actor, v, paw = false) {
     const floor = this.surface(area, actor), k = rnd(0.91, 1.09);
     SFX.at(() => {
+      if (paw) return this.catStep(floor, v, k, this.paws.get(actor)?.side);
       // 硬地有鞋跟的短促敲擊，木板多一聲共鳴，草叢與碎石則是前後兩次摩擦。
       const soft = floor === 'grass' || floor === 'mat';
-      SFX.tone((paw ? 175 : 87) * k, paw ? 0.05 : 0.1, { type: 'sine', to: paw ? 96 : 44, vol: (soft ? 0.056 : 0.11) * v });
-      if (!paw && Math.hypot(actor.x - area.cat.x, actor.y - area.cat.y) < 2.1 * TS) {
+      SFX.tone(87 * k, 0.1, { type: 'sine', to:44, vol: (soft ? 0.056 : 0.11) * v });
+      if (this.floors(area,actor)) {
+        this.rustle(312*k, .64*v, .22, .008, 0, 2.6);
+        this.rustle(674*k, .17*v, .12, .014, .087, 2.1);
+      } else if (Math.hypot(actor.x - area.cat.x, actor.y - area.cat.y) < 2.1 * TS) {
         // 近處聽得到前腳掌晚一拍著地。
         this.rustle((soft ? 570 : 960) * k, 0.13 * v, 0.09, 0.012, 0.081, 1.9);
       }
@@ -236,22 +339,45 @@ const Soundscape = {
       }
     }, actor, 0.04, false, paw ? 'ambient' : 'people');
   },
+  // 單純補上可聽見的腳步，完全不改變遊戲中的警戒／噪音計算。
+  walk(area, requested = false) {
+    const c = area.cat;
+    let s = this.paws.get(c);
+    if (s?.area !== area) {
+      s = { area, x:c.x, y:c.y, stride:0, last:-1, side:false };
+      this.paws.set(c,s);
+    }
+    const travel = Math.hypot(c.x-s.x,c.y-s.y);
+    s.x=c.x; s.y=c.y;
+    if ((c.hidden && area.isHome) || c.jump || c.und || (!requested && (!c.moving || travel>TS))) {
+      s.stride = 0; return;
+    }
+    s.stride += travel;
+    const now = SFX.ctx.currentTime;
+    // 奔跑、碎石等事件也會主動發出腳步，同一次落腳只播一次。
+    if (now-s.last < .095 || (!requested && s.stride < (c.running ? 7.8 : 5.9))) return;
+    s.stride = 0; s.last = now; s.side = !s.side;
+    this.step(area, c, c.hidden || c.box || c.creep ? .145 : c.running ? .48 : requested ? .37 : .29, true);
+  },
   paw() {
     const sc = G.scene;
-    if (!this.levels.ambient) return;
-    if (sc?.cat && (!sc.zone || sc.zone.isHome)) this.step(sc.zone || sc, sc.cat, 0.37, true);
+    if (!this.levels.ambient || !SFX.ctx) return;
+    if (sc?.cat && (!sc.zone || sc.zone.isHome)) this.walk(sc.zone || sc, true);
     else SFX.noise(0.03, { vol: 0.05, freq: 700 });
   },
   nearby(area, n, dt) {
     if (n.hidden || n.extra || n.robbed) return;
-    const d = Math.hypot(n.x - area.cat.x, n.y - area.cat.y) / TS;
+    const level = this.floors(area,n);
+    const d = Math.hypot(level?.dx ?? (n.x-area.cat.x)/TS, level?.dz ?? (n.y-area.cat.y)/TS);
     let s = this.walkers.get(n);
     if (!s) {
       s = { x: n.x, y: n.y, stride: 0, breath: 0, keys: 0, cloth: 0 };
       this.walkers.set(n, s);
     }
     const moved = Math.hypot(n.x - s.x, n.y - s.y);
-    const closing = (n.x - s.x) * (area.cat.x - s.x) + (n.y - s.y) * (area.cat.y - s.y) > 0;
+    const radial = ((n.x-s.x)*(area.cat.x-s.x) + (n.y-s.y)*(area.cat.y-s.y)) / (TS*Math.max(.25,d));
+    const closing = radial > 0;
+    s.approach = !level && n.moving && moved <= TS ? clamp(radial/Math.max(.1,dt*18), -1, 1) : 0;
     const phase = n.peek?.ph, changing = phase !== s.phase && (phase === 'kneel' || phase === 'up');
     s.phase = phase; s.x = n.x; s.y = n.y; s.breath -= dt; s.keys -= dt; s.cloth -= dt; s.sinceKeys = (s.sinceKeys || 0) + dt;
     if (moved > TS || d >= 6.6) { s.stride = 0; return; }
@@ -262,7 +388,7 @@ const Soundscape = {
       s.stride %= 8.5; s.side = !s.side;
       this.step(area, n, Math.min(1, (6.6 - d) / 2) * (day ? 0.48 : 1));
     }
-    if (day) return;
+    if (day || level) return;
     if (near && (changing || (step && s.cloth <= 0))) {
       s.cloth = n.state === 'chase' ? 0.38 : rnd(0.54, 0.79);
       SFX.at(() => {
@@ -369,11 +495,18 @@ const Soundscape = {
     const area = sc.zone || sc;
     if (area.mode !== 'play' || (sc.zone && !area.isHome)) return;
     if (area.kind === 'night' && !sc.zone && this.levels.ambient) this.weather(sc, dt);
-    if (!this.levels.people || (area.kind !== 'night' && area.kind !== 'day')) return;
+    if (area.kind !== 'night' && area.kind !== 'day') return;
+    if (this.levels.ambient && sc.kind !== 'work') this.walk(area);
+    if (!this.levels.people) return;
     if (!sc.zone && area.kind === 'night') this.curtain(sc);
     const folk = area.kind === 'day' ? area.people : nightFolk(area);
     if (area.kind === 'night') this.watch(area, folk, dt);
     for (const n of folk) this.nearby(area, n, dt);
+    if (area.isHome && area.floors?.length>1) {
+      for (const n of area.folk) {
+        if (!n.hidden && Math.abs(area.fl(n.y/TS).i - area.floor.i) === 1) this.nearby(area,n,dt);
+      }
+    }
   },
 };
 Soundscape.load();

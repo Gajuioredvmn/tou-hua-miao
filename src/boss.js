@@ -30,7 +30,7 @@ function bxFake(h = 0.7) { if (!TEX.bxfk) { const s = ctSprig('rose'), c = makeC
     if (!S.sel && bxFinal(run)) { card.insertAdjacentHTML('afterbegin', '<button type="button" class="ga-btn bx-fin" data-fin="1"><b>不謝號現身了</b><small>最後一戰</small></button>'); go('[data-fin]', () => { worldUI.hide(); UI.fade(() => bzGo(run, r => S.home(r))); }); }
   };
 }
-function bxGo(run, id, ret) { BX_ID = id; return MDL.only('s_bx').then(() => setScene(new WorkScene(run, 'bx', ret), 'work')); }
+function bxGo(run, id, ret) { BX_ID = id; return MDL.only('s_bx').then(ok => ok && setScene(new WorkScene(run, 'bx', ret), 'work')); }
 let BX_ID = 'tokyo';
 // ---------- 兩間店面對面 ----------
 const BXP = { me: 3.95, it: 8.05, z: 6.2 };

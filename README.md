@@ -6,6 +6,16 @@
 
 [玩網頁版](https://gajuioredvmn.github.io/tou-hua-miao/)。原本有進度的玩家請用同一個瀏覽器和使用者設定檔，按「繼續」。想離線玩可打開建置後的 `dist/offline.html`。離線版與網站的進度各自獨立，請用「存檔」匯出及匯入 JSON 來轉移。
 
+## V84 花喵的真實世界
+
+- **續玩**　白天會記下營收、花束、貨架、訂單和花喵位置。收銀與庫存一起儲存，客人還沒付款的花會放回店裡。白天每約 12 秒、成交及暫停時嘗試儲存。鄰居來訪、救貓、店貓工作與繳租採分段記錄。中途離開可能重播該段，已完成的結算會保留。
+- **保護進度**　沿用原網址和三個欄位。讀到有效 V83 存檔時，空間足夠會在該欄保留升版前原文。可從「存檔 → 更新前備份」還原。若瀏覽器寫入失敗而畫面顯示可匯出救援檔，請在關頁前到「存檔」下載這次的進度。成功寫入後暫存會清除。
+- **巷口拾光**　暫停或傍晚回花店可查看。到社區花圃、河堤橋頭、阿伯家外找藍光，在附近停一下，每晚可撿一個線索。集滿三個再決定美玲的第一張訂單要放哪裡。每晚另有一項委託，完成得 2 罐，橘貓和幫手送的花另計。
+- **擴建與無盡經營**　用 2 枚、3 枚花章依序開放櫥窗長廊和騎樓小庭院。布置時可退回上一步。買下店面，或完成二樓與五封回信的結局後，可開啟無盡經營。免新房租，原欠款保留。每四晚換一個目標，達標可得 2 枚花章和 10 個罐罐。
+- **動作與街景**　貓咪轉彎、腳掌落地、雨後甩毛和冬天縮身有新動作。常走的路可能引來鄰居回頭查看。雨夜水窪、櫥窗倒影、樹隙透光和草葉有更多變化。自動畫質依掉幀和瀏覽器可提供的電量、運算壓力調整。
+- **操作與定位**　設定可換慣用手，直向、橫向可分開調整按鍵。到「聽聲辨位 → 個人化試聽」調整腳步方向和距離，耳機與手機喇叭各自記憶。室內能聽見鄰層動靜，地面材質也會改變腳步聲。
+- **離線**　支援離線快取的瀏覽器可在「存檔」下載全部 48 個場景檔，同一網址可離線重開。下載中斷可重試。下載的單檔版和原網站使用不同的儲存空間，要轉移進度請匯出再匯入。
+
 ## V83 四季花語
 
 - **找限定花**　每三個遊戲月換季。每月第 1、4 晚，從花店往南走，到路左邊的社區花圃找金色光點。春天有霞櫻，夏天有琉璃蓮，秋天有金桂星，冬天有霜羽梅。花能賣，也能用插枝在頂樓種。原本花卉圖鑑的成就條件不變。
@@ -27,7 +37,7 @@
 
 ### 存檔與換裝置
 
-網頁版使用原本的 `thm-save-v1`，可接續 V79 至 V82 的進度。請沿用原網址、瀏覽器及使用者設定檔，勿清除網站資料。空間足夠時會保留三筆先前的不同進度，同晚密集存檔會合併，以便找回出門前的進度。
+網頁版使用原本的 `thm-save-v1`，可接續 V79 至 V83 的進度。請沿用原網址、瀏覽器及使用者設定檔，勿清除網站資料。空間足夠時會保留三筆先前的不同進度，同晚密集存檔會合併，以便找回出門前的進度。
 
 夜間在巷子裡每玩約 20 秒嘗試存一次，送花回店、離開探索區域及切換分頁時也會嘗試儲存。跳躍、追逐、小遊戲及特殊場景等狀態會暫緩，回到安全處再存。可以在「暫停 → 存檔 → 儲存這一刻」確認存下的位置和時間。
 
@@ -54,10 +64,15 @@
 
 ## 建置和驗證
 
-在專案根目錄執行 `python3 build.py --index` 可同步產生 `dist/` 測試檔、單檔離線版、網頁入口 `index.html` 和 `assets/props/` 場景檔案。省略 `--index` 只會寫入 `dist/`。回歸測試用到 Node.js、Python Playwright 與可從 PATH 找到的 Chromium。
+在專案根目錄執行 `python3 build.py --index` 可同步產生 `dist/` 測試檔、單檔離線版、網頁入口 `index.html`、離線快取程式 `sw84.js` 和 `assets/props/` 場景檔案。省略 `--index` 只會寫入 `dist/`。回歸測試用到 Node.js、Python Playwright 與可從 PATH 找到的 Chromium。
+
+有完整 Git 歷史時，執行 `python3 tools/check_release.py` 會重新建置、跑完各組測試並從本機歷史取出 V79 到 V83 的遊戲逐一升級。使用原始碼 ZIP 時可加 `--previous 舊版.html`，可指定多次。只想驗證目前成品的舊檔升級，可加 `--migration-only`。腳本會彙整未通過的項目，沒有發布動作。
+
+也可分別執行各組檢查。
 
 ```sh
 python3 build.py --index
+node --check sw84.js
 node --check dist/game.js
 node tools/test_cat_motion.cjs
 node tools/test_cat_instinct.cjs
@@ -80,9 +95,17 @@ python3 tools/test_air83.py
 python3 tools/test_access83.py
 python3 tools/test_bundles83.py
 python3 tools/test_safe83.py
+node tools/test_paws84.cjs
+python3 tools/test_delivery84.py
+python3 tools/test_checkpoint84.py
+python3 tools/test_bubble84.py
+python3 tools/test_world84.py
+python3 tools/test_air84.py
+python3 tools/test_access84.py
+python3 tools/test_offline84.py
 ```
 
-如有保留 V79、V80、V81 或 V82 的遊戲頁面，可以執行 `python3 tools/test_legacy_save.py /path/to/v79.html`。這項測試用獨立的瀏覽器生成舊版存檔，再從同一個網址載入新版並按「繼續」。
+如有保留 V79、V80、V81、V82 或 V83 的遊戲頁面，可以執行 `python3 tools/test_legacy_save.py /path/to/v79.html`。這項測試用獨立的瀏覽器生成舊版存檔，再從同一個網址載入新版並按「繼續」。
 
 ## 玩法一覽
 
@@ -227,6 +250,6 @@ python3 tools/test_safe83.py
 - `tools/sculpt/`：捏立體角色的程式（用基本形堆出造型，算成網格後壓縮成 `src/charsdata.js`）；`bakeprop.py`、`homeprops*.py` 捏道具和家具，從六個方向拍照貼回去當花紋，再用 `squeeze.py`、`packprops.py` 壓縮成 `src/propsdata.js`
 - `tools/mkvoice.py`：把貓的錄音剪成 `src/catsound.js`
 - `tools/clip/`：檢查穿模的工具（貓和人的每個動作、走路有沒有倒退、有沒有疊在一起）
-- `index.html` 與 `assets/props/` 一起構成網頁版，發布時請保留相對路徑。單檔離線版在 `dist/offline.html`。
+- `index.html`、`sw84.js` 與 `assets/props/` 一起構成網頁版，發布時請保留相對路徑。單檔離線版在 `dist/offline.html`。
 - `src/`：原始碼
 - `build.py`：把 `src/` 組合成遊戲檔，執行 `python3 build.py` 後輸出在 `dist/`

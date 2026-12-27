@@ -1,14 +1,14 @@
 const Layout81 = {
   pieces: { bench:'木凳', rug:'花毯', tea:'茶几', bloom:'花盆', light:'夜燈' },
   openSpot(i) {
-    return Number.isInteger(i) && i>=0 && i<36 && i%9!==4 && ![8,9,15,16,17].includes(i);
+    return Number.isInteger(i) && i>=0 && i<54 && i%9!==4 && ![8,9,15,16,17,39,41,48,50,51,52,53].includes(i);
   },
   valid(o) {
     return !!o && typeof o==='object' && !Array.isArray(o)
       && Object.keys(o).every(k=>Object.prototype.hasOwnProperty.call(this.pieces,k) && this.openSpot(o[k]))
       && new Set(Object.values(o)).size===Object.keys(o).length;
   },
-  xy(i) { return [3.5+i%9,11.5+Math.floor(i/9)]; },
+  xy(i) { return [3.5+i%9,(i>=45?17.45:11.5+Math.floor(i/9))]; },
   icons: {
     bench:'<path fill="#945032" d="M7 14h4v13H7zm14 0h4v13h-4z"/><rect x="3" y="8" width="26" height="9" rx="2" fill="#e5a15d"/><path d="M5 12h22M7 20h18"/>',
     rug:'<path d="M5 6v20m22-20v20" stroke="#ffd8ac" stroke-width="4" stroke-dasharray="2 2"/><path fill="#cd6178" d="M5 6h22v20H5z"/><path fill="#ffe6ad" d="m16 9 7 7-7 7-7-7z"/>',
@@ -22,8 +22,11 @@ const Layout81 = {
     const finish=Decor82.valid(run.decor82)?{...run.decor82}:{floor:0,wall:0};
     let pick='bench';
     const items=Object.keys(this.pieces);
-    const cells=Array.from({length:36},(_,i)=>this.openSpot(i)?
-      `<button data-spot="${i}"></button>`:`<span>${i%9===4?'┊':'×'}</span>`).join('');
+    const extension=run.world84?.extension||0;
+    const undo=[];
+    const remember=()=>{undo.push({...draft});if(undo.length>30)undo.shift();};
+    const cells=Array.from({length:36+extension*9},(_,i)=>this.openSpot(i)?
+      `<button class="${i>=36?'new84':''}" data-spot="${i}"></button>`:`<span>${i%9===4?'┊':'×'}</span>`).join('');
     const buttons=items.map(k=>`<button data-piece="${k}">${this.icon(k)}${this.pieces[k]}</button>`).join('');
     const apply=()=>{
       run.decor82=finish;
@@ -32,7 +35,7 @@ const Layout81 = {
         // 白天暫停時只記錄布置，避免把已成交的訂單帶回當天早晨。
         const d=loadSave();
         if (d && d.run.month===run.month && d.kind==='day' && d.n===G.scene.n) {
-          d.run.layout81=draft; d.run.decor82=finish; d.t=Date.now(); d.release=83;
+          d.run.layout81=draft; d.run.decor82=finish; d.t=Date.now(); d.release=84;
           try { Vault81.write(JSON.stringify(d)); Cloud.save(d); }
           catch (_) { UI.toast('儲存空間不足，布置會在下次自動存檔時再試。'); }
         }
@@ -41,16 +44,17 @@ const Layout81 = {
       back();
     };
     UI.modal(`<p class="eyebrow">花店・入口區</p><h2>布置花店</h2>
-      <p>選家具，再點地板放置或移動。點同一格可收回，放到別件家具上會交換位置。</p>
+      <p>選家具，再點地板放置或移動。再點一次收回，也可交換位置。${extension===2?'最下排是騎樓庭院。':'到「巷口拾光」擴建店面。'}</p>
       ${Decor82.menu()}
       <div class="shelf81 nav81">${buttons}</div>
       <div class="room81"><small>花架　　　　櫃台</small><div class="floor81">${cells}</div><small>大門</small></div>
-      <div class="nav81"><button data-clear>全部收回</button><button data-sample>試試窗邊茶座</button></div>
+      <div class="nav81"><button data-undo84>上一步</button><button data-clear>全部收回</button><button data-sample>試試窗邊茶座</button></div>
       <p aria-live="polite"></p>`, [
       {label:'取消',onClick:back},{label:'套用布置',primary:true,onClick:apply}
     ],{pause:true,cls:'folio81',cancel:0});
     const root=UI.cardEl; Decor82.attach(root,finish);
     const update=()=>{
+      root.querySelector('[data-undo84]').disabled=!undo.length;
       for (const b of root.querySelectorAll('[data-piece]')) {
         b.setAttribute('aria-pressed',b.dataset.piece===pick);
         b.classList.toggle('placed',draft[b.dataset.piece]!==undefined);
@@ -65,6 +69,7 @@ const Layout81 = {
     };
     for (const b of root.querySelectorAll('[data-piece]')) b.onclick=()=>{pick=b.dataset.piece;update();};
     for (const b of root.querySelectorAll('[data-spot]')) b.onclick=()=>{
+      remember();
       const i=Number(b.dataset.spot), old=draft[pick], k=items.find(key=>draft[key]===i);
       if (k===pick) delete draft[pick];
       else {
@@ -73,8 +78,9 @@ const Layout81 = {
       }
       update(); SFX.play('ui');
     };
-    root.querySelector('[data-clear]').onclick=()=>{items.forEach(k=>delete draft[k]);update();};
-    root.querySelector('[data-sample]').onclick=()=>{items.forEach(k=>delete draft[k]);Object.assign(draft,{bench:25,rug:24,tea:33,bloom:35,light:26});update();};
+    root.querySelector('[data-undo84]').onclick=()=>{if(!undo.length)return;items.forEach(k=>delete draft[k]);Object.assign(draft,undo.pop());update();};
+    root.querySelector('[data-clear]').onclick=()=>{remember();items.forEach(k=>delete draft[k]);update();};
+    root.querySelector('[data-sample]').onclick=()=>{remember();items.forEach(k=>delete draft[k]);Object.assign(draft,{bench:25,rug:24,tea:33,bloom:35,light:26});update();};
     update();
   },
   // 一套小家具只建模一次。WebGL 重建後才需要重建網格。

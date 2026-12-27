@@ -62,6 +62,7 @@ class OrangeCat {
     if (this.warn) { this.warn.t -= dt; if (this.warn.t <= 0) this.warn = null; }
     this.record(scene.cat);
     let goal = null;
+    if (this.state!=='follow') this.tag84=0;
     if (this.state === 'follow') goal = this.follow(dt, scene);
     else if (this.state === 'charm') this.charmUpdate(dt, scene);
     else if (this.state === 'knock') this.knockUpdate(dt, scene);
@@ -85,6 +86,10 @@ class OrangeCat {
   follow(dt, scene) {
     const c = scene.cat;
     const still = !c.moving && !c.jump;
+    if (this.tag84 && !still) {
+      const chase=Paws84.chase(this,c,dt,scene);
+      if(chase)return chase;
+    } else if(this.tag84 && !this.greet82)this.tag84=Math.max(0,this.tag84-dt);
     if (still && this.greet82 && !this.warn) { this.pose = this.act = null; return null; }
     this.stillT = still ? this.stillT + dt : 0;
     if (!still && this.beh) this.endBeh(scene, true);

@@ -326,8 +326,9 @@ class HomeFolk extends NightNPC {
 function* homeGiftScript(S) { const run = S.run; for (const id in HOMES) { const D = HOMES[id], H = run.homes && run.homes[id]; if (!H || H.gift !== 1 || !D.thanks) continue; H.gift = 2; const on = S.shopOn; S.shopOn = false; { let w = 0; yield { update: dt => { w += dt; return w > 5 || !S.shoppers.length; } }; } yield* D.thanks(S, H); UI.hideDialog(); if (on) S.startShop(); return true; } return false; }
 // ================= 接到巷子裡 =================
 function homeEnter(sc, id) {
-  const D = HOMES[id]; if (!D || sc.zone) return; const c = sc.cat; sc.mode = 'homefade'; Input.release(); UI.setAction(null); UI.setSkills([]); UI.setWait(false, false); SFX.play('door');
-  UI.fade(() => MDL.only(D.id).then(() => {
+  const D = HOMES[id]; if (!D || sc.zone) return; const c = sc.cat; Journey82.save(sc); sc.mode = 'homefade'; Input.release(); UI.setAction(null); UI.setSkills([]); UI.setWait(false, false); SFX.play('door');
+  UI.fade(() => MDL.only(D.id).then(ok => {
+    if(!ok)return;
     if (G.scene !== sc || sc.mode !== 'homefade') return; const hm = new Home(sc, D), g = D.gate; hm.S.n++; sc.zone = hm; sc.mode = 'zone'; if (sc.waiting) sc.stopWait(); Object.assign(c, { box: null, pose: null, top: false, h: 0, hidden: false, home: false, und: null, play: null, climb: null, inv: 1.6, dir: 'up', x: g.x * TS, y: (hm.L - 0.2) * TS, jump: { x0: g.x * TS, y0: (hm.L - 0.15) * TS, x1: g.x * TS, y1: (g.z - 0.55) * TS, t: 0, dur: 0.42, h0: 0, h1: 0, top: false, hopPx: 4 } }); hm.flap = 0.8; sc.snapCam = true; R3.cam.ready = false;
     if (D.enter) D.enter(hm, sc); duoEnter(hm, sc); rvEnter(hm, sc); UI.banner(D.name); if (hm.S.n === 1 && D.hello) setTimeout(() => { if (sc.zone === hm) UI.toast(typeof D.hello === 'function' ? D.hello(hm) : D.hello, 4600); }, 1300); if (typeof homePrewarm === 'function') homePrewarm(D);
   }));
@@ -349,7 +350,7 @@ function homeEnter(sc, id) {
   const ft = P.findTarget; P.findTarget = function () {
     ft.call(this); const c = this.cat; if (this.mode !== 'play' || !R3.on || c.top || c.jump || c.home || c.und || !homeReady(this.run)) return; const T = this.target && this.target.kind !== 'listen' ? this.target.ref || {} : null;
     for (const id in HOMES) { const D = HOMES[id], A = D.alley, da = Math.hypot(c.x / TS - A.x, c.y / TS - A.z); if (da > 0.85) continue; if (T && !(T.x !== undefined && da < 0.6 && da < Math.hypot(T.x - c.x, T.y - c.y) / TS - 0.12)) continue;   // 旁邊也有花的時候，看站得離誰比較近
-      const no = D.shut && D.shut(this); this.target = { kind: 'home3', id, no, ref: { x: A.x * TS, y: (A.z - 0.3) * TS } }; UI.setAction('鑽進去'); if (this.homeWant !== id) { this.homeWant = id; MDL.only(D.id); } if (!this.tips['hm' + id]) { this.tips['hm' + id] = 1; UI.toast(D.first || `${D.who}家的門上有一扇小小的貓門……鑽得進去！`, 3400); } return; }
+      const no = D.shut && D.shut(this); this.target = { kind: 'home3', id, no, ref: { x: A.x * TS, y: (A.z - 0.3) * TS } }; UI.setAction('鑽進去'); if (this.homeWant !== id) { this.homeWant = id; Bundles83.warm(D.id); } if (!this.tips['hm' + id]) { this.tips['hm' + id] = 1; UI.toast(D.first || `${D.who}家的門上有一扇小小的貓門……鑽得進去！`, 3400); } return; }
   };
   // 門底下的貓門：每一家的大門上都看得到
   const flapMesh = {}; const mr = moonRender3D; moonRender3D = function (sc, F, L) {

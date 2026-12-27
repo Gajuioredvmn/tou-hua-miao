@@ -56,6 +56,7 @@ function catSense81(c, sc, r) {
     s.wet = Math.max(0, s.wet - dt * 1.3);
     seen.shake = 1;
   } else if (s.sniff > 0) seen.sniff = 1;
+  else if (calm && c.life83?.act?.t>.62 && ['groom','stretch'].includes(c.life83.act.name)) seen[c.life83.act.name]=1;
   else if (calm && r.clip && (r.clipName === 'groom' || r.clipName === 'stretch') && r.ci >= 1) seen[r.clipName] = 1;
   run.wet82 = s.wet;
   if (s.wet > 0) return [1 - 0.21 * s.wet, 1 - 0.14 * s.wet, 1 - 0.04 * s.wet, 1];
@@ -69,8 +70,10 @@ function catPause81(r, s, dir, opt) {
   if (s.shake) {
     const t = 0.78 - s.shake, a = Math.sin(t * Math.PI / 0.78);
     const w = lag => a * Math.sin(t * 35 - lag);
-    opt.direct = { hr: 70, hy: 65, rp: 60, rc: 65, ty: 52 };
-    return [cposeQ('stand', { eo: 0.05, er: 0.9, el: 0.9, ef: 0.6, np: 0.58, hr: w(0) * 0.64, hy: w(0.5) * 0.42, rc: w(1.2) * 0.32, rp: w(2.4) * 0.2, ty: w(3) * 0.78, tb: 0.36 }), psi];
+    opt.direct = { hr: 70, hy: 65, rp: 60, rc: 65, ty: 52,cz:48,pz:46 };
+    return [cposeQ('stand',{eo:.05,er:.9,el:.9,ef:.6,np:.58,hr:w(0)*.64,hy:w(.5)*.42,
+      rc:w(1.2)*.32,rp:w(2.4)*.2,ty:w(3)*.78,tb:.36,cy:14.1-a*.9,py:14-a*.58,
+      cz:.81*w(1.3),pz:.48*w(2.5),arch:.75+.67*a,puff:.26*a}),psi];
   }
   const dip = 0.5 + 0.5 * Math.sin((1.45 - s.sniff) * 10 - 1);
   return [cposeQ('sniffStand', { sniff: 1, np: 0.24 - dip * 0.4, hp: -0.18 - dip * 0.2, cam: 0, tb: 1.0, ty: dip * 0.42 }), s.face];
@@ -84,11 +87,14 @@ function catListen81(r, s, q) {
   q.gx = side * 0.78;
 }
 function wetDrops81(F, c, hw, time) {
-  for (let i = 0; i < 18; i++) {
-    const t = (0.78 - time - 0.02 * i) * 2.4;
-    if (t <= 0 || t >= 1) continue;
-    const a = i * 2.4, d = 0.16 + t * (0.46 + 0.12 * (i % 4));
-    glowQuad(F.soft, c.x / TS + d * Math.cos(a), hw + 0.4 + t * (1.18 - 1.55 * t), c.y / TS + 0.18 + d * Math.sin(a), 0.049, [0.62, 0.88, 1, 0.98 * (1 - t * t)]);
+  const psi=c.rig?.psi||0, cs=Math.cos(psi), sn=Math.sin(psi);
+  for (let i=0;i<18;i++) {
+    const t=(.78-time-.018*i)/.45;
+    if(t<=0||t>=1)continue;
+    const a=i*2.4, d=.12+t*(.52+.12*(i%4)), along=.29-.031*i;
+    const x=c.x/TS+cs*along+d*Math.cos(a),z=c.y/TS+sn*along+d*Math.sin(a);
+    const h=.46+t*(.81+.13*(i%3)-1.65*t);
+    glowQuad(F.soft,x,hw+Math.max(.015,h),z,h>0?.045:.071,[.62,.88,1,.95*(1-t*t)]);
   }
 }
 
@@ -110,7 +116,7 @@ function gangPose81(id, t) {
 const catSurfaces82 = new WeakMap();
 function catPaws82(c, r) {
   const sc = catSurfaces82.get(c), q = r.q;
-  if (!sc || c.jump || c.bed || c.und || c.play || c.climb || r.reach && r.rk > 0 ||
+  if (!sc || c.jump || c.hopZ>.01 || c.bed || c.und || (c.play && c.slot!=='floor84') || c.climb || r.reach && r.rk > 0 ||
       Math.abs(q.rc) > 0.52 || Math.abs(q.rp) > 0.52) return null;
   const base = c.h || 0;
   let floor;
@@ -119,7 +125,7 @@ function catPaws82(c, r) {
       const p = sc.platAt(x / TS, z / TS, base, 0);
       return p ? p.y1 : 0;
     };
-  } else if (c.top && sc.topH) {
+  } else if ((c.top || c.feel84?.orange && base>.12) && sc.topH) {
     floor = (x, z) => sc.topH(x, z);
   } else if (sc.kind === 'day' && sc.run.layout81 && sc.run.layout81.rug !== undefined) {
     const [x0,z0] = Layout81.xy(sc.run.layout81.rug);

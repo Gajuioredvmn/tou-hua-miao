@@ -1,4 +1,4 @@
-"""Run with a V79–V82 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
+"""Run with a V79–V83 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -71,7 +71,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
         const save=JSON.parse(raw);
         const expected=gacha && save.release>=80 ? 'shop' : kind;
         if(save.kind!==expected || save.n!==(expected==='shop'?target:n) || gacha && !save.run.wardrobe?.pulls)
-          throw Error('Expected a V79–V82 checkpoint');
+          throw Error('Expected a valid legacy checkpoint');
         result.push({raw, target, kind:gacha?'shop':kind});
       }
       for(let n=1;n<=4;n++) sample('night',n);
@@ -85,10 +85,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
         if sample is not samples[-1]:
             p.evaluate("""raw => {
                 localStorage.removeItem('thm-save-before-v80');
+                localStorage.removeItem('thm-save-before-v84');
                 localStorage.setItem('thm-save-v1',raw);
             }""", raw)
         load()
         assert p.evaluate("localStorage.getItem('thm-save-v1')") == raw
+        if before.get('release')==83:
+            assert p.evaluate("localStorage.getItem('thm-save-before-v84')")==raw
         assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == (None if before.get('release') else raw)
         assert p.locator('.btns button.primary').inner_text() == '繼續'
         p.keyboard.press('Enter')
@@ -97,11 +100,34 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
         assert (d['kind'], d['n']) == (sample['kind'], sample['target']), sample['kind']
         for key in ('month','night','nightIdx','money','cans','rentPaid','ach','upg','store','stock','stats','orders','wardrobe','flags'):
             assert d['run'].get(key) == before['run'].get(key), (key,before['kind'],before['n'],sample['kind'])
+        if before.get('release')==83:
+            assert p.evaluate("localStorage.getItem('thm-save-before-v84')")==raw
         assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == (None if before.get('release') else raw)
         assert p.evaluate("localStorage.getItem('thm-mute') === '1' && !localStorage.getItem('thm-err')")
         print('V'+str(before.get('release',79)), before['kind'], before['n'], '->', d['kind'], d['n'], 'OK', flush=True)
     load()
     assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == (None if before.get('release') else raw)
+    if before.get('release')==83:
+        # Each slot must retain its own upgrade backup even after another visit.
+        main=p.evaluate("localStorage.getItem('thm-save-v1')")
+        for i in [2,3]:
+            key='thm-save-v1-slot'+str(i)
+            original=samples[i-1]['raw']
+            p.evaluate("""([i,k,v])=>{
+              __TH.Journey82.replacing=true;
+              localStorage.setItem('thm-current83',String(i));
+              localStorage.setItem(k,v);
+            }""",[i,key,original])
+            load()
+            assert p.evaluate("k=>localStorage.getItem(k)",key)==original
+            assert p.evaluate("k=>localStorage.getItem(k+'-before-v84')",key)==original
+            p.keyboard.press('Enter')
+            p.wait_for_function("__TH.G.scene.kind==='night'",polling=25)
+            assert p.evaluate("__TH.loadSave().n")==i
+            load()
+            assert p.evaluate("k=>localStorage.getItem(k+'-before-v84')",key)==original
+            assert p.evaluate("localStorage.getItem('thm-save-v1')")==main
+        print('V83 upgrade backup and isolation for all three slots OK',flush=True)
     assert not errors, errors
     browser.close()
     server.shutdown()

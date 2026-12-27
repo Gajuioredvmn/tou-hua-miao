@@ -60,7 +60,7 @@ const POST_BY_EVENT = {
   bbq: { grade: [1.03, 1.0, 0.99], sat: 1.12 },
   outage: { grade: [0.98, 0.98, 1.05], vig: 0.52, bloom: 0.9 },
 };
-const PUDDLES = [[7.35, 7.1, 0.94], [7.2, 9.5, 1.3], [7.8, 18.6, 1.0], [6.6, 25.4, 1.5], [7.6, 33.2, 1.1], [3.5, 38.6, 1.4], [10.8, 40.2, 1.0], [12.2, 7.3, 0.9]];
+const PUDDLES = [[5.85,5.89,0.73], [9.4,5.92,0.84], [11.2,12.53,0.81], [4.3,22.5,0.86], [10.7,32.53,0.82], [7.35, 7.1, 0.94], [7.2, 9.5, 1.3], [7.8, 18.6, 1.0], [6.6, 25.4, 1.5], [7.6, 33.2, 1.1], [3.5, 38.6, 1.4], [10.8, 40.2, 1.0], [12.2, 7.3, 0.9]];
 NightScene.prototype.render3D = function () {
   const st = R3.stage('night'); if (!st) { R3.blank(); R3.ovBegin(); return; }
   const F = R3.newFrame(), c = this.cat, vt = c.t;
@@ -216,17 +216,22 @@ NightScene.prototype.render3D = function () {
   nightPlus3D(this, F);
   const gustK = this.nev && this.nev.id === 'typhoon' ? Math.max(0, this.nev.gust || 0) / 1.6 : 0;
   const breeze = 0.045 + gustK * 0.14 + (this.weather81?.id === 'typhoon' ? 0.15 : 0);
+  const body84=Air84.body(this);
   for (const b of st.bushes) {
     const a = ART.bush(b.k), sway = breeze * (0.4*Math.sin(vt*6+b.x) + (this.nev?.gdir || 1)*0.26);
-    const contact = ch < 0.45 ? clamp(1-Math.hypot(b.x-c.x/TS,b.z-0.27-c.y/TS)/0.92,0,1) : 0;
-    b.bend = lerp(b.bend || 0, contact, 1-Math.exp(-R3.dt*(contact?18:6)));
+    const contact = ch+(c.hop||0)/TS<0.45 && !c.und ?
+      smooth(clamp(1-Air84.contact(body84,b.x,b.z-0.27)[2]/0.89,0,1)):0;
+    b.bend=lerp(b.bend || 0,contact,1-Math.exp(-R3.dt*(contact?24:6)));
     const spr = billboard(a.img, b.x+sway, b.z, a.w*b.s, a.h*b.s*(1-0.28*b.bend), {flip:b.flip, lift:a.lift*b.s});
     if (b.bend < 0.01) F.bushes.push(spr);
     else for (const side of [-1,1]) {
-      const v = spr.v.slice();
-      for (let i=0;i<v.length;i+=8) {
-        if ((v[i]-b.x-sway)*side < 0) { v[i] = b.x+sway; v[i+6] = 0.5; }
-        v[i] += side*b.bend*(1-v[i+7])*0.36;
+      const v=spr.v.slice(), w=Math.hypot(v[16]-v[0],v[18]-v[2])||1;
+      const rightX=(v[16]-v[0])/w,rightZ=(v[18]-v[2])/w;
+      for(let i=0;i<v.length;i+=8) {
+        const along=(v[i]-b.x-sway)*rightX+(v[i+2]-b.z)*rightZ;
+        if(along*side<0){v[i]=b.x+sway;v[i+2]=b.z;v[i+6]=0.5;}
+        const spread=side*b.bend*(1-v[i+7])*0.39;
+        v[i]+=spread*rightX;v[i+2]+=spread*rightZ;
       }
       F.bushes.push({...spr,v});
     }

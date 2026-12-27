@@ -43,6 +43,8 @@ const SFX = {
     try {
       e.gain = ctx.createGain();
       e.filter = ctx.createBiquadFilter(); e.filter.type = 'lowpass'; e.filter.Q.value = -3;
+      // 前後和垂直方向有各自的音色線索，手機縮成單聲道時也能聽見。
+      e.shade = ctx.createBiquadFilter(); e.shade.type = 'highshelf'; e.shade.frequency.value = 1550;
       // 每個音效只開一個 HRTF 節點，繁忙時以等功率左右聲道分擔。
       if (!e.speaker && ctx.createPanner && this.emitters.size < 8) {
         try {
@@ -53,7 +55,7 @@ const SFX = {
       }
       if (!e.pan && ctx.createStereoPanner) e.pan = ctx.createStereoPanner();
       this.place(e, true);
-      e.gain.connect(e.filter);
+      e.gain.connect(e.shade); e.shade.connect(e.filter);
       if (e.pan) e.filter.connect(e.pan);
     } catch (_) { return play(); }
     this.emitters.add(e);
@@ -65,11 +67,14 @@ const SFX = {
     const { scene, zone, source, height, pan, preview } = e, cat = scene.cat;
     // 巷子、花店、屋內的座標是像素，公園等小地圖直接用格子。
     const grid = zone && !zone.isHome && Number.isFinite(zone.cx + zone.cy);
-    const dx = preview ? source.x : grid ? source.x - zone.cx : (source.x - cat.x) / TS;
-    const dz = preview ? source.y : grid ? source.y - zone.cy : (source.y - cat.y) / TS;
+    const level = preview ? null : Soundscape.floors(zone, source);
+    const cfg = Soundscape.ears[e.speaker ? 'speaker' : 'headphones'];
+    const scale = preview && source.walk84 ? lerp(6, .7, clamp((this.ctx.currentTime-source.start84)/.94,0,1)) : 1;
+    const dx = preview ? source.x*scale : grid ? source.x - zone.cx : level?.dx ?? (source.x - cat.x) / TS;
+    const dz = preview ? source.y*scale : grid ? source.y - zone.cy : level?.dz ?? (source.y - cat.y) / TS;
     const ear = preview ? 0 : Soundscape.lift(cat) + (cat.und ? 0.24 : 0.38);
     const sy = preview ? height : Soundscape.lift(source) + height * (e.channel === 'people' && height > 0.2 ? Soundscape.posture(source) : 1);
-    const dy = sy - ear;
+    const dy = sy - ear + (level?.level || 0) * HM_WALL;
     const d = Math.hypot(dx, dy, dz);
     if (!Number.isFinite(d)) return;
     // 耳朵跟著貓，左右跟著鏡頭。轉成 Web Audio 的相對座標，面前是負 Z。
@@ -83,16 +88,24 @@ const SFX = {
       else param.setTargetAtTime(v, now, 0.028);
     };
     if (pan && pan.positionX) {
-      smooth(pan.positionX, x); smooth(pan.positionY, dy); smooth(pan.positionZ, z);
-    } else if (pan) smooth(pan.pan, clamp(x / Math.max(1, d), -0.92, 0.92) * (e.speaker ? 0.65 : 1));
+      smooth(pan.positionX, x*cfg.width); smooth(pan.positionY, dy*cfg.height); smooth(pan.positionZ, z);
+    } else if (pan) smooth(pan.pan, clamp(clamp(x / Math.max(1, d), -.92, .92) * cfg.width, -.96, .96));
     // 高處較明亮，低處較沉；小喇叭也保留上下與前後的線索。
     const back = Math.max(0, z / Math.max(1, d)), elevation = dy / Math.max(0.6, d);
     Soundscape.connect(e);
     const space = Soundscape.spaces[e.space];
-    e.material = preview || d >= 20 ? 'open' : Soundscape.material(e, ear, sy);
+    if (preview && source.layer84) {
+      e.material = source.layer84; e.transmit = 1;
+    } else if (level) {
+      e.material = level.stairs ? 'stairs' : level.level > 0 ? 'ceiling' : 'floor';
+      e.transmit = Math.pow(.55, Math.abs(level.level)-1);
+    } else e.material = preview || d >= 20 ? 'open' : Soundscape.material(e, ear, sy);
     const m = Soundscape.materials[e.material], transmission = e.material === 'open' ? 1 : e.transmit;
-    const cutoff = Math.min(space.cut, m.cutoff) * transmission * (1 + 0.18 * elevation) / (1 + 0.12 * d + 1.35 * back);
-    smooth(e.gain.gain, space.gain * m.gain * transmission / (1 + 0.24 * Math.max(0, d - 1.5)));
+    const approach = e.channel === 'people' ? (Soundscape.walkers.get(source)?.approach || 0) : 0;
+    const focus = 1 + .14 * approach * clamp((5-d)/3,0,1);
+    const cutoff = Math.min(space.cut, m.cutoff) * transmission * (1 + .18 * elevation * cfg.height) / (1 + .12 * d + 1.35 * back * cfg.depth);
+    smooth(e.shade.gain, clamp(3 * elevation * cfg.height - 5.2 * back * cfg.depth + approach, -11, 4));
+    smooth(e.gain.gain, focus * space.gain * m.gain * transmission / (1 + .24 * Math.max(0, d - 1.5)));
     smooth(e.filter.frequency, Math.min(this.ctx.sampleRate * 0.49, cutoff));
     e.updated = now;
   },

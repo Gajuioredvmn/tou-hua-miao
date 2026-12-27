@@ -29,7 +29,7 @@ const MDL = {
   },
   // 換一家：前一家的家具全部丟掉（貼圖、網格也從顯示卡拿掉）
   async only(id) {
-    await Bundles83.need(id,PROP_HOME[id]||[]);
+    if(await Bundles83.need(id,PROP_HOME[id]||[])===false)return false;
     const keep = new Set(PROP_HOME[id] || []); for (const h in PROP_HOME) for (const k of PROP_HOME[h]) if (!keep.has(k) && this.geo[k]) {
       const c = this.img[k]; delete this.geo[k]; delete this.img[k]; if (GL3.texMap) { const e = GL3.texMap.get(c); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(c); } } c.width = c.height = 1;
       for (const [q, m] of this.cache) if (q.split('|').includes(k)) { for (const x of m.buf !== undefined ? [m] : [m.rest, ...(m.legs || [])]) if (x && x.buf && x.gen === GL3.gen) { GL3.gl.deleteBuffer(x.buf); x.buf = null; x.gen = 0; } this.cache.delete(q); }
@@ -39,6 +39,7 @@ const MDL = {
     if(typeof PROP_PACKS83!=='undefined'){
       for (const key of Object.values(PROP_HOME).flat()) if(!keep.has(key)) delete MODEL_DATA[key];
     }
+    return true;
   },
   has(k) { return this.ok && !!this.geo[k]; },
   // 換烤漆：只動薄荷綠的地方，座墊、輪子、燈不變

@@ -132,8 +132,11 @@ function gangDay3D(sc, F) {
     const st = gangOf(sc.run)[m.id]; if (st.caught || st.away || (st.target === 'shop' && catCornerLv(sc.run))) return;
     const [x, z] = GANG_SPOTS[i], ph = Math.floor((t + i * 1.7) / 2.6) % 5;
     const act = ['none', 'blink', 'none', 'ear', 'yawn'][ph];
-    pushSprite(F.sprites, gangLoaf(m, 1, act), x * TS, z * TS, { minLight: [0.6, 0.56, 0.55] });
-    shadowAt(F, x * TS, z * TS, 0.7, 0.26);
+    const cat=sc.play84?.cats[m.id]?.c;
+    const a=cat ? ART.fix(toonGang(m,cat)) : gangLoaf(m,1,act);
+    const u=cat?cat.x:x*TS, v=cat?cat.y:z*TS;
+    pushSprite(F.sprites,a,u,v,{minLight:[.6,.56,.55]});
+    shadowAt(F,u,v,.7,.26);
   });
 }
 // 傍晚老貓攤裡的收編區

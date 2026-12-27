@@ -70,7 +70,8 @@ const Greenery = {
   },
   draw(F, x, h, z, style, planted, tint) {
     const o = { off: [x, h, z], minLight: [0.36, 0.34, 0.4], tint };
-    for (const part of this.vessel(style, planted)) F.lit.push({ mesh: part.mesh, img: part.img, o, sh: true });
+    for (const part of this.vessel(style,planted)) F.lit.push({...part,
+      o:planted && part.img===this.atlas?{...o,plant83:true}:o,sh:true});
     shadowAt(F, x * TS, z * TS, 0.86, 0.68, 1, h);
   },
   bucket(F, dsp, t, style, n, tint) {

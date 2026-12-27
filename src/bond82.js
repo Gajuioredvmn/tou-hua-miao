@@ -55,11 +55,12 @@ const Bond82 = {
   // 兩貓各自轉頭，脖子的長度由鼻尖間距決定。走動或有人靠近馬上放手。
   greetPose(g) {
     const u = smooth(clamp(g.t/.48,0,1)) * smooth(clamp((1.85-g.t)/.45,0,1));
-    return { n:'stand', psi:g.angle, k:1.6, turn:14, o:{
+    const pose={ n:'stand', psi:g.angle, k:1.6, turn:14, o:{
       np:.61-u*.26, hp:-.13, hr:.18*u*Math.sin(5*g.t), cam:.02, eo:1-.94*u,
       arc:.4, smile:.62*u, nl:clamp(g.d/(2*PAW_PX)-16.2,5.8,10.6),
       cx:lerp(7.6,clamp(g.d/(2*PAW_PX)-14.6,3.8,7.6),u), tb:1.28, ty:Math.sin(4*g.t)*.36, sniff:u
     }};
+    return typeof Paws84==='undefined'?pose:Paws84.rub(g,pose);
   },
   clear(sc) {
     const g = sc.hello82;
@@ -74,7 +75,7 @@ const Bond82 = {
     }
     const c=sc.cat, g=sc.hello82;
     sc.helloCD82=Math.max(0,(sc.helloCD82 || 0)-dt);
-    if (sc.mode!=='play' || sc.zone || c.moving || c.play || c.jump || c.top || c.und || c.climb || c.box ||
+    if (sc.mode!=='play' || sc.zone || sc.focus || sc.cutin || sc.hide&&!sc.hide.done || c.moving || c.play || c.jump || c.top || c.und || c.climb || c.box ||
         c.bed || c.carry.length || c.spin!==undefined || (c.pose && c.pose!=='loaf') || Film.on ||
         c.senses81?.tense || c.senses81?.shake || c.senses81?.sniff || c.rig?.danger) {
       this.clear(sc); return;
@@ -82,10 +83,11 @@ const Bond82 = {
     if (g) {
       if (g.mate.state && (g.mate.state!=='follow' || g.mate.warn || g.mate.jump)) { this.clear(sc); return; }
       g.t+=dt;
-      if (g.t>=1.85) { this.clear(sc); return; }
+      if (g.t>=2.54) { this.clear(sc); return; }
       c.greet82.t=g.mate.greet82.t=g.t;
       if (g.t>=.8 && !g.met) {
         g.met=true; const n=this.gain(sc,g.id,3);
+        if(g.id==='orange') {g.mate.tag84=3.6;g.mate.pounce84=false;}
         sc.fx.hearts(g.x,g.y-6,3);
         SFX.play('trill');
         if (n) sc.fx.text(g.x,g.y-12,'好感 +'+n,'#ffb4c4');
@@ -98,7 +100,7 @@ const Bond82 = {
       const d=Math.hypot(x-c.x,y-c.y);
       if (d<7.9 || d>11.8) return false;
       const angle=Math.atan2(y-c.y,x-c.x);
-      c.greet82={angle,d,t:0}; mate.greet82={angle:angle+Math.PI,d,t:0};
+      c.greet82={id,angle,d,t:0}; mate.greet82={id,angle:angle+Math.PI,d,t:0,mate:true};
       sc.hello82={id,mate,x:(x+c.x)/2,y:(y+c.y)/2,t:0};
       sc.helloCD82=8;
       return true;
@@ -109,7 +111,7 @@ const Bond82 = {
     if (sc.kind==='day' && !sc.hello82) {
       gangMembers(sc.run).some((m,i)=>{
         const st=sc.run.gang[m.id];
-        if (st.away || st.caught || (st.target==='shop' && catCornerLv(sc.run))) return false;
+        if (st.away || st.caught || sc.play84?.cats[m.id]?.busy || (st.target==='shop' && catCornerLv(sc.run))) return false;
         const [x,z]=GANG_SPOTS[i];
         return greet(m.id,m,x*TS,z*TS);
       });
@@ -176,7 +178,8 @@ const Bond82 = {
       <p data-bond-status role="status" style="min-height:2.8em"></p>
       <div class="nav81" style="margin:6px 0">${[0,1,2].map(i=>'<button type="button" data-bond="'+i+'"></button>').join('')}</div>
       <details><summary style="cursor:pointer;color:var(--lamp)">一起的故事</summary><div data-bond-stories></div></details>
-      <small>每天第一次完成各項互動可增加好感。在夥伴前停一下可以碰鼻子，在美玲身旁停下來會撒嬌。</small>`,
+      <small data-habit84></small>
+      <small>每天第一次完成各項互動可增加好感。在夥伴前停一下會碰鼻互蹭，靠近美玲會撒嬌。</small>`,
       [{label:'返回',primary:true,onClick:back}],{cls:'folio81',pause:true,cancel:0});
     const root=UI.cardEl, find=q=>root.querySelector(q);
     const cv=find('canvas'),ctx=cv.getContext('2d'), hit=find('[data-hit]'),status=find('[data-bond-status]');
@@ -192,6 +195,7 @@ const Bond82 = {
         b.setAttribute('aria-pressed',String(game?.kind===i));
         b.textContent=labels[i]+(b.disabled?' · 12♥':s.mask & (1<<i)?' ✓':'');
       }
+      find('[data-habit84]').textContent=Paws84.habits[f.id] || '';
       const count=thresholds.filter(t=>t<=s.p).length;
       find('summary').textContent='一起的故事　'+count+' / 3';
       find('[data-bond-stories]').innerHTML=thresholds.map((n,i)=>'<p>'+(n<=s.p?text[i+1]:'♡ 好感 '+n+' 時解鎖')+'</p>').join('');
