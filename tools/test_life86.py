@@ -1,12 +1,13 @@
 """Mobile UI, slot pin and read-only exploration, growth, repeat business and awards."""
 from pathlib import Path
 from shutil import which
+import os
 import sys
 from playwright.sync_api import sync_playwright
 game=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/'index.html'
 url='https://tour.test/'
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=which('chromium'),args=['--disable-webgl'])
+    b=pw.webkit.launch() if os.environ.get('THM_WEBKIT')=='1' else pw.chromium.launch(executable_path=which('chromium'),args=['--disable-webgl'])
     p=b.new_page(viewport={'width':360,'height':735},has_touch=True,is_mobile=True)
     p.set_default_timeout(12000)
     p.route('**/*',lambda r:r.fulfill(path=game) if r.request.url==url else r.abort())
@@ -37,6 +38,11 @@ with sync_playwright() as pw:
       L.finish(r,job,'storm');const c=r.cans;
       L.finish(r,job,'storm');
       if(c!==r.cans||o.wins!==1||!L.valid(o)||L.valid({...o,trait:12}))throw Error('quest');
+      const extra={n:2,stats:{caught:0},deposited:[{t:'rose',fresh:1},{t:'tulip',fresh:1}]};
+      o.challenge=L.quest(r,2,'fog').t;
+      const target=c+L.quest(r,2,'fog').bonus+3;
+      L.finish(r,extra,'fog');L.finish(r,extra,'fog');
+      if(r.cans!==target||o.lastMsg!==3)throw Error('challenge bonus');
       o.xp=20;
       if(!Day84.save(s))throw Error('save');
       V.parse(localStorage.getItem('thm-save-v1'),true);

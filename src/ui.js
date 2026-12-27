@@ -197,7 +197,7 @@ const UI = {
     if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
     if(G.explore86)return Progress86.pause();
     Day84.flush();
-    const html = `<h2>暫停</h2>
+    const html = `<h2>暫停</h2><p class="pause-save86">${Progress86.state()}</p>
       <nav class="nav81 pause82"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}
         ${['day','night'].includes(G.scene.kind)?'<button data-page="life86">第二人生</button><button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button><button data-page="neighborhood85">巷弄日記</button><button data-page="courtyard85">花喵庭院</button>':''}
         ${Photo82.allowed(G.scene)?'<button data-page="photo">拍照</button>':''}

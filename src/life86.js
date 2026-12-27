@@ -7,10 +7,10 @@ const Life86={
     ['一塊碎花布','王太太拆下舊窗簾。燈光透過布上的小洞，落在花喵的鼻尖。「你想把它變成什麼？」',['縫一頂車篷','裁成星星燈罩'],['風一吹，碎花布鼓成一面小船帆。','牆上出現一整片星空。小貓追著星星跑到茶巷。']],
     ['星夜茶會','阿伯端來一壺桂花茶。「燈有了，布也有了。今晚，請誰來喝茶？」',['請鄰居坐一桌','給貓咪排水碟'],['三戶人家的窗同時亮了。美玲第一次坐下來，慢慢喝完一盞茶。','門外多了一排小水碟。月亮掉進每一碗，貓咪們喝到了星光。']]
   ],
-  empty(){return {xp:0,trait:0,last:0,coat:0,letters:[],visits:Array(8).fill(0),favorites:0,wins:0,quiet:0,lastMsg:0,bonus:0};},
+  empty(){return {xp:0,trait:0,last:0,coat:0,challenge:0,letters:[],visits:Array(8).fill(0),favorites:0,wins:0,quiet:0,lastMsg:0,bonus:0};},
   valid(o){
     const int=(n,max=1e8)=>Number.isInteger(n)&&n>=0&&n<=max;
-    return !!o&&typeof o==='object'&&!Array.isArray(o)&&int(o.xp)&&int(o.trait,2)&&int(o.last)&&int(o.coat,1)&&
+    return !!o&&typeof o==='object'&&!Array.isArray(o)&&int(o.xp)&&int(o.trait,2)&&int(o.last)&&int(o.challenge)&&int(o.coat,1)&&
       Array.isArray(o.letters)&&o.letters.length<=3&&o.letters.every(n=>int(n,1))&&
       Array.isArray(o.visits)&&o.visits.length===8&&o.visits.every(n=>int(n))&&
       int(o.favorites)&&int(o.wins)&&int(o.quiet)&&int(o.lastMsg,3)&&int(o.bonus,50);
@@ -49,15 +49,19 @@ const Life86={
       ['輕腳步','沒被抓到並送回一朵花',(a,z)=>a.length>0&&!z.caught]
     ];
     const q=sky[w]||events[picked%events.length];
-    const extra=['郵差順路送來一張明信片','小柴在門口發現了零錢袋','阿伯替美玲留了一份茶點'][picked%3];
-    return {title:q[0],task:q[1],done:q[2],extra,t,bonus:2+((picked>>>8)%3)};
+    const [extra,request,accept]=[
+      ['郵差臨時要送兩份禮物','帶回兩種不同的花',a=>new Set(a.map(f=>f.t)).size>=2],
+      ['小柴睡在門口，別吵醒牠','沒被抓到並送回兩朵花',(a,z)=>a.length>=2&&!z.caught],
+      ['阿伯明早想用鮮花泡茶','送回兩朵新鮮度至少 80% 的花',a=>a.filter(f=>f.fresh>=.8).length>=2]
+    ][(picked>>>4)%3];
+    return {title:q[0],task:q[1],done:q[2],extra,request,accept,t,bonus:2+((picked>>>8)%3)};
   },
   tick(s,dt){
     if(G.explore86||s.kind!=='night'||s.mode!=='play'||s.zone||s.hint86||UI.modalOpen)return;
     s.wait86=(s.wait86||0)+dt;if(s.wait86<9)return;
     s.hint86=true;
     const q=this.quest(s.run,s.n,s.weather81?.id);
-    UI.toast(q.title+'　'+q.task+'，獎勵 '+q.bonus+' 罐。',3600);
+    UI.toast(q.title+'　'+q.task+'。暫停後可在「第二人生」接加碼請託。',3700);
   },
   finish(r,q,w){
     if(G.explore86)return;
@@ -70,7 +74,9 @@ const Life86={
     o.last=quest.t;o.xp+=1+Math.min(5,flowers.length)+(perk?3:0);if(quiet)o.quiet++;
     o.bonus=0;o.lastMsg=1;
     if(quest.done(flowers,stats)){
-      o.wins++;o.xp+=2;o.bonus=quest.bonus;o.lastMsg=2;r.cans+=quest.bonus;
+      o.wins++;o.xp+=2;o.bonus=quest.bonus;o.lastMsg=2;
+      if(o.challenge===quest.t&&quest.accept(flowers,stats)){o.bonus+=3;o.lastMsg=3;}
+      r.cans+=o.bonus;
     }
   },
   change(r,fn){
@@ -95,7 +101,9 @@ const Life86={
         <nav class="nav81">${this.traits.map(([n],i)=>`<button data-trait86="${i}" aria-pressed="${o.trait===i}">${n}</button>`).join('')}</nav>
         <p>${this.traits[o.trait][1]} 完成夜行與熟客訂單也能累積成長。</p>
         <article class="ep83"><small>${q?'今晚插曲':'夜行回顧'}　·　完成 ${o.wins} 次</small>
-        ${q?`<h3>${q.title}</h3><p>${q.extra}。${q.task}，收工時可獲 ${q.bonus} 罐。</p>`:
+        ${q?`<h3>${q.title}</h3><p>${q.task}，收工時可獲 ${q.bonus} 罐。</p>
+          <p class="reply86">${q.extra}。一起完成「${q.request}」再多得 3 罐。</p>
+          <button class="entry83" data-challenge86 ${o.challenge===q.t?'disabled':''}>${o.challenge===q.t?'已接下加碼請託':'接下請託'}</button>`:
           `<p>${o.bonus?'上回達成委託，獲得 '+o.bonus+' 罐。':'天黑後到這裡查看天氣任務。'} 每晚只結算一次。</p>`}</article>
         <p>${level>=3?'霧藍銀虎斑已解鎖。':'升至 Lv.3 解鎖霧藍銀虎斑。'}</p>
         <button class="entry83" data-coat86 ${level<3?'disabled':''}>${o.coat?'換回橘虎斑':'換上霧藍銀虎斑'}</button>`;
@@ -123,6 +131,7 @@ const Life86={
     const card=UI.cardEl;
     const bind=(k,fn)=>card.querySelectorAll('[data-'+k+'86]').forEach(b=>b.onclick=()=>fn(+b.getAttribute('data-'+k+'86')));
     bind('tab',i=>refresh(i));bind('trait',i=>change(a=>{a.trait=i;return true;}));
+    bind('challenge',()=>change(a=>{if(s.kind!=='night')return false;a.challenge=World84.turn(r,s.n);return true;}));
     bind('letter',n=>UI.confirm('寄出這封回信？',this.letters[o.letters.length][2][n],'寄出','取消',ok=>{
       if(!ok)return refresh(tab);
       change(a=>{if(a.letters.length!==o.letters.length)return false;a.letters.push(n);return true;});

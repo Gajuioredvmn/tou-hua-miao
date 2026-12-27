@@ -18,9 +18,11 @@ const Progress86={
     if(R3.qMode!=='auto')return 0;
     if(Air84.guard84(now)>=2)return 30;
     const quiet=now-this.activeAt>8000;
-    if(s.kind==='title'||(quiet&&UI.modalOpen))return quiet?18:30;
+    if(s.kind==='title'||(quiet&&UI.modalOpen)){
+      R3.skipSample82=true;return quiet?18:30;
+    }
     if(!navigator.maxTouchPoints&&!matchMedia('(pointer: coarse)').matches)return 0;
-    if(quiet&&!s.cat?.moving&&!s.cat?.jump&&!s.cute&&!s.grab)return 30;
+    if(quiet&&!s.cat?.moving&&!s.cat?.jump&&!s.cute&&!s.grab){R3.skipSample82=true;return 30;}
     return R3.qLow>=2?30:60;
   },
   place(){
@@ -28,6 +30,12 @@ const Progress86={
     if(!el||el.hidden||el.classList.contains('fail84'))return;
     //只在尺寸變動與面板切換時量測。窄螢幕留出技能列下方的空隙。
     el.classList.toggle('compact86',window.innerWidth<480||window.innerHeight<480);
+  },
+  state(){
+    if(Safe83.conflict)return '其他分頁已更新，請從存檔重新載入。';
+    if(Vault81.rescue84)return '最近寫入失敗，請先匯出救援檔。';
+    if(Day84.note?.classList.contains('fail84'))return '儲存失敗，請檢查空間與網站權限。';
+    return this.last?'最後成功儲存　'+this.stamp(this.last):'等待安全存檔點';
   },
   stamp(t){return new Date(t).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});},
   indicator(el){
