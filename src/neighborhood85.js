@@ -342,6 +342,7 @@ for(const [i,[key,name,color,hue]] of Neighborhood85.flowers.entries()){
       name:garden?p.garden:p.alley,rows:['#########',...rows,'####A####'],
       lights:[...points,seat,[4.5,8]].map(([x,y])=>[x,y,2.8,[1,.75,.45]]),
       exits:[{x:4,y:10,id:'A',label:'回主街',stand:[4,9],to:'alley'}]};
+    ZONE_3D[id]=z=>NeighborhoodArt85.render(z);
     ZONE_INIT[id]=z=>N.init(z,i,garden);
     ZONE_TGT[id]=z=>N.target(z);
     ZONE_UPD[id]=(z,dt)=>{
@@ -375,11 +376,6 @@ for(const [i,[key,name,color,hue]] of Neighborhood85.flowers.entries()){
     };
     ZONE_HUD[id]=(z,g,w,h,top)=>CM.text(g,w/2,top+42,N.status(z),'#e3fff7',Math.min(12,w/24),1);
   }
-  const render=Zone.prototype.render;
-  Zone.prototype.render=function(g,w,h){
-    if(this.def.lane85&&R3.on)return NeighborhoodArt85.render(this);
-    return render.call(this,g,w,h);
-  };
 }
 const NeighborhoodArt85={
   friend(z){
@@ -484,7 +480,8 @@ const NeighborhoodArt85={
     const ox=c.x,oy=c.y;
     try{c.x=z.cx*TS;c.y=z.cy*TS;F.player=catSprites(F,c,{minLight:[.72,.68,.77]});}
     finally{c.x=ox;c.y=oy;}
-    const env={...NIGHT_ENV,amb:[.24,.28,.39],sunCol:[.43,.46,.69],points:R3.pickLights(L,NPL),spots:[],fog:[GL3.dist+2,GL3.dist+9],fogCol:[.08,.09,.19]};
+    // 使用區域動畫時間，暫停或掉幀後，雲影不會跳到另一個位置。
+    const env={...NIGHT_ENV,time85:t,amb:[.24,.28,.39],sunCol:[.43,.46,.69],points:R3.pickLights(L,NPL),spots:[],fog:[GL3.dist+2,GL3.dist+9],fogCol:[.08,.09,.19]};
     Scenery82.clearSight({cat:{x:z.cx*TS,y:z.cy*TS,running:c.running}},st,F,env);
     R3.render(st,F,env,{...NIGHT_POST,exp:1.09});
     const g=R3.ovBegin();if(!g)return;

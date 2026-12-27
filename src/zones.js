@@ -7,7 +7,8 @@
 // 公園：管理員拿手電筒巡邏、夜跑大叔、長椅上的情侶、會飛起來的鴨子、定時噴水的灑水器、荷花池（要跳高高踩荷葉）、撈錦鯉
 // 隔壁巷：感應燈、熬夜的大學生、花藝老師的山茶花、會叫的柴犬（餵魚就變朋友）、一隻神秘的黑貓
 // 清晨市場：一分鐘，撿花販不要的花、偷魚攤的魚（魚可以拿去收買柴犬、老鼠王），掃地阿伯會把你趕走
-// 新區域都畫在 2D 疊加層上（俯視、帶一點立體），不另外蓋 3D 場景。
+// 原有區域使用 2D 疊加層，立體場景另外登記繪製方法。
+const ZONE_3D = Object.create(null);
 
 Object.assign(PEOPLE, {
   ranger: { skin: '#e8b892', hair: '#2a2230', hairStyle: 'cap', cap: '#4a6a3a', shirt: '#5a7a4a', clothes: 'vest', extra: '#f2d23c', pants: '#3a4a3a', shoes: '#2a2a2a', flashlight: true },
@@ -1246,10 +1247,17 @@ function marketFinish(sc, z) {
       }
     }
   };
-  // 畫面：在新區域時整個畫面換成 2D
+  // 3D 區域自己完成背景與文字。只在純 2D 區域清空主畫布。
   const _r3 = P.render3D;
   P.render3D = function () {
-    if (this.zone && (this.mode === 'zone' || this.mode === 'zonewait')) { R3.blank(); const g = R3.ovBegin(); if (g) this.zone.render(g, R3.W, R3.H); return; }
+    if (this.zone && (this.mode === 'zone' || this.mode === 'zonewait')) {
+      const z = this.zone, draw = ZONE_3D[z.id];
+      if (draw) return draw(z);
+      R3.blank();
+      const g = R3.ovBegin();
+      if (g) z.render(g, R3.W, R3.H);
+      return;
+    }
     return _r3.call(this);
   };
   const _r2 = P.render;
