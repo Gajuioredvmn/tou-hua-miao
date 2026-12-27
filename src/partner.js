@@ -94,8 +94,8 @@ class OrangeCat {
     if (this.warn && (still || dd < 12)) { this.pose = null; this.act = null; this.h += (p.h - this.h) * Math.min(1, dt * 10); return null; }
     // 走路途中偶爾停下來聞一下花，再跑著追上
     if (this.ws) {
-      this.ws.t -= dt; this.pose = 'rub'; this.act = null; this.dir = this.ws.pot.x < this.x ? 'left' : 'right';
-      if (this.ws.t <= 0) { this.ws = null; this.pose = null; if (this.talkCD <= 0) { this.say(scene, '等等我！', 0.6); this.talkCD = 8; } }
+      this.ws.t -= dt; this.pose = 'loaf'; this.act = 'sniff'; this.dir = this.ws.pot.x < this.x ? 'left' : 'right';
+      if (this.ws.t <= 0) { this.ws = null; this.pose = null; this.act = null; if (this.talkCD <= 0) { this.say(scene, '等等我！', 0.6); this.talkCD = 8; } }
       return null;
     }
     if (!still || this.stillT < 0.9) {
@@ -127,7 +127,7 @@ class OrangeCat {
     if (b === 'sniff' && this.sniffPot) {
       const P = this.sniffPot, tx = P.x + (this.x < P.x ? -1 : 1) * (4.2 + 4.8 * CZ), ty = P.y + 1;
       if (dist(this.x, this.y, tx, ty) > 2) { this.pose = null; this.act = null; return { x: tx, y: ty, sp: 28 }; }
-      this.pose = 'rub'; this.dir = tx < P.x ? 'right' : 'left';
+      this.pose = 'loaf'; this.act = 'sniff'; this.dir = tx < P.x ? 'right' : 'left';
       return null;
     }
     if (b === 'bug') { this.bugUpdate(dt, scene); return null; }
@@ -434,8 +434,19 @@ NightScene.prototype.orangeLookout = function (dt) {
   const oc = this.orange, c = this.cat;
   for (const v of this.viewers) if (v && v.warnCD > 0) v.warnCD -= dt;
   if (!oc || oc.state !== 'follow' || oc.beh === 'sleep') return;
-  this.lookT = (this.lookT || 0) - dt; if (this.lookT > 0) return; this.lookT = 0.2;
   if (c.home || c.hidden || c.inv > 0 || (c.top && this.onRoof()) || (c.box && !c.moving)) return;
+  // 護短：跟在身邊時，每晚替花喵引開一次人的注意。監視器不吃這一套。
+  if (!this.protected81 && dist(oc.x, oc.y, c.x, c.y) < 5 * TS) {
+    const v = this.viewers.find(v => v && (v.type === 'npc' || v.type === 'party') && v.susp >= 0.5 && v.susp < 1 && v.active());
+    if (v) {
+      this.protected81 = true;
+      v.susp -= 0.2; v.warnCD = 7;
+      oc.warn = { v, t: 1.8 }; oc.setEmote('ex', 1); oc.hop(0.22);
+      oc.say(this, '喵！看我！', 1.3); SFX.at('mewO', oc);
+      return;
+    }
+  }
+  this.lookT = (this.lookT || 0) - dt; if (this.lookT > 0) return; this.lookT = 0.2;
   for (const v of this.viewers) {
     if (!v || !v.active() || v.susp > 0.25 || (v.warnCD || 0) > 0) continue;
     const [ex, ey] = v.eye(), tx = c.x, ty = c.y - 4;

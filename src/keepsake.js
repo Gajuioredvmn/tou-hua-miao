@@ -1,0 +1,197 @@
+// 保留原有主存檔及升版備份。歷史紀錄失敗時，仍優先保存最新進度。
+const Vault81 = {
+  key: 'thm-history-v1',
+  history() {
+    try {
+      const a = JSON.parse(localStorage.getItem(this.key) || '[]');
+      return Array.isArray(a) ? a.map(normSave).filter(Boolean).slice(0,3) : [];
+    } catch (_) { return []; }
+  },
+  write(raw) {
+    const current = normSave(JSON.parse(raw));
+    if (!current) throw Error('無法儲存進度。');
+    const old = loadSave(), previous = this.history();
+    try { localStorage.setItem(SAVE_KEY,raw); }
+    catch (e) {
+      if (e.name !== 'QuotaExceededError' || !previous.length) throw e;
+      const backup = localStorage.getItem(this.key);
+      localStorage.removeItem(this.key);
+      try { localStorage.setItem(SAVE_KEY,raw); }
+      catch (err) {
+        try { if (backup) localStorage.setItem(this.key,backup); } catch (_) {}
+        throw err;
+      }
+    }
+    if (!old) return;
+    const id = d => JSON.stringify([d.kind,d.n,d.run]);
+    const seen = new Set([id(current)]);
+    const keep = [old,...previous].filter(d => {
+      const k = id(d);
+      if (seen.has(k)) return false;
+      seen.add(k); return true;
+    }).slice(0,3);
+    for (;;) {
+      try { localStorage.setItem(this.key,JSON.stringify(keep)); return; }
+      catch (_) { if (keep.length <= 1) return; keep.pop(); }
+    }
+  },
+  // 分店、跨城送花、旅行等都在同一個檢查點更新。一次寫完，避免中途的狀態佔掉備份。
+  patch(run, keys) {
+    const d=loadSave();
+    if (!d) return;
+    for (const key of keys) d.run[key]=run[key];
+    d.t=Date.now(); d.release=81;
+    try { this.write(JSON.stringify(d)); Cloud.save(d); }
+    catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); }
+  },
+  parse(raw) {
+    if (typeof raw !== 'string' || !raw || raw.length > 2*1024*1024) throw Error('檔案大小不符。');
+    const d = JSON.parse(raw.replace(/^\uFEFF/,''));
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+    const fail = () => { throw Error('這份檔案不是可讀取的《偷花喵》存檔，請重新選擇。'); };
+    const integer = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+    const known = (table, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(table, k);
+    const list = (v, valid, max = 80000) => Array.isArray(v) && v.length <= max && v.every(valid);
+    const rows = (v, valid) => obj(v) && Object.values(v).every(valid);
+    // 在 normSave 合併資料之前檢查鍵名。花種、服裝等字串稍後也會拿來當物件的鍵。
+    const unsafe = text => text === 'prototype' || text in Object.prototype ||
+      /[<>"'`\\\u0000-\u001f]/.test(text);
+    let count = 0;
+    function visit(v, depth) {
+      if (depth > 30 || ++count > 80000) fail();
+      if (typeof v === 'string' && unsafe(v)) fail();
+      if (typeof v === 'number' && (!Number.isFinite(v) || Math.abs(v) > Number.MAX_SAFE_INTEGER)) fail();
+      if (v && typeof v === 'object') for (const k of Object.keys(v)) {
+        // 送花路線使用兩個城市代號和大於號作為索引。
+        if (unsafe(k) && !(v === d?.run?.rt?.lv && /^[a-z]+>[a-z]+$/.test(k)
+            && k.split('>').every(id => id==='taipei' || TRIPS.includes(id)))) fail();
+        visit(v[k], depth + 1);
+      }
+    }
+    visit(d, 0);
+    if (!obj(d) || !obj(d.run) || d.v !== 1 || !Number.isInteger(d.n) ||
+        (d.release != null && !integer(d.release, 1, 81)) ||
+        (d.t != null && !integer(d.t, 0, 8640000000000000))) fail();
+    const r = d.run, base = newRun();
+    if (!Number.isInteger(r.month) || r.month < 1 || !Number.isFinite(r.money) || !Number.isFinite(r.cans)) fail();
+    for (const k of Object.keys(base)) {
+      if (r[k] === undefined) continue;
+      if (base[k] === null ? r[k] !== null && !obj(r[k]) :
+          Array.isArray(base[k]) ? !Array.isArray(r[k]) :
+          obj(base[k]) ? !obj(r[k]) : typeof r[k] !== typeof base[k]) fail();
+    }
+    // 依實際升級表與花種檢查。花展的花況可以超過 100%，花園空格與卸下的裝備會是 null。
+    const levels = (v, defs) => obj(v) && Object.entries(v).every(([k, n]) =>
+      integer(n, 0, defs.find(u => u.id === k)?.max));
+    const flower = k => known(FLOWERS, k) && !FLOWERS[k].toxic;
+    const item = f => obj(f) && flower(f.t) && Number.isFinite(f.fresh) && f.fresh >= 0;
+    const order = o => obj(o) && flower(o.t) && integer(o.n, 1, 100) && ['each','all'].includes(o.mode)
+      && Number.isFinite(o.reward) && o.reward >= 0 && typeof o.who === 'string';
+    if (!levels(r.upg, UPGRADES) || !levels(r.store, STORE_UPGRADES) || !list(r.stock, item, 2000) ||
+        !rows(r.orders, a => list(a, order, 100))) fail();
+    if (r.fans && !r.fans.every(id => known(FAN_GIFTS, id))) fail();
+    if (r.gang && !rows(r.gang, g => obj(g) && (!g.target || g.target === 'shop' || GANG_TARGETS.includes(g.target)))) fail();
+    if (r.exped != null && (!obj(r.exped) || !obj(r.exped.seen) || !Array.isArray(r.exped.log) ||
+        !list(r.exped.active, a => obj(a) && EXPEDS.some(d => d.id === a.id) &&
+          list(a.ids, id => GANG.some(m => m.id === id)) && Number.isFinite(a.left)))) fail();
+    if (r.homes != null && !rows(r.homes, h => obj(h) && obj(h.got) && obj(h.mem))) fail();
+    if (r.book != null && (!obj(r.book) || !obj(r.book.recipes) || !obj(r.book.schemes) || !obj(r.book.flowers))) fail();
+    for (const k of ['ach','seasonQ','flora','duel','moon','rival','ms','zones','hr','td','chain'])
+      if (r[k] != null && !obj(r[k])) fail();
+    const garden = r.garden, breed = r.breed, nm = r.nm, clothes = r.wardrobe;
+    if (garden && (!integer(garden.lv, 0, GARDEN_LV.length) ||
+        !list(garden.plots, p => p === null || (obj(p) && flower(p.t) && Number.isFinite(p.age))))) fail();
+    if (breed != null && (!obj(breed) ||
+        !list(breed.slots, b => b === null || (obj(b) && flower(b.a) && flower(b.b) && Number.isFinite(b.left))) ||
+        !obj(breed.found) || !Object.keys(breed.found).every(k => known(HYBRIDS, k)) ||
+        !rows(breed.q, q => integer(q, 1, 3)))) fail();
+    if (nm && (!integer(nm.lv, 0, NM_LV.length) || (nm.star != null && !flower(nm.star)))) fail();
+    if (clothes != null && (!obj(clothes) || !obj(clothes.own) || !obj(clothes.eq) ||
+        !Object.entries(clothes.eq).every(([slot, id]) => id === null || outfitById(id)?.slot === slot))) fail();
+    if (r.plan && !rows(r.plan, nights => Array.isArray(nights) && nights.length === 4 &&
+      nights.every(n => obj(n) && known(EVENTS, n.event) && list(n.patrol, a =>
+        Array.isArray(a) && a.length === 2 && a.every(Number.isFinite))))) fail();
+    if (r.nightEvents != null && !rows(r.nightEvents, e => e === null || (obj(e) &&
+        (known(NIGHT_EVENTS, e.id) || known(RARE_NIGHTS, e.id)) &&
+        (e.rare == null || known(RARE_NIGHTS, e.rare)) && Number.isFinite(e.t0)))) fail();
+
+    // 評價和分店星數會直接決定畫面上重複的圖示數量。
+    if (r.rep != null && (!obj(r.rep) || !list(r.rep.reviews, v => obj(v) && integer(v.s, 1, 5) &&
+        typeof v.who === 'string' && typeof v.text === 'string'))) fail();
+    if (r.staff != null && (!obj(r.staff) || !obj(r.staff.n) || !rows(r.staff.best, n => integer(n, 0, 3)))) fail();
+    if (r.town != null && (!obj(r.town) || !rows(r.town.b, v => obj(v) && integer(v.lv, 1, 3)))) fail();
+    if (r.fs != null && !rows(r.fs, v => obj(v) && integer(v.lv, 1, 5) && integer(v.st, 0, 3))) fail();
+    for (const k of ['al', 'trip']) if (r[k] != null &&
+        (!obj(r[k]) || !rows(r[k].s, v => obj(v) && integer(v.st, 0, 3)))) fail();
+    if (r.layout81 !== undefined && !Layout81.valid(r.layout81)) fail();
+    if (r.routes81 !== undefined && (!obj(r.routes81) || !Object.entries(r.routes81).every(([id, scores]) =>
+      list(scores, n => integer(n, 0, 3)) && scores.length === NightWalk81.watches.find(w => w.id === id)?.spots.length))) fail();
+    if (r.paths81 !== undefined && (!obj(r.paths81) || !Object.entries(r.paths81).every(([k, found]) =>
+      NightWalk81.paths.some(p => p.key === k) && typeof found === 'boolean'))) fail();
+    if (r.instinct81 !== undefined && !rows(r.instinct81, n => n === 1 || n === true)) fail();
+    const save = normSave(d);
+    if (!save) fail();
+    return save;
+  },
+  export(save) {
+    const a = document.createElement('a');
+    const blob = new Blob([JSON.stringify(save)],{type:'application/json'});
+    a.href = URL.createObjectURL(blob);
+    a.download = '偷花喵-第'+save.run.month+'月-'+save.kind+save.n+'-'+save.t+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  },
+  open(back,message='') {
+    const cur = loadSave(), prev = this.history();
+    const line = (s,i) => `<section class="slot81"><div><h3>${i<0?'目前進度':'備份 '+(i+1)}</h3>
+      ${esc(saveLabel(s))}<small>${esc(new Date(s.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}　${money(s.run.money)}</small></div>
+      <button data-slot="${i}">${i<0?'匯出檔案':'還原'}</button></section>`;
+    UI.modal(`<p class="eyebrow">換裝置・找回進度</p><h2>花喵存檔</h2>
+      <p>匯出最近一次自動存檔，再到新裝置匯入。當晚走到一半的位置不會記錄。</p>
+      ${cur ? line(cur,-1) : '<p>目前沒有自動存檔。</p>'}
+      <label class="file81">從檔案匯入<input aria-label="從檔案匯入" type="file" accept=".json,application/json"></label>
+      <div role="alert">${esc(message)}</div>
+      <p>瀏覽器空間足夠時，另保留前三次不同的進度。</p>${prev.map(line).join('')}`,
+      [{label:'返回',primary:true,onClick:back}],{pause:true,cancel:0,cls:'folio81'});
+    const card = UI.cardEl, input = card.querySelector('input');
+    const choose = (s, verb) => {
+      UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
+        if (!ok) return this.open(back);
+        s.t = Date.now(); s.release = 81;
+        try { this.write(JSON.stringify(s)); }
+        catch (_) { return this.open(back,'儲存失敗，原有進度仍在。請檢查瀏覽器儲存空間。'); }
+        Cloud.save(s);
+        location.reload();
+      });
+    };
+    for (const b of card.querySelectorAll('[data-slot]')) b.onclick = () => {
+      if (b.dataset.slot === '-1') return this.export(cur);
+      let save;
+      try { save = this.parse(JSON.stringify(prev[Number(b.dataset.slot)])); }
+      catch (_) { return this.open(back,'這份備份已損壞，原有進度仍在。請改選其他備份。'); }
+      choose(save,'還原');
+    };
+    input.onchange = async () => {
+      const f = input.files[0]; if (!f) return;
+      input.value='';
+      try {
+        if (f.size>2*1024*1024) throw Error('檔案過大，請選擇遊戲匯出的 JSON 檔。');
+        const s = this.parse(await f.text());
+        if (input.isConnected) choose(s,'匯入');
+      } catch (e) {
+        if (input.isConnected) card.querySelector('[role=alert]').textContent =
+          e instanceof SyntaxError ? '檔案損壞或格式錯誤，原有進度仍在。' : e.message;
+      }
+    };
+  }
+};
+{
+  const title = UI.title;
+  UI.title = function (...args) {
+    title.apply(this,args);
+    const b = document.createElement('button');
+    b.className='btn'; b.textContent='存檔'; b.type='button';
+    b.onclick=()=>Vault81.open(()=>this.title(...args));
+    this.cardEl.querySelector('.btns').appendChild(b);
+  };
+}

@@ -17,7 +17,7 @@ const R3 = {
   resize(W, H, dpr) {
     if (!this.on) return;
     GL3.resize(W, H, dpr);
-    this.dpr = Math.min(dpr || 1, this.qMode === 'low' ? 2 : this.ovMax || 3);   // 疊在上面的 2D 圖層跟手機螢幕一樣細（以前最多 2.5 倍，貓會糊）
+    this.dpr = Math.min(dpr || 1, this.qMode === 'eco' ? 1.25 : this.qMode === 'low' ? 2 : this.ovMax || 3);   // 疊在上面的 2D 圖層跟手機螢幕一樣細（以前最多 2.5 倍，貓會糊）
     this.ovCv.width = Math.round(W * this.dpr); this.ovCv.height = Math.round(H * this.dpr);
     this.ovCv.style.width = W + 'px'; this.ovCv.style.height = H + 'px';
     this.ov = this.ovCv.getContext('2d');
@@ -46,7 +46,7 @@ const R3 = {
   // view: {w: 直式螢幕看得到的寬（格）, zmin, zmax}
   camDist(view) {
     const a = GL3.cssW / GL3.cssH;
-    return (view.w / 2) / (Math.tan((view.fov || this.fov) / 2) * Math.min(a, 1)) * this.cam.zoom;
+    return (view.w / 2) / (Math.tan((view.fov || this.fov) / 2) * Math.min(a, 1)) * this.cam.zoom * ((view.fov === 0.755 || view.fov === 0.73) ? Prefs81.distance : 1);
   },
   follow(tx, tz, dt, snap, view, map) {
     const c = this.cam;
@@ -122,7 +122,7 @@ const R3 = {
   },
   // ---- 畫質：自動的話，跑不順就先關影子、再降解析度 ----
   qMode: 'auto', qA: 0, qN: 0, qLow: 0,
-  setQ(m) { this.qMode = m; this.qN = 0; this.qA = 0; this.qLow = 0; GL3.q = m === 'low' ? 0 : 1; GL3.qPr = m === 'low' ? 0.7 : 1; try { localStorage.setItem('thm-q', m); } catch (e) { } if (this.W) this.resize(this.W, this.H, window.devicePixelRatio || 1); },
+  setQ(m) { this.qMode = m; this.qN = 0; this.qA = 0; this.qLow = 0; GL3.q = m === 'eco' || m === 'low' ? 0 : 1; GL3.qPr = m === 'eco' ? 0.63 : m === 'low' ? 0.7 : m === 'balanced' ? 0.83 : 1; try { localStorage.setItem('thm-q', m); } catch (e) { } if (this.W) this.resize(this.W, this.H, window.devicePixelRatio || 1); },
   autoQ() {
     if (this.qMode !== 'auto' || this.qLow > 1 || this.dt >= 0.099) return;
     this.qA += this.dt; if (++this.qN < 120) return;

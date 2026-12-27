@@ -18,7 +18,7 @@ const rtMul = (run, id) => { let x = 0; for (const k in rtOf(run).lv) if (k.spli
 // 每條花路讓兩頭的店多賺一點
 {
   const f0 = fsDay; fsDay = function (run, id, lv) { const v = f0(run, id, lv); return v ? Math.round(v * rtMul(run, id) / 100) * 100 : 0; };
-  const s0 = fsSave; fsSave = function (run) { s0(run); try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.rt = run.rt; d.run.stats = run.stats; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } } catch (e) { } };
+
 }
 // 今天誰想要什麼：最多三家，同一天看到的都一樣
 function rtWants(run) {

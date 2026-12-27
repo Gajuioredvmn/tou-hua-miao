@@ -817,6 +817,8 @@ body.fsidle #btn-act { transform: translateY(-92px); }
 .ph-grid img, .ph-grid .ph-q { display: block; width: 100%; aspect-ratio: 1.28; object-fit: cover; }
 .ph-grid .ph-q { display: grid; place-items: center; background: #d9d2dc; color: #fff; font-size: 26px; }
 .ph-grid b { display: block; margin-top: 7px; font-size: 13px; } .ph-grid p { margin: 3px 0 0; font-size: 11px; line-height: 1.45; color: #85727f; text-wrap: balance; }
+#btn-moon::before { content:''; position:absolute; width:22px; height:22px; left:18px; top:12px; border-radius:50%; box-shadow:-6px 5px 0 1px #fff2bd; opacity:calc(.84 - var(--k,0)); }
+#btn-moon::after { content:'✦'; position:absolute; top:9px; right:10px; color:#ffdd87; font-size:13px; opacity:calc(.9 - var(--k,0)); }
 #btn-moon i { position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fffdf0, #f3e2a4 70%, #d9bf74); clip-path: inset(calc((1 - var(--k, 0)) * 100%) 0 0 0); opacity: 0.85; }
 #btn-moon span { position: absolute; right: 0; bottom: 64px; white-space: nowrap; font-size: 13px; color: #fff2b8; text-shadow: 0 2px 0 #14122c, 0 0 8px #14122c; }
 #btn-moon.full { box-shadow: 0 0 26px 6px rgba(255,240,170,0.75); animation: moonpulse 0.9s ease-in-out infinite alternate; }
@@ -881,6 +883,39 @@ body.fsidle #btn-act { transform: translateY(-92px); }
 .du-row b small { font-size: 11.5px; color: var(--ink-dim); }
 .card.book .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row; }
 .card.book .tab { padding: 6px 4px; font-size: 14px; }
+/* 夜行筆記、設定、存檔 */
+.nav81 { display:flex; gap:5px; margin:10px 0; }
+.nav81 button,.folio81 section button,.file81 { cursor:pointer; background:var(--panel-2); color:var(--ink); border:1px solid var(--edge); border-radius:10px; font:inherit; font-size:14px; line-height:1.25; min-height:42px; padding:6px 8px; }
+.nav81 button { flex:1 1 auto; }
+.nav81 button[aria-pressed=true], .folio81 section button[aria-pressed=true] { color:#262045; background:var(--lamp); }
+.nav81 button:focus-visible,.folio81 button:focus-visible,.file81:focus-within { outline:2px solid var(--petal); }
+.card.folio81 { width:min(100%,428px); }
+.folio81 section { border-top:1px solid #ffffff22; margin:12px 0 0; padding:10px 0 0; }
+.folio81 h2,.folio81 h3,.folio81 h4 { margin:0; }
+.folio81 h3 { color:var(--lamp); font-size:15px; }
+.folio81 p:not(.eyebrow),.folio81 small { color:var(--ink-dim); font-size:13px; line-height:1.6; margin:4px 0; }
+.slider81 { display:grid; grid-template-columns:4.4em 1fr 3.4em; gap:5px; align-items:center; font-size:14px; min-height:41px; }
+.slider81 input { width:100%; min-width:0; height:34px; accent-color:var(--lamp); margin:0; touch-action:pan-y; }
+.slider81 output { color:var(--lamp); text-align:right; font-variant-numeric:tabular-nums; }
+.file81 { display:grid; place-items:center; position:relative; overflow:hidden; margin:12px 0; }
+.file81 input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
+.slot81 { display:flex; gap:6px; align-items:center; justify-content:space-between; }
+.slot81 button { flex-shrink:0; }
+.slot81 small { display:block; }
+.folio81 [role=alert] { color:var(--petal); line-height:1.6; font-size:14px; }
+@media (max-width:460px) { .card.shop .btns .btn,.card.title .btns .btn { padding-inline:9px; font-size:14px; } }
+
+.shelf81 button { position:relative; font-size:13px; padding:5px 1px; }
+.shelf81 .placed::after { content:''; position:absolute; width:6px; height:6px; right:5px; top:5px; border-radius:50%; background:#74dbba; border:1px solid #36495b; }
+.shelf81 svg { display:block; margin:auto; width:32px; }
+.room81 { text-align:center; background:#171732; border-radius:16px; padding:4px 7px; }
+.floor81 { display:grid; grid-template-columns:repeat(9,1fr); gap:2px; background:#593b36; border:3px solid #76483a; border-radius:7px; overflow:hidden; }
+.floor81 button,.floor81 span { aspect-ratio:1; min-width:0; display:grid; place-items:center; padding:0; background:#8b5748; color:#f6c697; border:0; }
+.floor81 button { cursor:pointer; background:linear-gradient(25deg,#c5855e,#e4aa77); }
+.floor81 button:nth-child(odd) { background:linear-gradient(25deg,#d39566,#f2bc84); }
+.floor81 button[aria-pressed=true] { background:#fff2b5; box-shadow:inset 0 0 0 2px var(--lamp); }
+.floor81 button:focus-visible { outline-offset:-2px; }
+.floor81 svg { width:94%; }
 </style>
 <div id="app">
   <canvas id="gl" aria-label="偷花喵遊戲畫面"></canvas>

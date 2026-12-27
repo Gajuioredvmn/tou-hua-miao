@@ -11,7 +11,7 @@ function alOk(run, id) { return msGot(run, id) && msOf(run).gift !== id; }   // 
 const alDone = (run, id) => alS(run, id).st > 0, alN = run => MS_IDS.filter(k => alDone(run, k)).length, alStars = run => MS_IDS.reduce((a, k) => a + alS(run, k).st, 0), alAny = run => MS_IDS.some(k => alOk(run, k));
 const alPay = (run, id) => Math.round(AL_PAY[id] * AL_K[alS(run, id).st] / 10) * 10, alIncome = run => MS_IDS.reduce((a, k) => a + alPay(run, k), 0);
 // 傍晚簽下來的約，馬上寫進存檔（就算在這裡關掉也還在）
-function alSave(run) { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.al = run.al; d.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); Cloud.save(d); } } catch (e) { } }
+function alSave(run) { Vault81.patch(run,['al']); }
 
 // ---------- 在店裡演戲、走來走去的人 ----------
 class AlMan extends MsWalker {

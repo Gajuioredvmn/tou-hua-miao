@@ -57,7 +57,7 @@ function boot(data) {
   G.maps.night = new TileMap(NIGHT_MAP); G.maps.shop = new TileMap(SHOP_MAP);
   G.bg.night = renderMap(G.maps.night); G.bg.shop = renderMap(G.maps.shop);
   stampDecor(); makeIcons();
-  try { SFX.muted = localStorage.getItem('thm-mute') === '1'; const q = localStorage.getItem('thm-q'); if (q === 'low' || q === 'high') R3.setQ(q); } catch (e) { }
+  try { SFX.muted = localStorage.getItem('thm-mute') === '1'; const q = localStorage.getItem('thm-q'); if (Object.prototype.hasOwnProperty.call(Prefs81.modes,q) || q === 'low' || q === 'high') R3.setQ(q); } catch (e) { }
   UI.init();
   Input.init($('touch'), $('stick'), $('knob'));
   Input.onAction = () => Flow.action();
@@ -85,22 +85,27 @@ function boot(data) {
       if (G.scene && G.scene.kind === 'title' && UI.modalOpen && UI.cardEl.classList.contains('title')) showTitle(c);
     });
   }
-  let last = performance.now();
+  let last = performance.now(), nextFrame = 0, lastScene = null;
   const loop = now => {
+    if (document.hidden) { last = now; requestAnimationFrame(loop); return; }
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
     // 更新和畫面分開接錯：其中一邊出錯，另一邊照樣跑，不會整個卡住
     try { if (G.scene && !G.paused) G.scene.update(dt); } catch (err) { reportErr(err, 'u'); }
     try {
-      if (G.scene) {
+      if (G.scene && (G.scene !== lastScene || now >= nextFrame - 0.5)) {
+        lastScene = G.scene;
+        // 只限制繪製頻率，偵測、輸入及空間音訊仍逐幀更新。
+        const hz = G.paused ? 12 : R3.qMode === 'eco' ? 30 : R3.qMode === 'balanced' ? 45 : 0;
+        nextFrame = hz ? Math.max(now, Math.min(nextFrame + 1000/hz, now + 1000/hz)) : now;
         if (R3.on && G.scene.render3D) G.scene.render3D();
         else { G.scene.render(View.ctx); View.present(); }
       }
     } catch (err) { reportErr(err, 'r'); }
-    try { SFX.tickSpace(); } catch (err) { reportErr(err, 'audio'); }
+    try { Soundscape.update(G.scene, dt); SFX.tickSpace(); } catch (err) { reportErr(err, 'audio'); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  window.__TH = { ALX: { pkPlan, pkAll, pkLoose, pkTie, pkOf: { regularScript, evKids, evPropose, bouquetEval, flowerValue, RECIPES, FLOWERS }, PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
+  window.__TH = { Vault81, Prefs81, Layout81, NightWalk81, Soundscape, saveGame, fsSave, ALX: { pkPlan, pkAll, pkLoose, pkTie, pkOf: { regularScript, evKids, evPropose, bouquetEval, flowerValue, RECIPES, FLOWERS }, PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
     C3: { coat3, CG, CGW, CG_LIB, Pic3, use3: v => { USE3 = v; }, light: v => { L3 = v; }, L3W, M3_LIGHT, sync: v => { COAT_SYNC = v; }, coatPump, warm: () => WARM3, CharGL, charsLoad, man3, cat3, manKits },
     GL3, CATX: { drawMeowArt2, drawBellyArt2, drawRubArt2, rigHead, cuteHead, toonGang, toonOrange, jhCatArt, rivalArt, GANG, orangeCloseup, withGear, Cat, VXR, CRIGS, CharmCut, CuteCut, RivalDuel, coatOf, ORANGE_HEAD, drawLogo }, loadSave, clearSave, G, Flow, UI, Input, Cam, View, R3, GL3, DayScene, NightScene, setScene, newRun, CuteGame, CharmCut, OrangeCat, ART, RP: { repOf, repLv, repDayEnd }, JH: { JH, jhOf, jhHas, jhInit, jhAction }, NB: { nab, NabCut }, RIG: { cuteCat, catShade, cposeQ, layPose, headOn, CPOSE, CCLIP, catSolve, drawCatRig, CatRig, CAT_REST, coatNow, gearNow, catGearFor, withGear, rigHead, ctHead, withCat, gaitRun, makeCanvas, lookArt, propList, wornGear, catGearFor },EM: { moodOf, reactTo, POSES, PEOPLE, FOLK_MOOD, MOOD_LRU },PP: { FOLK, FINDS, folkTalk, folkState, townTap, MUSIC }, TW: { townOf, BRANCHES: TBR, TownScene, WorldScene, CITIES, worldOf, Expo, brIncome, townGoal, moonInit }, MN: { MOONS, moonStart, moonRush, moonDraw, moonOf }, DU: { MASTERS, duelOf, duelHas, masterPower, playerPower, masterSpec, duelBookHTML },HS: { heistEnter, HE }, ST: { setBranch, mLv, hasCombo, hasLegend, MASTERY }, FV: (r, t, f) => flowerValue(r, t, f), BE: (r, s) => bouquetEval(r, s), BC: (s, k) => bouquetCanvas(s, k), RENT: rentFor, EX: { startExped, expOf, EXPEDS }, RV: { rivalOf, chainOf, initRival, startDuel, chainDayEnd }, BR: { startBreed, breedTick, breedOf, HYBRIDS, HYBRID_ORDER, royaltyOf }, ZN: { zoneEnter, zonesOf, LOST_ITEMS, ZONES }, OUT: { pullGacha, equipOutfit, exchangeOutfit, hasSet, activeSets, wardrobe, OUTFITS }, GEAR: { drawMeowArt2, drawBellyArt2, drawRubArt2, VXR, orangeCloseup, cuteHead, withGear, catGearFor, catRefArt, toonOrangePal: ORANGE_PAL, TAB } };
 }

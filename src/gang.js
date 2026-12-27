@@ -3,15 +3,15 @@
 // 每隻貓長得不一樣、本事不一樣；收編越多，白天店裡窩著的貓就越多（看得到）。
 // 被派去戒備森嚴（兩顆星以上）的人家，有機會被抓到，隔天那家人會抱著牠來店裡討公道。
 const GANG = [
-  { id: 'calico', name: '三花', cost: 30, need: 0, perk: 'luck', desc: '運氣好：偶爾叼回稀有的花（牡丹、蝴蝶蘭）', scarf: 1,
+  { id: 'calico', name: '三花', cost: 30, need: 0, perk: 'luck', trait: '好奇', desc: '從社區花圃成功回來，至少帶一朵牡丹或蝴蝶蘭。', scarf: 1,
     pal: { fur: '#f6f1e8', furL: '#ffffff', furD: '#ddd2c2', stripe: '#e08a3c', cream: '#ffffff', creamS: '#efe6d8', eye: '#f2c94c', eyeD: '#b8902a', ear: '#f6b0a0' } },
-  { id: 'black', name: '小黑', cost: 50, need: 1, perk: 'stealth', desc: '影子一樣：從來不會被抓到', scarf: 3,
+  { id: 'black', name: '小黑', cost: 50, need: 1, perk: 'stealth', trait: '謹慎', desc: '不會被抓，每晚能掩護同一戶的一位夥伴。', scarf: 3,
     pal: { fur: '#2e2b36', furL: '#4a4656', furD: '#1e1c24', stripe: '#26232d', cream: '#3c3946', creamS: '#2e2b36', eye: '#e8d84a', eyeD: '#a89a2a', ear: '#6a5260', nose: '#5a4450', noseD: '#3a2c34', out: '#141218' } },
-  { id: 'ginger', name: '獨眼大橘', cost: 80, need: 2, perk: 'strong', desc: '力氣大：一次叼回 3 朵', scarf: 2,
+  { id: 'ginger', name: '獨眼大橘', cost: 80, need: 2, perk: 'strong', trait: '好勝', desc: '一次叼回 3 朵，在三星的家能叼回 4 朵。', scarf: 2,
     pal: { fur: '#e2852e', furL: '#f4ae5e', furD: '#b8641c', stripe: '#984210', cream: '#fff0dc', creamS: '#ecd2ae', eye: '#f4cf4e', eyeD: '#b8902a' } },
-  { id: 'white', name: '小白', cost: 120, need: 3, perk: 'charm', desc: '人見人愛：被看到也只會被摸摸，那家的警戒不會上升', scarf: 2,
+  { id: 'white', name: '小白', cost: 120, need: 3, perk: 'charm', trait: '親人', desc: '人見人愛，不會被抓，也不會增加住戶警戒。', scarf: 2,
     pal: { fur: '#f8f6f2', furL: '#ffffff', furD: '#e2ddd4', stripe: '#ebe6de', cream: '#ffffff', creamS: '#efeae2', eye: '#7ab8f0', eyeD: '#4a88c0', ear: '#ffb8c0' } },
-  { id: 'grey', name: '阿灰', cost: 160, need: 4, perk: 'scout', desc: '會看訂單：專挑今晚訂單要的花', scarf: 1,
+  { id: 'grey', name: '阿灰', cost: 160, need: 4, perk: 'scout', trait: '細心', desc: '優先叼回兩種不同的訂單花。', scarf: 1,
     pal: { fur: '#9a9aa8', furL: '#bcbcc8', furD: '#76768a', stripe: '#5c5c6c', cream: '#e8e8ee', creamS: '#cfcfd8', eye: '#8fdc5c', eyeD: '#5aa83a' } },
 ];
 const GANG_TARGETS = ['public', 'empty', 'lin', 'wang', 'bo', 'mansion'];
@@ -38,29 +38,39 @@ function cycleGangTarget(run, id) {
 function gangNight(run, n) {
   const out = [], report = [];
   const orders = (run.orders && run.orders[n]) || [];
+  const black = gangOf(run).black;
+  let guard = black && !black.caught && !black.away && !black.rest && (black.target || gangDefaultTarget(run));
   for (const m of gangMembers(run)) {
     const st = gangOf(run)[m.id];
-    if (st.caught) continue;
+    if (st.caught || st.away || st.rest) continue;
     const o = st.target || gangDefaultTarget(run);
     if (o === 'shop') continue;   // 在店裡上班
     const types = NIGHT_POTS.filter(p => p.owner === o && p.t !== 'lily').map(p => p.t);
     if (!types.length) continue;
-    // 戒備森嚴的人家可能被抓（小黑不會）
     const stars = starsOf(run, o);
-    if (m.perk !== 'stealth' && stars >= 2 && Math.random() < (stars >= 3 ? 0.5 : 0.3)) {
-      st.caught = o; report.push({ id: m.id, name: m.name, o, caught: true, got: [] });
-      continue;
+    let protectedByBlack = false;
+    if (m.perk !== 'stealth' && m.perk !== 'charm' && stars >= 2 && Math.random() < (stars >= 3 ? 0.5 : 0.3)) {
+      if (guard === o) { guard = null; protectedByBlack = true; }
+      else {
+        st.caught = o; report.push({ id: m.id, name: m.name, o, caught: true, got: [] });
+        continue;
+      }
     }
-    const k = m.perk === 'strong' ? 3 : 2, got = [];
+    const k = m.perk === 'strong' ? (stars >= 3 ? 4 : 3) : 2, got = [];
+    const want = m.perk === 'scout' ? [...new Set(orders.map(x => x.t).filter(t => FLOWERS[t]))] : [];
     for (let i = 0; i < k; i++) {
       let t = pick(types);
-      if (m.perk === 'scout' && orders.length) { const want = orders.map(x => x.t); t = pick(want); }
-      if (m.perk === 'luck' && Math.random() < 0.25) t = pick(['peony', 'orchid']);
+      if (want.length) t = pick(want.length > 1 ? want.filter(t => !got.includes(t)) : want);
+      if (m.perk === 'luck' && ((o === 'public' && !i) || Math.random() < 0.25)) t = pick(['peony', 'orchid']);
       got.push(t);
       out.push({ t, fresh: 1, owner: m.perk === 'charm' ? null : o, raid: true, gang: m.id });
     }
+    if (m.perk === 'coal') {
+      const t = pick(['plumeria', 'camellia', 'camellia', 'lotus']);
+      got.push(t); out.push({ t, fresh: 1, owner: null, raid: true, gang: m.id });
+    }
     st.hauls = (st.hauls || 0) + got.length;
-    report.push({ id: m.id, name: m.name, o, caught: false, got });
+    report.push({ id: m.id, name: m.name, o, caught: false, got, protectedByBlack });
   }
   return { flowers: out, report };
 }
@@ -134,7 +144,7 @@ function gangShopHTML(run) {
     const btn = st ? `<button type="button" class="buy" disabled>${st.caught ? '被抓了' : '小弟'}</button>`
       : `<button type="button" class="buy" data-gang="${m.id}" ${need || run.cans < m.cost ? 'disabled' : ''}><img src="${G.icons.can}" alt="罐罐"><b class="px">${m.cost}</b></button>`;
     return `<li class="up gang ${st ? 'maxed' : ''} ${need && !st ? 'locked' : ''}"><canvas class="gang-face" data-gid="${m.id}" width="64" height="56"></canvas>
-      <div class="up-main"><div class="up-name"><span class="grp gangtag">花喵幫</span><b>${m.name}</b></div>
+      <div class="up-main"><div class="up-name"><span class="grp gangtag">花喵幫</span><b>${m.name}・${m.trait}</b></div>
       <div class="up-now">${esc(m.desc)}</div><div class="up-next">${st ? `已經帶回 ${st.hauls || 0} 朵花` : need ? `要先跟 ${m.need} 隻流浪貓打好關係（白天分罐罐；現在 ${run.strays || 0}）` : '收編後晚上可以派牠出門'}</div></div>${btn}</li>`;
   }).join('');
   return `<h3 class="gang-h">花喵幫<small>收編 ${gangMembers(run).length}/${GANG.length}</small></h3><ul class="ups">${rows}</ul>`;
@@ -159,11 +169,11 @@ function gangBriefHTML(run) {
     const o = st.target;
     if (o === 'shop') return `<li class="gang-row"><b>${m.name}</b><button type="button" class="gang-t" data-gangt="${m.id}">店裡上班</button><em class="ok">招客人</em></li>`;
     const stars = starsOf(run, o);
-    return `<li class="gang-row"><b>${m.name}</b><button type="button" class="gang-t" data-gangt="${m.id}">${OWNERS[o].name} <span class="stars">${starStr(stars)}</span></button>${stars >= 2 && m.perk !== 'stealth' ? '<em>有被抓的危險</em>' : ''}</li>`;
+    return `<li class="gang-row"><b>${m.name}</b><button type="button" class="gang-t" data-gangt="${m.id}">${OWNERS[o].name} <span class="stars">${starStr(stars)}</span></button>${stars >= 2 && m.perk !== 'stealth' && m.perk !== 'charm' ? '<em>有被抓的危險</em>' : ''}</li>`;
   }).join('');
   return `<h3>花喵幫今晚去哪？<small>點一下換地方</small></h3><ul class="gang-list">${rows}</ul>`;
 }
 function gangTallyHTML(R) {
   const rep = R.gang || []; if (!rep.length) return '';
-  return `<div class="newab gangbox"><span class="tagnew">花喵幫</span>${rep.map(r => r.caught ? `<p><b>${r.name}</b>在${OWNERS[r.o].name}被抓到了……</p>` : `<p><b>${r.name}</b>從${OWNERS[r.o].name}叼回 ${r.got.map(t => FLOWERS[t].name).join('、')}</p>`).join('')}</div>`;
+  return `<div class="newab gangbox"><span class="tagnew">花喵幫</span>${rep.map(r => r.caught ? `<p><b>${r.name}</b>在${OWNERS[r.o].name}被抓到了……</p>` : `<p><b>${r.name}</b>從${OWNERS[r.o].name}叼回 ${r.got.map(t => FLOWERS[t].name).join('、')}${r.protectedByBlack ? '（小黑掩護成功！）' : ''}</p>`).join('')}</div>`;
 }

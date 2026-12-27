@@ -825,6 +825,8 @@ body.fsidle #btn-act { transform: translateY(-92px); }
 .ph-grid img, .ph-grid .ph-q { display: block; width: 100%; aspect-ratio: 1.28; object-fit: cover; }
 .ph-grid .ph-q { display: grid; place-items: center; background: #d9d2dc; color: #fff; font-size: 26px; }
 .ph-grid b { display: block; margin-top: 7px; font-size: 13px; } .ph-grid p { margin: 3px 0 0; font-size: 11px; line-height: 1.45; color: #85727f; text-wrap: balance; }
+#btn-moon::before { content:''; position:absolute; width:22px; height:22px; left:18px; top:12px; border-radius:50%; box-shadow:-6px 5px 0 1px #fff2bd; opacity:calc(.84 - var(--k,0)); }
+#btn-moon::after { content:'✦'; position:absolute; top:9px; right:10px; color:#ffdd87; font-size:13px; opacity:calc(.9 - var(--k,0)); }
 #btn-moon i { position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fffdf0, #f3e2a4 70%, #d9bf74); clip-path: inset(calc((1 - var(--k, 0)) * 100%) 0 0 0); opacity: 0.85; }
 #btn-moon span { position: absolute; right: 0; bottom: 64px; white-space: nowrap; font-size: 13px; color: #fff2b8; text-shadow: 0 2px 0 #14122c, 0 0 8px #14122c; }
 #btn-moon.full { box-shadow: 0 0 26px 6px rgba(255,240,170,0.75); animation: moonpulse 0.9s ease-in-out infinite alternate; }
@@ -889,6 +891,39 @@ body.fsidle #btn-act { transform: translateY(-92px); }
 .du-row b small { font-size: 11.5px; color: var(--ink-dim); }
 .card.book .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row; }
 .card.book .tab { padding: 6px 4px; font-size: 14px; }
+/* 夜行筆記、設定、存檔 */
+.nav81 { display:flex; gap:5px; margin:10px 0; }
+.nav81 button,.folio81 section button,.file81 { cursor:pointer; background:var(--panel-2); color:var(--ink); border:1px solid var(--edge); border-radius:10px; font:inherit; font-size:14px; line-height:1.25; min-height:42px; padding:6px 8px; }
+.nav81 button { flex:1 1 auto; }
+.nav81 button[aria-pressed=true], .folio81 section button[aria-pressed=true] { color:#262045; background:var(--lamp); }
+.nav81 button:focus-visible,.folio81 button:focus-visible,.file81:focus-within { outline:2px solid var(--petal); }
+.card.folio81 { width:min(100%,428px); }
+.folio81 section { border-top:1px solid #ffffff22; margin:12px 0 0; padding:10px 0 0; }
+.folio81 h2,.folio81 h3,.folio81 h4 { margin:0; }
+.folio81 h3 { color:var(--lamp); font-size:15px; }
+.folio81 p:not(.eyebrow),.folio81 small { color:var(--ink-dim); font-size:13px; line-height:1.6; margin:4px 0; }
+.slider81 { display:grid; grid-template-columns:4.4em 1fr 3.4em; gap:5px; align-items:center; font-size:14px; min-height:41px; }
+.slider81 input { width:100%; min-width:0; height:34px; accent-color:var(--lamp); margin:0; touch-action:pan-y; }
+.slider81 output { color:var(--lamp); text-align:right; font-variant-numeric:tabular-nums; }
+.file81 { display:grid; place-items:center; position:relative; overflow:hidden; margin:12px 0; }
+.file81 input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
+.slot81 { display:flex; gap:6px; align-items:center; justify-content:space-between; }
+.slot81 button { flex-shrink:0; }
+.slot81 small { display:block; }
+.folio81 [role=alert] { color:var(--petal); line-height:1.6; font-size:14px; }
+@media (max-width:460px) { .card.shop .btns .btn,.card.title .btns .btn { padding-inline:9px; font-size:14px; } }
+
+.shelf81 button { position:relative; font-size:13px; padding:5px 1px; }
+.shelf81 .placed::after { content:''; position:absolute; width:6px; height:6px; right:5px; top:5px; border-radius:50%; background:#74dbba; border:1px solid #36495b; }
+.shelf81 svg { display:block; margin:auto; width:32px; }
+.room81 { text-align:center; background:#171732; border-radius:16px; padding:4px 7px; }
+.floor81 { display:grid; grid-template-columns:repeat(9,1fr); gap:2px; background:#593b36; border:3px solid #76483a; border-radius:7px; overflow:hidden; }
+.floor81 button,.floor81 span { aspect-ratio:1; min-width:0; display:grid; place-items:center; padding:0; background:#8b5748; color:#f6c697; border:0; }
+.floor81 button { cursor:pointer; background:linear-gradient(25deg,#c5855e,#e4aa77); }
+.floor81 button:nth-child(odd) { background:linear-gradient(25deg,#d39566,#f2bc84); }
+.floor81 button[aria-pressed=true] { background:#fff2b5; box-shadow:inset 0 0 0 2px var(--lamp); }
+.floor81 button:focus-visible { outline-offset:-2px; }
+.floor81 svg { width:94%; }
 </style>
 <div id="app">
   <canvas id="gl" aria-label="偷花喵遊戲畫面"></canvas>
@@ -2009,7 +2044,9 @@ function angLerp(a, b, t) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function fmtTime(min) { const m = ((Math.floor(min) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
 function money(n) { return 'NT$ ' + Math.round(n).toLocaleString('en-US'); }
-function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
+function vibrate(p) { try { if (!navigator.vibrate || !Prefs81.haptic) return;
+  const scale = v => Math.round(v * Prefs81.haptic);
+  navigator.vibrate(Array.isArray(p) ? p.map((v,i) => i%2 ? v : scale(v)) : scale(p)); } catch (e) { } }
 
 // ---------- 聲音（全部用合成，不載入檔案） ----------
 const SFX = {
@@ -2025,16 +2062,16 @@ const SFX = {
     } catch (e) { this.ctx = null; }
   },
   resume() { try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { } },
-  // 一次事件的合成音和錄音共用同一個聲源。按鈕、旁白和配樂仍走原來的輸出。
+  // 一次事件的合成音和錄音共用同一個聲源。按鈕和試聽直送主音量，配樂、人物與環境各有音量。
   emitters: new Set(), emitting: null,
-  route(node, end) {
+  route(node, end, channel) {
     const e = this.emitting;
-    node.connect(e ? e.gain : this.master);
+    node.connect(e ? e.gain : channel ? Soundscape.bus(channel) : this.master);
     if (e) e.end = Math.max(e.end, end + 0.08);
   },
-  at(name, source, height = 0.5, preview = false) {
+  at(name, source, height = 0.5, preview = false, channel = name === 'ex' || name === 'q' ? 'people' : 'ambient') {
     const ctx = this.ctx, scene = G.scene;
-    if (!ctx || this.muted || document.hidden) return;
+    if (!ctx || this.muted || document.hidden || (G.paused && !preview)) return;
     const play = () => typeof name === 'function' ? name() : this.play(name);
     if (!scene || (!preview && !scene.cat) || !source || !Number.isFinite(source.x + source.y)) return play();
     const e = { source, scene, zone: scene.zone, height, preview, end: ctx.currentTime };
@@ -2053,7 +2090,8 @@ const SFX = {
       this.place(e, true);
       e.gain.connect(e.filter);
       if (e.pan) e.filter.connect(e.pan);
-      (e.pan || e.filter).connect(this.master);
+      const out = preview ? this.master : Soundscape.bus(channel, scene.kind === 'night' && !scene.zone);
+      (e.pan || e.filter).connect(out);
     } catch (_) { return play(); }
     this.emitters.add(e);
     const previous = this.emitting;
@@ -2090,15 +2128,17 @@ const SFX = {
       blocked = !lineOfSight(scene.map, cat.x, cat.y, source.x, source.y);
     }
     const back = Math.max(0, z / Math.max(1, d));
-    smooth(e.gain.gain, (blocked ? 0.7 : 1) / (1 + 0.24 * Math.max(0, d - 1.5)));
-    smooth(e.filter.frequency, (blocked ? 3000 : 17500) / (1 + 0.12 * d + 1.35 * back));
+    const under = !preview && cat.und?.k === 'truck';
+    smooth(e.gain.gain, (under ? 0.73 : 1) * (blocked ? 0.7 : 1) / (1 + 0.24 * Math.max(0, d - 1.5)));
+    smooth(e.filter.frequency, (under ? 1650 : blocked ? 3000 : 17500) / (1 + 0.12 * d + 1.35 * back));
     e.updated = now;
   },
   tickSpace() {
+    Soundscape.sync();
     if (!this.emitters.size) return;
     const now = this.ctx.currentTime;
     for (const e of this.emitters) {
-      if (this.muted || document.hidden || now >= e.end || G.scene !== e.scene || e.zone !== e.scene.zone) {
+      if (this.muted || document.hidden || (G.paused && !e.preview) || now >= e.end || G.scene !== e.scene || e.zone !== e.scene.zone) {
         (e.pan || e.filter).disconnect();
         this.emitters.delete(e);
       } else if (now - e.updated >= 1 / 40) this.place(e, false);
@@ -2115,7 +2155,7 @@ const SFX = {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(v, t + (o.attack || 0.008));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g); this.route(g, t + dur + 0.02);
+    osc.connect(g); this.route(g, t + dur + 0.02, o.channel);
     osc.start(t); osc.stop(t + dur + 0.02);
     if (o.vib) { const l = this.ctx.createOscillator(), lg = this.ctx.createGain(); l.frequency.value = o.vib; lg.gain.value = freq * 0.04; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + dur); }
   },
@@ -2129,7 +2169,7 @@ const SFX = {
     const src = this.ctx.createBufferSource(); src.buffer = buf;
     const f = this.ctx.createBiquadFilter(); f.type = o.ftype || 'lowpass'; f.frequency.value = o.freq || 1500;
     const g = this.ctx.createGain(); g.gain.value = o.vol === undefined ? 0.3 : o.vol;
-    src.connect(f); f.connect(g); this.route(g, t + dur);
+    src.connect(f); f.connect(g); this.route(g, t + dur, 'ambient');
     src.start(t);
   },
   play(name) {
@@ -2139,7 +2179,7 @@ const SFX = {
       case 'pick': this.tone(520, 0.08, { to: 980, vol: 0.18 }); this.tone(1200, 0.06, { delay: 0.07, vol: 0.1, type: 'triangle' }); break;
       case 'drop': [660, 880, 1320].forEach((f, i) => this.tone(f, 0.12, { delay: i * 0.07, vol: 0.14, type: 'triangle' })); break;
       case 'petal': this.tone(1800, 0.03, { vol: 0.05, type: 'triangle' }); break;
-      case 'step': this.noise(0.03, { vol: 0.05, freq: 700 }); break;
+      case 'step': Soundscape.paw(); break;
       case 'knock': this.noise(0.25, { vol: 0.5, freq: 2600 }); this.tone(320, 0.3, { to: 180, vol: 0.18, type: 'triangle' }); this.tone(1240, 0.2, { delay: 0.05, vol: 0.08, type: 'triangle' }); break;
       case 'bark': [0, 0.22].forEach(d => { this.tone(330, 0.11, { to: 200, delay: d, vol: 0.28 }); this.noise(0.08, { delay: d, vol: 0.25, freq: 900 }); }); break;
       case 'q': this.tone(500, 0.09, { to: 760, vol: 0.14 }); break;
@@ -4358,13 +4398,21 @@ const NPL = 10, NSL = 3;
 const ZERO3 = [0, 0, 0], ONE3 = [1, 1, 1];
 const LIT_VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
-uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
+uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uBrush; uniform float uGlassShift; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
 void main() {
   vec3 q = aPos * uScl + uOff + aNor * uFat;
   // 風：花草的上半截輕輕搖
   if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
-  vPos = q; vNor = aNor; vUV = aUV; gl_Position = uVP * vec4(q, 1.0);
+  // 草叢是一次繪製的靜態網格，在頂點著色器中只撥開接觸花喵的葉子。
+  if (uSway < 0.0) {
+    vec2 d = q.xz - uBrush.xy;
+    float bend = (1.0-smoothstep(0.1,0.72,length(d))) * smoothstep(0.06,0.45,q.y);
+    q.xz += 0.25 * bend * d / max(length(d),0.08);
+    q.y -= 0.17 * bend;
+    q.x += q.y * uBrush.z * sin(uTime*2.1 + q.x + q.z);
+  }
+  vPos = q; vNor = aNor; vUV = aUV + vec2(uGlassShift,0.0); gl_Position = uVP * vec4(q, 1.0);
   vec4 sp = uSVP * vec4(aPos + uOff + aNor * 0.05 + uShOff, 1.0); vSh = sp.xyz * 0.5 + 0.5;
 }`;
 // 月光／陽光的影子圖：深度塞進 RGBA
@@ -4607,8 +4655,9 @@ const GL3 = {
   resize(cssW, cssH, dpr) {
     this.cssW = cssW; this.cssH = cssH;
     // 像素預算：太大的螢幕降一點解析度，手機才跑得動
-    let pr = Math.min(dpr || 1, 2);
-    const budget = 2.4e6;
+    const ultra = R3.qMode === 'ultra';
+    let pr = ultra ? clamp(dpr || 1, 1.25, 2.5) : Math.min(dpr || 1, R3.qMode === 'eco' ? 1.5 : 2);
+    const budget = ultra ? 3.6e6 : 2.4e6;
     if (cssW * cssH * pr * pr > budget) pr = Math.sqrt(budget / (cssW * cssH));
     this.pr = Math.max(0.75, pr * (this.qPr || 1));
     this.cv.width = Math.round(cssW * this.pr); this.cv.height = Math.round(cssH * this.pr);
@@ -4656,6 +4705,7 @@ const GL3 = {
     gl.uniform1i(L.u.uTex, 0);
     gl.uniform1i(L.u.uShadow, 3); gl.uniform1f(L.u.uShOn, this.shOn ? 1 : 0); gl.uniform1f(L.u.uTime, env.time || 0);
     gl.uniform1f(L.u.uShPx, this.shF ? 1 / this.shF.n : 1); gl.uniformMatrix4fv(L.u.uSVP, false, this.SVP || this.VP);
+    gl.uniform3fv(L.u.uBrush, env.brush || ZERO3);
     gl.uniform1f(L.u.uWindow, this.q ? env.windowLight || 0 : 0);
     gl.uniform1f(L.u.uCloud, env.cloud || 0); gl.uniform1f(L.u.uWet, this.q === 0 ? 0 : env.wet || 0); gl.uniform4fv(L.u.uMist, env.mist || [0, 0, 0, 0]); gl.uniform1f(L.u.uAO, env.ao || 0);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.shOn ? this.shF.t : this.tex(this.white)); gl.activeTexture(gl.TEXTURE0);
@@ -4664,13 +4714,14 @@ const GL3 = {
   useLit(o) {
     const gl = this.gl, L = this.lit;
     gl.useProgram(L.p);
+    gl.uniform1f(L.u.uGlassShift, o.glassShift || 0);
     gl.uniform1f(L.u.uAlphaTest, o.alphaTest === undefined ? 0.5 : o.alphaTest);
     gl.uniform1f(L.u.uUnlit, o.unlit || 0);
     gl.uniform4fv(L.u.uTint, o.tint || [1, 1, 1, 1]);
     gl.uniform3fv(L.u.uMinLight, o.minLight || [0, 0, 0]);
     gl.uniform1f(L.u.uAlpha, o.alpha === undefined ? 1 : o.alpha);
     const sp = o.sprite, sd = this.env && this.env.sunDir;
-    gl.uniform3fv(L.u.uOff, o.off || ZERO3); gl.uniform3fv(L.u.uScl, o.scl || ONE3); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uSway, 0); gl.uniform4fv(L.u.uRim, sp && this.env.rim ? this.env.rim : [0, 0, 0, 0]);
+    gl.uniform3fv(L.u.uOff, o.off || ZERO3); gl.uniform3fv(L.u.uScl, o.scl || ONE3); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uSway, o.hedge ? -1 : 0); gl.uniform4fv(L.u.uRim, sp && this.env.rim ? this.env.rim : [0, 0, 0, 0]);
     gl.uniform3fv(L.u.uShOff, sp && sd ? [sd[0] * 0.55, sd[1] * 0.55, sd[2] * 0.55] : [0, 0, 0]);
   },
   blend(mode) {
@@ -6277,7 +6328,7 @@ function buildShopFront(map, night) {
 
 // 地圖兩側的鄰居：一面高牆 + 往外延伸的屋頂
 function buildBoundary(map, x0, x1, z0, z1, h, side) {
-  const R = rng(x0 * 3 + 1);
+  const R = rng(x0 * 3 + 1), rooms=[];
   const m = new MeshBuilder();
   const mat = { kind: 'concrete', base: '#a7a59f', line: '#8f8d88', foot: '#76736c' };
   if (side === 'w' || side === 'e') {
@@ -6290,6 +6341,8 @@ function buildBoundary(map, x0, x1, z0, z1, h, side) {
       for (let i = 0; i < len; i += 2) {
         if (R() < 0.45) {
           const wx = (i + 0.4 + R() * 0.6) * P, wy = tex.height - (1.4 + R() * 0.7) * P;
+          const sign = side==='w'?1:-1, start=sign>0?z:z+len;
+          rooms.push({x:sign>0?x1+0.008:x0-0.008, z:start+sign*wx/P, y:h*(1-wy/tex.height),sign});
           g.fillStyle = '#d6d2c8'; g.fillRect(wx - 3, wy - 3, 0.6 * P + 6, 0.45 * P + 6);
           g.fillStyle = R() < 0.3 ? '#e8c27a' : '#2a3352'; g.fillRect(wx, wy, 0.6 * P, 0.45 * P);
           g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(wx - 3, wy - 3, 0.6 * P + 6, 0.45 * P + 6);
@@ -6306,7 +6359,7 @@ function buildBoundary(map, x0, x1, z0, z1, h, side) {
     for (let z = z0; z < z1; z += 6) m.quad(roof, [rx0, h, z], [rx1, h, z], [rx1, h, Math.min(z1, z + 6)], [rx0, h, Math.min(z1, z + 6)], [0, 1, 0]);
     const cap = { img: TEX.cap };
     m.box(side === 'w' ? x1 - 0.12 : x0, h, z0, side === 'w' ? x1 : x0 + 0.12, h + 0.12, z1, { top: cap, left: cap, right: cap });
-    return { id: 'edge-' + side, meshes: m.build(), box: [x0, 0, z0, x1, h, z1], fade: 1, h, noFade: true };
+    return { id: 'edge-' + side, rooms, meshes: m.build(), box: [x0, 0, z0, x1, h, z1], fade: 1, h, noFade: true };
   }
   // 北邊：花店後面的高牆
   const tex = paintFacade({ w: x1 - x0, h, mat, gf: 2, openings: [], parapet: 'none', seed: 77 });
@@ -6619,6 +6672,208 @@ function buildShopStage(map) {
   return st;
 }
 
+// 巷弄的小動靜。樓房、窗格、樹蔭共用靜態網格；晾衣和水花用現有的彩色三角形批次。
+const AlleyLife = {
+  night(sc,F,st,wind) {
+    const c=sc.cat, t=c.t;
+    if (sc.event==='rain') this.drips(sc,F,st);
+    if (!GL3.q) return;
+    if (!st.neighborhood) st.neighborhood=this.buildCity(st);
+    const city=st.neighborhood;
+    for (const part of city.blocks) F.lit.push({...part,o:{unlit:0.76}});
+    if (sc.event!=='outage') city.windows.forEach((parts,i)=>{
+      const level = 0.5 + 0.5*Math.sin(t*(0.18+i*0.037)+i*3.13+sc.n);
+      const gain = smooth(clamp((level-0.13)*5,0,1))*(0.82+0.18*level);
+      if (gain>0) for (const part of parts) F.blend.push({...part,o:{unlit:1,alpha:gain*0.83}});
+    });
+    for (const h of NIGHT_HOUSES) {
+      const z=h.z0+0.45;
+      if (Math.abs(c.y/TS-z) < 12 && (c.y/TS>z-0.35 || c.h>1.2)) this.laundry(F,h,t,wind);
+    }
+    if (sc.event!=='rain') {
+      const phase = (sc.time-1350)/240;
+      const o = {unlit:1, alpha:sc.weather81?.id==='full'?0.48:0.34,
+        off:[0.73*phase+wind*Math.sin(t*1.7),0,0.09*Math.sin(t*0.76)]};
+      for (const part of city.canopy) F.blend.push({...part,o});
+    }
+  },
+  buildCity(st) {
+    const R=rng(813), b=new MeshBuilder(), lights=Array.from({length:5},()=>new MeshBuilder());
+    const [atlas,g]=cvs(128,16);
+    ['#282f54','#19213e','#414865','#313962','#ffcb82','#ffa891','#86c9ef','#20233b'].forEach((c,i)=>{
+      g.fillStyle=c;g.fillRect(i*16,0,16,16);
+    });
+    const mat=i=>({img:atlas,uv:[(i+0.5)/8,0.5,(i+0.5)/8,0.5]});
+    const slab=(x,y,z,w,h,d,col)=>b.box(x,y,z-d,x+w,y+h,z,{front:mat(col),left:mat(1),right:mat(1),top:mat(2)});
+    function tower(x,z,width,rows) {
+      const base=2.8, h=rows*0.72, roof=base+h;
+      slab(x,base,z,width,h,1.7,R()>0.5?0:3);
+      slab(x-0.06,roof,z+0.04,width+0.12,0.09,1.8,2);
+      slab(x+0.32,roof+0.06,z-0.24,width*0.32,0.39,0.72,0);
+      slab(x+0.44,roof+0.35,z-0.5,0.036,0.67,0.036,1);
+      slab(x+0.21,roof+0.84,z-0.5,0.5,0.024,0.04,1);
+      for(let i=0;i<rows;i++) for(let j=0;j<width-0.55;j+=0.67) {
+        const X=x+j+0.18, Y=base+i*0.72+0.19;
+        const pane=(builder,k,d)=>builder.quad(atlas,[X,Y+0.32,z+d],[X+0.38,Y+0.32,z+d],[X+0.38,Y,z+d],[X,Y,z+d],[0,0,1],mat(k).uv);
+        pane(b,7,0.008);
+        if (R()<0.48) pane(lights[Math.floor(R()*lights.length)],4+Math.floor(R()*3),0.018);
+      }
+    }
+    for(let i=-2;i<7;i++) tower(2.84*i,-0.23+R()*0.34,2.78,2+Math.floor(R()*4));
+    for(let i=0;i<9;i++) for (const x of [-3.7,16]) tower(x,4+i*6,2.76,2+Math.floor(R()*5));
+    for (const block of st.blocks) for (const {x,y,z,sign} of block.rooms || []) {
+      const light = lights[Math.floor(R()*lights.length)], uv = mat(R()>0.3?4:6).uv;
+      for (const offset of [0.01,0.31]) {
+        const a=z+offset*sign,b=a+0.28*sign;
+        light.quad(atlas,[x,y,a],[x,y,b],[x,y-0.45,b],[x,y-0.45,a],[sign,0,0],uv);
+      }
+    }
+    const [leaf,ctx]=cvs(512,384), shadow=new MeshBuilder();
+    ctx.fillStyle=ctx.strokeStyle='#0b0d26'; ctx.lineCap='round';
+    function branch(x,y,len,a,depth) {
+      const ex=x+len*Math.cos(a), ey=y+len*Math.sin(a);
+      ctx.lineWidth=0.065*len; ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
+      if(depth>0) for(const sign of [-1,1]) branch(ex,ey,len*(0.66+0.15*R()),a+sign*(0.18+0.47*R()),depth-1);
+      else for(let j=0;j<20;j++) {
+        ctx.beginPath();ctx.ellipse(ex+65*(R()-0.5),ey+65*(R()-0.5),6+6*R(),2+3*R(),R()*Math.PI,0,TAU);ctx.fill();
+      }
+    }
+    branch(525,241,128,3.32,5);branch(480,412,120,4.17,4);
+    for(const [x,z,y,s] of [[9.9,8.5,0,1],[4.4,14.9,0,-1],[10.3,24,0,1],[3.2,33.8,0,-1],[9.3,38,0,1],[11,10,2,1],[3.1,20,2,-1]]) {
+      const Y=y+0.008, w=(y?2.15:4)*s, d=y?1.87:3;
+      shadow.quad(leaf,[x-w,Y,z-d],[x+w,Y,z-d],[x+w,Y,z+d],[x-w,Y,z+d],[0,1,0]);
+    }
+    return {blocks:b.build(),windows:lights.map(a=>a.build()),canopy:shadow.build()};
+  },
+  panel(out,a,b,c,d,col) {
+    for (const p of [a,b,c,a,c,d]) out.push(p[0],p[1],p[2],col[0],col[1],col[2],col[3],0.5,0.5);
+  },
+  thread(out,a,b,w,col) {
+    const dx=b[0]-a[0],dy=b[1]-a[1],k=w/(Math.hypot(dx,dy)||1);
+    const shift=(p,s)=>[p[0]-dy*k*s,p[1]+dx*k*s,p[2]];
+    this.panel(out,shift(a,-1),shift(b,-1),shift(b,1),shift(a,1),col);
+  },
+  laundry(F,h,t,wind) {
+    const x=h.x0+0.18, z=h.z0+0.22, span=h.x1-h.x0-0.36, y=h.h+1.33;
+    const dark=[0.1,0.13,0.23,1], steel=[0.46,0.47,0.56,1];
+    for (const d of [0,span]) {
+      this.thread(F.flat,[x+d,h.h-0.13,z],[x+d,y+0.1,z],0.027,steel);
+      this.thread(F.flat,[x+d,y,z],[x+d+0.04,y+0.08,z],0.03,dark);
+    }
+    const line=(u,n=0)=>{
+      const sag=Math.sin(u*Math.PI);
+      return [x+u*span,y-sag*(0.16+n*0.28+wind*0.23*Math.cos(u*4+t*2.3)),z+sag*wind*Math.sin(t*2+z)+n*0.08];
+    };
+    for (const n of [0,1]) for (let i=0;i<16;i++) this.thread(F.flat,line(i/16,n),line((i+1)/16,n),0.011,dark);
+    if (h.worn) return;
+    const colors=[[0.56,0.72,0.83],[0.79,0.48,0.57],[0.82,0.77,0.66],[0.36,0.56,0.6]];
+    for(let j=0;j<4;j++){
+      const u=0.12+0.2*j, width=j%2?0.13:0.095, length=j%2?0.62:0.82;
+      const cloth=(a,b)=>{
+        const p=line(u+a*width), wave=Math.sin(t*2.7+j+a*3+b*1.5);
+        return [p[0]+b*wind*(1+wave),p[1]-b*length+0.04*b*wave,p[2]+0.02+b*wave*wind*1.7];
+      };
+      for (let i=0;i<4;i++) for (let k=0;k<5;k++) {
+        const a=i/4,b=k/5,q=0.82+0.12*Math.cos(i*4+j+t*2+b);
+        const col=k===3?[0.85,0.83,0.77,1]:[...colors[j].map(v=>v*q),1];
+        this.panel(F.flat,cloth(a,b),cloth(a+0.25,b),cloth(a+0.25,b+0.2),cloth(a,b+0.2),col);
+      }
+      for(const u of [0.06,0.9]) this.thread(F.flat,cloth(u,-0.045),cloth(u,0.12),0.019,[0.86,0.61,0.38,1]);
+    }
+  },
+  // 一條水線拆成加速落下的雨滴、落地濺起的小水珠和隨之擴散的漣漪。
+  drips(sc,F,st) {
+    const c=sc.cat, t=c.t;
+    if (!st.eaves) {
+      st.eaves=[];
+      for (let i=0;i<=24;i++) st.eaves.push([1.3+i*0.51,1.49,5.64]);
+      for (const h of NIGHT_HOUSES) for (const op of facadeOpenings(st.map,h)) {
+        if (!['door','dark','win'].includes(op.t)) continue;
+        for (const edge of [0.06,0.91]) st.eaves.push([h.x0+op.x+edge,op.t==='door'?1.32:1.41,h.z1+0.38]);
+      }
+    }
+    const splash=(x,y,z,power,q)=>{
+      const alpha=1-q;
+      groundQuad(F.decalGlow,x,z,0.24+0.18*q,0.18+0.09*q,0,[0.54,0.81,1,0.43*alpha],y+0.021);
+      const r=0.045+q*power*0.23;
+      for(let i=0;i<6;i++){
+        const angle=i*2.4, h=q*(1-q)*power*(0.4+0.15*Math.sin(i));
+        const a=[x+Math.cos(angle)*r,y+h+0.017,z+Math.sin(angle)*r];
+        this.thread(F.decalAdd,a,[a[0]+0.022*Math.cos(angle),a[1]+0.035*power,a[2]],0.009,[0.69,0.89,1,0.86*alpha]);
+      }
+      if (!y && GL3.q) ringVerts(F.decalAdd,x,z,r*1.18,0.016,[0.51,0.78,1,0.38*alpha]);
+    };
+    if(GL3.q) for(const [x,h,z] of st.eaves) {
+      if(Math.abs(z-c.y/TS)>8 || Math.abs(x-c.x/TS)>7) continue;
+      const phase=(t*(1.07+0.24*Math.cos(x*8))+x*4.35+z)%1;
+      if(phase<0.65) {
+        const q=phase/0.65, y=h*(1-q*q);
+        this.thread(F.decalAdd,[x,y,z],[x,Math.min(h,y+0.045+0.14*q),z],0.008,[0.62,0.78,1,0.68]);
+      } else splash(x,0,z,0.77,(phase-0.65)/0.35);
+    }
+    const trail=sc.pawSplash || (sc.pawSplash=[]), now=c.t;
+    if(c.moving && !c.jump && !c.hop && !c.box && !sc.zone && sc.mode==='play' && (now >= (sc.nextSplash||0))) {
+      const side = Math.floor(now*14)%2===0?1:-1, a=c.ang||0;
+      trail.push({x:c.x/TS-0.1*side*Math.sin(a), y:c.h||0, z:c.y/TS+0.1*side*Math.cos(a), t:now, k:c.running?1.38:0.84});
+      sc.nextSplash=now+(c.running?0.104:0.18);
+    }
+    while (trail.length && now-trail[0].t>0.32) trail.shift();
+    for(const p of trail) splash(p.x,p.y,p.z,p.k,clamp((now-p.t)/0.32,0,1));
+  },
+  // 玻璃倒映街對面的騎樓與樹冠。近景反光隨鏡頭改變位置，玻璃邊框則不移動。
+  streetReflection() {
+    const [img,g]=cvs(768,128), R=rng(1341);
+    const grad=g.createLinearGradient(0,0,0,128);
+    grad.addColorStop(0,'#82bfdc');grad.addColorStop(0.56,'#ffecc2');grad.addColorStop(1,'#7686a2');
+    g.fillStyle=grad;g.fillRect(0,0,768,128);
+    for (let i=0;i<11;i++) {
+      const x=i*72,y=9+R()*27;
+      g.fillStyle=['#78929c','#e5a690','#fbdb9c','#e0c2bb'][i%4];g.fillRect(x,y,70,108-y);
+      g.fillStyle='#566986'; g.fillRect(x,y,70,3);
+      for (let j=0;j<3;j++) {
+        g.fillStyle='#5b6985'; g.fillRect(x+4+j*22,y+9,17,22);
+        g.fillStyle='#c5dfe3'; g.fillRect(x+6+j*22,y+11,6,18);g.fillRect(x+14+j*22,y+11,5,18);
+      }
+      g.fillStyle='#56596f';g.fillRect(x+3,77,63,31);
+      for(let j=0;j<8;j++) {g.fillStyle=j%2?'#fff4d5':'#df756c';g.fillRect(x+9*j,68,9,10);}
+      if (i%2===1) {
+        g.fillStyle='#454955';g.fillRect(x+13,62,4,48);
+        for(let k=0;k<30;k++) {
+          g.fillStyle=['#3a7173','#668c77','#9cbb83'][k%3];g.beginPath();
+          g.arc(x+13+R()*35-18,37+R()*27,5+R()*9,0,TAU);g.fill();
+        }
+      }
+    }
+    const m=new MeshBuilder();
+    for (const [a,b] of [[1,7],[8,14]]) m.quad(img,[a,2.3,16.306],[b,2.3,16.306],[b,0.42,16.306],[a,0.42,16.306],[0,0,1],[0.14+(a-1)*0.055,0,0.14+(b-1)*0.055,1]);
+    return m.build();
+  },
+  shop(sc,F,st,eve) {
+    if (!GL3.q || R3.cam.z<7) return;
+    if (!st.reflections) st.reflections=this.streetReflection();
+    const a = clamp((R3.cam.z-7)/6,0,1);
+    const o = {unlit:1,glassShift:(R3.cam.x-7.5)*0.017,alpha:a*(sc.cat.y/TS>13?0.14:0.26),
+      tint:eve?[1,0.74,0.63,1]:[0.91,0.97,1,1]};
+    for (const part of st.reflections) F.blend.push({...part,o});
+    const t=sc.cat.t;
+    for(const x0 of [1,8]) {
+      const pos=x0+2.35+2.25*Math.sin(t*0.21+R3.cam.x*0.24+x0*0.4);
+      const col=eve?[1,0.73,0.46,0.15*a]:[0.8,0.94,1,0.15*a];
+      for(const [d,w] of [[0,0.13],[0.22,0.034]]) {
+        const x=pos+d;
+        this.panel(F.beams,[x,0.45,16.33],[x+w,0.45,16.33],[x+w+0.77,2.26,16.33],[x+0.77,2.26,16.33],col);
+      }
+    }
+    if (R3.cam.z<10 && R3.H<R3.W) return;
+    // 對街的行道花箱，傍晚沿著人行道依序點亮。
+    for (let i=0;i<4;i++) {
+      const x=1+i*4.2;
+      Greenery.planter(F,{x:x*TS,y:19*TS,t:i%2?'rose':'hydrangea',avail:true},null,0);
+      if (eve) glowQuad(F.glow,x,0.84,19.15,0.68,[1,0.74,0.4,0.35]);
+    }
+  },
+};
+
 // ================= 3D 畫面的共用工具：相機、光、畫面組裝、疊在上面的 2D 圖層 =================
 const R3 = {
   on: false, ov: null, ovCv: null, stages: {}, last: 0, dt: 0.016,
@@ -6638,7 +6893,7 @@ const R3 = {
   resize(W, H, dpr) {
     if (!this.on) return;
     GL3.resize(W, H, dpr);
-    this.dpr = Math.min(dpr || 1, this.qMode === 'low' ? 2 : this.ovMax || 3);   // 疊在上面的 2D 圖層跟手機螢幕一樣細（以前最多 2.5 倍，貓會糊）
+    this.dpr = Math.min(dpr || 1, this.qMode === 'eco' ? 1.25 : this.qMode === 'low' ? 2 : this.ovMax || 3);   // 疊在上面的 2D 圖層跟手機螢幕一樣細（以前最多 2.5 倍，貓會糊）
     this.ovCv.width = Math.round(W * this.dpr); this.ovCv.height = Math.round(H * this.dpr);
     this.ovCv.style.width = W + 'px'; this.ovCv.style.height = H + 'px';
     this.ov = this.ovCv.getContext('2d');
@@ -6667,7 +6922,7 @@ const R3 = {
   // view: {w: 直式螢幕看得到的寬（格）, zmin, zmax}
   camDist(view) {
     const a = GL3.cssW / GL3.cssH;
-    return (view.w / 2) / (Math.tan((view.fov || this.fov) / 2) * Math.min(a, 1)) * this.cam.zoom;
+    return (view.w / 2) / (Math.tan((view.fov || this.fov) / 2) * Math.min(a, 1)) * this.cam.zoom * ((view.fov === 0.755 || view.fov === 0.73) ? Prefs81.distance : 1);
   },
   follow(tx, tz, dt, snap, view, map) {
     const c = this.cam;
@@ -6743,7 +6998,7 @@ const R3 = {
   },
   // ---- 畫質：自動的話，跑不順就先關影子、再降解析度 ----
   qMode: 'auto', qA: 0, qN: 0, qLow: 0,
-  setQ(m) { this.qMode = m; this.qN = 0; this.qA = 0; this.qLow = 0; GL3.q = m === 'low' ? 0 : 1; GL3.qPr = m === 'low' ? 0.7 : 1; try { localStorage.setItem('thm-q', m); } catch (e) { } if (this.W) this.resize(this.W, this.H, window.devicePixelRatio || 1); },
+  setQ(m) { this.qMode = m; this.qN = 0; this.qA = 0; this.qLow = 0; GL3.q = m === 'eco' || m === 'low' ? 0 : 1; GL3.qPr = m === 'eco' ? 0.63 : m === 'low' ? 0.7 : m === 'balanced' ? 0.83 : 1; try { localStorage.setItem('thm-q', m); } catch (e) { } if (this.W) this.resize(this.W, this.H, window.devicePixelRatio || 1); },
   autoQ() {
     if (this.qMode !== 'auto' || this.qLow > 1 || this.dt >= 0.099) return;
     this.qA += this.dt; if (++this.qN < 120) return;
@@ -9426,6 +9681,7 @@ function chalkTex(sc) {
 }
 // 畫的時候呼叫：依佈置等級把網格、立牌放進這一格
 function shopDecor3D(sc, F, st, store) {
+  Layout81.paint(sc,F);
   const U = st.up, d = store.decor || 0, cpd = Math.cos(R3.pitch);
   const lit = (list, o) => { for (const p of list) F.lit.push({ mesh: p.mesh, img: p.img, o: o || {} }); };
   if (d >= 1) lit(U.bench);
@@ -10175,7 +10431,9 @@ class Cat {
     this.t += dt;
     if (this.jump) {
       const j = this.jump; j.t += dt;
-      const k = Math.min(1, j.t / j.dur);
+      // 先用後腿蓄力，起跳和落地仍在原本的互動時間內。
+      const prep = Math.min(0.08, j.dur * 0.18);
+      const k = j.flight = j.dur > 0 ? clamp((j.t - prep) / (j.dur - prep), 0, 1) : 1;
       this.x = lerp(j.x0, j.x1, k); this.y = lerp(j.y0, j.y1, k) + (j.bow ? Math.sin(k * Math.PI) * j.bow : 0);   // bow：繞過凸出來的層板
       this.h = lerp(j.h0 || 0, j.h1 || 0, smooth(k));
       this.hop = Math.sin(k * Math.PI) * (j.hopPx || 14);
@@ -10739,6 +10997,7 @@ class NightScene {
     for (const p of this.party) this.viewers.push(p);
     this.cute = null; this.target = null; this.cricketT = 2;
     initNightPlus(this);
+    NightWalk81.init(this);
     Cam.zoom = 1; Cam.follow(this.cat.x, this.cat.y + View.h * 0.06, this.map, 0, true);
     if (R3.on) PREWARM.add([...warmCat(), ...warmPeople(['lin', 'bo'].concat(this.patrol ? ['chief'] : [], this.butler ? ['butler'] : [], this.party.map(p => p.key)), true)]);
     if (R3.on && this.orange) PREWARM.add(warmOrange());
@@ -10836,6 +11095,7 @@ class NightScene {
   // ---------- 聲音事件 ----------
   noise(x, y, r, src) {
     if (this.event === 'rain') r *= src === 'cat' ? 0.6 : 0.85;
+    if (src === 'cat' && this.weather81?.mask > 0 && this.weather81.mask <= 2) r *= .12;
     if (src === 'cat') r *= noiseMulPlus(this, x, y);
     const masked = src === 'cat' && this.grill && dist(x, y, this.grill[0], this.grill[1]) < 5 * TS;
     this.fx.ring(x, y, r, src === 'cat' ? 'rgba(255,255,255,0.5)' : 'rgba(255,214,90,0.8)', src === 'cat' ? 0.5 : 0.9);
@@ -10922,6 +11182,7 @@ class NightScene {
       this.catNoise(realDt);
       this.findTarget();
     }
+    NightWalk81.step(this,dt);
     this.updateNPCs(dt);
     updateNightPlus(this, dt, realDt);
     this.detect(dt);
@@ -11453,6 +11714,7 @@ class NightScene {
     this.mode = 'done'; Input.release();
     UI.setAction(null); UI.setWait(false, false); UI.setSkills([]);
     if (this.raid) this.finishRaid(true);
+    NightWalk81.finish(this);
     Flow.nightDone({ n: this.n, deposited: this.deposited, stats: this.stats, timeUp, lost, tanhua: this.deposited.some(f => f.t === 'tanhua'), rose: this.deposited.some(f => f.t === 'rose'), rosePetals: this.petalsByType.rose || 0, heatHit: this.heatHit });
   }
 
@@ -11531,6 +11793,13 @@ class NightScene {
 
     // 光線之上：表情、互動提示
     Cam.begin(ctx);
+    for (const p of NightWalk81.paths) for (const [x,z] of [p.a,p.b]) {
+      ctx.fillStyle=this.run.paths81?.[p.key]?'#79ffd5':'#ffed78';
+      for (let i=0;i<3;i++) {
+        const a=this.cat.t*1.7+2.1*i+x;
+        ctx.fillRect(Math.round((x+.5)*TS+Math.cos(a)*4),Math.round(z*TS+Math.sin(a)*3),2,2);
+      }
+    }
     for (const n of [this.lin, this.bo, this.patrol, this.butler, ...this.party]) if (n && !n.hidden) this.drawAlert(ctx, n, n.x, n.y - 21);
     if (this.linCam && this.linCam.susp > 0.02) this.drawAlert(ctx, this.linCam, this.linCam.x, this.linCam.y - 18);
     if (this.temps) for (const k in this.temps) { const h = this.temps[k]; if (!h.hidden) h.drawOver(ctx); }
@@ -11710,8 +11979,8 @@ class OrangeCat {
     if (this.warn && (still || dd < 12)) { this.pose = null; this.act = null; this.h += (p.h - this.h) * Math.min(1, dt * 10); return null; }
     // 走路途中偶爾停下來聞一下花，再跑著追上
     if (this.ws) {
-      this.ws.t -= dt; this.pose = 'rub'; this.act = null; this.dir = this.ws.pot.x < this.x ? 'left' : 'right';
-      if (this.ws.t <= 0) { this.ws = null; this.pose = null; if (this.talkCD <= 0) { this.say(scene, '等等我！', 0.6); this.talkCD = 8; } }
+      this.ws.t -= dt; this.pose = 'loaf'; this.act = 'sniff'; this.dir = this.ws.pot.x < this.x ? 'left' : 'right';
+      if (this.ws.t <= 0) { this.ws = null; this.pose = null; this.act = null; if (this.talkCD <= 0) { this.say(scene, '等等我！', 0.6); this.talkCD = 8; } }
       return null;
     }
     if (!still || this.stillT < 0.9) {
@@ -11743,7 +12012,7 @@ class OrangeCat {
     if (b === 'sniff' && this.sniffPot) {
       const P = this.sniffPot, tx = P.x + (this.x < P.x ? -1 : 1) * (4.2 + 4.8 * CZ), ty = P.y + 1;
       if (dist(this.x, this.y, tx, ty) > 2) { this.pose = null; this.act = null; return { x: tx, y: ty, sp: 28 }; }
-      this.pose = 'rub'; this.dir = tx < P.x ? 'right' : 'left';
+      this.pose = 'loaf'; this.act = 'sniff'; this.dir = tx < P.x ? 'right' : 'left';
       return null;
     }
     if (b === 'bug') { this.bugUpdate(dt, scene); return null; }
@@ -12050,8 +12319,19 @@ NightScene.prototype.orangeLookout = function (dt) {
   const oc = this.orange, c = this.cat;
   for (const v of this.viewers) if (v && v.warnCD > 0) v.warnCD -= dt;
   if (!oc || oc.state !== 'follow' || oc.beh === 'sleep') return;
-  this.lookT = (this.lookT || 0) - dt; if (this.lookT > 0) return; this.lookT = 0.2;
   if (c.home || c.hidden || c.inv > 0 || (c.top && this.onRoof()) || (c.box && !c.moving)) return;
+  // 護短：跟在身邊時，每晚替花喵引開一次人的注意。監視器不吃這一套。
+  if (!this.protected81 && dist(oc.x, oc.y, c.x, c.y) < 5 * TS) {
+    const v = this.viewers.find(v => v && (v.type === 'npc' || v.type === 'party') && v.susp >= 0.5 && v.susp < 1 && v.active());
+    if (v) {
+      this.protected81 = true;
+      v.susp -= 0.2; v.warnCD = 7;
+      oc.warn = { v, t: 1.8 }; oc.setEmote('ex', 1); oc.hop(0.22);
+      oc.say(this, '喵！看我！', 1.3); SFX.at('mewO', oc);
+      return;
+    }
+  }
+  this.lookT = (this.lookT || 0) - dt; if (this.lookT > 0) return; this.lookT = 0.2;
   for (const v of this.viewers) {
     if (!v || !v.active() || v.susp > 0.25 || (v.warnCD || 0) > 0) continue;
     const [ex, ey] = v.eye(), tx = c.x, ty = c.y - 4;
@@ -12365,7 +12645,8 @@ function updateTyphoon(sc, E, dt, realDt) {
     const k = Math.sin(Math.min(1, E.gust / 1.6) * Math.PI);
     // 被風吹偏（躲在草叢、紙箱、屋頂上不會）
     if (c.moving && !c.hidden && !c.box && !c.home && !c.jump && sc.mode === 'play') {   // 走路的時候才會被吹偏；停下來會蹲低，不會在地上平平滑走
-      const nx = c.x + E.gdir * 9 * k * realDt;
+      const sheltered = !c.top && sc.map.solidPx(c.x-E.gdir*.82*TS,c.y-2);
+      const nx = c.x + (sheltered ? 0 : E.gdir * 9 * k * realDt);
       if (!c.hits(sc, nx, c.y)) c.x = nx;
     }
   }
@@ -13313,6 +13594,7 @@ class DayScene {
     ctx.fillStyle = '#12142a'; ctx.fillRect(0, 0, View.w, View.h);
     Cam.begin(ctx);
     ctx.drawImage(this.bg, 0, 0);
+    Layout81.flat(this,ctx);
     drawSpr(ctx, G.S.obj.box, 12.5 * TS, 13 * TS, 0.5, 1);
     const L = [];
     for (const d of this.displays) L.push({ y: d.y, d: g => this.drawDisplay(g, d, this.displayArt(d)) });
@@ -13912,6 +14194,7 @@ const UI = {
     if (this.modalOpen || !G.scene || G.scene.kind === 'title') return;
     if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
     const html = `<h2>暫停</h2>
+      <nav class="nav81"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}</nav>
       <details class="old listen"><summary>耳機定位試聽</summary>
         <p>${SFX.muted ? '先打開音效，再選方向。' : '戴上耳機，點選方向聽花店的門鈴。'}</p>
         <div class="listen-pad">${['左前','正前','右前','左側','','右側','左後','正後','右後'].map((label, i) => label
@@ -13932,7 +14215,6 @@ const UI = {
       <details class="old"><summary>貓叫聲都是真貓的錄音</summary><p style="margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-dim)">謝謝 Luke100000、steffcaffrey、peridactyloptrix、nathan-osman、megrez7274、sokworks、Countrygirls13、Lukey1028、Zabuhailo、Joseph Sardin 和他們的貓（公眾領域 CC0）</p></details>${(() => { let L = []; try { L = JSON.parse(localStorage.getItem('thm-err') || '[]'); } catch (e) { } return L.length ? `<details class="old errlog" open><summary>最近的錯誤紀錄（截圖給我）</summary><pre style="white-space:pre-wrap;font-size:11px;line-height:1.4;margin:6px 0 0;user-select:text">${esc(L.map(e => `[${e.t}] ${e.w} ${e.c}\n${e.m}\n${(e.f || []).join('\n')}`).join('\n\n'))}</pre></details>` : ''; })()}`;
     this.modal(html, [
       { label: SFX.muted ? '打開音效' : '關掉音效', onClick: () => { SFX.muted = !SFX.muted; try { localStorage.setItem('thm-mute', SFX.muted ? '1' : '0'); } catch (e) { } this.pause(); } },
-      ...(R3.on ? [{ label: '畫質：' + { auto: '自動', high: '精緻', low: '流暢' }[R3.qMode], onClick: () => { R3.setQ({ auto: 'high', high: 'low', low: 'auto' }[R3.qMode]); this.pause(); } }] : []),
       ...((() => { try { return localStorage.getItem('thm-err') ? [{ label: '清除錯誤紀錄', onClick: () => { try { localStorage.removeItem('thm-err'); } catch (e) { } this.pause(); } }] : []; } catch (e) { return []; } })()),
       { label: Film.voice ? '關掉說話聲' : '打開說話聲', onClick: () => { Film.voice = !Film.voice; try { localStorage.setItem('thm-voice', Film.voice ? '1' : '0'); } catch (e) { } this.pause(); } },
       ...(G.scene.kind === 'work' ? [{ label: '先不顧店', onClick: () => G.scene.zone.goBack({}) }] : []),
@@ -13940,6 +14222,11 @@ const UI = {
       { label: '重新開始', onClick: () => this.confirm('重新開始？', '這一輪的進度會清掉。', '重新開始', '取消', ok => { if (ok) Flow.restart(); }) },
       { label: '繼續', primary: true },
     ], { pause: true, resume: true });
+    const back = () => { this.closeModal(); this.pause(); };
+    for (const b of this.cardEl.querySelectorAll('[data-page]')) b.onclick = () => ({
+      settings: () => Prefs81.open(back), save: () => Vault81.open(back),
+      notes: () => NightWalk81.notes(back), layout: () => Layout81.open(G.run,back)
+    })[b.dataset.page]();
     for (const b of this.cardEl.querySelectorAll('[data-listen]')) b.onclick = () => {
       const i = Number(b.dataset.listen), x = i % 3 - 1, y = Math.floor(i / 3) - 1, k = 2 / Math.hypot(x, y);
       SFX.init(); SFX.resume();
@@ -14126,7 +14413,7 @@ const UI = {
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
         </div>${body}`;
-      this.modal(html, [{ label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), checkpoint) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
       this.cardEl.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { SFX.play('ui'); tab = b.dataset.tab; pickIdx = -1; render(false); }));
       // 頂樓花園
       const keep = () => { const sc = this.cardEl.scrollTop; render(); this.cardEl.scrollTop = sc; };
@@ -14243,7 +14530,7 @@ const UI = {
     const xe = nightEventFor(run, n), XE = xe && (xe.rare ? Object.assign({ when: xe.rare === 'meteor' }, RARE_NIGHTS[xe.rare], { name: '稀有的夜晚・' + RARE_NIGHTS[xe.rare].name }) : NIGHT_EVENTS[xe.id]);
     const xeHtml = XE ? `<div class="event ev-x"><b>還有：${esc(XE.name)}${XE.when ? `<small>大約 ${fmtTime(xe.t0)}</small>` : ''}</b><span>${esc(XE.desc)}</span></div>` : '';
     const html = `<p class="eyebrow">${monthPre(run)}22:30 – ${fmtTime(end)}</p><h2>第${NUM[n]}晚</h2>
-      <div class="event ev-${rules.event}"><b>${esc(ev.name)}</b><span>${esc(ev.desc)}</span></div>${xeHtml}
+      <div class="event ev-${rules.event}"><b>${esc(ev.name)}</b><span>${esc(ev.desc)}</span></div>${xeHtml}${NightWalk81.brief(run,n,rules,xe)}
       ${abHtml}${commissionBriefHTML(run)}${seasonBriefHTML(run)}${gangBriefHTML(run)}${zoneBriefHTML(run)}${masterHtml}${reactHtml}${ordHtml}
       ${news ? `<ul class="news">${news}</ul>` : ''}
       ${m <= 1 ? `<h3>${n === 1 ? '白天聽到的情報' : '今天聽到的情報'}</h3>
@@ -14343,7 +14630,7 @@ const Cloud = {
       while (this.pending) {
         const p = this.pending; this.pending = null;
         const d = await this.doc(); if (!d) break;
-        try { await d.set({ v: 1, kind: p.kind, n: p.n, t: p.t, run: JSON.stringify(p.run) }); } catch (e) { }
+        try { await d.set({ v: 1, release: p.release, kind: p.kind, n: p.n, t: p.t, run: JSON.stringify(p.run) }); } catch (e) { }
       }
     } finally { this.busy = false; }
   },
@@ -14352,17 +14639,17 @@ const Cloud = {
       const d = await this.doc(); if (!d) return null;
       const snap = await d.get(); if (!snap || !snap.exists) return null;
       const x = snap.data(); if (!x || !x.run) return null;
-      return { v: x.v, kind: x.kind, n: x.n, t: x.t, run: JSON.parse(x.run) };
+      return { v: x.v, release: x.release, kind: x.kind, n: x.n, t: x.t, run: JSON.parse(x.run) };
     } catch (e) { return null; }
   },
 };
 function saveGame(kind, n) {
   if (!G.run) return;
-  const p = { v: 1, release: 80, kind, n, t: Date.now(), run: G.run };
+  const p = { v: 1, release: 81, kind, n, t: Date.now(), run: G.run };
   let snapshot;
   try {
     snapshot = JSON.stringify(p);
-    localStorage.setItem(SAVE_KEY, snapshot);
+    Vault81.write(snapshot);
   } catch (e) {
     if (!window.claude?.use) UI.toast('無法儲存進度，請確認瀏覽器允許網站儲存資料並有足夠空間。', 5200);
   }
@@ -16000,15 +16287,15 @@ function* evRainy(S) {
 // 每隻貓長得不一樣、本事不一樣；收編越多，白天店裡窩著的貓就越多（看得到）。
 // 被派去戒備森嚴（兩顆星以上）的人家，有機會被抓到，隔天那家人會抱著牠來店裡討公道。
 const GANG = [
-  { id: 'calico', name: '三花', cost: 30, need: 0, perk: 'luck', desc: '運氣好：偶爾叼回稀有的花（牡丹、蝴蝶蘭）', scarf: 1,
+  { id: 'calico', name: '三花', cost: 30, need: 0, perk: 'luck', trait: '好奇', desc: '從社區花圃成功回來，至少帶一朵牡丹或蝴蝶蘭。', scarf: 1,
     pal: { fur: '#f6f1e8', furL: '#ffffff', furD: '#ddd2c2', stripe: '#e08a3c', cream: '#ffffff', creamS: '#efe6d8', eye: '#f2c94c', eyeD: '#b8902a', ear: '#f6b0a0' } },
-  { id: 'black', name: '小黑', cost: 50, need: 1, perk: 'stealth', desc: '影子一樣：從來不會被抓到', scarf: 3,
+  { id: 'black', name: '小黑', cost: 50, need: 1, perk: 'stealth', trait: '謹慎', desc: '不會被抓，每晚能掩護同一戶的一位夥伴。', scarf: 3,
     pal: { fur: '#2e2b36', furL: '#4a4656', furD: '#1e1c24', stripe: '#26232d', cream: '#3c3946', creamS: '#2e2b36', eye: '#e8d84a', eyeD: '#a89a2a', ear: '#6a5260', nose: '#5a4450', noseD: '#3a2c34', out: '#141218' } },
-  { id: 'ginger', name: '獨眼大橘', cost: 80, need: 2, perk: 'strong', desc: '力氣大：一次叼回 3 朵', scarf: 2,
+  { id: 'ginger', name: '獨眼大橘', cost: 80, need: 2, perk: 'strong', trait: '好勝', desc: '一次叼回 3 朵，在三星的家能叼回 4 朵。', scarf: 2,
     pal: { fur: '#e2852e', furL: '#f4ae5e', furD: '#b8641c', stripe: '#984210', cream: '#fff0dc', creamS: '#ecd2ae', eye: '#f4cf4e', eyeD: '#b8902a' } },
-  { id: 'white', name: '小白', cost: 120, need: 3, perk: 'charm', desc: '人見人愛：被看到也只會被摸摸，那家的警戒不會上升', scarf: 2,
+  { id: 'white', name: '小白', cost: 120, need: 3, perk: 'charm', trait: '親人', desc: '人見人愛，不會被抓，也不會增加住戶警戒。', scarf: 2,
     pal: { fur: '#f8f6f2', furL: '#ffffff', furD: '#e2ddd4', stripe: '#ebe6de', cream: '#ffffff', creamS: '#efeae2', eye: '#7ab8f0', eyeD: '#4a88c0', ear: '#ffb8c0' } },
-  { id: 'grey', name: '阿灰', cost: 160, need: 4, perk: 'scout', desc: '會看訂單：專挑今晚訂單要的花', scarf: 1,
+  { id: 'grey', name: '阿灰', cost: 160, need: 4, perk: 'scout', trait: '細心', desc: '優先叼回兩種不同的訂單花。', scarf: 1,
     pal: { fur: '#9a9aa8', furL: '#bcbcc8', furD: '#76768a', stripe: '#5c5c6c', cream: '#e8e8ee', creamS: '#cfcfd8', eye: '#8fdc5c', eyeD: '#5aa83a' } },
 ];
 const GANG_TARGETS = ['public', 'empty', 'lin', 'wang', 'bo', 'mansion'];
@@ -16035,29 +16322,39 @@ function cycleGangTarget(run, id) {
 function gangNight(run, n) {
   const out = [], report = [];
   const orders = (run.orders && run.orders[n]) || [];
+  const black = gangOf(run).black;
+  let guard = black && !black.caught && !black.away && !black.rest && (black.target || gangDefaultTarget(run));
   for (const m of gangMembers(run)) {
     const st = gangOf(run)[m.id];
-    if (st.caught) continue;
+    if (st.caught || st.away || st.rest) continue;
     const o = st.target || gangDefaultTarget(run);
     if (o === 'shop') continue;   // 在店裡上班
     const types = NIGHT_POTS.filter(p => p.owner === o && p.t !== 'lily').map(p => p.t);
     if (!types.length) continue;
-    // 戒備森嚴的人家可能被抓（小黑不會）
     const stars = starsOf(run, o);
-    if (m.perk !== 'stealth' && stars >= 2 && Math.random() < (stars >= 3 ? 0.5 : 0.3)) {
-      st.caught = o; report.push({ id: m.id, name: m.name, o, caught: true, got: [] });
-      continue;
+    let protectedByBlack = false;
+    if (m.perk !== 'stealth' && m.perk !== 'charm' && stars >= 2 && Math.random() < (stars >= 3 ? 0.5 : 0.3)) {
+      if (guard === o) { guard = null; protectedByBlack = true; }
+      else {
+        st.caught = o; report.push({ id: m.id, name: m.name, o, caught: true, got: [] });
+        continue;
+      }
     }
-    const k = m.perk === 'strong' ? 3 : 2, got = [];
+    const k = m.perk === 'strong' ? (stars >= 3 ? 4 : 3) : 2, got = [];
+    const want = m.perk === 'scout' ? [...new Set(orders.map(x => x.t).filter(t => FLOWERS[t]))] : [];
     for (let i = 0; i < k; i++) {
       let t = pick(types);
-      if (m.perk === 'scout' && orders.length) { const want = orders.map(x => x.t); t = pick(want); }
-      if (m.perk === 'luck' && Math.random() < 0.25) t = pick(['peony', 'orchid']);
+      if (want.length) t = pick(want.length > 1 ? want.filter(t => !got.includes(t)) : want);
+      if (m.perk === 'luck' && ((o === 'public' && !i) || Math.random() < 0.25)) t = pick(['peony', 'orchid']);
       got.push(t);
       out.push({ t, fresh: 1, owner: m.perk === 'charm' ? null : o, raid: true, gang: m.id });
     }
+    if (m.perk === 'coal') {
+      const t = pick(['plumeria', 'camellia', 'camellia', 'lotus']);
+      got.push(t); out.push({ t, fresh: 1, owner: null, raid: true, gang: m.id });
+    }
     st.hauls = (st.hauls || 0) + got.length;
-    report.push({ id: m.id, name: m.name, o, caught: false, got });
+    report.push({ id: m.id, name: m.name, o, caught: false, got, protectedByBlack });
   }
   return { flowers: out, report };
 }
@@ -16131,7 +16428,7 @@ function gangShopHTML(run) {
     const btn = st ? `<button type="button" class="buy" disabled>${st.caught ? '被抓了' : '小弟'}</button>`
       : `<button type="button" class="buy" data-gang="${m.id}" ${need || run.cans < m.cost ? 'disabled' : ''}><img src="${G.icons.can}" alt="罐罐"><b class="px">${m.cost}</b></button>`;
     return `<li class="up gang ${st ? 'maxed' : ''} ${need && !st ? 'locked' : ''}"><canvas class="gang-face" data-gid="${m.id}" width="64" height="56"></canvas>
-      <div class="up-main"><div class="up-name"><span class="grp gangtag">花喵幫</span><b>${m.name}</b></div>
+      <div class="up-main"><div class="up-name"><span class="grp gangtag">花喵幫</span><b>${m.name}・${m.trait}</b></div>
       <div class="up-now">${esc(m.desc)}</div><div class="up-next">${st ? `已經帶回 ${st.hauls || 0} 朵花` : need ? `要先跟 ${m.need} 隻流浪貓打好關係（白天分罐罐；現在 ${run.strays || 0}）` : '收編後晚上可以派牠出門'}</div></div>${btn}</li>`;
   }).join('');
   return `<h3 class="gang-h">花喵幫<small>收編 ${gangMembers(run).length}/${GANG.length}</small></h3><ul class="ups">${rows}</ul>`;
@@ -16156,13 +16453,13 @@ function gangBriefHTML(run) {
     const o = st.target;
     if (o === 'shop') return `<li class="gang-row"><b>${m.name}</b><button type="button" class="gang-t" data-gangt="${m.id}">店裡上班</button><em class="ok">招客人</em></li>`;
     const stars = starsOf(run, o);
-    return `<li class="gang-row"><b>${m.name}</b><button type="button" class="gang-t" data-gangt="${m.id}">${OWNERS[o].name} <span class="stars">${starStr(stars)}</span></button>${stars >= 2 && m.perk !== 'stealth' ? '<em>有被抓的危險</em>' : ''}</li>`;
+    return `<li class="gang-row"><b>${m.name}</b><button type="button" class="gang-t" data-gangt="${m.id}">${OWNERS[o].name} <span class="stars">${starStr(stars)}</span></button>${stars >= 2 && m.perk !== 'stealth' && m.perk !== 'charm' ? '<em>有被抓的危險</em>' : ''}</li>`;
   }).join('');
   return `<h3>花喵幫今晚去哪？<small>點一下換地方</small></h3><ul class="gang-list">${rows}</ul>`;
 }
 function gangTallyHTML(R) {
   const rep = R.gang || []; if (!rep.length) return '';
-  return `<div class="newab gangbox"><span class="tagnew">花喵幫</span>${rep.map(r => r.caught ? `<p><b>${r.name}</b>在${OWNERS[r.o].name}被抓到了……</p>` : `<p><b>${r.name}</b>從${OWNERS[r.o].name}叼回 ${r.got.map(t => FLOWERS[t].name).join('、')}</p>`).join('')}</div>`;
+  return `<div class="newab gangbox"><span class="tagnew">花喵幫</span>${rep.map(r => r.caught ? `<p><b>${r.name}</b>在${OWNERS[r.o].name}被抓到了……</p>` : `<p><b>${r.name}</b>從${OWNERS[r.o].name}叼回 ${r.got.map(t => FLOWERS[t].name).join('、')}${r.protectedByBlack ? '（小黑掩護成功！）' : ''}</p>`).join('')}</div>`;
 }
 
 // ================= 夜市花攤（第四個月起）=================
@@ -19116,7 +19413,7 @@ const Greenery = {
           0.1 + 0.1 * R(), 0.045 + R() * 0.035, h, Math.floor(3 * y + R() * 2.5));
       }
     }
-    return m.build().map(p => ({ ...p, o: { minLight: [0.22, 0.28, 0.41] } }));
+    return m.build().map(p => ({ ...p, o: { hedge: true, minLight: [0.22, 0.28, 0.41] } }));
   },
   vessel(style, planted) {
     const id = style + (planted ? '+' : '-');
@@ -19157,30 +19454,151 @@ const Greenery = {
   },
   bucket(F, dsp, t, style, n, tint) {
     const h = dsp.h || 0, y = dsp.y + 0.5, lift = h * Math.cos(R3.pitch);
-    if (!GL3.q || t === 'wilt' || (t !== 'empty' && !BUNCH[t])) {
+    if (!GL3.q || (t !== 'empty' && t !== 'wilt' && !BUNCH[t] && !FLOWERS[t])) {
       pushSprite(F.sprites, ART.bucket(t, style, n), dsp.x, y, { lift, minLight: [0.6, 0.56, 0.52], tint });
       shadowAt(F, dsp.x, y, 0.7, 0.32, 1, h); return;
     }
-    const full = t !== 'empty' && n > 0;
+    const full = t !== 'empty' && t !== 'wilt' && n > 0;
     this.draw(F, dsp.x / TS, h, y / TS, style, full, tint);
+    if (t === 'wilt') return Blossoms.draw(F,t,1,dsp.x/TS,h,y/TS,true,tint);
     if (!full) return;
+    if (FLOWERS[t] || FILLERS.includes(t)) return Blossoms.draw(F,t,n,dsp.x/TS,h,y/TS,true,tint);
     const cv = toonFrame('stems-' + t + '-' + n, 30, 40, () => drawBucketBunch(t, n));
     const a = ART.fix(toonFrameInfo(cv, false, 0.5, 1.28));
     pushSprite(F.sprites, a, dsp.x, y, { lift, minLight: [0.6, 0.56, 0.52], tint });
   },
   planter(F, p, sc, h) {
-    const a = ART.pot(p, sc), z = (p.y + 0.5) / TS, cp = Math.cos(R3.pitch);
+    const z = (p.y + 0.5) / TS, cp = Math.cos(R3.pitch);
     if (!GL3.q) {
-      pushSprite(F.sprites, a, p.x, p.y + 0.5, { lift: h * cp });
+      pushSprite(F.sprites, ART.pot(p,sc), p.x, p.y + 0.5, { lift: h * cp });
       shadowAt(F, p.x, p.y + 0.4, 0.7, 0.28, 1, h); return;
     }
+    // 留出一格半的陰影邊界。鏡頭另一端的花圃不用逐盆送給 GPU。
+    const [sx,sy,depth] = GL3.project(p.x/TS,h+0.6,z), margin = R3.ppu*1.9;
+    if (depth<0 || sx < -margin || sx > R3.W+margin || sy < -margin || sy > R3.H+margin) return;
     const white = ['orchid', 'magnolia', 'peony'].includes(p.t);
     this.draw(F, p.x / TS, h, z, white ? 'porcelain' : 'clay', p.avail);
+    const special = ['catflower','flytrap','bubbleflower','singbell','moonbell','lily'].includes(p.t);
+    if (p.avail && FLOWERS[p.t] && !special && (p.t !== 'tanhua' || !sc?.tanhuaState || sc.tanhuaState() === 'tanhua'))
+      return Blossoms.draw(F,p.t,1,p.x/TS,h,z,false);
+    const a = ART.pot(p, sc);
     // 只取原插畫的花冠，開花、採走與曇花的時序仍由遊戲本身控制。
     const crop = 0.432 + a.foot;
     F.sprites.push(billboard(a.img, p.x / TS, z, a.w, a.h - crop, {
       lift: (h + 0.409) * cp, v1: 1 - crop / a.h, minLight: [0.38, 0.35, 0.42]
     }));
+  },
+};
+
+// 同一花種的莖、葉、花冠共用一份色票和網格。花瓣從深色基部向外捲起，
+// 每片有中脈、兩側和較透亮的邊緣，不必在每個鏡頭角度重畫。
+const Blossoms = {
+  models: new Map(),
+  atlas: null,
+  types: [],
+  palette(t) {
+    if (!this.atlas) {
+      this.types = Object.keys(FLOWERS).concat(FILLERS,'wilt');
+      const rows = 2**Math.ceil(Math.log2(this.types.length));
+      const [img,g] = cvs(128, 8*rows);
+      this.types.forEach((key,i) => {
+        const top = 8*i;
+        g.fillStyle = FLOWERS[key]?.color || (key==='pampas'?'#e5ca95':key==='wilt'?'#bf826f':'#fff8de'); g.fillRect(0,top,128,8);
+        ['#49113890','#8d285244','#ffc08600','#fffad968','#fffbeab4','#ffc637','#54223b','#ed5483'].forEach((c,j) => {
+          g.fillStyle=c; g.fillRect(16*j,top,16,8);
+        });
+      });
+      this.atlas = img;
+    }
+    const row = (this.types.indexOf(t)+0.5)*8/this.atlas.height;
+    return Array.from({length:8}, (_,i) => [(i+0.5)/8,row]);
+  },
+  // 以花心為原點，沿花軸升起；小角度偏轉讓同一束花朝向不同。
+  bloom(m, uv, pos, radius, turn, tilt, count, width, cup, center, sharp, layers) {
+    const c = Math.cos(tilt), s = Math.sin(tilt);
+    const point = (a, r, w, h) => {
+      const v = Math.sin(a)*r + Math.cos(a)*w;
+      return [pos[0]+radius*(Math.cos(a)*r-Math.sin(a)*w), pos[1]+radius*(v*c+h*s), pos[2]+radius*(h*c-v*s)];
+    };
+    const tri = (a,b,d,i,j,k) => m.tri(this.atlas, a,b,d, null, uv[i],uv[j],uv[k]);
+    for (let l=0; l<layers; l++) {
+      const n = Math.max(3, count-l*2), scale = 1-l*0.26;
+      for (let i=0; i<n; i++) {
+        const a = turn+TAU*i/n+l*0.62;
+        const p = (r,w,h) => point(a, r*scale,w*width*scale,h*scale+l*0.21);
+        const base = p(0,0,0), fold = p(0.56,0,cup*0.37), tip = p(1,0.05,cup+0.06*Math.sin(i*5));
+        for (const side of [-1,1]) {
+          const edge = p(0.52,side,cup*0.52+0.075), rim = p(sharp?0.69:0.90,side*(sharp?0.69:0.65),cup+0.035);
+          if (side>0) {
+            tri(base,fold,edge,0,2,1); tri(fold,rim,edge,2,3,1); tri(fold,tip,rim,2,3,3);
+          } else {
+            tri(base,edge,fold,0,1,2); tri(fold,edge,rim,2,1,2); tri(fold,rim,tip,2,2,3);
+          }
+        }
+      }
+    }
+    const h = (layers-1)*0.21 + 0.1, r = center===6?0.38:center===0?0.12:0.2;
+    for (let j=0; j<9; j++) tri(point(0,0,0,h+0.13),point(TAU*j/9,r,0,h),point(TAU*(j+1)/9,r,0,h),center,center,center);
+  },
+  model(t,n,shop) {
+    const key = t+'/'+n+'/'+shop;
+    if (this.models.has(key)) return this.models.get(key);
+    const m = new MeshBuilder(), uv = this.palette(t), group = name => name.split(' ').includes(t);
+    const rose = group('rose galaxyrose bluerose dreamcam perfcarn camellia eighteen nightqueen ranunculus peony yaohuang carnation lisianthus'),
+          sun = group('sunflower goldsun forever chamomile anemone'), star = group('starflower iceflower pinktanhua nightlotus phoenix firebougain poinsettia lotus tanhua dahlia chrysanthemum protea'),
+          moth = group('orchid moonorchid bluemoth suxin egret ghostorchid damolan oncidium'), cup = group('tulip blacktulip magnolia calla'),
+          tiny = group('hydrangea rainbowhyd starbaby gyp osmanthus dangui babys galaxy jasmine goldrain'), spike = group('lavender pampas willow');
+    const stems = shop ? [0,3,5,tiny||spike ? 6 : 8][n] : sun?2:spike?5:star?2:3;
+    const base = shop?0.49:0.405;
+    for (let i=0; i<stems; i++) {
+      const a = i*2.4, rad = i===0 ? 0 : (shop ? 0.26+0.06*(i%3) : 0.21);
+      const x = Math.cos(a)*rad, y = base + (shop?0.69:0.58) - (i?0.11:0) + Math.sin(2*i)*0.08 + (spike?0.16:0);
+      const z = Math.sin(a)*rad, r = (sun || star?0.235:moth?0.185:0.164)*(shop && n===3?0.91:1);
+      if (t==='wilt') {
+        // 第一幕花店的殘花，花梗在頂端彎折，花頭朝下。
+        const tip=[x*1.55,base+0.31+0.06*i,z], stem=[uv[1][0],uv[1][1],uv[1][0],uv[1][1]];
+        let last=[x*0.15,base-0.07,z*0.15];
+        for(let j=1;j<=7;j++) {
+          const q=j/7, p=[tip[0]*q,lerp(base,tip[1],q)+0.19*Math.sin(q*Math.PI),tip[2]*q];
+          m.quad(this.atlas,last,[last[0]+0.019,last[1],last[2]],[p[0]+0.019,p[1],p[2]],p,[0,0,1],stem);
+          if(j===2) Greenery.leaf(m,...p,a,0.18,0.051,-0.16,1);
+          last=p;
+        }
+        this.bloom(m,uv,tip,0.114,a,-0.98,6,0.38,0.64,0,false,1);
+        continue;
+      }
+      const tex = Greenery.palette(), leaf = [0.32,0.5,0.34,0.5];
+      m.quad(tex,[x-0.013,y,z],[x+0.013,y,z],[x*0.2+0.018,base,z*0.2],[x*0.2-0.018,base,z*0.2],[0,0,1],leaf);
+      m.quad(tex,[x,y,z-0.013],[x,y,z+0.013],[x*0.2,base,z*0.2+0.018],[x*0.2,base,z*0.2-0.018],[1,0,0],leaf);
+      for(let j=0;j<3;j++) {
+        const k = 0.13+j*0.19;
+        Greenery.leaf(m,x*(0.2+0.8*k),base+(y-base)*k,z*(0.2+0.8*k),a+j*2.76,0.22,0.068,0.12,1+j);
+      }
+      if (t==='fern' || t==='euca') {
+        const fern=t==='fern';
+        for(let j=0;j<6;j++) {
+          const k=0.34+0.125*j;
+          for (const side of [-1,1]) Greenery.leaf(m,x*(0.2+0.8*k),base+(y-base)*k,z*(0.2+0.8*k),
+            a+side*1.27, (fern?0.23:0.12)*(1-0.07*j),fern?0.022:0.059,0.11,2+j%3);
+        }
+      } else if (tiny || spike) {
+        const scale = group('babys starbaby gyp willow')?0.044:spike?0.057:0.087;
+        for(let j=0;j<7;j++) {
+          const b=j*2.4, d=j===0?0:spike?0.034:0.135;
+          this.bloom(m,uv,[x+Math.cos(b)*d,y+(spike?-0.045*j:Math.sin(b)*d),z+(j?0:0.05)],scale,b,0.56,4,0.46,0.18,spike?2:5,false,1);
+        }
+      } else {
+        const layers=rose?3:star?2:1, petals=sun?13:star?(t==='starflower'?5:9):rose?8:cup?6:5;
+        this.bloom(m,uv,[x,y,z],r,a, (cup?1.19:rose?0.78:0.54)+0.17*Math.sin(i*4),
+          petals, sun?0.175:star?0.22:rose?0.38:0.51, cup?0.89:rose?0.46:0.18,
+          sun && t!=='chamomile'?6:rose?0:moth?7:5, star || cup,layers);
+      }
+    }
+    const model = m.build(); this.models.set(key,model); return model;
+  },
+  draw(F,t,n,x,y,z,shop,tint) {
+    const o = { off:[x,y,z], tint, minLight:shop?[0.83,0.79,0.75]:[0.58,0.55,0.68] };
+    for (const part of this.model(t,Math.min(n,3),shop)) F.lit.push({...part, o, flower:t, sh:true});
   },
 };
 
@@ -19253,9 +19671,12 @@ NightScene.prototype.render3D = function () {
   const ev = this.event, rain = ev === 'rain', outage = ev === 'outage', bbq = ev === 'bbq';
   R3.pitch = 0.465;   // 貓的視角：鏡頭壓低，人和房子才會高高大大
   const ch = c.h || 0, V = catView(this, R3.dt);
-  let fx = c.x + V.x * TS, fz = c.y + (0.95 + V.y) * TS - ch * TS / Math.tan(R3.pitch);
+  // 把相機移到與貓相同的高度，而不是把它推入屋頂下面。
+  const rooftop = clamp(ch/2.3,0,1);
+  R3.pitch -= 0.14*rooftop;
+  let fx = c.x + V.x * TS, fz = c.y + (0.95 + V.y - 0.62*rooftop) * TS;
   if (this.cute) { const a = this.cute.actor; fx = (c.x + a.x) / 2; fz = (c.y + a.y) / 2 + 0.25 * TS; R3.cam.tzoom = 0.7; } else R3.cam.tzoom = V.zoom;
-  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 4.45, fov: 0.755, zmin: 5.5, zmax: 46 }, this.map); catShake(this);
+  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 4.45, ty: ch, fov: 0.755, zmin: 5.5, zmax: 46 }, this.map); catShake(this);
   this.snapCam = false;
   R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.3, c.top); lowCam(this);   // 躲在車底、桌下：鏡頭降到貓的眼睛高度
   if (!Film.k && !this.cute) F.focus = GL3.project(c.x / TS, ch + 0.24, c.y / TS)[2];
@@ -19394,7 +19815,22 @@ NightScene.prototype.render3D = function () {
   if (this.mode !== 'raid') catSprites(F, c);   // 熟門熟路：花喵出門去了
   nightPlus3D(this, F);
   const gustK = this.nev && this.nev.id === 'typhoon' ? Math.max(0, this.nev.gust || 0) / 1.6 : 0;
-  for (const b of st.bushes) { const a = ART.bush(b.k), sway = gustK ? Math.sin(vt * 9 + b.x) * 0.06 * gustK + 0.04 * gustK * (this.nev.gdir || 1) : 0; F.bushes.push(billboard(a.img, b.x + sway, b.z, a.w * b.s, a.h * b.s, { flip: b.flip, lift: a.lift * b.s })); }
+  const breeze = 0.045 + gustK * 0.14 + (this.weather81?.id === 'typhoon' ? 0.15 : 0);
+  for (const b of st.bushes) {
+    const a = ART.bush(b.k), sway = breeze * (0.4*Math.sin(vt*6+b.x) + (this.nev?.gdir || 1)*0.26);
+    const contact = ch < 0.45 ? clamp(1-Math.hypot(b.x-c.x/TS,b.z-0.27-c.y/TS)/0.92,0,1) : 0;
+    b.bend = lerp(b.bend || 0, contact, 1-Math.exp(-R3.dt*(contact?18:6)));
+    const spr = billboard(a.img, b.x+sway, b.z, a.w*b.s, a.h*b.s*(1-0.28*b.bend), {flip:b.flip, lift:a.lift*b.s});
+    if (b.bend < 0.01) F.bushes.push(spr);
+    else for (const side of [-1,1]) {
+      const v = spr.v.slice();
+      for (let i=0;i<v.length;i+=8) {
+        if ((v[i]-b.x-sway)*side < 0) { v[i] = b.x+sway; v[i+6] = 0.5; }
+        v[i] += side*b.bend*(1-v[i+7])*0.36;
+      }
+      F.bushes.push({...spr,v});
+    }
+  }
   // ---- 中秋烤肉 ----
   if (bb) {
     for (const q of bb.meshes) F.lit.push({ mesh: q.mesh, img: q.img, o: {} });
@@ -19518,6 +19954,9 @@ NightScene.prototype.render3D = function () {
     glowQuad(F.glow, b.x + Math.sin(ph) * 0.55, 0.45 + Math.cos(ph * 1.3) * 0.25, b.z - 0.2 + Math.cos(ph) * 0.3, 0.13, [0.8, 1, 0.45, (gl - 0.25) / 0.75]);
   }
   const env = Object.assign({}, NIGHT_ENV, ENV_BY_EVENT[ev] || {}, { points: R3.pickLights(L, NPL), spots: R3.pickLights(S, NSL) });
+  env.brush = ch < 0.45 ? [c.x/TS,c.y/TS,breeze] : [-10,-10,breeze];
+  AlleyLife.night(this, F, st, breeze);
+  if (typeof weatherLight81 === 'function') weatherLight81(this, F, env);
   R3.render(st, F, moonEnv(this, env), lowDress(this, F, st, env, moonPost(this, Object.assign({}, NIGHT_POST, POST_BY_EVENT[ev] || {}))));
   // ---- 疊加層 ----
   const g = R3.ovBegin(); if (!g) return;
@@ -19627,7 +20066,7 @@ DayScene.prototype.render3D = function () {
   const fo = this.focus;
   if (fo) { R3.cam.tzoom = 0.8; R3.follow(fo.x, fo.z + 0.6, R3.dt, false, { w: 9.8, zmin: 4.2, zmax: 17.2 }, this.map); }
   else if (this.close) { R3.cam.tzoom = 0.52; R3.follow(this.close.x, this.close.z, R3.dt, false, { w: 5.9, zmin: 4.2, zmax: 17.2 }, this.map); }
-  else { R3.cam.tzoom = 1; R3.follow(c.x / TS, 9.3 + (c.y / TS - 9.3) * 0.45, R3.dt, false, { w: 5.9, fov: 0.73, zmin: 7.0, zmax: 14.0, xmax: 12.0 }, this.map); }
+  else { R3.cam.tzoom = 1 + 0.24*smooth(clamp((c.y/TS-11)/4,0,1)); R3.follow(c.x / TS, 9.3 + (c.y / TS - 9.3) * (c.y > 9.3*TS ? 0.89 : 0.45), R3.dt, false, { w: 5.9, fov: 0.73, zmin: 7.0, zmax: 15.65, xmax: 12.0 }, this.map); }
   R3.updateFades(st, c.x / TS, c.y / TS, 0.3);
   if (!Film.k && !fo && !this.close) F.focus = GL3.project(c.x / TS, 0.28, c.y / TS)[2];
   const eve = this.tint === 'evening';
@@ -19703,8 +20142,8 @@ DayScene.prototype.render3D = function () {
   for (const sp of this.sparks) { if (sp.t < 0) continue; const k = sp.t / sp.life, tw = 0.6 + 0.4 * Math.sin(sp.t * 30 + sp.x * 9); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.07 + 0.05 * (1 - k), [1, 0.92, 0.55, (1 - k) * tw]); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.22, [1, 0.8, 0.4, 0.25 * (1 - k)]); }
   // 收銀機：叮！
   if (this.regPop > 0) glowQuad(F.glow, 12.45, 1.45, 7.6, 0.5 + (0.3 - this.regPop), [1, 0.85, 0.35, this.regPop * 2]);
-  pushSprite(F.sprites, ART.pot({ t: 'bougain', avail: true }, null), 5.6 * TS, 17.55 * TS); shadowAt(F, 5.6 * TS, 17.5 * TS, 0.7, 0.26);
-  { const px = (store.expand || 0) >= 2 ? 4.55 : 9.4; pushSprite(F.sprites, ART.pot({ t: 'periwinkle', avail: true }, null), px * TS, 17.55 * TS); shadowAt(F, px * TS, 17.5 * TS, 0.7, 0.26); }   // 門口擺了陽傘桌，花盆就挪到另一邊
+  Greenery.planter(F, { t:'bougain', avail:true, x:5.6*TS, y:17.55*TS }, null, 0);
+  Greenery.planter(F, { t:'periwinkle', avail:true, x:((store.expand || 0) >= 2 ? 4.55 : 9.4)*TS, y:17.55*TS }, null, 0);
   for (const p of this.people) if (!p.hidden) {
     pushSprite(F.sprites, ART.human(p), p.x, p.y + 0.5, p.film ? { minLight: [0.8, 0.77, 0.74], unlit: 0.62 } : { minLight: [0.66, 0.62, 0.58] }); shadowAt(F, p.x, p.y + 0.5, 0.7, 0.28); if (p !== this.meiling) tdWear(F, p);
     if (p.shop && p.shop.carry) { const side = p.dir === 'left' ? -1 : 1; p.shop.carry.slice(0, 2).forEach((f, i) => pushSprite(F.sprites, ART.icon(f.t), p.x + side * (4.5 + i * 2.2), p.y + 1.2 + i * 0.1, { lift: 0.62 + i * 0.08 })); }
@@ -19758,6 +20197,7 @@ DayScene.prototype.render3D = function () {
     ? { clear: [0.2, 0.13, 0.14], amb: [0.36 * warm, 0.29, 0.29], sky: [0.1, 0.08, 0.1], sunDir: [-0.62, 0.5, 0.6], sunCol: [0.7, 0.38, 0.16], toon: 0.2, shadow: 12, ao: 0.5, rim: [1, 0.6, 0.3, 0.7], points: pts, spots }
     : lv === 0 ? { clear: [0.42, 0.42, 0.44], amb: [0.4, 0.4, 0.42], sky: [0.12, 0.12, 0.13], sunDir: [0.35, 0.8, 0.5], sunCol: [0.2, 0.19, 0.17], toon: 0, points: pts, spots }
     : { clear: [0.4, 0.36, 0.32], amb: [0.38 * warm, 0.35, 0.32], sky: [0.1, 0.09, 0.09], sunDir: [0.5, 0.62, 0.6], sunCol: [0.42, 0.36, 0.25], toon: 0, shadow: 12, ao: 0.5, rim: [1, 0.86, 0.62, 0.6], points: pts, spots };
+  AlleyLife.shop(this, F, st, eve);
   env.windowLight = eve ? -0.46 : 0.42;
   if (!lv && !eve) Object.assign(env, { shadow: 12, ao: 0.55, sunCol: [0.31, 0.28, 0.21], amb: [0.34, 0.35, 0.4] });
   const grade = eve ? [1.05, 0.96, 0.9] : lv === 0 ? [0.97, 0.98, 1.0] : [1.03, 0.99, 0.93];
@@ -21711,16 +22151,7 @@ function rivalTallyHTML(R) {
   };
 }
 // 煤炭加入花喵幫：每晚多叼一朵新區域的花
-GANG.push({ id: 'coal', name: '煤炭', cost: 0, need: 999, perk: 'coal', desc: '隔壁巷的老大：每晚多叼回一朵公園或隔壁巷的花', pal: RIVAL_LOOK.pal, hidden: true });
-{
-  const _gn = gangNight;
-  gangNight = function (run, n) {
-    const res = _gn(run, n);
-    const st = gangOf(run).coal;
-    if (st && !st.caught && st.target !== 'shop') { const t = pick(['plumeria', 'camellia', 'camellia', 'lotus']); res.flowers.push({ t, fresh: 1, owner: null, raid: true, gang: 'coal' }); const rep = res.report.find(x => x.id === 'coal'); if (rep) rep.got.push(t); }
-    return res;
-  };
-}
+GANG.push({ id: 'coal', name: '煤炭', cost: 0, need: 999, perk: 'coal', trait: '熟門熟路', desc: '出門成功就多叼回一朵公園或隔壁巷的花。', pal: RIVAL_LOOK.pal, hidden: true });
 // ---------- 煤炭的故事 ----------
 function* rivalStoryScript(S) {
   const run = S.run, R = rivalOf(run), f = run.flags;
@@ -25199,6 +25630,7 @@ function moonBtn(sc) {
   const up = !UI.actBtn.hidden && !UI.waitBtn.hidden; if (b.__up !== up) { b.__up = up; b.classList.toggle('up', up); }   // 下面兩個按鈕都在的時候，月亮往上讓，不要疊在一起
   const k = M.rush ? Math.max(0, M.rush.t / RUSH_T) : M.gauge / M.need, key = Math.round(k * 60) + (M.rush ? 'r' : '');
   if (b.__k === key) return; b.__k = key;
+  b.setAttribute('aria-label', (M.rush ? '月下花開剩餘 ' : '月光 ') + Math.round(k*100) + '%');
   b.style.setProperty('--k', k.toFixed(3)); b.classList.toggle('full', k >= 1 && !M.rush); b.classList.toggle('rush', !!M.rush); b.lastChild.textContent = k >= 1 && !M.rush ? '月下花開' : '';
 }
 document.addEventListener('visibilitychange', () => { if (moonBtn.el && (!G.scene || G.scene.kind !== 'night')) moonBtn.el.hidden = true; });
@@ -26188,12 +26620,16 @@ function catIdleNext(r, c) {
   r.idleN = (r.idleN || 0) + 1; const n = r.idleN, danger = r.danger, home = c.home || c.pose === 'loaf';
   if (danger) return r.play('crouchLook');
   if (c.bed) r.down = 0;
+  if (n === 2 && c.senses81 && c.senses81.active && !c.carry.length && !c.und) {
+    c.senses81.stretch = !c.senses81.stretch;
+    return r.play(c.senses81.stretch ? 'stretch' : 'groom');
+  }
   if (r.down > 0) { r.down--; const first = r.rolled !== r.lieN; if (first && Math.random() < 0.75) { r.rolled = r.lieN; return r.play('roll'); } return r.play(r.down === 0 ? (home && Math.random() < 0.5 ? 'curlDown' : Math.random() < 0.65 ? 'stretch' : 'look') : pick(['sideLook', 'melt', 'roll'])); }   // 躺下之後多半會打滾，起來的時候伸個懶腰
   if (!c.bed && ((home && n > 1 && Math.random() < 0.4) || (!home && n === 3) || (n > 5 && Math.random() < 0.3))) { r.down = 2 + Math.floor(Math.random() * 2); r.lieN = n; return r.play('flop'); }
   if (c.bed || (home && r.main !== true && Math.random() < 0.5)) return r.play(pick(['loafLook', 'nap', 'curlNap', 'curlNap', 'groom', 'yawn', 'curlNap', 'look']));
   const L = ['look', 'look2', 'sniff', 'groom', 'look', 'scratch', 'yawn', 'look2', 'stretch', 'groom', 'sniff', 'wiggle']; return r.play(n === 1 ? 'look' : L[Math.floor(Math.random() * L.length)]);
 }
-const ACT_CLIP = { sleep: ['sleep', { breathe: 1 }], curl: ['curl', { breathe: 1 }], lick: ['groom', { lick: 1 }], groom: ['groom', { lick: 1 }], yawn: ['loaf', { mo: 1.9, eo: 0.02, arc: -0.4, hp: 0.42, np: 1.05, er: 0.8, el: 0.8, ef: 0.1 }], meow: ['sit', Object.assign({ cam: 0.85 }, BIGMEOW)], lookL: ['loaf', { look: -0.9 }], lookR: ['loaf', { look: 0.9 }], stretch: ['bow', {}] };
+const ACT_CLIP = { sniff: ['sniffStand', { sniff: 1, np: -0.1 }], sleep: ['sleep', { breathe: 1 }], curl: ['curl', { breathe: 1 }], lick: ['groom', { lick: 1 }], groom: ['groom', { lick: 1 }], yawn: ['loaf', { mo: 1.9, eo: 0.02, arc: -0.4, hp: 0.42, np: 1.05, er: 0.8, el: 0.8, ef: 0.1 }], meow: ['sit', Object.assign({ cam: 0.85 }, BIGMEOW)], lookL: ['loaf', { look: -0.9 }], lookR: ['loaf', { look: 0.9 }], stretch: ['bow', {}] };
 const GAIT_FEET = ['ax', 'ay', 'bx', 'by', 'dx', 'dy', 'ex', 'ey', 'az', 'bz', 'dz', 'ez', 'wa', 'wb', 'wd', 'we'], GAIT_BODY = ['py', 'cy', 'px', 'cx', 'arch', 'pz', 'cz', 'rp', 'rc', 'yp', 'yc', 'kp', 'kc', 'np', 'ny'];
 const HEAD_LOW = [[0, 6.2, 0], [5.4, 11.6, -1.4], [-5.4, 11.6, -1.4], [0, -5, 3], [0, -2, 7.6], [6, 0, 0], [-6, 0, 0]];   // 頭低低的（躺著、趴著）的時候，頭頂、耳朵尖、下巴、鼻子也要算進最低點，不然會被地板切掉
 const UPX = CF.sc / TU * TS;   // 骨架的一個單位在地圖上是幾個像素
@@ -26230,8 +26666,17 @@ CatRig.prototype.drive = function (c) {
     if (p.clip) { const a = this.clip ? this.acting(dt, () => { p.done = true; }) : { name: p.n || 'sit', over: p.o, k: 1 }; if (!this.clip) p.done = true; goal = cposeQ(a.name, a.over); opt.k = a.k; if (LIE.has(a.name)) lie = S > 0 ? 0.32 : Math.PI - 0.32; if (a.name === 'lay') opt.direct = LAY_RATE; } else { goal = cposeQ(p.n || 'sit', p.o); opt.k = p.k || 1; this.clip = null; if (LIE.has(p.n)) lie = S > 0 ? 0.32 : Math.PI - 0.32; }
     psi = p.psi !== undefined ? p.psi : lie !== undefined ? lie : rest; if (p.turn) opt.turn = p.turn; this.idleN = 0;
   } else if (c.jump) {
-    const j = c.jump, k = j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
+    const j = c.jump, k = j.flight !== undefined ? j.flight : j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
     goal = gaitJump(k, {}, j.x1 !== undefined ? Math.hypot(j.x1 - j.x0, (j.y1 || 0) - (j.y0 || 0)) / PAW_PX : 0, (typeof c.hop === 'number' ? c.hop : (c.hopZ || 0) * TS) / PAW_PX * (j.big ? 1.5 : 1)); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; if (k < 0.2) for (const f of ['dx', 'dy', 'ex', 'ey', 'wd', 'we']) opt.direct[f] = 70; else if (k > 0.55) for (const f of ['ax', 'ay', 'bx', 'by', 'wa', 'wb']) opt.direct[f] = 60; psi = this.heading = head; this.clip = null; this.idleN = this.idleT = this.down = 0;
+    if (j.flight === 0) {
+      goal = cposeQ('crouch', { py: 7.4, cy: 9.4, arch: 2.2, kp: 0.48, np: 0.64, hp: 0.12, pu: 0.9, tb: 0.3 });
+      for (const f of GAIT_BODY.concat(GAIT_FEET)) opt.direct[f] = 55;
+    } else {
+      // 前腿伸出去時尾巴向反方向送，轉彎越急，平衡的幅度越大。
+      goal.ty = 0.42 * Math.sin(k * TAU) - 0.54 * clamp(wrapA(head - this.psi), -1, 1);
+      goal.tk = 0.26 + 0.52 * k;
+    }
+    opt.direct.ty = 24;
   } else if (landing) {
     // 最後一格跳躍仍然標為移動，先讓前掌接地，不要在這一格誤踩一步。
     goal = gaitJump(1, { ay: 0, by: 0, wa: 0, wb: 0, dy: 1.3, ey: 1.7 });
@@ -26249,6 +26694,12 @@ CatRig.prototype.drive = function (c) {
   } else if (c.pose === 'rub') {
     // 蹭：臉頰先貼上去往前推，肩膀、身體跟著扭過去，尾巴翹高還會抖
     const w = Math.sin(this.t * 3.6), w2 = Math.sin(this.t * 3.6 - 0.9); goal = cposeQ('rub', { cx: 7.6 + w * 1.9, px: -8.8 + w2 * 1.3, cz: w * 1.1, pz: w2 * 0.9, yc: w * 0.3, yp: -w * 0.18, rc: w * 0.12, rp: w2 * 0.1, hr: 0.4 + w * 0.3, ny: w * 0.4, hp: -0.06 + w * 0.18, py: 14.5 + Math.abs(w2) * 0.4, tb: 1.42 + Math.sin(this.t * 31) * 0.035 }); psi = S > 0 ? 0.25 : Math.PI - 0.25; this.clip = null;
+  } else if (!walking && !c.und && !this.landT && c.senses81 && c.senses81.active && (c.senses81.tense || c.senses81.shake || c.senses81.sniff)) {
+    [goal, psi] = catPause81(this, c.senses81, head, opt);
+  } else if (c.warn && c.state === 'follow' && !walking) {
+    const [x, y] = c.warn.v.eye();
+    goal = cposeQ('stand', { pu: 0.89, er: -0.2, el: -0.2, tb: 1.22, cam: 0.12 });
+    psi = Math.atan2(y - c.y, x - c.x); this.clip = null;
   } else if (walking) {
     const run = c.running ? 1 : 0;
     this.runK = lerp(this.runK, run, 1 - Math.exp(-dt * 13));
@@ -26326,6 +26777,10 @@ CatRig.prototype.drive = function (c) {
   if ((goal.th || 0) > 0.45 && R3.on && GL3.pitch) goal.th = clamp(GL3.pitch + 0.1, 0.26, 0.62);   // 躺著的時候，看下去的角度要跟場景的鏡頭一樣，身體才貼得住地板
   if (this.thO !== undefined && (goal.th === undefined ? 0.35 : goal.th) < 0.45) goal.th = this.thO;   // 鏡頭降到地上的時候，貓也要用平平的角度畫
   if (c.fatK) { goal.fat = (goal.fat === undefined ? 1 : goal.fat) * c.fatK; goal.belly = (goal.belly === undefined ? 1 : goal.belly) * (1 + (c.fatK - 1) * 0.5); }
+  if (c.senses81 && c.senses81.active && !c.play && !c.jump && !c.climb && c.spin === undefined) {
+    catListen81(this, c.senses81, goal);
+    if (c.senses81.tense) (opt.direct || (opt.direct = {})).pu = 13;
+  }
   if (fresh) { this.snap(goal, psi); this.owner = c.keep; }
   else if (dt > 0) this.step(dt, goal, Object.assign(opt, { psi }));
   this.dt = dt; return this;
@@ -26382,11 +26837,13 @@ function catDanger(c) {
 catSprites = function (F, c, o = {}) {
   const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = c.inv > 0 && !c.calm ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1, bd = c.bed && !c.box ? 0.13 : 0, hw = (c.h || 0) + bd, lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0), cy = c.y + 0.6 - bd * 11;   // 在自己的窩裡：墊著毯子、往裡面靠一點
   if (!c.box) { const r = catRigOf(c, coatNow()); r.danger = catDanger(c); if (c.und && r.clip && !/crouch/.test(r.clipName || '')) { r.clip = null; r.play('crouchLook'); } }   // 鑽到底下：坐著、舔毛的動作馬上停，不然頭會頂到床板
+  const tint = catSense81(c, homeLive(), c.rig);
   const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.mlO || (c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5]);
-  const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });
+  const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, tint, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });
   if (b && !c.home) F.sil.push(b);
   if (!c.climb) shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.78 * BOXK : clamp(r.wide * 0.98, 0.5 * CZ, 1.1)) * (1 - hop * 0.35), (c.box ? 0.27 : 0.3 * CZ) * (1 - hop * 0.35), 1 - hop * 0.4, hw);
   if (c.box) return b;
+  if (c.senses81 && c.senses81.active && c.senses81.shake) wetDrops81(F, c, hw, c.senses81.shake);
   if (!o.noGear) gearEyeGlow(F, c, lift0);
   if (c.carry.length) mouthFlowers(F, c, r, c.carry.map(f => f.t), hop + lift0);
   // 奔跑時腳邊揚起的小煙
@@ -26413,6 +26870,112 @@ function catMouth(c) { const r = c.rig, u = CF.sc / TU; return r && r.mouth ? [r
 // 閒著的小動作交給骨架演，這裡只記時間
 Cat.prototype.updateIdle = function (dt) { if (this.moving || this.jump || this.pose === 'belly' || this.pose === 'meow' || this.pose === 'rub') { this.idleT = 0; this.act = null; this.actT = 0; return; } this.idleT = (this.idleT || 0) + dt; };
 warmCat = () => []; warmOrange = () => [];
+
+// 夜行筆記只存看過的動作，動作進度跟著當前這隻貓走。
+function catNotes81(run) {
+  const orange = !!((run.upg && run.upg.orange) || (run.flags && run.flags.ocMet));
+  return [{ id: 'orange', name: '橘貓', trait: '護短', effect: '跟在身邊時，每晚替你降低一次人的警戒。', unlocked: orange },
+    ...GANG.map(m => ({ id: m.id, name: m.name, trait: m.trait, effect: m.desc, unlocked: !!(run.gang && run.gang[m.id]) }))];
+}
+
+// 看守的腳步用 catView 實際踏地的時間。即使關掉音效仍然聽得見。
+function catSense81(c, sc, r) {
+  if (!sc || sc.cat !== c || (sc.kind !== 'day' && sc.kind !== 'night') || sc.mode !== 'play' || sc.zone || sc.held || sc.card || sc.tr || sc.doll || Film.on || c.box || c.play || c.bed || c.climb || c.spin !== undefined || (c.pose && c.pose !== 'loaf')) {
+    if (c.senses81) c.senses81.active = false;
+    return;
+  }
+  const run = sc.run || G.run;
+  if (!run) return;
+  const s = c.senses81 || (c.senses81 = { last: c.t, wet: 0, still: 0, shake: 0, cool: 0, sniff: 0 });
+  const dt = G.paused ? 0 : clamp(c.t - s.last, 0, 0.1);
+  s.last = c.t; s.active = true;
+  const seen = run.instinct81 || (run.instinct81 = {});
+  const rain = !sc.isHome && !c.home && (sc.event === 'rain' || (sc.weather81 && ['storm', 'typhoon'].includes(sc.weather81.id)));
+  s.wet = clamp(s.wet + dt * (rain ? 0.22 : -0.13), 0, 1);
+  s.still = c.moving || c.jump || c.und ? 0 : s.still + dt;
+  s.cool = Math.max(0, s.cool - dt);
+  s.ear = null; s.tense = false;
+  if (c.jump) seen.jump = 1;
+  if (sc.kind === 'night' && !c.home && !c.jump) {
+    let near = 6.6 * TS;
+    for (const n of nightFolk(sc)) {
+      const d = Math.hypot(n.x - c.x, n.y - c.y);
+      if (d < near && n.stepQ && sc.cview && sc.cview.t - n.stepQ.t < 0.5) {
+        near = d; s.ear = Math.atan2(n.y - c.y, n.x - c.x);
+      }
+      if (d < 6 * TS && (n.susp > 0.24 || n.state === 'chase' || n.state === 'alert')) s.tense = true;
+    }
+    if (sc.viewers && sc.viewers.some(v => v && v.susp > 0.35)) s.tense = true;
+    if (s.ear !== null) seen.listen = 1;
+    if (s.tense) seen.tense = 1;
+  }
+  const calm = s.still > 0.28 && !s.tense && !r.danger && !c.carry.length;
+  const target = calm && sc.target;
+  const p = target && (target.kind === 'pot' ? target.ref : sc.isHome && target.kind === 'flower' ? target.o : null);
+  const dx = p && (sc.isHome ? p.x * TS : p.x) - c.x, dy = p && (sc.isHome ? p.z * TS : p.y) - c.y;
+  if (!p || !p.avail || p.gone || !(Math.hypot(dx, dy) < 20)) {
+    s.flower = null; s.sniff = 0;
+  } else if (s.flower !== p) {
+    s.flower = p; s.sniff = 1.45; s.face = Math.atan2(dy, dx);
+  }
+  s.sniff = Math.max(0, s.sniff - dt);
+  if (!calm) s.shake = 0;
+  if (calm && !s.shake && !s.cool && !s.sniff && s.wet > 0.72) {
+    s.shake = 0.78; s.cool = 12;
+  }
+  if (s.shake > 0) {
+    s.shake = Math.max(0, s.shake - dt);
+    s.wet = Math.max(0, s.wet - dt * 1.3);
+    seen.shake = 1;
+  } else if (s.sniff > 0) seen.sniff = 1;
+  else if (calm && r.clip && (r.clipName === 'groom' || r.clipName === 'stretch') && r.ci >= 1) seen[r.clipName] = 1;
+  if (s.wet > 0) return [1 - 0.21 * s.wet, 1 - 0.14 * s.wet, 1 - 0.04 * s.wet, 1];
+}
+
+// 腳不挪動，從頭、肩膀一路甩到尾巴。
+function catPause81(r, s, dir, opt) {
+  r.clip = null; r.down = r.idleT = r.idleN = 0;
+  const psi = r.heading === undefined ? dir : r.heading;
+  if (s.tense) return [cposeQ('crouch', { np: 0.45, sl: 0.85, cam: 0.06 }), psi];
+  if (s.shake) {
+    const t = 0.78 - s.shake, a = Math.sin(t * Math.PI / 0.78);
+    const w = lag => a * Math.sin(t * 35 - lag);
+    opt.direct = { hr: 70, hy: 65, rp: 60, rc: 65, ty: 52 };
+    return [cposeQ('stand', { eo: 0.05, er: 0.9, el: 0.9, ef: 0.6, np: 0.58, hr: w(0) * 0.64, hy: w(0.5) * 0.42, rc: w(1.2) * 0.32, rp: w(2.4) * 0.2, ty: w(3) * 0.78, tb: 0.36 }), psi];
+  }
+  const dip = 0.5 + 0.5 * Math.sin((1.45 - s.sniff) * 10 - 1);
+  return [cposeQ('sniffStand', { sniff: 1, np: 0.24 - dip * 0.4, hp: -0.18 - dip * 0.2, cam: 0, tb: 1.0, ty: dip * 0.42 }), s.face];
+}
+function catListen81(r, s, q) {
+  if (s.tense) Object.assign(q, { pu: 1, eo: 1.12, lid: 0.02, ef: 0.32, er: 0.76, el: 0.76, tb: 0.08, tk: 0.16 });
+  if (s.ear === null || s.shake) return;
+  const da = wrapA(s.ear - r.psi - r.q.hy), side = Math.sin(da), back = Math.max(0, -Math.cos(da));
+  q.er = clamp(0.12 + 1.15 * side + 1.25 * back, -0.3, 1.5);
+  q.el = clamp(0.12 - 1.15 * side + 1.25 * back, -0.3, 1.5);
+  q.gx = side * 0.78;
+}
+function wetDrops81(F, c, hw, time) {
+  for (let i = 0; i < 18; i++) {
+    const t = (0.78 - time - 0.02 * i) * 2.4;
+    if (t <= 0 || t >= 1) continue;
+    const a = i * 2.4, d = 0.16 + t * (0.46 + 0.12 * (i % 4));
+    glowQuad(F.soft, c.x / TS + d * Math.cos(a), hw + 0.4 + t * (1.18 - 1.55 * t), c.y / TS + 0.18 + d * Math.sin(a), 0.049, [0.62, 0.88, 1, 0.98 * (1 - t * t)]);
+  }
+}
+
+// 白天在店裡，各自有慣用的坐姿、視線和小動作。
+function gangPose81(id, t) {
+  const wave = Math.sin(t * 1.8), k = t % 11;
+  switch (id) {
+    case 'calico': return k < 2 ? { n: 'sniff', o: { sniff: 1, hy: wave * 0.42 } } : { n: 'sit', o: { hr: 0.24 * wave, np: 1.08, pu: 0.83, eo: 1.08, cam: 0.9 } };
+    case 'black': return { n: 'crouch', o: { hy: wave * 0.65, er: 0.5 + wave * 0.6, el: 0.5 - wave * 0.6, pu: 0.92, cam: 0.48 } };
+    case 'ginger': return k > 7 && k < 9 ? { n: 'bow' } : { n: 'sit', o: { np: 1.1, hp: 0.16, lid: 0.4, fat: 1.12, ty: wave * 0.6 } };
+    case 'white': return k > 6 && k < 9 ? { n: 'groom', o: { lick: 1 } } : { n: 'loaf', o: { eo: 0.18, arc: 0.68, smile: 0.7, cam: 0.92, hr: wave * 0.14 } };
+    case 'grey': return { n: 'sit', o: { look: Math.sin(t * 0.9) * 0.67, gy: -0.45, hp: -0.18, er: 0.28 } };
+    case 'coal': return { n: 'stand', psi: 2.6, o: { hy: 0.25 * wave, tb: 1.28, tk: 1.2, ty: wave * 0.45, lid: 0.45, cam: 0.45 } };
+    default: return null;
+  }
+}
 
 // ================= 賣萌特寫：換成骨架演員 =================
 // 趴著喵、招財貓、歪頭、翻肚打滾、蹭腳——跟場景裡是同一隻貓、同一套動作，只是鏡頭拉近。
@@ -26520,7 +27083,7 @@ cuteHead = function (c, x, y, rot, happy, s = 1, pal) {
   rigHead(c, x, y, rot, s * 2.15, { coat, gear, q: happy ? { eo: 0.02, arc: 0.5, smile: 1 } : { eo: 1.1, lid: 0.04, pu: 0.8 } });
 };
 // 花喵幫的店裡小弟：每隻有自己的骨架，各演各的
-gangLoaf = function (m, t, act) { const c = m.live || (m.live = Object.assign(new Cat(0, 0), { pose: 'loaf', dir: 'down', live: true, slot: 'shop', home: true })); return ART.fix(toonGang(m, c)); };
+gangLoaf = function (m, t, act) { const c = m.live || (m.live = Object.assign(new Cat(0, 0), { pose: 'loaf', dir: 'down', live: true, slot: 'shop', home: true })); c.play = gangPose81(m.id, c.rig ? c.rig.t : 0); return ART.fix(toonGang(m, c)); };
 drawGangFaces = function (root) { root.querySelectorAll('canvas.gang-face').forEach(cv => { const m = GANG.find(x => x.id === cv.dataset.gid); if (!m) return; const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); rigHead(g, cv.width / 2, cv.height * 0.62, 0, cv.width / 21, { coat: coatOf(m.pal), q: { pu: 0.7, lid: 0.12 } }); }); };
 // 橘貓追尾巴：真的在轉圈
 CharmCut.prototype.chaseImg = function () { const c = this.cc || (this.cc = Object.assign(new Cat(0, 0), { slot: 'chase' })); return toonOrange(Object.assign(c, { moving: true, running: true, dir: 'right', t: this.t + 0.001, spin: this.t * 8.5 })); };
@@ -27975,7 +28538,18 @@ UI.title = function (onStart, save, onContinue) {
 };
 {
   const _r = TitleScene.prototype.render3D;
-  TitleScene.prototype.render3D = function () { _r.call(this); const cv = document.querySelector('.op-logo'); if (cv && this.t - (this.lt || -1) > 0.06) { this.lt = this.t; try { drawLogo(cv, this.t); } catch (e) { } } };
+  TitleScene.prototype.render3D = function () {
+    _r.call(this);
+    const cv = document.querySelector('.op-logo');
+    if (!cv) return;
+    // 讀取模型較久時，標題仍按實際時間出現。從存檔畫面返回也要立即重繪。
+    const now = performance.now();
+    if (this.logoStart == null) this.logoStart = now;
+    if (cv.lastPaint == null || now - cv.lastPaint > 60) {
+      cv.lastPaint = now;
+      drawLogo(cv, (now - this.logoStart) / 1000);
+    }
+  };
 }
 
 // ================= 小電影：劇情對話用演的 =================
@@ -28042,7 +28616,7 @@ const Film = {
     const cx = c && !c.gone && !c.hidden && this.sc.kind === 'town' ? c.x / TS - A[0] : 0, sd = Math.abs(cx) > 0.55 && Math.abs(cx) - 0.34 < hw + 0.02 ? -Math.sign(cx) * Math.min(0.32, hw + 0.02 - Math.abs(cx) + 0.34) : 0; return { x: A[0] + dir * clamp(bx, -0.16, 0.26) + (B && Math.sign(cx) === dir ? 0 : sd), y: A[1] - 0.14 * vh, z: A[2], vh, p: 0.14 };
   },
   mouthOf(L) { if (L.narr) return null; const t = L.t; for (const p of L.P) if (t >= p.t0 && t < p.t1 && p.c) { const n = p.c, f = (t - p.t0) / (p.t1 - p.t0) * n, i = Math.floor(f), ch = p.s.replace(/[，。！？、；：…～—「」『』（）\s]/g, '').charCodeAt(i) || 7; const v = 0.32 + ((ch * 37) % 61) / 61 * 0.68; if (L.ci !== p.t0 + i) { L.ci = p.t0 + i; if (i % 2 === 0) this.blip(L.who, ch); } return v * Math.pow(Math.sin(Math.PI * (f - i)), 0.55); } return 0; },
-  blip(h, ch) { if (!this.voice || !h) return; const S = PEOPLE[h.key] || {}, b = { meiling: 560, wang: 430, lin: 215, bo: 175, chief: 190, butler: 165, zhou: 180, shui: 170, yan: 690, yu: 520, fen: 500, hua: 250 }[h.key] || (S.kid ? 700 : S.hairStyle === 'pony' || S.hairStyle === 'perm' ? 490 : 220), f = b * (0.92 + ((ch * 13) % 17) / 17 * 0.24); SFX.tone(f, 0.055, { type: 'triangle', vol: 0.026, to: f * 0.93 }); },
+  blip(h, ch) { if (!this.voice || !h) return; const S = PEOPLE[h.key] || {}, b = { meiling: 560, wang: 430, lin: 215, bo: 175, chief: 190, butler: 165, zhou: 180, shui: 170, yan: 690, yu: 520, fen: 500, hua: 250 }[h.key] || (S.kid ? 700 : S.hairStyle === 'pony' || S.hairStyle === 'perm' ? 490 : 220), f = b * (0.92 + ((ch * 13) % 17) / 17 * 0.24); SFX.tone(f, 0.055, { type: 'triangle', vol: 0.026, to: f * 0.93, channel: 'people' }); },
   tick(dt, sc) {
     if (this.sc && sc !== this.sc && this.on) { this.keep = false; this.end(); this.k = 0; } if (!this.on && this.k <= 0) return; this.t += dt; this.k = clamp(this.k + (this.on ? dt / 0.75 : -dt / 0.6), 0, 1);
     const L = this.L; if (!this.on) return; const c = this.sc.cat;
@@ -29919,7 +30493,7 @@ const MUSIC = {
   note(m, t, d, type, v, soft) { const x = SFX.ctx, o = x.createOscillator(), g = x.createGain(), f = x.createBiquadFilter(); o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12); f.type = 'lowpass'; f.frequency.value = soft ? 900 : 2600; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (soft ? d * 0.35 : 0.012)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(f); f.connect(g); g.connect(this.gain); o.start(t); o.stop(t + d + 0.05); },
   tick() {
     const x = SFX.ctx; if (!x || x.state !== 'running' || !this.on || SFX.muted || document.hidden) { this.next = 0; return; }
-    if (!this.gain) { this.gain = x.createGain(); this.gain.gain.value = 1; const d = x.createDelay(1), fb = x.createGain(), w = x.createGain(); d.delayTime.value = 0.36; fb.gain.value = 0.34; w.gain.value = 0.3; this.gain.connect(SFX.master); this.gain.connect(d); d.connect(fb); fb.connect(d); d.connect(w); w.connect(SFX.master); }
+    if (!this.gain) { this.gain = x.createGain(); this.gain.gain.value = 1; const d = x.createDelay(1), fb = x.createGain(), w = x.createGain(); d.delayTime.value = 0.36; fb.gain.value = 0.34; w.gain.value = 0.3; const out = Soundscape.bus('music'); this.gain.connect(out); this.gain.connect(d); d.connect(fb); fb.connect(d); d.connect(w); w.connect(out); }
     const m = this.want(); if (m !== this.mode) { this.mode = m; this.beat = 0; this.next = 0; this.mot = []; } const S = this.M[m]; if (!S) return; { const c = G.scene && G.scene.cutin, d = m[1] === '_' && c && c.kind && c.phase === 'play' ? this.CUTE[c.kind] || 1 : 1; if (d !== this.dk) { this.dk = d; this.gain.gain.setTargetAtTime(d, x.currentTime, 0.15); } } if (this.next < x.currentTime) this.next = x.currentTime + 0.08;
     const st = 60 / S.bpm / 2, bar = S.waltz ? 6 : 8;
     while (this.next < x.currentTime + 0.45) {
@@ -30173,12 +30747,7 @@ function catView(sc, dt) {
   V.x += (gx - V.x) * a; V.y += (gy - V.y) * a; V.zoom += ((c.top ? 1.22 : run ? 1.12 : 1) - V.zoom) * (1 - Math.exp(-dt * 1.4)); V.sh *= Math.exp(-dt * 9);
   if (sc.mode === 'play' && !sc.zone) for (const n of nightFolk(sc)) {
     if (n.extra || n.robbed) continue; const s = n.stepQ || (n.stepQ = { x: n.x, y: n.y, d: 0, n: 0, t: -9 }), m = Math.hypot(n.x - s.x, n.y - s.y); s.x = n.x; s.y = n.y; if (!n.moving || m > 12) continue; s.d += m; if (s.d < 8.5) continue;
-    s.d = 0; s.n++; s.t = V.t; const d = Math.hypot(n.x - c.x, n.y - c.y) / TS; if (d < 6.6 && !G.paused) SFX.at(() => {
-      // 低頻落地聲搭配鞋底摩擦，手機喇叭也能聽見巡邏者從哪邊接近。
-      const v = Math.min(1, (6.6 - d) / 2);
-      SFX.tone(74 - (s.n % 2) * 6, 0.09, { type: 'sine', vol: 0.11 * v, to: 44 });
-      SFX.noise(0.075, { freq: 1450, vol: 0.065 * v });
-    }, n, 0.04); if (d < 2.6 && !Film.on) V.sh = Math.max(V.sh, 0.04 * (1 - d / 2.6));
+    s.d = 0; s.n++; s.t = V.t; const d = Math.hypot(n.x - c.x, n.y - c.y) / TS; if (d < 2.6 && !Film.on) V.sh = Math.max(V.sh, 0.04 * (1 - d / 2.6));
   }
   return V;
 }
@@ -38615,7 +39184,7 @@ function alOk(run, id) { return msGot(run, id) && msOf(run).gift !== id; }   // 
 const alDone = (run, id) => alS(run, id).st > 0, alN = run => MS_IDS.filter(k => alDone(run, k)).length, alStars = run => MS_IDS.reduce((a, k) => a + alS(run, k).st, 0), alAny = run => MS_IDS.some(k => alOk(run, k));
 const alPay = (run, id) => Math.round(AL_PAY[id] * AL_K[alS(run, id).st] / 10) * 10, alIncome = run => MS_IDS.reduce((a, k) => a + alPay(run, k), 0);
 // 傍晚簽下來的約，馬上寫進存檔（就算在這裡關掉也還在）
-function alSave(run) { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.al = run.al; d.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); Cloud.save(d); } } catch (e) { } }
+function alSave(run) { Vault81.patch(run,['al']); }
 
 // ---------- 在店裡演戲、走來走去的人 ----------
 class AlMan extends MsWalker {
@@ -39666,7 +40235,7 @@ const tpS = (run, id) => tpOf(run).s[id] || { st: 0, n: 0, best: 0 };
 const tpReady = id => !!(AL[id] && AL[id].trip);
 const tpOpen = (run, id) => { const i = TRIPS.indexOf(id); return i >= 0 && tpReady(id) && (i === 0 || tpS(run, TRIPS[i - 1]).st > 0 || !!worldOf(run)[id] || tpS(run, id).n > 0); };
 const tpAny = run => alAny(run) || townOf(run).own, tpNext = run => TRIPS.find(k => tpOpen(run, k) && !tpS(run, k).st);
-function tpSave(run) { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.trip = run.trip; d.run.cans = run.cans; d.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); Cloud.save(d); } } catch (e) { } }
+function tpSave(run) { Vault81.patch(run,['trip', 'cans']); }
 // 分店的價錢、收入
 {
   for (const c of CITIES) if (TRIPS.includes(c.id)) { const d = Object.getOwnPropertyDescriptor(c, 'cost'), g0 = d.get || (() => d.value); Object.defineProperty(c, 'cost', { configurable: true, get: () => { const v = g0(); return G.run ? Math.round(v * (1 - 0.1 * tpS(G.run, c.id).st) / 1000) * 1000 : v; } }); c.base = g0; }
@@ -40595,7 +41164,7 @@ function fsS(run, id) { const A = fsOf(run); return A[id] || (A[id] = { lv: 1, f
 function fsCost(run, id) { const S = fsS(run, id), D = FSH[id]; if (S.lv >= 5) return 0; if (worldOf(run)[id]) return 0; const c = CITIES.find(q => q.id === id); return Math.round(D.cost[S.lv] * (c.cost / D.raw) / 1000) * 1000; }
 const fsSell = S => Math.min(S.fl, 8 + S.lv * 4);
 function fsDay(run, id, lv) { if (!fsHas(run, id)) return 0; const S = fsS(run, id), D = FSH[id]; return Math.round(D.day[(lv || S.lv) - 1] * (1 + 0.25 * tpS(run, id).st) * (1 + 0.1 * S.st) * (1 + 0.03 * fsSell(S)) / 100) * 100; }
-function fsSave(run) { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.fs = run.fs; d.run.trip = run.trip; d.run.town = run.town; d.run.cans = run.cans; d.run.money = run.money; d.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); Cloud.save(d); } } catch (e) { } }
+function fsSave(run) { Vault81.patch(run,['fs', 'trip', 'town', 'cans', 'money', 'rt', 'stats', 'td', 'sw', 'ga', 'bx']); }
 {
   worldIncome = function (run) { const k = 1 + Math.min(0.6, (townOf(run).lastN || 0) * 0.02); let x = 0; for (const c of CITIES) x += FSH[c.id] ? fsDay(run, c.id) : worldOf(run)[c.id] ? c.cost * 0.1 : 0; return Math.round(x * k / 100) * 100; };
   worldPct = function (run) { const T = townOf(run); return Math.round(brN(run) * 2 + (T.own ? 5 : 0) + CITIES.reduce((a, c) => a + (worldOf(run)[c.id] ? c.w : fsHas(run, c.id) ? c.w * (fsS(run, c.id).lv - 1) / 5 : 0), 0)); };
@@ -41337,7 +41906,7 @@ const rtMul = (run, id) => { let x = 0; for (const k in rtOf(run).lv) if (k.spli
 // 每條花路讓兩頭的店多賺一點
 {
   const f0 = fsDay; fsDay = function (run, id, lv) { const v = f0(run, id, lv); return v ? Math.round(v * rtMul(run, id) / 100) * 100 : 0; };
-  const s0 = fsSave; fsSave = function (run) { s0(run); try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.rt = run.rt; d.run.stats = run.stats; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } } catch (e) { } };
+
 }
 // 今天誰想要什麼：最多三家，同一天看到的都一樣
 function rtWants(run) {
@@ -41708,7 +42277,7 @@ function tdAdd(run, k, n) {
 }
 // 每天早上算一次：昨晚偷了什麼、櫥窗擺什麼；沒人提的花慢慢退燒
 function tdDay(run, stock) { const T = tdOf(run), d = rtDay(run); if (T.d === d) return; T.d = d; for (const k in T.p) { T.p[k] *= 0.9; if (T.p[k] < 0.3) delete T.p[k]; } const c = {}; for (const f of stock || []) if (tdOk(f.t)) c[f.t] = (c[f.t] || 0) + 1; for (const k in c) tdAdd(run, k, Math.min(4, c[k])); if (T.win) tdAdd(run, T.win, 4); }
-{ const f0 = fsDay; fsDay = function (run, id, lv) { const v = f0(run, id, lv), l = tdLv(run); return v ? Math.round(v * (1 + 0.05 * l) / 100) * 100 : 0; }; const s0 = fsSave; fsSave = function (run) { s0(run); try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.td = run.td; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } } catch (e) { } }; FsZone.prototype.sold9 = function (w, n) { tdAdd(this.run, w.fl, 5 + Math.min(4, Math.floor(n / 5))); }; }
+{ const f0 = fsDay; fsDay = function (run, id, lv) { const v = f0(run, id, lv), l = tdLv(run); return v ? Math.round(v * (1 + 0.05 * l) / 100) * 100 : 0; }; FsZone.prototype.sold9 = function (w, n) { tdAdd(this.run, w.fl, 5 + Math.min(4, Math.floor(n / 5))); }; }
 // ---------- 戴在頭上 ----------
 function tdBloom(k) { const id = 'tdb' + k; if (TEX[id]) return TEX[id]; const s = ctSprig(k), w = s.width, h = s.height, g0 = s.getContext('2d').getImageData(0, 0, w, h).data; let y0 = h; for (let y = 0; y < h && y0 === h; y++) for (let x = 0; x < w; x++) if (g0[(y * w + x) * 4 + 3] > 40) { y0 = y; break; } const H = Math.round((h - y0) * 0.56); let a = w, b = 0; for (let y = y0; y < y0 + H; y++) for (let x = 0; x < w; x++) if (g0[(y * w + x) * 4 + 3] > 40) { a = Math.min(a, x); b = Math.max(b, x); } const W = Math.max(4, b - a + 1), c = makeCanvas(W, H), g = c.getContext('2d'); g.drawImage(s, a, y0, W, H, 0, 0, W, H); c.__mip = true; return (TEX[id] = { img: c, r: W / H }); }
 const tdHash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
@@ -41789,7 +42358,7 @@ const swStar = (run, city) => { const c = swAt(run, city); return c === city ? 0
 const swN = run => Object.keys(swOf(run).seen).length;
 {
   const f0 = fsDay; fsDay = function (run, id, lv) { const v = f0(run, id, lv), s = v && swOf(run).seen[swAt(run, id) + '@' + id] ? swStar(run, id) : 0; return s ? Math.round(v * (1 + 0.06 * s) / 100) * 100 : v; };
-  const s0 = fsSave; fsSave = function (run) { s0(run); try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.sw = run.sw; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } } catch (e) { } };
+
   // 今天誰看店，就是誰
   for (const id of TRIPS) AL['b_' + id].pal = hm => AL[swAt(hm.run, id)].pal(hm);
   // 老家的客人也來了：一半當地人，一半跟著貓來的
@@ -41873,7 +42442,7 @@ function gaNow(run) { const L = GA_ID.filter(k => fsHas(run, k)); if (!L.length)
 function gaFlowers(run) { const K = [...new Set([tdOf(run).now, ...rtShops(run).flatMap(k => FSH[k].F), ...RT_HOME].map(k => (k && k.startsWith('tu_') ? 'tulip' : k)))].filter(k => k && tdOk(k)); return K; }
 const gaStock = run => rtShops(run).reduce((a, k) => a + fsS(run, k).fl, 0);
 {
-  const s0 = fsSave; fsSave = function (run) { s0(run); try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.ga = run.ga; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } } catch (e) { } };
+
   const u0 = worldUI.draw; worldUI.draw = function (S) {
     u0.call(this, S); const el = this.el, run = S.run, E = !el || el.hidden ? null : gaNow(run); if (!E) return; const G9 = GA[E.id], go = !E.left, p = el.querySelector(`.tw-pin[data-c="${E.id}"]`); if (p && go) p.insertAdjacentHTML('afterbegin', `<u class="ga-tag">${G9.n}</u>`);
     const card = el.querySelector('.tw-card'); if (!card) return; if (!S.sel || S.sel === E.id && go) { const b = `<button type="button" class="ga-btn ga-${E.id}" ${go ? '' : 'disabled'} data-ga="1"><b>${G9.n}</b><small>${go ? `五湖四海送來 ${Math.max(24, gaStock(run))} 朵花　就是今天` : `${FSH[E.id].city}　再 ${E.left} 天`}</small></button>`; if (S.sel) { const q = card.querySelector('[data-shop]'); if (q) q.insertAdjacentHTML('beforebegin', b); } else card.insertAdjacentHTML('afterbegin', b); const q = card.querySelector('[data-ga]'); if (q && go) { q.addEventListener('pointerdown', e => e.stopPropagation()); q.addEventListener('click', () => { SFX.init(); SFX.resume(); SFX.play('ui'); S.trip(E.id, false, true); if (S.fly) S.fly.ga = 1; }); } }
@@ -42110,7 +42679,7 @@ function bxHit(run, id, n) { if (!bxHas(run, id)) return; const B = bxOf(run); B
 const bxN = run => TRIPS.filter(k => bxOf(run).own[k]).length, bxFinal = run => bxOn(run) && bxN(run) >= 5 && !bxOf(run).fin;
 {
   const f0 = fsDay; fsDay = function (run, id, lv) { const v = f0(run, id, lv); return v && bxOf(run).own[id] ? Math.round(v * 1.3 / 100) * 100 : v; };
-  const s0 = fsSave; fsSave = function (run) { s0(run); try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.bx = run.bx; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } } catch (e) { } };
+
   const d0 = tdDay; tdDay = function (run, stock) { const was = tdOf(run).d; d0(run, stock); if (tdOf(run).d !== was) for (const id of rtShops(run)) bxHit(run, id, 3 + fsS(run, id).lv); };
   const r0 = FsZone.prototype.sold9; FsZone.prototype.sold9 = function (w, n) { r0.call(this, w, n); bxHit(this.run, w.to, 18); };
   const b0 = FsZone.prototype.business; FsZone.prototype.business = function* (S) { const a = this.run.stats.fsBiz || 0; yield* b0.call(this, S); if ((this.run.stats.fsBiz || 0) > a) { bxHit(this.run, this.cid, 6 + 5 * (S.st || 0)); fsSave(this.run); } };
@@ -42557,6 +43126,761 @@ ACH.push(
   { id: 'al30', name: '全能工讀貓', desc: '十家店都顧到三顆星', c: r => alStars(r) >= 30, cans: 200, title: '年度最佳員工' },
 );
 
+// 音量分軌。音效與配樂仍共用 SFX.master，場景切換時沿用已建立的節點。
+const Soundscape = {
+  levels: { music: 1, ambient: 1, people: 1 },
+  tracks: {}, walkers: new WeakMap(), skies: new WeakMap(),
+  load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('thm-levels'));
+      for (const k of Object.keys(this.levels)) if (saved && Number.isFinite(saved[k])) this.levels[k] = clamp(saved[k], 0, 1);
+    } catch (_) { /* 儲存空間受限時只保留本次設定 */ }
+  },
+  setLevel(key, value) {
+    if (!Object.prototype.hasOwnProperty.call(this.levels, key) || !Number.isFinite(value)) return;
+    this.levels[key] = clamp(value, 0, 1);
+    this.sync();
+    try { localStorage.setItem('thm-levels', JSON.stringify(this.levels)); } catch (_) { }
+  },
+  volume(key) {
+    return SFX.muted || document.hidden || (key === 'music' ? !MUSIC.on : G.paused) ? 0 : this.levels[key];
+  },
+  sync() {
+    if (!SFX.ctx || this.master !== SFX.master) return;
+    for (const key in this.tracks) {
+      const track = this.tracks[key], v = this.volume(key);
+      if (v === track.level) continue;
+      track.level = v;
+      track.out.gain.setTargetAtTime(v, SFX.ctx.currentTime, 0.012);
+    }
+  },
+  bus(key, alley = false) {
+    const ctx = SFX.ctx;
+    if (this.master !== SFX.master) {
+      this.master = SFX.master; this.tracks = {}; this.buffer = null;
+    }
+    let t = this.tracks[key];
+    if (!t) {
+      const out = ctx.createGain(), level = this.volume(key);
+      out.gain.value = level; out.connect(SFX.master);
+      t = this.tracks[key] = { out, level };
+    }
+    if (!alley || !ctx.createDelay) return t.out;
+    // 只在巷子裡聽見牆面反射。每軌共用兩次衰減的回聲，沒有回授。
+    if (!t.alley) {
+      t.alley = ctx.createGain(); t.alley.connect(t.out);
+      const wall = ctx.createBiquadFilter();
+      wall.type = 'lowpass'; wall.frequency.value = 2550; t.alley.connect(wall);
+      for (const [time, level] of [[0.048, 0.18], [0.103, 0.085]]) {
+        const tap = ctx.createDelay(0.15), atten = ctx.createGain();
+        tap.delayTime.value = time; atten.gain.value = level;
+        wall.connect(tap); tap.connect(atten); atten.connect(t.out);
+      }
+    }
+    return t.alley;
+  },
+
+  // 隨機擷取同一段白噪音。每個聲部有不同的起伏、頻帶與長度，沒有常駐播放的音源。
+  rustle(freq, vol, dur, attack, delay = 0, q = 0.8) {
+    const ctx = SFX.ctx, t = ctx.currentTime + delay;
+    if (!this.buffer || this.buffer.sampleRate !== ctx.sampleRate) {
+      this.buffer = ctx.createBuffer(1, 3 * ctx.sampleRate, ctx.sampleRate);
+      const data = this.buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), env = ctx.createGain();
+    src.buffer = this.buffer; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(vol, t + attack);
+    env.gain.linearRampToValueAtTime(0, t + dur);
+    src.connect(f); f.connect(env); SFX.route(env, t + dur);
+    src.start(t, rnd(0, this.buffer.duration - dur), dur);
+  },
+  surface(area, actor) {
+    const x = actor.x / TS, z = actor.y / TS;
+    if (area.isHome) {
+      if (actor.top) return 'wood';
+      const room = area.room(z).id, house = area.D.id;
+      if (house === 'wang' && room !== 'bed') return 'tile';
+      if (house === 'lin' && room === 'live' && x < 3.42 && z < 8.45) return 'tile';
+      if (house === 'mansion' && ['hall', 'kit', 'cel'].includes(room)) return 'tile';
+      return room === 'tata' ? 'mat' : 'wood';
+    }
+    if (area.kind === 'day') return area.run?.store?.decor >= 1 ? 'wood' : 'tile';
+    const tile = area.map?.at?.(Math.floor(x), Math.floor(z));
+    if (!actor.top && ['"', '~', 'b'].includes(tile)) return 'grass';
+    const gravel = area.gravel;
+    if (!actor.top && gravel && actor.x > gravel[0] && actor.y > gravel[1] && actor.x < gravel[2] && actor.y < gravel[3]) return 'gravel';
+    return 'tile';
+  },
+  step(area, actor, v, paw = false) {
+    const floor = this.surface(area, actor), k = rnd(0.91, 1.09);
+    SFX.at(() => {
+      // 硬地有鞋跟的短促敲擊，木板多一聲共鳴，草叢與碎石則是前後兩次摩擦。
+      const soft = floor === 'grass' || floor === 'mat';
+      SFX.tone((paw ? 175 : 87) * k, paw ? 0.05 : 0.1, { type: 'sine', to: paw ? 96 : 44, vol: (soft ? 0.056 : 0.11) * v });
+      if (floor === 'wood') {
+        this.rustle(320 * k, 0.48 * v, 0.125, 0.003, 0, 3.8);
+        this.rustle(1250 * k, 0.057 * v, 0.06, 0.003);
+      } else if (soft || floor === 'gravel') {
+        this.rustle(soft ? 940 : 1650, 0.088 * v, 0.135, 0.025);
+        this.rustle((soft ? 2400 : 4100) * k, 0.039 * v, 0.095, 0.018, 0.047);
+      } else {
+        this.rustle(2900 * k, 0.092 * v, 0.035, 0.002);
+        this.rustle(1370 * k, 0.064 * v, 0.065, 0.006, 0.026);
+      }
+    }, actor, 0.04, false, paw ? 'ambient' : 'people');
+  },
+  paw() {
+    const sc = G.scene;
+    if (!this.levels.ambient) return;
+    if (sc?.cat && (!sc.zone || sc.zone.isHome)) this.step(sc.zone || sc, sc.cat, 0.37, true);
+    else SFX.noise(0.03, { vol: 0.05, freq: 700 });
+  },
+  nearby(area, n, dt) {
+    if (n.hidden || n.extra || n.robbed) return;
+    const d = Math.hypot(n.x - area.cat.x, n.y - area.cat.y) / TS;
+    let s = this.walkers.get(n);
+    if (!s) {
+      s = { x: n.x, y: n.y, stride: 0, breath: 0, keys: 0 };
+      this.walkers.set(n, s);
+    }
+    const moved = Math.hypot(n.x - s.x, n.y - s.y);
+    const closing = (n.x - s.x) * (area.cat.x - s.x) + (n.y - s.y) * (area.cat.y - s.y) > 0;
+    s.x = n.x; s.y = n.y; s.breath -= dt; s.keys -= dt;
+    if (!n.moving || moved > TS || d >= 6.6) { s.stride = 0; return; }
+    const day = area.kind === 'day';
+    s.stride += moved;
+    if (s.stride >= 8.5) {
+      s.stride %= 8.5;
+      this.step(area, n, Math.min(1, (6.6 - d) / 2) * (day ? 0.48 : 1));
+    }
+    if (day || !closing) return;
+    // 先聽見鑰匙碰撞，再聽到近處的吸氣、吐氣。追逐時呼吸加快。
+    if (d < 4.8 && s.keys <= 0) {
+      s.keys = rnd(3.5, 5.5);
+      SFX.at(() => {
+        for (const delay of [0, 0.045, 0.105]) {
+          this.rustle(rnd(2800, 4650), 0.16, 0.075, 0.002, delay, 23);
+          this.rustle(rnd(5200, 6800), 0.085, 0.038, 0.001, delay, 13);
+        }
+      }, n, 0.87, false, 'people');
+    }
+    if (d < 3.25 && s.breath <= 0) {
+      const pace = n.state === 'chase' ? 0.69 : 1;
+      s.breath = rnd(1.9, 2.5) * pace;
+      SFX.at(() => {
+        this.rustle(1470, 0.046, 0.39 * pace, 0.16 * pace, 0, 1.6);
+        this.rustle(730, 0.087, 0.6 * pace, 0.19 * pace, 0.46 * pace, 1.45);
+      }, n, 1.62, false, 'people');
+    }
+  },
+  weather(sc, dt) {
+    const id = sc.weather81?.id, storm = id === 'storm' || id === 'typhoon';
+    if (!storm && sc.event !== 'rain') return;
+    let sky = this.skies.get(sc);
+    if (!sky) {
+      sky = { rain: 0, strike: 0, side: 1 };
+      this.skies.set(sc, sky);
+    }
+    if ((sky.rain -= dt) <= 0) {
+      sky.rain = 0.93; sky.side *= -1;
+      SFX.at(() => {
+        this.rustle(3300, storm ? 0.038 : 0.024, 1.9, 0.91);
+        if (id === 'typhoon') this.rustle(360, 0.15, 2.15, 0.83);
+      }, { x: sc.cat.x + sky.side * TS * 1.8, y: sc.cat.y - TS }, 2.8);
+    }
+    // 先閃電再打雷；同一道閃電只觸發一次。躲進屋裡時不補播舊雷聲。
+    const strike = sc.weather81?.strike;
+    if (storm && strike && strike !== sky.strike) {
+      sky.strike = strike;
+      if (!sc.weather81.flash) return;
+      const lag = rnd(0.23, 0.52);
+      SFX.at(() => {
+        this.rustle(760, 0.29, 0.23, 0.009, lag);
+        this.rustle(176, 0.86, 1.21, 0.09, lag + 0.045);
+        this.rustle(88, 0.93, 2.4, 0.49, lag + 0.31);
+      }, { x: sc.cat.x + rnd(-6, 6) * TS, y: sc.cat.y - 4 * TS }, 4);
+    }
+  },
+  update(sc, dt) {
+    if (!SFX.ctx || SFX.muted || document.hidden || G.paused || !(dt > 0) || !sc?.cat) return;
+    const area = sc.zone || sc;
+    if (area.mode !== 'play' || (sc.zone && !area.isHome)) return;
+    if (area.kind === 'night' && !sc.zone && this.levels.ambient) this.weather(sc, dt);
+    if (!this.levels.people || (area.kind !== 'night' && area.kind !== 'day')) return;
+    for (const n of area.kind === 'day' ? area.people : nightFolk(area)) this.nearby(area, n, dt);
+  },
+};
+Soundscape.load();
+
+// 偏好跟著裝置，不隨遊戲進度匯入或回溯。
+const Prefs81 = {
+  distance: 1, haptic: 1,
+  modes: { auto: '自動', ultra: '極致', balanced: '均衡', eco: '省電' },
+  tips: {
+    auto: '依裝置的幀率調整細節。',
+    ultra: '提高解析度，適合效能充裕的裝置。',
+    balanced: '保留光影，畫面每秒最多更新 45 次。',
+    eco: '簡化光影並降低解析度，每秒最多更新 30 次。'
+  },
+  read() {
+    try {
+      const p = JSON.parse(localStorage.getItem('thm-prefs'));
+      if (Number.isFinite(p?.distance)) this.distance = clamp(p.distance, .85, 1.25);
+      if (Number.isFinite(p?.haptic)) this.haptic = clamp(p.haptic, 0, 1);
+    } catch (_) {}
+  },
+  open(back) {
+    const mode = ({high:'ultra',low:'eco'})[R3.qMode] || R3.qMode;
+    const range = (k, label, value, min = 0, max = 100) =>
+      `<label class="slider81">${label}<input type="range" data-range="${k}" min="${min}" max="${max}" step="5" value="${Math.round(value*100)}"><output>${Math.round(value*100)}%</output></label>`;
+    const choices = Object.entries(this.modes).map(([k,name]) =>
+      `<button data-mode="${k}" aria-pressed="${mode===k}">${name}</button>`).join('');
+    UI.modal(`<p class="eyebrow">這台裝置</p><h2>遊戲設定</h2>
+      ${R3.on ? `<section><h3>畫質</h3><nav class="nav81">${choices}</nav><p id="tip81">${this.tips[mode]}</p>
+        ${range('distance','鏡頭距離',this.distance,85,125)}</section>` : ''}
+      <section><h3>音量</h3>${SFX.muted || !MUSIC.on ? `<p>${SFX.muted?'音效已關閉':'音樂已關閉'}，可從暫停選單開啟。</p>` : ''}
+      ${range('music','背景音樂',Soundscape.levels.music)}
+      ${range('ambient','環境聲',Soundscape.levels.ambient)}
+      ${range('people','人物聲',Soundscape.levels.people)}</section>
+      <section>${range('haptic','震動強度',this.haptic)}<p>以震動長短調整手感，0% 關閉。${navigator.vibrate?'':'此瀏覽器不支援震動。'}</p></section>`,
+      [{ label: '完成', primary: true, onClick: back }], { cls: 'folio81', pause:true, cancel:0 });
+    const card = UI.cardEl;
+    const tabs = card.querySelectorAll('[data-mode]');
+    for (const b of tabs) b.onclick = () => {
+      R3.setQ(b.dataset.mode);
+      tabs.forEach(el => el.setAttribute('aria-pressed',el===b));
+      card.querySelector('#tip81').textContent = this.tips[b.dataset.mode];
+    };
+    for (const i of card.querySelectorAll('[data-range]')) {
+      const k = i.dataset.range;
+      i.oninput = () => {
+        const v = Number(i.value) / 100;
+        i.nextElementSibling.value = i.value + '%';
+        if (k in Soundscape.levels) Soundscape.setLevel(k,v);
+        else {
+          this[k] = v;
+          try { localStorage.setItem('thm-prefs',JSON.stringify({ distance:this.distance,haptic:this.haptic })); } catch (_) {}
+        }
+      };
+      if (k === 'haptic') i.onchange = () => vibrate(70);
+    }
+  }
+};
+Prefs81.read();
+
+// 保留原有主存檔及升版備份。歷史紀錄失敗時，仍優先保存最新進度。
+const Vault81 = {
+  key: 'thm-history-v1',
+  history() {
+    try {
+      const a = JSON.parse(localStorage.getItem(this.key) || '[]');
+      return Array.isArray(a) ? a.map(normSave).filter(Boolean).slice(0,3) : [];
+    } catch (_) { return []; }
+  },
+  write(raw) {
+    const current = normSave(JSON.parse(raw));
+    if (!current) throw Error('無法儲存進度。');
+    const old = loadSave(), previous = this.history();
+    try { localStorage.setItem(SAVE_KEY,raw); }
+    catch (e) {
+      if (e.name !== 'QuotaExceededError' || !previous.length) throw e;
+      const backup = localStorage.getItem(this.key);
+      localStorage.removeItem(this.key);
+      try { localStorage.setItem(SAVE_KEY,raw); }
+      catch (err) {
+        try { if (backup) localStorage.setItem(this.key,backup); } catch (_) {}
+        throw err;
+      }
+    }
+    if (!old) return;
+    const id = d => JSON.stringify([d.kind,d.n,d.run]);
+    const seen = new Set([id(current)]);
+    const keep = [old,...previous].filter(d => {
+      const k = id(d);
+      if (seen.has(k)) return false;
+      seen.add(k); return true;
+    }).slice(0,3);
+    for (;;) {
+      try { localStorage.setItem(this.key,JSON.stringify(keep)); return; }
+      catch (_) { if (keep.length <= 1) return; keep.pop(); }
+    }
+  },
+  // 分店、跨城送花、旅行等都在同一個檢查點更新。一次寫完，避免中途的狀態佔掉備份。
+  patch(run, keys) {
+    const d=loadSave();
+    if (!d) return;
+    for (const key of keys) d.run[key]=run[key];
+    d.t=Date.now(); d.release=81;
+    try { this.write(JSON.stringify(d)); Cloud.save(d); }
+    catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); }
+  },
+  parse(raw) {
+    if (typeof raw !== 'string' || !raw || raw.length > 2*1024*1024) throw Error('檔案大小不符。');
+    const d = JSON.parse(raw.replace(/^\uFEFF/,''));
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+    const fail = () => { throw Error('這份檔案不是可讀取的《偷花喵》存檔，請重新選擇。'); };
+    const integer = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+    const known = (table, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(table, k);
+    const list = (v, valid, max = 80000) => Array.isArray(v) && v.length <= max && v.every(valid);
+    const rows = (v, valid) => obj(v) && Object.values(v).every(valid);
+    // 在 normSave 合併資料之前檢查鍵名。花種、服裝等字串稍後也會拿來當物件的鍵。
+    const unsafe = text => text === 'prototype' || text in Object.prototype ||
+      /[<>"'`\\\u0000-\u001f]/.test(text);
+    let count = 0;
+    function visit(v, depth) {
+      if (depth > 30 || ++count > 80000) fail();
+      if (typeof v === 'string' && unsafe(v)) fail();
+      if (typeof v === 'number' && (!Number.isFinite(v) || Math.abs(v) > Number.MAX_SAFE_INTEGER)) fail();
+      if (v && typeof v === 'object') for (const k of Object.keys(v)) {
+        // 送花路線使用兩個城市代號和大於號作為索引。
+        if (unsafe(k) && !(v === d?.run?.rt?.lv && /^[a-z]+>[a-z]+$/.test(k)
+            && k.split('>').every(id => id==='taipei' || TRIPS.includes(id)))) fail();
+        visit(v[k], depth + 1);
+      }
+    }
+    visit(d, 0);
+    if (!obj(d) || !obj(d.run) || d.v !== 1 || !Number.isInteger(d.n) ||
+        (d.release != null && !integer(d.release, 1, 81)) ||
+        (d.t != null && !integer(d.t, 0, 8640000000000000))) fail();
+    const r = d.run, base = newRun();
+    if (!Number.isInteger(r.month) || r.month < 1 || !Number.isFinite(r.money) || !Number.isFinite(r.cans)) fail();
+    for (const k of Object.keys(base)) {
+      if (r[k] === undefined) continue;
+      if (base[k] === null ? r[k] !== null && !obj(r[k]) :
+          Array.isArray(base[k]) ? !Array.isArray(r[k]) :
+          obj(base[k]) ? !obj(r[k]) : typeof r[k] !== typeof base[k]) fail();
+    }
+    // 依實際升級表與花種檢查。花展的花況可以超過 100%，花園空格與卸下的裝備會是 null。
+    const levels = (v, defs) => obj(v) && Object.entries(v).every(([k, n]) =>
+      integer(n, 0, defs.find(u => u.id === k)?.max));
+    const flower = k => known(FLOWERS, k) && !FLOWERS[k].toxic;
+    const item = f => obj(f) && flower(f.t) && Number.isFinite(f.fresh) && f.fresh >= 0;
+    const order = o => obj(o) && flower(o.t) && integer(o.n, 1, 100) && ['each','all'].includes(o.mode)
+      && Number.isFinite(o.reward) && o.reward >= 0 && typeof o.who === 'string';
+    if (!levels(r.upg, UPGRADES) || !levels(r.store, STORE_UPGRADES) || !list(r.stock, item, 2000) ||
+        !rows(r.orders, a => list(a, order, 100))) fail();
+    if (r.fans && !r.fans.every(id => known(FAN_GIFTS, id))) fail();
+    if (r.gang && !rows(r.gang, g => obj(g) && (!g.target || g.target === 'shop' || GANG_TARGETS.includes(g.target)))) fail();
+    if (r.exped != null && (!obj(r.exped) || !obj(r.exped.seen) || !Array.isArray(r.exped.log) ||
+        !list(r.exped.active, a => obj(a) && EXPEDS.some(d => d.id === a.id) &&
+          list(a.ids, id => GANG.some(m => m.id === id)) && Number.isFinite(a.left)))) fail();
+    if (r.homes != null && !rows(r.homes, h => obj(h) && obj(h.got) && obj(h.mem))) fail();
+    if (r.book != null && (!obj(r.book) || !obj(r.book.recipes) || !obj(r.book.schemes) || !obj(r.book.flowers))) fail();
+    for (const k of ['ach','seasonQ','flora','duel','moon','rival','ms','zones','hr','td','chain'])
+      if (r[k] != null && !obj(r[k])) fail();
+    const garden = r.garden, breed = r.breed, nm = r.nm, clothes = r.wardrobe;
+    if (garden && (!integer(garden.lv, 0, GARDEN_LV.length) ||
+        !list(garden.plots, p => p === null || (obj(p) && flower(p.t) && Number.isFinite(p.age))))) fail();
+    if (breed != null && (!obj(breed) ||
+        !list(breed.slots, b => b === null || (obj(b) && flower(b.a) && flower(b.b) && Number.isFinite(b.left))) ||
+        !obj(breed.found) || !Object.keys(breed.found).every(k => known(HYBRIDS, k)) ||
+        !rows(breed.q, q => integer(q, 1, 3)))) fail();
+    if (nm && (!integer(nm.lv, 0, NM_LV.length) || (nm.star != null && !flower(nm.star)))) fail();
+    if (clothes != null && (!obj(clothes) || !obj(clothes.own) || !obj(clothes.eq) ||
+        !Object.entries(clothes.eq).every(([slot, id]) => id === null || outfitById(id)?.slot === slot))) fail();
+    if (r.plan && !rows(r.plan, nights => Array.isArray(nights) && nights.length === 4 &&
+      nights.every(n => obj(n) && known(EVENTS, n.event) && list(n.patrol, a =>
+        Array.isArray(a) && a.length === 2 && a.every(Number.isFinite))))) fail();
+    if (r.nightEvents != null && !rows(r.nightEvents, e => e === null || (obj(e) &&
+        (known(NIGHT_EVENTS, e.id) || known(RARE_NIGHTS, e.id)) &&
+        (e.rare == null || known(RARE_NIGHTS, e.rare)) && Number.isFinite(e.t0)))) fail();
+
+    // 評價和分店星數會直接決定畫面上重複的圖示數量。
+    if (r.rep != null && (!obj(r.rep) || !list(r.rep.reviews, v => obj(v) && integer(v.s, 1, 5) &&
+        typeof v.who === 'string' && typeof v.text === 'string'))) fail();
+    if (r.staff != null && (!obj(r.staff) || !obj(r.staff.n) || !rows(r.staff.best, n => integer(n, 0, 3)))) fail();
+    if (r.town != null && (!obj(r.town) || !rows(r.town.b, v => obj(v) && integer(v.lv, 1, 3)))) fail();
+    if (r.fs != null && !rows(r.fs, v => obj(v) && integer(v.lv, 1, 5) && integer(v.st, 0, 3))) fail();
+    for (const k of ['al', 'trip']) if (r[k] != null &&
+        (!obj(r[k]) || !rows(r[k].s, v => obj(v) && integer(v.st, 0, 3)))) fail();
+    if (r.layout81 !== undefined && !Layout81.valid(r.layout81)) fail();
+    if (r.routes81 !== undefined && (!obj(r.routes81) || !Object.entries(r.routes81).every(([id, scores]) =>
+      list(scores, n => integer(n, 0, 3)) && scores.length === NightWalk81.watches.find(w => w.id === id)?.spots.length))) fail();
+    if (r.paths81 !== undefined && (!obj(r.paths81) || !Object.entries(r.paths81).every(([k, found]) =>
+      NightWalk81.paths.some(p => p.key === k) && typeof found === 'boolean'))) fail();
+    if (r.instinct81 !== undefined && !rows(r.instinct81, n => n === 1 || n === true)) fail();
+    const save = normSave(d);
+    if (!save) fail();
+    return save;
+  },
+  export(save) {
+    const a = document.createElement('a');
+    const blob = new Blob([JSON.stringify(save)],{type:'application/json'});
+    a.href = URL.createObjectURL(blob);
+    a.download = '偷花喵-第'+save.run.month+'月-'+save.kind+save.n+'-'+save.t+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  },
+  open(back,message='') {
+    const cur = loadSave(), prev = this.history();
+    const line = (s,i) => `<section class="slot81"><div><h3>${i<0?'目前進度':'備份 '+(i+1)}</h3>
+      ${esc(saveLabel(s))}<small>${esc(new Date(s.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}　${money(s.run.money)}</small></div>
+      <button data-slot="${i}">${i<0?'匯出檔案':'還原'}</button></section>`;
+    UI.modal(`<p class="eyebrow">換裝置・找回進度</p><h2>花喵存檔</h2>
+      <p>匯出最近一次自動存檔，再到新裝置匯入。當晚走到一半的位置不會記錄。</p>
+      ${cur ? line(cur,-1) : '<p>目前沒有自動存檔。</p>'}
+      <label class="file81">從檔案匯入<input aria-label="從檔案匯入" type="file" accept=".json,application/json"></label>
+      <div role="alert">${esc(message)}</div>
+      <p>瀏覽器空間足夠時，另保留前三次不同的進度。</p>${prev.map(line).join('')}`,
+      [{label:'返回',primary:true,onClick:back}],{pause:true,cancel:0,cls:'folio81'});
+    const card = UI.cardEl, input = card.querySelector('input');
+    const choose = (s, verb) => {
+      UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
+        if (!ok) return this.open(back);
+        s.t = Date.now(); s.release = 81;
+        try { this.write(JSON.stringify(s)); }
+        catch (_) { return this.open(back,'儲存失敗，原有進度仍在。請檢查瀏覽器儲存空間。'); }
+        Cloud.save(s);
+        location.reload();
+      });
+    };
+    for (const b of card.querySelectorAll('[data-slot]')) b.onclick = () => {
+      if (b.dataset.slot === '-1') return this.export(cur);
+      let save;
+      try { save = this.parse(JSON.stringify(prev[Number(b.dataset.slot)])); }
+      catch (_) { return this.open(back,'這份備份已損壞，原有進度仍在。請改選其他備份。'); }
+      choose(save,'還原');
+    };
+    input.onchange = async () => {
+      const f = input.files[0]; if (!f) return;
+      input.value='';
+      try {
+        if (f.size>2*1024*1024) throw Error('檔案過大，請選擇遊戲匯出的 JSON 檔。');
+        const s = this.parse(await f.text());
+        if (input.isConnected) choose(s,'匯入');
+      } catch (e) {
+        if (input.isConnected) card.querySelector('[role=alert]').textContent =
+          e instanceof SyntaxError ? '檔案損壞或格式錯誤，原有進度仍在。' : e.message;
+      }
+    };
+  }
+};
+{
+  const title = UI.title;
+  UI.title = function (...args) {
+    title.apply(this,args);
+    const b = document.createElement('button');
+    b.className='btn'; b.textContent='存檔'; b.type='button';
+    b.onclick=()=>Vault81.open(()=>this.title(...args));
+    this.cardEl.querySelector('.btns').appendChild(b);
+  };
+}
+
+// 在原來的草叢間穿行。座標是地圖格，不改原本的碰撞和地下貓道。
+const NightWalk81 = {
+  paths: [
+    {key:'ivy',name:'常春藤小徑',a:[2,7],b:[3,17],clue:'花店左下方的矮籬',end:'王太太屋後'},
+    {key:'dew',name:'露珠洞',a:[9,17],b:[13,26],clue:'林家院子左下角',end:'花圃右下角'},
+    {key:'bank',name:'河風隧道',a:[5,27],b:[2,38],clue:'王太太家南側',end:'河堤路燈旁'}
+  ],
+  watches: [
+    {id:'lin',name:'林先生',spots:[[6.4,13.4,'林家門前'],[8.4,20.8,'花圃北側'],[6.2,26,'王家院外']]},
+    {id:'bo',name:'阿伯',spots:[[9.5,35.4,'阿伯家門口'],[11.5,33.4,'曇花旁']]},
+  ],
+  sky: {
+    fog:['薄霧','鄰居的視距縮短了。靠近燈光時，還是要留意腳步聲。'],
+    storm:['雷雨','閃電過後的兩秒，雷聲會蓋過花喵的腳步聲。'],
+    typhoon:['避風處','強風來時往牆邊靠。躲進草叢，或貼著迎風面的牆就能避風。'],
+    full:['曬月光','在開闊處停下腳步，月光就會慢慢累積。']
+  },
+  forecast(run,rules,ev) {
+    if (ev?.rare==='fullmoon') return 'full';
+    if (ev?.id==='typhoon') return 'typhoon';
+    if (rules.event==='rain') return 'storm';
+    if ((run.month||1)>1 && (!rules.event || rules.event==='clear')) return 'fog';
+    return '';
+  },
+  learned(run,w) {
+    const a = run.routes81?.[w.id];
+    if (!Array.isArray(a)) return null;
+    let best = null, high = 1;
+    w.spots.forEach((spot,i)=>{ if (a[i]>high) { best=spot; high=a[i]; } });
+    return best;
+  },
+  hint(run) {
+    return this.watches.map(w=>{
+      const fave=this.learned(run,w);
+      return fave ? w.name+'今晚會多看一眼'+fave[2]+'。' : '';
+    }).join('');
+  },
+  brief(run,n,rules,ev) {
+    const id=this.forecast(run,rules,ev), note=this.hint(run);
+    const clue = !run.paths81?.ivy && n===1 ? '花店左下方有螢火蟲，鑽進草叢試試「探路」。' : '';
+    if (!id && !note && !clue) return '';
+    return `<div class="event ev-x"><b>${id?this.sky[id][0]:'巷口消息'}</b><span>${id?this.sky[id][1]:''}${note}${clue}</span></div>`;
+  },
+  init(sc) {
+    const id=this.forecast(sc.run,sc.rules,sc.nev);
+    sc.weather81={id,age:0,next:6,flash:0,strike:0,mask:0};
+    if (id==='fog') sc.visMult *= .72;
+    sc.watch81=this.watches.map(w=>({w, learned:this.learned(sc.run,w), seen:new Set(), checked:false}));
+    sc.pathWait81=0;
+  },
+  step(sc,dt) {
+    if (sc.zone || !sc.weather81 || sc.mode!=='play') return;
+    const w=sc.weather81, c=sc.cat;
+    sc.pathWait81=Math.max(0,sc.pathWait81-dt);
+    w.age+=dt;
+    if (w.id==='storm' || w.id==='typhoon') {
+      w.flash=Math.max(0,w.flash-dt/.65);
+      w.mask=Math.max(0,w.mask-dt);
+      if (w.age>=w.next) {
+        w.next=w.age+10+Math.random()*8; w.flash=1; w.strike++;
+        if (w.id==='storm') w.mask=2.4;
+      }
+    }
+    if (w.id==='full' && sc.mn && !sc.mn.rush && !c.moving && !c.home && !c.hidden && !c.jump && !c.box && !sc.waiting)
+      moonGauge(sc,dt*3);
+    for (const a of sc.watch81) {
+      const npc=sc[a.w.id], p=a.learned;
+      if (!c.hidden && !c.top && !c.home && !c.box && !c.jump && c.moving) {
+        a.w.spots.forEach(([x,y],i)=>{
+          if (dist(x*TS,y*TS,c.x,c.y)<1.45*TS) a.seen.add(i);
+        });
+      }
+      // 只在巡邏途中轉頭一次，不修改警戒值或隔牆追蹤花喵。
+      if (!p || a.checked || npc?.state!=='route' || npc.hidden || sc.lookUp || w.age<3) continue;
+      const dx=p[0]*TS-npc.x,dy=p[1]*TS-npc.y;
+      if (Math.hypot(dx,dy)>3.5*TS) continue;
+      a.checked=true;
+      npc.state='look'; npc.lookT=2.6; npc.lookBase=Math.atan2(dy,dx); npc.setEmote('q',1);
+    }
+  },
+  finish(sc) {
+    const routes=sc.run.routes81 || (sc.run.routes81={});
+    for (const a of sc.watch81 || []) {
+      const prev=routes[a.w.id] || [];
+      routes[a.w.id]=a.w.spots.map((_,i)=>clamp((Number(prev[i])||0)+(a.seen.has(i)?1:-1),0,3));
+    }
+  },
+  entrance(sc) {
+    const c=sc.cat;
+    if (sc.zone || sc.mode!=='play' || c.top || c.und || c.jump || c.box || !c.hidden || sc.grab || sc.pathWait81>0) return;
+    const tx=Math.floor(c.x/TS), ty=Math.floor((c.y-2)/TS);
+    for (const p of this.paths) {
+      if (p.a[0]===tx && p.a[1]===ty) return {p, dest:p.b};
+      if (p.b[0]===tx && p.b[1]===ty) return {p, dest:p.a};
+    }
+  },
+  travel(sc) {
+    const route=this.entrance(sc); if (!route) return;
+    const {p,dest}=route,c=sc.cat,x=(dest[0]+.5)*TS,y=(dest[1]+.5)*TS+2;
+    if (c.hits(sc,x,y)) { UI.toast('另一頭被擋住了，今晚先繞路吧。'); return; }
+    const paths=sc.run.paths81 || (sc.run.paths81={});
+    if (sc.waiting) sc.stopWait();
+    c.x=x; c.y=y; c.inv=Math.max(c.inv||0,.85); c.hidden=true; c.home=false;
+    sc.pathWait81=.85; sc.snapCam=true; sc.target=null;
+    SFX.play('door'); UI.setAction(null);
+    sc.fx.text(x,y-10,'沙沙…','#aaf3cd');
+    UI.toast((paths[p.key]?'穿過':'發現捷徑・')+p.name+'　抵達'+(dest===p.a?p.clue:p.end),2800);
+    paths[p.key]=true;
+  },
+  notes(back) {
+    const run=G.run, found=run.paths81||{}, w=G.scene?.weather81;
+    const acts={listen:'轉耳聽聲',sniff:'聞花',tense:'伏低身體',shake:'甩水',groom:'洗臉',stretch:'伸懶腰',jump:'跳躍'};
+    const friends=catNotes81(run);
+    UI.modal(`<p class="eyebrow">花店巷口・第${cn(run.month)}個月</p><h2>夜行筆記</h2>
+      ${w?.id?`<section><h3>${this.sky[w.id][0]}</h3><p>${this.sky[w.id][1]}</p></section>`:''}
+      <section><h3>草叢捷徑　${this.paths.filter(p=>found[p.key]).length} / 3</h3>
+      <p>找到螢火蟲，走進草叢按「探路」。兩端都能進出。</p>
+      ${this.paths.map(p=>found[p.key]?`<h4>${p.name}</h4><p>${p.clue} ↔ ${p.end}</p>`:`<p>◇ 未探索　${p.clue}</p>`).join('')}</section>
+      <section><h3>鄰居的習慣</h3><p>${this.hint(run)||'鄰居還沒記住你的路線。'}連續幾晚走同一條路，鄰居會多看幾眼。換條路走就能讓他們慢慢忘記。</p></section>
+      <section><h3>花喵觀察日誌</h3><p>${Object.entries(acts).map(([k,n])=>(run.instinct81?.[k]?'◆ ':'◇ ')+n).join('　')}</p></section>
+      <section><h3>夥伴　${friends.filter(f=>f.unlocked).length} / ${friends.length}</h3>
+      ${friends.map(f=>`<h4>${f.unlocked?'◆':'◇'} ${esc(f.name)}・${esc(f.trait)}</h4><p>${esc(f.effect)}</p>`).join('')}</section>`,
+      [{label:'返回',primary:true,onClick:back}],{cls:'folio81',pause:true,cancel:0});
+  }
+};
+{
+  const find=NightScene.prototype.findTarget, action=NightScene.prototype.onAction;
+  NightScene.prototype.findTarget=function() {
+    find.call(this);
+    const r=NightWalk81.entrance(this);
+    if (!r || ['loot','leave','home'].includes(this.target?.kind)) return;
+    this.target={kind:'shortcut81',ref:{x:this.cat.x,y:this.cat.y}};
+    UI.setAction(this.run.paths81?.[r.p.key]?'穿越':'探路');
+  };
+  NightScene.prototype.onAction=function() {
+    if (this.target?.kind==='shortcut81') return NightWalk81.travel(this);
+    return action.call(this);
+  };
+}
+
+function weatherLight81(sc,F,env) {
+  const w=sc.weather81;
+  if (!w || sc.zone) return;
+  if (w.id==='fog') {
+    env.fog=[GL3.dist+.35,GL3.dist+6.6]; env.fogCol=[.12,.17,.27];
+    env.mist=[.22,.31,.38,.62+.07*Math.cos(w.age*.35)];
+  } else if (w.id==='full') {
+    env.amb=[.135,.17,.26]; env.sunCol=[.41,.48,.68];
+    env.mist=[.16,.2,.36,.16];
+  } else if (w.flash>0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const k=w.flash*w.flash;
+    env.sunCol=env.sunCol.map(v=>v+k*.34);
+    env.amb=env.amb.map(v=>v+k*.12);
+  }
+  for (const path of NightWalk81.paths) for (const [x,z] of [path.a,path.b]) {
+    if (Math.abs(z-sc.cat.y/TS)>10) continue;
+    const seen=sc.run.paths81?.[path.key];
+    for (let i=0;i<3;i++) {
+      const t=w.age*1.7+2.1*i+x;
+      const px=x+.5+Math.cos(t)*.28, py=.62+.15*Math.sin(t*1.5), pz=z+.55+.2*Math.sin(t);
+      const col=seen?[.42,1,.86,.84]:[1,.88,.32,.91];
+      glowQuad(F.glow,px,py,pz,.095,col);
+      glowQuad(F.glow,px,py,pz,.26,[col[0],col[1],col[2],.24]);
+    }
+  }
+}
+
+const Layout81 = {
+  pieces: { bench:'木凳', rug:'花毯', tea:'茶几', bloom:'花盆', light:'夜燈' },
+  openSpot(i) {
+    return Number.isInteger(i) && i>=0 && i<36 && i%9!==4 && ![8,9,15,16,17].includes(i);
+  },
+  valid(o) {
+    return !!o && typeof o==='object' && !Array.isArray(o)
+      && Object.keys(o).every(k=>Object.prototype.hasOwnProperty.call(this.pieces,k) && this.openSpot(o[k]))
+      && new Set(Object.values(o)).size===Object.keys(o).length;
+  },
+  xy(i) { return [3.5+i%9,11.5+Math.floor(i/9)]; },
+  icons: {
+    bench:'<path fill="#945032" d="M7 14h4v13H7zm14 0h4v13h-4z"/><rect x="3" y="8" width="26" height="9" rx="2" fill="#e5a15d"/><path d="M5 12h22M7 20h18"/>',
+    rug:'<path d="M5 6v20m22-20v20" stroke="#ffd8ac" stroke-width="4" stroke-dasharray="2 2"/><path fill="#cd6178" d="M5 6h22v20H5z"/><path fill="#ffe6ad" d="m16 9 7 7-7 7-7-7z"/>',
+    tea:'<path d="M13 13h6v10l3 3H10l3-3z" fill="#ad6a43"/><ellipse cx="16" cy="14" rx="13" ry="6" fill="#ffdb97"/><path fill="#a9e5de" d="M12 6h8v6a4 3 0 0 1-8 0z"/>',
+    bloom:'<path fill="#66b992" d="M16 22Q3 21 3 12q10-1 13 7 4-10 13-8-1 9-13 11"/><path fill="#e78d66" d="M8 18h16l-3 10H11z"/><path fill="#fc96b3" d="M12 5q4-8 8 0 8-1 4 6 0 6-8 3-8 4-8-3-4-7 4-6"/><circle fill="#ffde6b" cx="16" cy="9" r="3"/>',
+    light:'<path fill="#af734d" d="M15 12h2v12h6v3H9v-3h6z"/><path fill="#ffd880" d="M9 5h14l5 12H4z"/><path d="M8 14h16" stroke="#e78e62"/>'
+  },
+  icon(k) { return `<svg aria-hidden="true" viewBox="0 0 32 32" stroke="#552f33" stroke-width="1.4" stroke-linejoin="round">${this.icons[k]}</svg>`; },
+  open(run,back,checkpoint) {
+    const draft=this.valid(run.layout81)?{...run.layout81}:{};
+    let pick='bench';
+    const items=Object.keys(this.pieces);
+    const cells=Array.from({length:36},(_,i)=>this.openSpot(i)?
+      `<button data-spot="${i}"></button>`:`<span>${i%9===4?'┊':'×'}</span>`).join('');
+    const buttons=items.map(k=>`<button data-piece="${k}">${this.icon(k)}${this.pieces[k]}</button>`).join('');
+    const apply=()=>{
+      if (checkpoint) { run.layout81=draft; checkpoint(); }
+      else {
+        // 白天暫停時只記錄布置，避免把已成交的訂單帶回當天早晨。
+        const d=loadSave();
+        if (d && d.run.month===run.month && d.kind==='day' && d.n===G.scene.n) {
+          d.run.layout81=draft; d.t=Date.now(); d.release=81;
+          try { Vault81.write(JSON.stringify(d)); Cloud.save(d); }
+          catch (_) { UI.toast('儲存空間不足，布置會在下次自動存檔時再試。'); }
+        }
+        run.layout81=draft;
+      }
+      back();
+    };
+    UI.modal(`<p class="eyebrow">花店・入口區</p><h2>布置花店</h2>
+      <p>選家具，再點地板放置或移動。點同一格可收回，放到別件家具上會交換位置。</p>
+      <div class="shelf81 nav81">${buttons}</div>
+      <div class="room81"><small>花架　　　　櫃台</small><div class="floor81">${cells}</div><small>大門</small></div>
+      <div class="nav81"><button data-clear>全部收回</button><button data-sample>試試窗邊茶座</button></div>
+      <p aria-live="polite"></p>`, [
+      {label:'取消',onClick:back},{label:'套用布置',primary:true,onClick:apply}
+    ],{pause:true,cls:'folio81',cancel:0});
+    const root=UI.cardEl;
+    const update=()=>{
+      for (const b of root.querySelectorAll('[data-piece]')) {
+        b.setAttribute('aria-pressed',b.dataset.piece===pick);
+        b.classList.toggle('placed',draft[b.dataset.piece]!==undefined);
+      }
+      for (const b of root.querySelectorAll('[data-spot]')) {
+        const i=Number(b.dataset.spot), k=items.find(key=>draft[key]===i);
+        b.innerHTML=k?this.icon(k):'';
+        b.setAttribute('aria-label',(1+Math.floor(i/9))+' 排 '+(1+i%9)+' 格，'+(this.pieces[k]||'空位'));
+        b.setAttribute('aria-pressed',k===pick);
+      }
+      root.querySelector('[aria-live]').textContent=`選取了${this.pieces[pick]}　・　已擺放 ${Object.keys(draft).length} / 5`;
+    };
+    for (const b of root.querySelectorAll('[data-piece]')) b.onclick=()=>{pick=b.dataset.piece;update();};
+    for (const b of root.querySelectorAll('[data-spot]')) b.onclick=()=>{
+      const i=Number(b.dataset.spot), old=draft[pick], k=items.find(key=>draft[key]===i);
+      if (k===pick) delete draft[pick];
+      else {
+        if (k) { if (old===undefined) delete draft[k]; else draft[k]=old; }
+        draft[pick]=i;
+      }
+      update(); SFX.play('ui');
+    };
+    root.querySelector('[data-clear]').onclick=()=>{items.forEach(k=>delete draft[k]);update();};
+    root.querySelector('[data-sample]').onclick=()=>{Object.assign(draft,{bench:25,rug:24,tea:33,bloom:35,light:26});update();};
+    update();
+  },
+  // 一套小家具只建模一次。WebGL 重建後才需要重建網格。
+  mesh(k) {
+    if (this.gen!==GL3.gen) { this.cache={}; this.gen=GL3.gen; }
+    if (this.cache[k]) return this.cache[k];
+    const m=new MeshBuilder(), palette={};
+    const surf=col=>palette[col] || (palette[col]={img:paintFlat(col)});
+    const box=(col,x,h,z,w,t,d)=>{
+      const s=surf(col);
+      m.box(x-w/2,h,z-d/2,x+w/2,h+t,z+d/2,{top:s,left:s,right:s,back:s,front:s});
+    };
+    const disc=(col,x,y,z,r,h)=>m.cyl(surf(col).img,x,y,z,r,h,14,undefined,surf(col));
+    const wood='#975436', gold='#eca759', cream='#ffe6b3', mint='#5fa498';
+    if (k==='bench') {
+      for (const x of [-.31,.31]) for (const z of [-.14,.14]) box(wood,x,0,z,.075,.32,.075);
+      for (const z of [-.15,0,.15]) box(gold,0,.3,z,.89,.07,.14);
+      for (const z of [-.14,.14]) box(wood,0,.15,z,.65,.05,.055);
+      box(mint,0,.38,0,.65,.07,.37);
+    } else if (k==='tea') {
+      disc(wood,0,0,0,.24,.05); disc(gold,0,.05,0,.07,.41); disc(wood,0,.44,0,.4,.06);
+      disc(cream,0,.50,0,.38,.035);
+      for (const x of [-.16,.16]) {
+        disc(mint,x,.535,0,.105,.022); disc(mint,x,.56,0,.07,.094);
+        disc(wood,x,.655,0,.055,.006);
+      }
+    } else if (k==='rug') {
+      box('#c75e74',0,.012,0,.94,.015,.82);
+      for (const z of [-.34,.34]) box(cream,0,.028,z,.92,.005,.035);
+      for (let i=0;i<6;i++) disc('#ffe5bc',.14*Math.sin(i*Math.PI/3),.031,.14*Math.cos(i*Math.PI/3),.081,.004);
+      disc(gold,0,.033,0,.1,.006);
+    } else if (k==='light') {
+      disc(wood,0,0,0,.18,.06); disc(gold,0,.04,0,.035,.66);
+      for (let i=0;i<6;i++) disc(i?cream:gold,0,.63+i*.05,0,.28-i*.022,.051);
+      disc(gold,0,.93,0,.16,.03);
+    } else {
+      disc('#ce7051',0,0,0,.19,.3); disc('#e38a63',0,.27,0,.225,.065);
+      for (let i=0;i<5;i++) {
+        const x=.18*Math.sin(i*2.4), z=.18*Math.cos(i*2.4), h=.56+i*.046;
+        disc('#498458',x,.33,z,.021,h-.33); disc('#5d9d65',x,.4,z,.1,.06);
+        for(let j=0;j<5;j++) disc(i%2?'#ffa6ba':'#f96584',x+.065*Math.sin(j*1.26),h,z+.065*Math.cos(j*1.26),.052,.07);
+        disc('#ffce5e',x,h+.03,z,.044,.065);
+      }
+    }
+    return this.cache[k]=m.build();
+  },
+  paint(sc,F) {
+    const o=sc.run.layout81; if (!this.valid(o)) return;
+    for (const [k,i] of Object.entries(o)) {
+      const [x,z]=this.xy(i);
+      for (const p of this.mesh(k)) F.lit.push({...p,sh:k!=='rug',o:{off:[x,0,z]}});
+      if (k!=='rug') shadowAt(F,x*TS,z*TS,.84,.52,.74);
+      if (k==='light') {
+        glowQuad(F.glow,x,.76,z+.08,.53,[1,.65,.29,.52]);
+        glowQuad(F.glow,x,.76,z+.11,.22,[1,.81,.5,.75]);
+      }
+    }
+  },
+  flat(sc,ctx) {
+    const o=sc.run.layout81; if (!this.valid(o)) return;
+    ctx.save();
+    for (const [k,i] of Object.entries(o)) {
+      const [tx,tz]=this.xy(i), x=tx*TS-5,y=tz*TS-4;
+      if (k==='bloom') {drawSpr(ctx,G.S.obj.smallPot,x+5,y+7);continue;}
+      ctx.fillStyle='#783e37'; ctx.fillRect(x+1,y+3,8,6);
+      ctx.fillStyle=({bench:'#70b3a6',light:'#ffdc83',tea:'#ffd79c',rug:'#cb627d'})[k];
+      ctx.fillRect(x,y,10,7);ctx.fillStyle='#fff5cf';ctx.fillRect(x+3,y+2,4,3);
+    }
+    ctx.restore();
+  }
+};
+
 // ================= 啟動 =================
 const G = { S: null, maps: {}, bg: {}, run: null, scene: null, icons: {}, paused: false };
 
@@ -42616,7 +43940,7 @@ function boot(data) {
   G.maps.night = new TileMap(NIGHT_MAP); G.maps.shop = new TileMap(SHOP_MAP);
   G.bg.night = renderMap(G.maps.night); G.bg.shop = renderMap(G.maps.shop);
   stampDecor(); makeIcons();
-  try { SFX.muted = localStorage.getItem('thm-mute') === '1'; const q = localStorage.getItem('thm-q'); if (q === 'low' || q === 'high') R3.setQ(q); } catch (e) { }
+  try { SFX.muted = localStorage.getItem('thm-mute') === '1'; const q = localStorage.getItem('thm-q'); if (Object.prototype.hasOwnProperty.call(Prefs81.modes,q) || q === 'low' || q === 'high') R3.setQ(q); } catch (e) { }
   UI.init();
   Input.init($('touch'), $('stick'), $('knob'));
   Input.onAction = () => Flow.action();
@@ -42644,22 +43968,27 @@ function boot(data) {
       if (G.scene && G.scene.kind === 'title' && UI.modalOpen && UI.cardEl.classList.contains('title')) showTitle(c);
     });
   }
-  let last = performance.now();
+  let last = performance.now(), nextFrame = 0, lastScene = null;
   const loop = now => {
+    if (document.hidden) { last = now; requestAnimationFrame(loop); return; }
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
     // 更新和畫面分開接錯：其中一邊出錯，另一邊照樣跑，不會整個卡住
     try { if (G.scene && !G.paused) G.scene.update(dt); } catch (err) { reportErr(err, 'u'); }
     try {
-      if (G.scene) {
+      if (G.scene && (G.scene !== lastScene || now >= nextFrame - 0.5)) {
+        lastScene = G.scene;
+        // 只限制繪製頻率，偵測、輸入及空間音訊仍逐幀更新。
+        const hz = G.paused ? 12 : R3.qMode === 'eco' ? 30 : R3.qMode === 'balanced' ? 45 : 0;
+        nextFrame = hz ? Math.max(now, Math.min(nextFrame + 1000/hz, now + 1000/hz)) : now;
         if (R3.on && G.scene.render3D) G.scene.render3D();
         else { G.scene.render(View.ctx); View.present(); }
       }
     } catch (err) { reportErr(err, 'r'); }
-    try { SFX.tickSpace(); } catch (err) { reportErr(err, 'audio'); }
+    try { Soundscape.update(G.scene, dt); SFX.tickSpace(); } catch (err) { reportErr(err, 'audio'); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  window.__TH = { ALX: { pkPlan, pkAll, pkLoose, pkTie, pkOf: { regularScript, evKids, evPropose, bouquetEval, flowerValue, RECIPES, FLOWERS }, PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
+  window.__TH = { Vault81, Prefs81, Layout81, NightWalk81, Soundscape, saveGame, fsSave, ALX: { pkPlan, pkAll, pkLoose, pkTie, pkOf: { regularScript, evKids, evPropose, bouquetEval, flowerValue, RECIPES, FLOWERS }, PEOPLE, Human, MDL, TEX, TRIPS, tpGo, tpOf, FSH, fsGo, rtSky, rtWants, rtOf, rtPay, rtFree, SKV, FS_EV, bxGo, bzGo, bxOf, bxHit, bxHp,  gaGo, gaOf, gaNow, GF_SHAPE, swOf, swAt, SW_TALK, tdOf, tdAdd, tdLv, tdDay, tdModal, fsEvOf, FS_EVN, fsS, fsHas, fsCost, fsDay, WorldScene, CITIES, AL, AL_PAY, alOf, alS, alOk, alN, alStars, alIncome, alPay, alSave, alGo, StreetScene, STR, WorkScene, MsWork, AlMan }, MSX: { MSHOP, MS_IDS, MS_POST, msEnter, msGo, msOf, msS, msGot, msOpen, msTonight, msCut, msMorning, MsTrip, MsHome, MsPal, MsWalker, MsFlock, MsMaster, msCover, MS_FLOWER }, SF: { STAFF, SFJ, StaffCat, StaffJob, staffScript, staffPickup, Runner, wait, sfPerk, sfBookLine, sfOf, sfPick, sfSeat, SF_IDS, Film, FLOWERS }, RVX: { rvReward: (...a) => rvReward(...a), rvBookHTML, RV_TALE, RV_GIFT, rvCard, rvTaleArt, rvGiftArt, coatNow, iaiStart, chunSeen, gachaHTML, wardrobe, RV, HomeRival, hrOf, rvEnter, rvPlan, rvFace, tugStart, pounceStart, cposeQ, CPOSE, cuteCat, makeCanvas, withCat, rvPal, SHOP_CATS, MASTERS, rvBlock, rvFetch, rvOrders, RV_WAY, rvStemImg, rvBowImg, coatOf }, DUO: { bellCat, blockCat, HomeDuo, HomeFolk, duoBtn, bellPick, blockPick, MN_BELLS }, ACHX: { ACH, checkAchievements, accumNightStats }, HOME: { walkRound, SECRET_ART: { hmCardTicket, hmCardSweater, hmCardCollar, hmCardRabbit, hmCardSeeds, hmCardFur }, HOMES, Home, homeEnter, homeOf, bgKey: () => { CT_BG.key = ''; }, MDL, hideMesh, PROP_S, groundQuad, MeshBuilder, paintFlat }, DOG3D: { DogRig, DOG_COAT, dogDrive, toonDog, toonStray, Dog }, UND: { HIDES, startPeek, hideAt, LOOT, peekersOf }, BODY: { list: nightBodies, rec: bodyRec, gap: bodyGap }, SFX, CATV, CAT_SOUND, CT, CTHEME, cuteLay, ctBackdrop, CT_BG, Film, SKY: paintTownSky, MANX: { PROP3, ManRig, FACE, GEST, MITEM, MPROP, MRIGS, manSolve, drawMan, MAN_REST, PEOPLE, CM },
     C3: { coat3, CG, CGW, CG_LIB, Pic3, use3: v => { USE3 = v; }, light: v => { L3 = v; }, L3W, M3_LIGHT, sync: v => { COAT_SYNC = v; }, coatPump, warm: () => WARM3, CharGL, charsLoad, man3, cat3, manKits },
     GL3, CATX: { drawMeowArt2, drawBellyArt2, drawRubArt2, rigHead, cuteHead, toonGang, toonOrange, jhCatArt, rivalArt, GANG, orangeCloseup, withGear, Cat, VXR, CRIGS, CharmCut, CuteCut, RivalDuel, coatOf, ORANGE_HEAD, drawLogo }, loadSave, clearSave, G, Flow, UI, Input, Cam, View, R3, GL3, DayScene, NightScene, setScene, newRun, CuteGame, CharmCut, OrangeCat, ART, RP: { repOf, repLv, repDayEnd }, JH: { JH, jhOf, jhHas, jhInit, jhAction }, NB: { nab, NabCut }, RIG: { cuteCat, catShade, cposeQ, layPose, headOn, CPOSE, CCLIP, catSolve, drawCatRig, CatRig, CAT_REST, coatNow, gearNow, catGearFor, withGear, rigHead, ctHead, withCat, gaitRun, makeCanvas, lookArt, propList, wornGear, catGearFor },EM: { moodOf, reactTo, POSES, PEOPLE, FOLK_MOOD, MOOD_LRU },PP: { FOLK, FINDS, folkTalk, folkState, townTap, MUSIC }, TW: { townOf, BRANCHES: TBR, TownScene, WorldScene, CITIES, worldOf, Expo, brIncome, townGoal, moonInit }, MN: { MOONS, moonStart, moonRush, moonDraw, moonOf }, DU: { MASTERS, duelOf, duelHas, masterPower, playerPower, masterSpec, duelBookHTML },HS: { heistEnter, HE }, ST: { setBranch, mLv, hasCombo, hasLegend, MASTERY }, FV: (r, t, f) => flowerValue(r, t, f), BE: (r, s) => bouquetEval(r, s), BC: (s, k) => bouquetCanvas(s, k), RENT: rentFor, EX: { startExped, expOf, EXPEDS }, RV: { rivalOf, chainOf, initRival, startDuel, chainDayEnd }, BR: { startBreed, breedTick, breedOf, HYBRIDS, HYBRID_ORDER, royaltyOf }, ZN: { zoneEnter, zonesOf, LOST_ITEMS, ZONES }, OUT: { pullGacha, equipOutfit, exchangeOutfit, hasSet, activeSets, wardrobe, OUTFITS }, GEAR: { drawMeowArt2, drawBellyArt2, drawRubArt2, VXR, orangeCloseup, cuteHead, withGear, catGearFor, catRefArt, toonOrangePal: ORANGE_PAL, TAB } };
 }

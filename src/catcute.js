@@ -104,7 +104,7 @@ cuteHead = function (c, x, y, rot, happy, s = 1, pal) {
   rigHead(c, x, y, rot, s * 2.15, { coat, gear, q: happy ? { eo: 0.02, arc: 0.5, smile: 1 } : { eo: 1.1, lid: 0.04, pu: 0.8 } });
 };
 // 花喵幫的店裡小弟：每隻有自己的骨架，各演各的
-gangLoaf = function (m, t, act) { const c = m.live || (m.live = Object.assign(new Cat(0, 0), { pose: 'loaf', dir: 'down', live: true, slot: 'shop', home: true })); return ART.fix(toonGang(m, c)); };
+gangLoaf = function (m, t, act) { const c = m.live || (m.live = Object.assign(new Cat(0, 0), { pose: 'loaf', dir: 'down', live: true, slot: 'shop', home: true })); c.play = gangPose81(m.id, c.rig ? c.rig.t : 0); return ART.fix(toonGang(m, c)); };
 drawGangFaces = function (root) { root.querySelectorAll('canvas.gang-face').forEach(cv => { const m = GANG.find(x => x.id === cv.dataset.gid); if (!m) return; const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); rigHead(g, cv.width / 2, cv.height * 0.62, 0, cv.width / 21, { coat: coatOf(m.pal), q: { pu: 0.7, lid: 0.12 } }); }); };
 // 橘貓追尾巴：真的在轉圈
 CharmCut.prototype.chaseImg = function () { const c = this.cc || (this.cc = Object.assign(new Cat(0, 0), { slot: 'chase' })); return toonOrange(Object.assign(c, { moving: true, running: true, dir: 'right', t: this.t + 0.001, spin: this.t * 8.5 })); };

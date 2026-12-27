@@ -194,6 +194,7 @@ function moonBtn(sc) {
   const up = !UI.actBtn.hidden && !UI.waitBtn.hidden; if (b.__up !== up) { b.__up = up; b.classList.toggle('up', up); }   // 下面兩個按鈕都在的時候，月亮往上讓，不要疊在一起
   const k = M.rush ? Math.max(0, M.rush.t / RUSH_T) : M.gauge / M.need, key = Math.round(k * 60) + (M.rush ? 'r' : '');
   if (b.__k === key) return; b.__k = key;
+  b.setAttribute('aria-label', (M.rush ? '月下花開剩餘 ' : '月光 ') + Math.round(k*100) + '%');
   b.style.setProperty('--k', k.toFixed(3)); b.classList.toggle('full', k >= 1 && !M.rush); b.classList.toggle('rush', !!M.rush); b.lastChild.textContent = k >= 1 && !M.rush ? '月下花開' : '';
 }
 document.addEventListener('visibilitychange', () => { if (moonBtn.el && (!G.scene || G.scene.kind !== 'night')) moonBtn.el.hidden = true; });

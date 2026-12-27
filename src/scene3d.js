@@ -67,9 +67,12 @@ NightScene.prototype.render3D = function () {
   const ev = this.event, rain = ev === 'rain', outage = ev === 'outage', bbq = ev === 'bbq';
   R3.pitch = 0.465;   // 貓的視角：鏡頭壓低，人和房子才會高高大大
   const ch = c.h || 0, V = catView(this, R3.dt);
-  let fx = c.x + V.x * TS, fz = c.y + (0.95 + V.y) * TS - ch * TS / Math.tan(R3.pitch);
+  // 把相機移到與貓相同的高度，而不是把它推入屋頂下面。
+  const rooftop = clamp(ch/2.3,0,1);
+  R3.pitch -= 0.14*rooftop;
+  let fx = c.x + V.x * TS, fz = c.y + (0.95 + V.y - 0.62*rooftop) * TS;
   if (this.cute) { const a = this.cute.actor; fx = (c.x + a.x) / 2; fz = (c.y + a.y) / 2 + 0.25 * TS; R3.cam.tzoom = 0.7; } else R3.cam.tzoom = V.zoom;
-  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 4.45, fov: 0.755, zmin: 5.5, zmax: 46 }, this.map); catShake(this);
+  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 4.45, ty: ch, fov: 0.755, zmin: 5.5, zmax: 46 }, this.map); catShake(this);
   this.snapCam = false;
   R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.3, c.top); lowCam(this);   // 躲在車底、桌下：鏡頭降到貓的眼睛高度
   if (!Film.k && !this.cute) F.focus = GL3.project(c.x / TS, ch + 0.24, c.y / TS)[2];
@@ -208,7 +211,22 @@ NightScene.prototype.render3D = function () {
   if (this.mode !== 'raid') catSprites(F, c);   // 熟門熟路：花喵出門去了
   nightPlus3D(this, F);
   const gustK = this.nev && this.nev.id === 'typhoon' ? Math.max(0, this.nev.gust || 0) / 1.6 : 0;
-  for (const b of st.bushes) { const a = ART.bush(b.k), sway = gustK ? Math.sin(vt * 9 + b.x) * 0.06 * gustK + 0.04 * gustK * (this.nev.gdir || 1) : 0; F.bushes.push(billboard(a.img, b.x + sway, b.z, a.w * b.s, a.h * b.s, { flip: b.flip, lift: a.lift * b.s })); }
+  const breeze = 0.045 + gustK * 0.14 + (this.weather81?.id === 'typhoon' ? 0.15 : 0);
+  for (const b of st.bushes) {
+    const a = ART.bush(b.k), sway = breeze * (0.4*Math.sin(vt*6+b.x) + (this.nev?.gdir || 1)*0.26);
+    const contact = ch < 0.45 ? clamp(1-Math.hypot(b.x-c.x/TS,b.z-0.27-c.y/TS)/0.92,0,1) : 0;
+    b.bend = lerp(b.bend || 0, contact, 1-Math.exp(-R3.dt*(contact?18:6)));
+    const spr = billboard(a.img, b.x+sway, b.z, a.w*b.s, a.h*b.s*(1-0.28*b.bend), {flip:b.flip, lift:a.lift*b.s});
+    if (b.bend < 0.01) F.bushes.push(spr);
+    else for (const side of [-1,1]) {
+      const v = spr.v.slice();
+      for (let i=0;i<v.length;i+=8) {
+        if ((v[i]-b.x-sway)*side < 0) { v[i] = b.x+sway; v[i+6] = 0.5; }
+        v[i] += side*b.bend*(1-v[i+7])*0.36;
+      }
+      F.bushes.push({...spr,v});
+    }
+  }
   // ---- 中秋烤肉 ----
   if (bb) {
     for (const q of bb.meshes) F.lit.push({ mesh: q.mesh, img: q.img, o: {} });
@@ -332,6 +350,9 @@ NightScene.prototype.render3D = function () {
     glowQuad(F.glow, b.x + Math.sin(ph) * 0.55, 0.45 + Math.cos(ph * 1.3) * 0.25, b.z - 0.2 + Math.cos(ph) * 0.3, 0.13, [0.8, 1, 0.45, (gl - 0.25) / 0.75]);
   }
   const env = Object.assign({}, NIGHT_ENV, ENV_BY_EVENT[ev] || {}, { points: R3.pickLights(L, NPL), spots: R3.pickLights(S, NSL) });
+  env.brush = ch < 0.45 ? [c.x/TS,c.y/TS,breeze] : [-10,-10,breeze];
+  AlleyLife.night(this, F, st, breeze);
+  if (typeof weatherLight81 === 'function') weatherLight81(this, F, env);
   R3.render(st, F, moonEnv(this, env), lowDress(this, F, st, env, moonPost(this, Object.assign({}, NIGHT_POST, POST_BY_EVENT[ev] || {}))));
   // ---- 疊加層 ----
   const g = R3.ovBegin(); if (!g) return;
@@ -441,7 +462,7 @@ DayScene.prototype.render3D = function () {
   const fo = this.focus;
   if (fo) { R3.cam.tzoom = 0.8; R3.follow(fo.x, fo.z + 0.6, R3.dt, false, { w: 9.8, zmin: 4.2, zmax: 17.2 }, this.map); }
   else if (this.close) { R3.cam.tzoom = 0.52; R3.follow(this.close.x, this.close.z, R3.dt, false, { w: 5.9, zmin: 4.2, zmax: 17.2 }, this.map); }
-  else { R3.cam.tzoom = 1; R3.follow(c.x / TS, 9.3 + (c.y / TS - 9.3) * 0.45, R3.dt, false, { w: 5.9, fov: 0.73, zmin: 7.0, zmax: 14.0, xmax: 12.0 }, this.map); }
+  else { R3.cam.tzoom = 1 + 0.24*smooth(clamp((c.y/TS-11)/4,0,1)); R3.follow(c.x / TS, 9.3 + (c.y / TS - 9.3) * (c.y > 9.3*TS ? 0.89 : 0.45), R3.dt, false, { w: 5.9, fov: 0.73, zmin: 7.0, zmax: 15.65, xmax: 12.0 }, this.map); }
   R3.updateFades(st, c.x / TS, c.y / TS, 0.3);
   if (!Film.k && !fo && !this.close) F.focus = GL3.project(c.x / TS, 0.28, c.y / TS)[2];
   const eve = this.tint === 'evening';
@@ -517,8 +538,8 @@ DayScene.prototype.render3D = function () {
   for (const sp of this.sparks) { if (sp.t < 0) continue; const k = sp.t / sp.life, tw = 0.6 + 0.4 * Math.sin(sp.t * 30 + sp.x * 9); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.07 + 0.05 * (1 - k), [1, 0.92, 0.55, (1 - k) * tw]); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.22, [1, 0.8, 0.4, 0.25 * (1 - k)]); }
   // 收銀機：叮！
   if (this.regPop > 0) glowQuad(F.glow, 12.45, 1.45, 7.6, 0.5 + (0.3 - this.regPop), [1, 0.85, 0.35, this.regPop * 2]);
-  pushSprite(F.sprites, ART.pot({ t: 'bougain', avail: true }, null), 5.6 * TS, 17.55 * TS); shadowAt(F, 5.6 * TS, 17.5 * TS, 0.7, 0.26);
-  { const px = (store.expand || 0) >= 2 ? 4.55 : 9.4; pushSprite(F.sprites, ART.pot({ t: 'periwinkle', avail: true }, null), px * TS, 17.55 * TS); shadowAt(F, px * TS, 17.5 * TS, 0.7, 0.26); }   // 門口擺了陽傘桌，花盆就挪到另一邊
+  Greenery.planter(F, { t:'bougain', avail:true, x:5.6*TS, y:17.55*TS }, null, 0);
+  Greenery.planter(F, { t:'periwinkle', avail:true, x:((store.expand || 0) >= 2 ? 4.55 : 9.4)*TS, y:17.55*TS }, null, 0);
   for (const p of this.people) if (!p.hidden) {
     pushSprite(F.sprites, ART.human(p), p.x, p.y + 0.5, p.film ? { minLight: [0.8, 0.77, 0.74], unlit: 0.62 } : { minLight: [0.66, 0.62, 0.58] }); shadowAt(F, p.x, p.y + 0.5, 0.7, 0.28); if (p !== this.meiling) tdWear(F, p);
     if (p.shop && p.shop.carry) { const side = p.dir === 'left' ? -1 : 1; p.shop.carry.slice(0, 2).forEach((f, i) => pushSprite(F.sprites, ART.icon(f.t), p.x + side * (4.5 + i * 2.2), p.y + 1.2 + i * 0.1, { lift: 0.62 + i * 0.08 })); }
@@ -572,6 +593,7 @@ DayScene.prototype.render3D = function () {
     ? { clear: [0.2, 0.13, 0.14], amb: [0.36 * warm, 0.29, 0.29], sky: [0.1, 0.08, 0.1], sunDir: [-0.62, 0.5, 0.6], sunCol: [0.7, 0.38, 0.16], toon: 0.2, shadow: 12, ao: 0.5, rim: [1, 0.6, 0.3, 0.7], points: pts, spots }
     : lv === 0 ? { clear: [0.42, 0.42, 0.44], amb: [0.4, 0.4, 0.42], sky: [0.12, 0.12, 0.13], sunDir: [0.35, 0.8, 0.5], sunCol: [0.2, 0.19, 0.17], toon: 0, points: pts, spots }
     : { clear: [0.4, 0.36, 0.32], amb: [0.38 * warm, 0.35, 0.32], sky: [0.1, 0.09, 0.09], sunDir: [0.5, 0.62, 0.6], sunCol: [0.42, 0.36, 0.25], toon: 0, shadow: 12, ao: 0.5, rim: [1, 0.86, 0.62, 0.6], points: pts, spots };
+  AlleyLife.shop(this, F, st, eve);
   env.windowLight = eve ? -0.46 : 0.42;
   if (!lv && !eve) Object.assign(env, { shadow: 12, ao: 0.55, sunCol: [0.31, 0.28, 0.21], amb: [0.34, 0.35, 0.4] });
   const grade = eve ? [1.05, 0.96, 0.9] : lv === 0 ? [0.97, 0.98, 1.0] : [1.03, 0.99, 0.93];

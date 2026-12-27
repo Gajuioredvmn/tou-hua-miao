@@ -36,13 +36,21 @@ const NPL = 10, NSL = 3;
 const ZERO3 = [0, 0, 0], ONE3 = [1, 1, 1];
 const LIT_VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
-uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
+uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uBrush; uniform float uGlassShift; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
 void main() {
   vec3 q = aPos * uScl + uOff + aNor * uFat;
   // 風：花草的上半截輕輕搖
   if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
-  vPos = q; vNor = aNor; vUV = aUV; gl_Position = uVP * vec4(q, 1.0);
+  // 草叢是一次繪製的靜態網格，在頂點著色器中只撥開接觸花喵的葉子。
+  if (uSway < 0.0) {
+    vec2 d = q.xz - uBrush.xy;
+    float bend = (1.0-smoothstep(0.1,0.72,length(d))) * smoothstep(0.06,0.45,q.y);
+    q.xz += 0.25 * bend * d / max(length(d),0.08);
+    q.y -= 0.17 * bend;
+    q.x += q.y * uBrush.z * sin(uTime*2.1 + q.x + q.z);
+  }
+  vPos = q; vNor = aNor; vUV = aUV + vec2(uGlassShift,0.0); gl_Position = uVP * vec4(q, 1.0);
   vec4 sp = uSVP * vec4(aPos + uOff + aNor * 0.05 + uShOff, 1.0); vSh = sp.xyz * 0.5 + 0.5;
 }`;
 // 月光／陽光的影子圖：深度塞進 RGBA
@@ -285,8 +293,9 @@ const GL3 = {
   resize(cssW, cssH, dpr) {
     this.cssW = cssW; this.cssH = cssH;
     // 像素預算：太大的螢幕降一點解析度，手機才跑得動
-    let pr = Math.min(dpr || 1, 2);
-    const budget = 2.4e6;
+    const ultra = R3.qMode === 'ultra';
+    let pr = ultra ? clamp(dpr || 1, 1.25, 2.5) : Math.min(dpr || 1, R3.qMode === 'eco' ? 1.5 : 2);
+    const budget = ultra ? 3.6e6 : 2.4e6;
     if (cssW * cssH * pr * pr > budget) pr = Math.sqrt(budget / (cssW * cssH));
     this.pr = Math.max(0.75, pr * (this.qPr || 1));
     this.cv.width = Math.round(cssW * this.pr); this.cv.height = Math.round(cssH * this.pr);
@@ -334,6 +343,7 @@ const GL3 = {
     gl.uniform1i(L.u.uTex, 0);
     gl.uniform1i(L.u.uShadow, 3); gl.uniform1f(L.u.uShOn, this.shOn ? 1 : 0); gl.uniform1f(L.u.uTime, env.time || 0);
     gl.uniform1f(L.u.uShPx, this.shF ? 1 / this.shF.n : 1); gl.uniformMatrix4fv(L.u.uSVP, false, this.SVP || this.VP);
+    gl.uniform3fv(L.u.uBrush, env.brush || ZERO3);
     gl.uniform1f(L.u.uWindow, this.q ? env.windowLight || 0 : 0);
     gl.uniform1f(L.u.uCloud, env.cloud || 0); gl.uniform1f(L.u.uWet, this.q === 0 ? 0 : env.wet || 0); gl.uniform4fv(L.u.uMist, env.mist || [0, 0, 0, 0]); gl.uniform1f(L.u.uAO, env.ao || 0);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.shOn ? this.shF.t : this.tex(this.white)); gl.activeTexture(gl.TEXTURE0);
@@ -342,13 +352,14 @@ const GL3 = {
   useLit(o) {
     const gl = this.gl, L = this.lit;
     gl.useProgram(L.p);
+    gl.uniform1f(L.u.uGlassShift, o.glassShift || 0);
     gl.uniform1f(L.u.uAlphaTest, o.alphaTest === undefined ? 0.5 : o.alphaTest);
     gl.uniform1f(L.u.uUnlit, o.unlit || 0);
     gl.uniform4fv(L.u.uTint, o.tint || [1, 1, 1, 1]);
     gl.uniform3fv(L.u.uMinLight, o.minLight || [0, 0, 0]);
     gl.uniform1f(L.u.uAlpha, o.alpha === undefined ? 1 : o.alpha);
     const sp = o.sprite, sd = this.env && this.env.sunDir;
-    gl.uniform3fv(L.u.uOff, o.off || ZERO3); gl.uniform3fv(L.u.uScl, o.scl || ONE3); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uSway, 0); gl.uniform4fv(L.u.uRim, sp && this.env.rim ? this.env.rim : [0, 0, 0, 0]);
+    gl.uniform3fv(L.u.uOff, o.off || ZERO3); gl.uniform3fv(L.u.uScl, o.scl || ONE3); gl.uniform1f(L.u.uFat, 0); gl.uniform1f(L.u.uSway, o.hedge ? -1 : 0); gl.uniform4fv(L.u.uRim, sp && this.env.rim ? this.env.rim : [0, 0, 0, 0]);
     gl.uniform3fv(L.u.uShOff, sp && sd ? [sd[0] * 0.55, sd[1] * 0.55, sd[2] * 0.55] : [0, 0, 0]);
   },
   blend(mode) {

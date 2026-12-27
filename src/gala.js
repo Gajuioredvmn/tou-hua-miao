@@ -11,7 +11,7 @@ function gaNow(run) { const L = GA_ID.filter(k => fsHas(run, k)); if (!L.length)
 function gaFlowers(run) { const K = [...new Set([tdOf(run).now, ...rtShops(run).flatMap(k => FSH[k].F), ...RT_HOME].map(k => (k && k.startsWith('tu_') ? 'tulip' : k)))].filter(k => k && tdOk(k)); return K; }
 const gaStock = run => rtShops(run).reduce((a, k) => a + fsS(run, k).fl, 0);
 {
-  const s0 = fsSave; fsSave = function (run) { s0(run); try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.ga = run.ga; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } } catch (e) { } };
+
   const u0 = worldUI.draw; worldUI.draw = function (S) {
     u0.call(this, S); const el = this.el, run = S.run, E = !el || el.hidden ? null : gaNow(run); if (!E) return; const G9 = GA[E.id], go = !E.left, p = el.querySelector(`.tw-pin[data-c="${E.id}"]`); if (p && go) p.insertAdjacentHTML('afterbegin', `<u class="ga-tag">${G9.n}</u>`);
     const card = el.querySelector('.tw-card'); if (!card) return; if (!S.sel || S.sel === E.id && go) { const b = `<button type="button" class="ga-btn ga-${E.id}" ${go ? '' : 'disabled'} data-ga="1"><b>${G9.n}</b><small>${go ? `五湖四海送來 ${Math.max(24, gaStock(run))} 朵花　就是今天` : `${FSH[E.id].city}　再 ${E.left} 天`}</small></button>`; if (S.sel) { const q = card.querySelector('[data-shop]'); if (q) q.insertAdjacentHTML('beforebegin', b); } else card.insertAdjacentHTML('afterbegin', b); const q = card.querySelector('[data-ga]'); if (q && go) { q.addEventListener('pointerdown', e => e.stopPropagation()); q.addEventListener('click', () => { SFX.init(); SFX.resume(); SFX.play('ui'); S.trip(E.id, false, true); if (S.fly) S.fly.ga = 1; }); } }

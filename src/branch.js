@@ -10,7 +10,7 @@ function fsS(run, id) { const A = fsOf(run); return A[id] || (A[id] = { lv: 1, f
 function fsCost(run, id) { const S = fsS(run, id), D = FSH[id]; if (S.lv >= 5) return 0; if (worldOf(run)[id]) return 0; const c = CITIES.find(q => q.id === id); return Math.round(D.cost[S.lv] * (c.cost / D.raw) / 1000) * 1000; }
 const fsSell = S => Math.min(S.fl, 8 + S.lv * 4);
 function fsDay(run, id, lv) { if (!fsHas(run, id)) return 0; const S = fsS(run, id), D = FSH[id]; return Math.round(D.day[(lv || S.lv) - 1] * (1 + 0.25 * tpS(run, id).st) * (1 + 0.1 * S.st) * (1 + 0.03 * fsSell(S)) / 100) * 100; }
-function fsSave(run) { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.fs = run.fs; d.run.trip = run.trip; d.run.town = run.town; d.run.cans = run.cans; d.run.money = run.money; d.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); Cloud.save(d); } } catch (e) { } }
+function fsSave(run) { Vault81.patch(run,['fs', 'trip', 'town', 'cans', 'money', 'rt', 'stats', 'td', 'sw', 'ga', 'bx']); }
 {
   worldIncome = function (run) { const k = 1 + Math.min(0.6, (townOf(run).lastN || 0) * 0.02); let x = 0; for (const c of CITIES) x += FSH[c.id] ? fsDay(run, c.id) : worldOf(run)[c.id] ? c.cost * 0.1 : 0; return Math.round(x * k / 100) * 100; };
   worldPct = function (run) { const T = townOf(run); return Math.round(brN(run) * 2 + (T.own ? 5 : 0) + CITIES.reduce((a, c) => a + (worldOf(run)[c.id] ? c.w : fsHas(run, c.id) ? c.w * (fsS(run, c.id).lv - 1) / 5 : 0), 0)); };

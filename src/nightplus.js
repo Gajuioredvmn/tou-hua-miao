@@ -211,7 +211,8 @@ function updateTyphoon(sc, E, dt, realDt) {
     const k = Math.sin(Math.min(1, E.gust / 1.6) * Math.PI);
     // 被風吹偏（躲在草叢、紙箱、屋頂上不會）
     if (c.moving && !c.hidden && !c.box && !c.home && !c.jump && sc.mode === 'play') {   // 走路的時候才會被吹偏；停下來會蹲低，不會在地上平平滑走
-      const nx = c.x + E.gdir * 9 * k * realDt;
+      const sheltered = !c.top && sc.map.solidPx(c.x-E.gdir*.82*TS,c.y-2);
+      const nx = c.x + (sheltered ? 0 : E.gdir * 9 * k * realDt);
       if (!c.hits(sc, nx, c.y)) c.x = nx;
     }
   }

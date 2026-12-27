@@ -586,6 +586,7 @@ function chalkTex(sc) {
 }
 // 畫的時候呼叫：依佈置等級把網格、立牌放進這一格
 function shopDecor3D(sc, F, st, store) {
+  Layout81.paint(sc,F);
   const U = st.up, d = store.decor || 0, cpd = Math.cos(R3.pitch);
   const lit = (list, o) => { for (const p of list) F.lit.push({ mesh: p.mesh, img: p.img, o: o || {} }); };
   if (d >= 1) lit(U.bench);

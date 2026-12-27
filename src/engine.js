@@ -7,7 +7,9 @@ function angLerp(a, b, t) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function fmtTime(min) { const m = ((Math.floor(min) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
 function money(n) { return 'NT$ ' + Math.round(n).toLocaleString('en-US'); }
-function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } }
+function vibrate(p) { try { if (!navigator.vibrate || !Prefs81.haptic) return;
+  const scale = v => Math.round(v * Prefs81.haptic);
+  navigator.vibrate(Array.isArray(p) ? p.map((v,i) => i%2 ? v : scale(v)) : scale(p)); } catch (e) { } }
 
 // ---------- 聲音（全部用合成，不載入檔案） ----------
 const SFX = {
@@ -23,16 +25,16 @@ const SFX = {
     } catch (e) { this.ctx = null; }
   },
   resume() { try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { } },
-  // 一次事件的合成音和錄音共用同一個聲源。按鈕、旁白和配樂仍走原來的輸出。
+  // 一次事件的合成音和錄音共用同一個聲源。按鈕和試聽直送主音量，配樂、人物與環境各有音量。
   emitters: new Set(), emitting: null,
-  route(node, end) {
+  route(node, end, channel) {
     const e = this.emitting;
-    node.connect(e ? e.gain : this.master);
+    node.connect(e ? e.gain : channel ? Soundscape.bus(channel) : this.master);
     if (e) e.end = Math.max(e.end, end + 0.08);
   },
-  at(name, source, height = 0.5, preview = false) {
+  at(name, source, height = 0.5, preview = false, channel = name === 'ex' || name === 'q' ? 'people' : 'ambient') {
     const ctx = this.ctx, scene = G.scene;
-    if (!ctx || this.muted || document.hidden) return;
+    if (!ctx || this.muted || document.hidden || (G.paused && !preview)) return;
     const play = () => typeof name === 'function' ? name() : this.play(name);
     if (!scene || (!preview && !scene.cat) || !source || !Number.isFinite(source.x + source.y)) return play();
     const e = { source, scene, zone: scene.zone, height, preview, end: ctx.currentTime };
@@ -51,7 +53,8 @@ const SFX = {
       this.place(e, true);
       e.gain.connect(e.filter);
       if (e.pan) e.filter.connect(e.pan);
-      (e.pan || e.filter).connect(this.master);
+      const out = preview ? this.master : Soundscape.bus(channel, scene.kind === 'night' && !scene.zone);
+      (e.pan || e.filter).connect(out);
     } catch (_) { return play(); }
     this.emitters.add(e);
     const previous = this.emitting;
@@ -88,15 +91,17 @@ const SFX = {
       blocked = !lineOfSight(scene.map, cat.x, cat.y, source.x, source.y);
     }
     const back = Math.max(0, z / Math.max(1, d));
-    smooth(e.gain.gain, (blocked ? 0.7 : 1) / (1 + 0.24 * Math.max(0, d - 1.5)));
-    smooth(e.filter.frequency, (blocked ? 3000 : 17500) / (1 + 0.12 * d + 1.35 * back));
+    const under = !preview && cat.und?.k === 'truck';
+    smooth(e.gain.gain, (under ? 0.73 : 1) * (blocked ? 0.7 : 1) / (1 + 0.24 * Math.max(0, d - 1.5)));
+    smooth(e.filter.frequency, (under ? 1650 : blocked ? 3000 : 17500) / (1 + 0.12 * d + 1.35 * back));
     e.updated = now;
   },
   tickSpace() {
+    Soundscape.sync();
     if (!this.emitters.size) return;
     const now = this.ctx.currentTime;
     for (const e of this.emitters) {
-      if (this.muted || document.hidden || now >= e.end || G.scene !== e.scene || e.zone !== e.scene.zone) {
+      if (this.muted || document.hidden || (G.paused && !e.preview) || now >= e.end || G.scene !== e.scene || e.zone !== e.scene.zone) {
         (e.pan || e.filter).disconnect();
         this.emitters.delete(e);
       } else if (now - e.updated >= 1 / 40) this.place(e, false);
@@ -113,7 +118,7 @@ const SFX = {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(v, t + (o.attack || 0.008));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g); this.route(g, t + dur + 0.02);
+    osc.connect(g); this.route(g, t + dur + 0.02, o.channel);
     osc.start(t); osc.stop(t + dur + 0.02);
     if (o.vib) { const l = this.ctx.createOscillator(), lg = this.ctx.createGain(); l.frequency.value = o.vib; lg.gain.value = freq * 0.04; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + dur); }
   },
@@ -127,7 +132,7 @@ const SFX = {
     const src = this.ctx.createBufferSource(); src.buffer = buf;
     const f = this.ctx.createBiquadFilter(); f.type = o.ftype || 'lowpass'; f.frequency.value = o.freq || 1500;
     const g = this.ctx.createGain(); g.gain.value = o.vol === undefined ? 0.3 : o.vol;
-    src.connect(f); f.connect(g); this.route(g, t + dur);
+    src.connect(f); f.connect(g); this.route(g, t + dur, 'ambient');
     src.start(t);
   },
   play(name) {
@@ -137,7 +142,7 @@ const SFX = {
       case 'pick': this.tone(520, 0.08, { to: 980, vol: 0.18 }); this.tone(1200, 0.06, { delay: 0.07, vol: 0.1, type: 'triangle' }); break;
       case 'drop': [660, 880, 1320].forEach((f, i) => this.tone(f, 0.12, { delay: i * 0.07, vol: 0.14, type: 'triangle' })); break;
       case 'petal': this.tone(1800, 0.03, { vol: 0.05, type: 'triangle' }); break;
-      case 'step': this.noise(0.03, { vol: 0.05, freq: 700 }); break;
+      case 'step': Soundscape.paw(); break;
       case 'knock': this.noise(0.25, { vol: 0.5, freq: 2600 }); this.tone(320, 0.3, { to: 180, vol: 0.18, type: 'triangle' }); this.tone(1240, 0.2, { delay: 0.05, vol: 0.08, type: 'triangle' }); break;
       case 'bark': [0, 0.22].forEach(d => { this.tone(330, 0.11, { to: 200, delay: d, vol: 0.28 }); this.noise(0.08, { delay: d, vol: 0.25, freq: 900 }); }); break;
       case 'q': this.tone(500, 0.09, { to: 760, vol: 0.14 }); break;

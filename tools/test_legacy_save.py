@@ -1,4 +1,4 @@
-"""Run with a V79 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
+"""Run with a V79 or V80 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -45,7 +45,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
 
     server.version_html = old
     load()
-    # Use V79's own scene constructors, real gacha click handler and save function.
+    # Use the old build’s scene constructors, real gacha click handler and save function.
     samples = p.evaluate("""() => {
       const {G,UI,newRun,setScene,DayScene,NightScene,Flow}=__TH;
       const result = [];
@@ -69,7 +69,9 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
         }
         const raw = localStorage.getItem('thm-save-v1');
         const save=JSON.parse(raw);
-        if(save.release || save.kind!==kind || save.n!==n || gacha && !save.run.wardrobe?.pulls) throw Error('Expected V79 save');
+        const expected=gacha && save.release===80 ? 'shop' : kind;
+        if(save.kind!==expected || save.n!==(expected==='shop'?target:n) || gacha && !save.run.wardrobe?.pulls)
+          throw Error('Expected a V79 or V80 checkpoint');
         result.push({raw, target, kind:gacha?'shop':kind});
       }
       for(let n=1;n<=4;n++) sample('night',n);
@@ -87,7 +89,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
             }""", raw)
         load()
         assert p.evaluate("localStorage.getItem('thm-save-v1')") == raw
-        assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == raw
+        assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == (None if before.get('release') else raw)
         assert p.locator('.btns button.primary').inner_text() == '繼續'
         p.keyboard.press('Enter')
         p.wait_for_function("__TH.G.scene.kind!=='title'", polling=25)
@@ -95,11 +97,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
         assert (d['kind'], d['n']) == (sample['kind'], sample['target']), sample['kind']
         for key in ('month','night','nightIdx','money','cans','rentPaid','ach','upg','store','stock','stats','orders','wardrobe','flags'):
             assert d['run'].get(key) == before['run'].get(key), (key,before['kind'],before['n'],sample['kind'])
-        assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == raw
+        assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == (None if before.get('release') else raw)
         assert p.evaluate("localStorage.getItem('thm-mute') === '1' && !localStorage.getItem('thm-err')")
-        print('V79', before['kind'], before['n'], '->', d['kind'], d['n'], 'OK', flush=True)
+        print('V'+str(before.get('release',79)), before['kind'], before['n'], '->', d['kind'], d['n'], 'OK', flush=True)
     load()
-    assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == raw
+    assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == (None if before.get('release') else raw)
     assert not errors, errors
     browser.close()
     server.shutdown()

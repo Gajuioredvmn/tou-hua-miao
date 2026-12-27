@@ -113,5 +113,16 @@ UI.title = function (onStart, save, onContinue) {
 };
 {
   const _r = TitleScene.prototype.render3D;
-  TitleScene.prototype.render3D = function () { _r.call(this); const cv = document.querySelector('.op-logo'); if (cv && this.t - (this.lt || -1) > 0.06) { this.lt = this.t; try { drawLogo(cv, this.t); } catch (e) { } } };
+  TitleScene.prototype.render3D = function () {
+    _r.call(this);
+    const cv = document.querySelector('.op-logo');
+    if (!cv) return;
+    // 讀取模型較久時，標題仍按實際時間出現。從存檔畫面返回也要立即重繪。
+    const now = performance.now();
+    if (this.logoStart == null) this.logoStart = now;
+    if (cv.lastPaint == null || now - cv.lastPaint > 60) {
+      cv.lastPaint = now;
+      drawLogo(cv, (now - this.logoStart) / 1000);
+    }
+  };
 }

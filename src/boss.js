@@ -10,7 +10,7 @@ function bxHit(run, id, n) { if (!bxHas(run, id)) return; const B = bxOf(run); B
 const bxN = run => TRIPS.filter(k => bxOf(run).own[k]).length, bxFinal = run => bxOn(run) && bxN(run) >= 5 && !bxOf(run).fin;
 {
   const f0 = fsDay; fsDay = function (run, id, lv) { const v = f0(run, id, lv); return v && bxOf(run).own[id] ? Math.round(v * 1.3 / 100) * 100 : v; };
-  const s0 = fsSave; fsSave = function (run) { s0(run); try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.bx = run.bx; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } } catch (e) { } };
+
   const d0 = tdDay; tdDay = function (run, stock) { const was = tdOf(run).d; d0(run, stock); if (tdOf(run).d !== was) for (const id of rtShops(run)) bxHit(run, id, 3 + fsS(run, id).lv); };
   const r0 = FsZone.prototype.sold9; FsZone.prototype.sold9 = function (w, n) { r0.call(this, w, n); bxHit(this.run, w.to, 18); };
   const b0 = FsZone.prototype.business; FsZone.prototype.business = function* (S) { const a = this.run.stats.fsBiz || 0; yield* b0.call(this, S); if ((this.run.stats.fsBiz || 0) > a) { bxHit(this.run, this.cid, 6 + 5 * (S.st || 0)); fsSave(this.run); } };

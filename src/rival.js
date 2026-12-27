@@ -226,16 +226,7 @@ function rivalTallyHTML(R) {
   };
 }
 // 煤炭加入花喵幫：每晚多叼一朵新區域的花
-GANG.push({ id: 'coal', name: '煤炭', cost: 0, need: 999, perk: 'coal', desc: '隔壁巷的老大：每晚多叼回一朵公園或隔壁巷的花', pal: RIVAL_LOOK.pal, hidden: true });
-{
-  const _gn = gangNight;
-  gangNight = function (run, n) {
-    const res = _gn(run, n);
-    const st = gangOf(run).coal;
-    if (st && !st.caught && st.target !== 'shop') { const t = pick(['plumeria', 'camellia', 'camellia', 'lotus']); res.flowers.push({ t, fresh: 1, owner: null, raid: true, gang: 'coal' }); const rep = res.report.find(x => x.id === 'coal'); if (rep) rep.got.push(t); }
-    return res;
-  };
-}
+GANG.push({ id: 'coal', name: '煤炭', cost: 0, need: 999, perk: 'coal', trait: '熟門熟路', desc: '出門成功就多叼回一朵公園或隔壁巷的花。', pal: RIVAL_LOOK.pal, hidden: true });
 // ---------- 煤炭的故事 ----------
 function* rivalStoryScript(S) {
   const run = S.run, R = rivalOf(run), f = run.flags;

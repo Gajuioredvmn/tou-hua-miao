@@ -21,7 +21,9 @@ class Cat {
     this.t += dt;
     if (this.jump) {
       const j = this.jump; j.t += dt;
-      const k = Math.min(1, j.t / j.dur);
+      // 先用後腿蓄力，起跳和落地仍在原本的互動時間內。
+      const prep = Math.min(0.08, j.dur * 0.18);
+      const k = j.flight = j.dur > 0 ? clamp((j.t - prep) / (j.dur - prep), 0, 1) : 1;
       this.x = lerp(j.x0, j.x1, k); this.y = lerp(j.y0, j.y1, k) + (j.bow ? Math.sin(k * Math.PI) * j.bow : 0);   // bow：繞過凸出來的層板
       this.h = lerp(j.h0 || 0, j.h1 || 0, smooth(k));
       this.hop = Math.sin(k * Math.PI) * (j.hopPx || 14);

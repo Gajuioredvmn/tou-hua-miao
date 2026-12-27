@@ -724,6 +724,7 @@ class DayScene {
     ctx.fillStyle = '#12142a'; ctx.fillRect(0, 0, View.w, View.h);
     Cam.begin(ctx);
     ctx.drawImage(this.bg, 0, 0);
+    Layout81.flat(this,ctx);
     drawSpr(ctx, G.S.obj.box, 12.5 * TS, 13 * TS, 0.5, 1);
     const L = [];
     for (const d of this.displays) L.push({ y: d.y, d: g => this.drawDisplay(g, d, this.displayArt(d)) });

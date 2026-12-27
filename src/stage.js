@@ -236,7 +236,7 @@ function buildShopFront(map, night) {
 
 // 地圖兩側的鄰居：一面高牆 + 往外延伸的屋頂
 function buildBoundary(map, x0, x1, z0, z1, h, side) {
-  const R = rng(x0 * 3 + 1);
+  const R = rng(x0 * 3 + 1), rooms=[];
   const m = new MeshBuilder();
   const mat = { kind: 'concrete', base: '#a7a59f', line: '#8f8d88', foot: '#76736c' };
   if (side === 'w' || side === 'e') {
@@ -249,6 +249,8 @@ function buildBoundary(map, x0, x1, z0, z1, h, side) {
       for (let i = 0; i < len; i += 2) {
         if (R() < 0.45) {
           const wx = (i + 0.4 + R() * 0.6) * P, wy = tex.height - (1.4 + R() * 0.7) * P;
+          const sign = side==='w'?1:-1, start=sign>0?z:z+len;
+          rooms.push({x:sign>0?x1+0.008:x0-0.008, z:start+sign*wx/P, y:h*(1-wy/tex.height),sign});
           g.fillStyle = '#d6d2c8'; g.fillRect(wx - 3, wy - 3, 0.6 * P + 6, 0.45 * P + 6);
           g.fillStyle = R() < 0.3 ? '#e8c27a' : '#2a3352'; g.fillRect(wx, wy, 0.6 * P, 0.45 * P);
           g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(wx - 3, wy - 3, 0.6 * P + 6, 0.45 * P + 6);
@@ -265,7 +267,7 @@ function buildBoundary(map, x0, x1, z0, z1, h, side) {
     for (let z = z0; z < z1; z += 6) m.quad(roof, [rx0, h, z], [rx1, h, z], [rx1, h, Math.min(z1, z + 6)], [rx0, h, Math.min(z1, z + 6)], [0, 1, 0]);
     const cap = { img: TEX.cap };
     m.box(side === 'w' ? x1 - 0.12 : x0, h, z0, side === 'w' ? x1 : x0 + 0.12, h + 0.12, z1, { top: cap, left: cap, right: cap });
-    return { id: 'edge-' + side, meshes: m.build(), box: [x0, 0, z0, x1, h, z1], fade: 1, h, noFade: true };
+    return { id: 'edge-' + side, rooms, meshes: m.build(), box: [x0, 0, z0, x1, h, z1], fade: 1, h, noFade: true };
   }
   // 北邊：花店後面的高牆
   const tex = paintFacade({ w: x1 - x0, h, mat, gf: 2, openings: [], parapet: 'none', seed: 77 });
@@ -577,3 +579,205 @@ function buildShopStage(map) {
   buildShopDecor(st, map);
   return st;
 }
+
+// 巷弄的小動靜。樓房、窗格、樹蔭共用靜態網格；晾衣和水花用現有的彩色三角形批次。
+const AlleyLife = {
+  night(sc,F,st,wind) {
+    const c=sc.cat, t=c.t;
+    if (sc.event==='rain') this.drips(sc,F,st);
+    if (!GL3.q) return;
+    if (!st.neighborhood) st.neighborhood=this.buildCity(st);
+    const city=st.neighborhood;
+    for (const part of city.blocks) F.lit.push({...part,o:{unlit:0.76}});
+    if (sc.event!=='outage') city.windows.forEach((parts,i)=>{
+      const level = 0.5 + 0.5*Math.sin(t*(0.18+i*0.037)+i*3.13+sc.n);
+      const gain = smooth(clamp((level-0.13)*5,0,1))*(0.82+0.18*level);
+      if (gain>0) for (const part of parts) F.blend.push({...part,o:{unlit:1,alpha:gain*0.83}});
+    });
+    for (const h of NIGHT_HOUSES) {
+      const z=h.z0+0.45;
+      if (Math.abs(c.y/TS-z) < 12 && (c.y/TS>z-0.35 || c.h>1.2)) this.laundry(F,h,t,wind);
+    }
+    if (sc.event!=='rain') {
+      const phase = (sc.time-1350)/240;
+      const o = {unlit:1, alpha:sc.weather81?.id==='full'?0.48:0.34,
+        off:[0.73*phase+wind*Math.sin(t*1.7),0,0.09*Math.sin(t*0.76)]};
+      for (const part of city.canopy) F.blend.push({...part,o});
+    }
+  },
+  buildCity(st) {
+    const R=rng(813), b=new MeshBuilder(), lights=Array.from({length:5},()=>new MeshBuilder());
+    const [atlas,g]=cvs(128,16);
+    ['#282f54','#19213e','#414865','#313962','#ffcb82','#ffa891','#86c9ef','#20233b'].forEach((c,i)=>{
+      g.fillStyle=c;g.fillRect(i*16,0,16,16);
+    });
+    const mat=i=>({img:atlas,uv:[(i+0.5)/8,0.5,(i+0.5)/8,0.5]});
+    const slab=(x,y,z,w,h,d,col)=>b.box(x,y,z-d,x+w,y+h,z,{front:mat(col),left:mat(1),right:mat(1),top:mat(2)});
+    function tower(x,z,width,rows) {
+      const base=2.8, h=rows*0.72, roof=base+h;
+      slab(x,base,z,width,h,1.7,R()>0.5?0:3);
+      slab(x-0.06,roof,z+0.04,width+0.12,0.09,1.8,2);
+      slab(x+0.32,roof+0.06,z-0.24,width*0.32,0.39,0.72,0);
+      slab(x+0.44,roof+0.35,z-0.5,0.036,0.67,0.036,1);
+      slab(x+0.21,roof+0.84,z-0.5,0.5,0.024,0.04,1);
+      for(let i=0;i<rows;i++) for(let j=0;j<width-0.55;j+=0.67) {
+        const X=x+j+0.18, Y=base+i*0.72+0.19;
+        const pane=(builder,k,d)=>builder.quad(atlas,[X,Y+0.32,z+d],[X+0.38,Y+0.32,z+d],[X+0.38,Y,z+d],[X,Y,z+d],[0,0,1],mat(k).uv);
+        pane(b,7,0.008);
+        if (R()<0.48) pane(lights[Math.floor(R()*lights.length)],4+Math.floor(R()*3),0.018);
+      }
+    }
+    for(let i=-2;i<7;i++) tower(2.84*i,-0.23+R()*0.34,2.78,2+Math.floor(R()*4));
+    for(let i=0;i<9;i++) for (const x of [-3.7,16]) tower(x,4+i*6,2.76,2+Math.floor(R()*5));
+    for (const block of st.blocks) for (const {x,y,z,sign} of block.rooms || []) {
+      const light = lights[Math.floor(R()*lights.length)], uv = mat(R()>0.3?4:6).uv;
+      for (const offset of [0.01,0.31]) {
+        const a=z+offset*sign,b=a+0.28*sign;
+        light.quad(atlas,[x,y,a],[x,y,b],[x,y-0.45,b],[x,y-0.45,a],[sign,0,0],uv);
+      }
+    }
+    const [leaf,ctx]=cvs(512,384), shadow=new MeshBuilder();
+    ctx.fillStyle=ctx.strokeStyle='#0b0d26'; ctx.lineCap='round';
+    function branch(x,y,len,a,depth) {
+      const ex=x+len*Math.cos(a), ey=y+len*Math.sin(a);
+      ctx.lineWidth=0.065*len; ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
+      if(depth>0) for(const sign of [-1,1]) branch(ex,ey,len*(0.66+0.15*R()),a+sign*(0.18+0.47*R()),depth-1);
+      else for(let j=0;j<20;j++) {
+        ctx.beginPath();ctx.ellipse(ex+65*(R()-0.5),ey+65*(R()-0.5),6+6*R(),2+3*R(),R()*Math.PI,0,TAU);ctx.fill();
+      }
+    }
+    branch(525,241,128,3.32,5);branch(480,412,120,4.17,4);
+    for(const [x,z,y,s] of [[9.9,8.5,0,1],[4.4,14.9,0,-1],[10.3,24,0,1],[3.2,33.8,0,-1],[9.3,38,0,1],[11,10,2,1],[3.1,20,2,-1]]) {
+      const Y=y+0.008, w=(y?2.15:4)*s, d=y?1.87:3;
+      shadow.quad(leaf,[x-w,Y,z-d],[x+w,Y,z-d],[x+w,Y,z+d],[x-w,Y,z+d],[0,1,0]);
+    }
+    return {blocks:b.build(),windows:lights.map(a=>a.build()),canopy:shadow.build()};
+  },
+  panel(out,a,b,c,d,col) {
+    for (const p of [a,b,c,a,c,d]) out.push(p[0],p[1],p[2],col[0],col[1],col[2],col[3],0.5,0.5);
+  },
+  thread(out,a,b,w,col) {
+    const dx=b[0]-a[0],dy=b[1]-a[1],k=w/(Math.hypot(dx,dy)||1);
+    const shift=(p,s)=>[p[0]-dy*k*s,p[1]+dx*k*s,p[2]];
+    this.panel(out,shift(a,-1),shift(b,-1),shift(b,1),shift(a,1),col);
+  },
+  laundry(F,h,t,wind) {
+    const x=h.x0+0.18, z=h.z0+0.22, span=h.x1-h.x0-0.36, y=h.h+1.33;
+    const dark=[0.1,0.13,0.23,1], steel=[0.46,0.47,0.56,1];
+    for (const d of [0,span]) {
+      this.thread(F.flat,[x+d,h.h-0.13,z],[x+d,y+0.1,z],0.027,steel);
+      this.thread(F.flat,[x+d,y,z],[x+d+0.04,y+0.08,z],0.03,dark);
+    }
+    const line=(u,n=0)=>{
+      const sag=Math.sin(u*Math.PI);
+      return [x+u*span,y-sag*(0.16+n*0.28+wind*0.23*Math.cos(u*4+t*2.3)),z+sag*wind*Math.sin(t*2+z)+n*0.08];
+    };
+    for (const n of [0,1]) for (let i=0;i<16;i++) this.thread(F.flat,line(i/16,n),line((i+1)/16,n),0.011,dark);
+    if (h.worn) return;
+    const colors=[[0.56,0.72,0.83],[0.79,0.48,0.57],[0.82,0.77,0.66],[0.36,0.56,0.6]];
+    for(let j=0;j<4;j++){
+      const u=0.12+0.2*j, width=j%2?0.13:0.095, length=j%2?0.62:0.82;
+      const cloth=(a,b)=>{
+        const p=line(u+a*width), wave=Math.sin(t*2.7+j+a*3+b*1.5);
+        return [p[0]+b*wind*(1+wave),p[1]-b*length+0.04*b*wave,p[2]+0.02+b*wave*wind*1.7];
+      };
+      for (let i=0;i<4;i++) for (let k=0;k<5;k++) {
+        const a=i/4,b=k/5,q=0.82+0.12*Math.cos(i*4+j+t*2+b);
+        const col=k===3?[0.85,0.83,0.77,1]:[...colors[j].map(v=>v*q),1];
+        this.panel(F.flat,cloth(a,b),cloth(a+0.25,b),cloth(a+0.25,b+0.2),cloth(a,b+0.2),col);
+      }
+      for(const u of [0.06,0.9]) this.thread(F.flat,cloth(u,-0.045),cloth(u,0.12),0.019,[0.86,0.61,0.38,1]);
+    }
+  },
+  // 一條水線拆成加速落下的雨滴、落地濺起的小水珠和隨之擴散的漣漪。
+  drips(sc,F,st) {
+    const c=sc.cat, t=c.t;
+    if (!st.eaves) {
+      st.eaves=[];
+      for (let i=0;i<=24;i++) st.eaves.push([1.3+i*0.51,1.49,5.64]);
+      for (const h of NIGHT_HOUSES) for (const op of facadeOpenings(st.map,h)) {
+        if (!['door','dark','win'].includes(op.t)) continue;
+        for (const edge of [0.06,0.91]) st.eaves.push([h.x0+op.x+edge,op.t==='door'?1.32:1.41,h.z1+0.38]);
+      }
+    }
+    const splash=(x,y,z,power,q)=>{
+      const alpha=1-q;
+      groundQuad(F.decalGlow,x,z,0.24+0.18*q,0.18+0.09*q,0,[0.54,0.81,1,0.43*alpha],y+0.021);
+      const r=0.045+q*power*0.23;
+      for(let i=0;i<6;i++){
+        const angle=i*2.4, h=q*(1-q)*power*(0.4+0.15*Math.sin(i));
+        const a=[x+Math.cos(angle)*r,y+h+0.017,z+Math.sin(angle)*r];
+        this.thread(F.decalAdd,a,[a[0]+0.022*Math.cos(angle),a[1]+0.035*power,a[2]],0.009,[0.69,0.89,1,0.86*alpha]);
+      }
+      if (!y && GL3.q) ringVerts(F.decalAdd,x,z,r*1.18,0.016,[0.51,0.78,1,0.38*alpha]);
+    };
+    if(GL3.q) for(const [x,h,z] of st.eaves) {
+      if(Math.abs(z-c.y/TS)>8 || Math.abs(x-c.x/TS)>7) continue;
+      const phase=(t*(1.07+0.24*Math.cos(x*8))+x*4.35+z)%1;
+      if(phase<0.65) {
+        const q=phase/0.65, y=h*(1-q*q);
+        this.thread(F.decalAdd,[x,y,z],[x,Math.min(h,y+0.045+0.14*q),z],0.008,[0.62,0.78,1,0.68]);
+      } else splash(x,0,z,0.77,(phase-0.65)/0.35);
+    }
+    const trail=sc.pawSplash || (sc.pawSplash=[]), now=c.t;
+    if(c.moving && !c.jump && !c.hop && !c.box && !sc.zone && sc.mode==='play' && (now >= (sc.nextSplash||0))) {
+      const side = Math.floor(now*14)%2===0?1:-1, a=c.ang||0;
+      trail.push({x:c.x/TS-0.1*side*Math.sin(a), y:c.h||0, z:c.y/TS+0.1*side*Math.cos(a), t:now, k:c.running?1.38:0.84});
+      sc.nextSplash=now+(c.running?0.104:0.18);
+    }
+    while (trail.length && now-trail[0].t>0.32) trail.shift();
+    for(const p of trail) splash(p.x,p.y,p.z,p.k,clamp((now-p.t)/0.32,0,1));
+  },
+  // 玻璃倒映街對面的騎樓與樹冠。近景反光隨鏡頭改變位置，玻璃邊框則不移動。
+  streetReflection() {
+    const [img,g]=cvs(768,128), R=rng(1341);
+    const grad=g.createLinearGradient(0,0,0,128);
+    grad.addColorStop(0,'#82bfdc');grad.addColorStop(0.56,'#ffecc2');grad.addColorStop(1,'#7686a2');
+    g.fillStyle=grad;g.fillRect(0,0,768,128);
+    for (let i=0;i<11;i++) {
+      const x=i*72,y=9+R()*27;
+      g.fillStyle=['#78929c','#e5a690','#fbdb9c','#e0c2bb'][i%4];g.fillRect(x,y,70,108-y);
+      g.fillStyle='#566986'; g.fillRect(x,y,70,3);
+      for (let j=0;j<3;j++) {
+        g.fillStyle='#5b6985'; g.fillRect(x+4+j*22,y+9,17,22);
+        g.fillStyle='#c5dfe3'; g.fillRect(x+6+j*22,y+11,6,18);g.fillRect(x+14+j*22,y+11,5,18);
+      }
+      g.fillStyle='#56596f';g.fillRect(x+3,77,63,31);
+      for(let j=0;j<8;j++) {g.fillStyle=j%2?'#fff4d5':'#df756c';g.fillRect(x+9*j,68,9,10);}
+      if (i%2===1) {
+        g.fillStyle='#454955';g.fillRect(x+13,62,4,48);
+        for(let k=0;k<30;k++) {
+          g.fillStyle=['#3a7173','#668c77','#9cbb83'][k%3];g.beginPath();
+          g.arc(x+13+R()*35-18,37+R()*27,5+R()*9,0,TAU);g.fill();
+        }
+      }
+    }
+    const m=new MeshBuilder();
+    for (const [a,b] of [[1,7],[8,14]]) m.quad(img,[a,2.3,16.306],[b,2.3,16.306],[b,0.42,16.306],[a,0.42,16.306],[0,0,1],[0.14+(a-1)*0.055,0,0.14+(b-1)*0.055,1]);
+    return m.build();
+  },
+  shop(sc,F,st,eve) {
+    if (!GL3.q || R3.cam.z<7) return;
+    if (!st.reflections) st.reflections=this.streetReflection();
+    const a = clamp((R3.cam.z-7)/6,0,1);
+    const o = {unlit:1,glassShift:(R3.cam.x-7.5)*0.017,alpha:a*(sc.cat.y/TS>13?0.14:0.26),
+      tint:eve?[1,0.74,0.63,1]:[0.91,0.97,1,1]};
+    for (const part of st.reflections) F.blend.push({...part,o});
+    const t=sc.cat.t;
+    for(const x0 of [1,8]) {
+      const pos=x0+2.35+2.25*Math.sin(t*0.21+R3.cam.x*0.24+x0*0.4);
+      const col=eve?[1,0.73,0.46,0.15*a]:[0.8,0.94,1,0.15*a];
+      for(const [d,w] of [[0,0.13],[0.22,0.034]]) {
+        const x=pos+d;
+        this.panel(F.beams,[x,0.45,16.33],[x+w,0.45,16.33],[x+w+0.77,2.26,16.33],[x+0.77,2.26,16.33],col);
+      }
+    }
+    if (R3.cam.z<10 && R3.H<R3.W) return;
+    // 對街的行道花箱，傍晚沿著人行道依序點亮。
+    for (let i=0;i<4;i++) {
+      const x=1+i*4.2;
+      Greenery.planter(F,{x:x*TS,y:19*TS,t:i%2?'rose':'hydrangea',avail:true},null,0);
+      if (eve) glowQuad(F.glow,x,0.84,19.15,0.68,[1,0.74,0.4,0.35]);
+    }
+  },
+};

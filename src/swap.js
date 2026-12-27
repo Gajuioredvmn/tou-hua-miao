@@ -32,7 +32,7 @@ const swStar = (run, city) => { const c = swAt(run, city); return c === city ? 0
 const swN = run => Object.keys(swOf(run).seen).length;
 {
   const f0 = fsDay; fsDay = function (run, id, lv) { const v = f0(run, id, lv), s = v && swOf(run).seen[swAt(run, id) + '@' + id] ? swStar(run, id) : 0; return s ? Math.round(v * (1 + 0.06 * s) / 100) * 100 : v; };
-  const s0 = fsSave; fsSave = function (run) { s0(run); try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.sw = run.sw; localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } } catch (e) { } };
+
   // 今天誰看店，就是誰
   for (const id of TRIPS) AL['b_' + id].pal = hm => AL[swAt(hm.run, id)].pal(hm);
   // 老家的客人也來了：一半當地人，一半跟著貓來的

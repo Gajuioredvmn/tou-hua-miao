@@ -9,7 +9,7 @@ const tpS = (run, id) => tpOf(run).s[id] || { st: 0, n: 0, best: 0 };
 const tpReady = id => !!(AL[id] && AL[id].trip);
 const tpOpen = (run, id) => { const i = TRIPS.indexOf(id); return i >= 0 && tpReady(id) && (i === 0 || tpS(run, TRIPS[i - 1]).st > 0 || !!worldOf(run)[id] || tpS(run, id).n > 0); };
 const tpAny = run => alAny(run) || townOf(run).own, tpNext = run => TRIPS.find(k => tpOpen(run, k) && !tpS(run, k).st);
-function tpSave(run) { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (d && d.run) { d.run.trip = run.trip; d.run.cans = run.cans; d.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); Cloud.save(d); } } catch (e) { } }
+function tpSave(run) { Vault81.patch(run,['trip', 'cans']); }
 // 分店的價錢、收入
 {
   for (const c of CITIES) if (TRIPS.includes(c.id)) { const d = Object.getOwnPropertyDescriptor(c, 'cost'), g0 = d.get || (() => d.value); Object.defineProperty(c, 'cost', { configurable: true, get: () => { const v = g0(); return G.run ? Math.round(v * (1 - 0.1 * tpS(G.run, c.id).st) / 1000) * 1000 : v; } }); c.base = g0; }

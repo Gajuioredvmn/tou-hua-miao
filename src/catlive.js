@@ -24,12 +24,16 @@ function catIdleNext(r, c) {
   r.idleN = (r.idleN || 0) + 1; const n = r.idleN, danger = r.danger, home = c.home || c.pose === 'loaf';
   if (danger) return r.play('crouchLook');
   if (c.bed) r.down = 0;
+  if (n === 2 && c.senses81 && c.senses81.active && !c.carry.length && !c.und) {
+    c.senses81.stretch = !c.senses81.stretch;
+    return r.play(c.senses81.stretch ? 'stretch' : 'groom');
+  }
   if (r.down > 0) { r.down--; const first = r.rolled !== r.lieN; if (first && Math.random() < 0.75) { r.rolled = r.lieN; return r.play('roll'); } return r.play(r.down === 0 ? (home && Math.random() < 0.5 ? 'curlDown' : Math.random() < 0.65 ? 'stretch' : 'look') : pick(['sideLook', 'melt', 'roll'])); }   // 躺下之後多半會打滾，起來的時候伸個懶腰
   if (!c.bed && ((home && n > 1 && Math.random() < 0.4) || (!home && n === 3) || (n > 5 && Math.random() < 0.3))) { r.down = 2 + Math.floor(Math.random() * 2); r.lieN = n; return r.play('flop'); }
   if (c.bed || (home && r.main !== true && Math.random() < 0.5)) return r.play(pick(['loafLook', 'nap', 'curlNap', 'curlNap', 'groom', 'yawn', 'curlNap', 'look']));
   const L = ['look', 'look2', 'sniff', 'groom', 'look', 'scratch', 'yawn', 'look2', 'stretch', 'groom', 'sniff', 'wiggle']; return r.play(n === 1 ? 'look' : L[Math.floor(Math.random() * L.length)]);
 }
-const ACT_CLIP = { sleep: ['sleep', { breathe: 1 }], curl: ['curl', { breathe: 1 }], lick: ['groom', { lick: 1 }], groom: ['groom', { lick: 1 }], yawn: ['loaf', { mo: 1.9, eo: 0.02, arc: -0.4, hp: 0.42, np: 1.05, er: 0.8, el: 0.8, ef: 0.1 }], meow: ['sit', Object.assign({ cam: 0.85 }, BIGMEOW)], lookL: ['loaf', { look: -0.9 }], lookR: ['loaf', { look: 0.9 }], stretch: ['bow', {}] };
+const ACT_CLIP = { sniff: ['sniffStand', { sniff: 1, np: -0.1 }], sleep: ['sleep', { breathe: 1 }], curl: ['curl', { breathe: 1 }], lick: ['groom', { lick: 1 }], groom: ['groom', { lick: 1 }], yawn: ['loaf', { mo: 1.9, eo: 0.02, arc: -0.4, hp: 0.42, np: 1.05, er: 0.8, el: 0.8, ef: 0.1 }], meow: ['sit', Object.assign({ cam: 0.85 }, BIGMEOW)], lookL: ['loaf', { look: -0.9 }], lookR: ['loaf', { look: 0.9 }], stretch: ['bow', {}] };
 const GAIT_FEET = ['ax', 'ay', 'bx', 'by', 'dx', 'dy', 'ex', 'ey', 'az', 'bz', 'dz', 'ez', 'wa', 'wb', 'wd', 'we'], GAIT_BODY = ['py', 'cy', 'px', 'cx', 'arch', 'pz', 'cz', 'rp', 'rc', 'yp', 'yc', 'kp', 'kc', 'np', 'ny'];
 const HEAD_LOW = [[0, 6.2, 0], [5.4, 11.6, -1.4], [-5.4, 11.6, -1.4], [0, -5, 3], [0, -2, 7.6], [6, 0, 0], [-6, 0, 0]];   // 頭低低的（躺著、趴著）的時候，頭頂、耳朵尖、下巴、鼻子也要算進最低點，不然會被地板切掉
 const UPX = CF.sc / TU * TS;   // 骨架的一個單位在地圖上是幾個像素
@@ -66,8 +70,17 @@ CatRig.prototype.drive = function (c) {
     if (p.clip) { const a = this.clip ? this.acting(dt, () => { p.done = true; }) : { name: p.n || 'sit', over: p.o, k: 1 }; if (!this.clip) p.done = true; goal = cposeQ(a.name, a.over); opt.k = a.k; if (LIE.has(a.name)) lie = S > 0 ? 0.32 : Math.PI - 0.32; if (a.name === 'lay') opt.direct = LAY_RATE; } else { goal = cposeQ(p.n || 'sit', p.o); opt.k = p.k || 1; this.clip = null; if (LIE.has(p.n)) lie = S > 0 ? 0.32 : Math.PI - 0.32; }
     psi = p.psi !== undefined ? p.psi : lie !== undefined ? lie : rest; if (p.turn) opt.turn = p.turn; this.idleN = 0;
   } else if (c.jump) {
-    const j = c.jump, k = j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
+    const j = c.jump, k = j.flight !== undefined ? j.flight : j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
     goal = gaitJump(k, {}, j.x1 !== undefined ? Math.hypot(j.x1 - j.x0, (j.y1 || 0) - (j.y0 || 0)) / PAW_PX : 0, (typeof c.hop === 'number' ? c.hop : (c.hopZ || 0) * TS) / PAW_PX * (j.big ? 1.5 : 1)); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; if (k < 0.2) for (const f of ['dx', 'dy', 'ex', 'ey', 'wd', 'we']) opt.direct[f] = 70; else if (k > 0.55) for (const f of ['ax', 'ay', 'bx', 'by', 'wa', 'wb']) opt.direct[f] = 60; psi = this.heading = head; this.clip = null; this.idleN = this.idleT = this.down = 0;
+    if (j.flight === 0) {
+      goal = cposeQ('crouch', { py: 7.4, cy: 9.4, arch: 2.2, kp: 0.48, np: 0.64, hp: 0.12, pu: 0.9, tb: 0.3 });
+      for (const f of GAIT_BODY.concat(GAIT_FEET)) opt.direct[f] = 55;
+    } else {
+      // 前腿伸出去時尾巴向反方向送，轉彎越急，平衡的幅度越大。
+      goal.ty = 0.42 * Math.sin(k * TAU) - 0.54 * clamp(wrapA(head - this.psi), -1, 1);
+      goal.tk = 0.26 + 0.52 * k;
+    }
+    opt.direct.ty = 24;
   } else if (landing) {
     // 最後一格跳躍仍然標為移動，先讓前掌接地，不要在這一格誤踩一步。
     goal = gaitJump(1, { ay: 0, by: 0, wa: 0, wb: 0, dy: 1.3, ey: 1.7 });
@@ -85,6 +98,12 @@ CatRig.prototype.drive = function (c) {
   } else if (c.pose === 'rub') {
     // 蹭：臉頰先貼上去往前推，肩膀、身體跟著扭過去，尾巴翹高還會抖
     const w = Math.sin(this.t * 3.6), w2 = Math.sin(this.t * 3.6 - 0.9); goal = cposeQ('rub', { cx: 7.6 + w * 1.9, px: -8.8 + w2 * 1.3, cz: w * 1.1, pz: w2 * 0.9, yc: w * 0.3, yp: -w * 0.18, rc: w * 0.12, rp: w2 * 0.1, hr: 0.4 + w * 0.3, ny: w * 0.4, hp: -0.06 + w * 0.18, py: 14.5 + Math.abs(w2) * 0.4, tb: 1.42 + Math.sin(this.t * 31) * 0.035 }); psi = S > 0 ? 0.25 : Math.PI - 0.25; this.clip = null;
+  } else if (!walking && !c.und && !this.landT && c.senses81 && c.senses81.active && (c.senses81.tense || c.senses81.shake || c.senses81.sniff)) {
+    [goal, psi] = catPause81(this, c.senses81, head, opt);
+  } else if (c.warn && c.state === 'follow' && !walking) {
+    const [x, y] = c.warn.v.eye();
+    goal = cposeQ('stand', { pu: 0.89, er: -0.2, el: -0.2, tb: 1.22, cam: 0.12 });
+    psi = Math.atan2(y - c.y, x - c.x); this.clip = null;
   } else if (walking) {
     const run = c.running ? 1 : 0;
     this.runK = lerp(this.runK, run, 1 - Math.exp(-dt * 13));
@@ -162,6 +181,10 @@ CatRig.prototype.drive = function (c) {
   if ((goal.th || 0) > 0.45 && R3.on && GL3.pitch) goal.th = clamp(GL3.pitch + 0.1, 0.26, 0.62);   // 躺著的時候，看下去的角度要跟場景的鏡頭一樣，身體才貼得住地板
   if (this.thO !== undefined && (goal.th === undefined ? 0.35 : goal.th) < 0.45) goal.th = this.thO;   // 鏡頭降到地上的時候，貓也要用平平的角度畫
   if (c.fatK) { goal.fat = (goal.fat === undefined ? 1 : goal.fat) * c.fatK; goal.belly = (goal.belly === undefined ? 1 : goal.belly) * (1 + (c.fatK - 1) * 0.5); }
+  if (c.senses81 && c.senses81.active && !c.play && !c.jump && !c.climb && c.spin === undefined) {
+    catListen81(this, c.senses81, goal);
+    if (c.senses81.tense) (opt.direct || (opt.direct = {})).pu = 13;
+  }
   if (fresh) { this.snap(goal, psi); this.owner = c.keep; }
   else if (dt > 0) this.step(dt, goal, Object.assign(opt, { psi }));
   this.dt = dt; return this;
@@ -218,11 +241,13 @@ function catDanger(c) {
 catSprites = function (F, c, o = {}) {
   const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = c.inv > 0 && !c.calm ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1, bd = c.bed && !c.box ? 0.13 : 0, hw = (c.h || 0) + bd, lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0), cy = c.y + 0.6 - bd * 11;   // 在自己的窩裡：墊著毯子、往裡面靠一點
   if (!c.box) { const r = catRigOf(c, coatNow()); r.danger = catDanger(c); if (c.und && r.clip && !/crouch/.test(r.clipName || '')) { r.clip = null; r.play('crouchLook'); } }   // 鑽到底下：坐著、舔毛的動作馬上停，不然頭會頂到床板
+  const tint = catSense81(c, homeLive(), c.rig);
   const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.mlO || (c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5]);
-  const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });
+  const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, tint, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });
   if (b && !c.home) F.sil.push(b);
   if (!c.climb) shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.78 * BOXK : clamp(r.wide * 0.98, 0.5 * CZ, 1.1)) * (1 - hop * 0.35), (c.box ? 0.27 : 0.3 * CZ) * (1 - hop * 0.35), 1 - hop * 0.4, hw);
   if (c.box) return b;
+  if (c.senses81 && c.senses81.active && c.senses81.shake) wetDrops81(F, c, hw, c.senses81.shake);
   if (!o.noGear) gearEyeGlow(F, c, lift0);
   if (c.carry.length) mouthFlowers(F, c, r, c.carry.map(f => f.t), hop + lift0);
   // 奔跑時腳邊揚起的小煙

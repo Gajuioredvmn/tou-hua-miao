@@ -326,6 +326,7 @@ class NightScene {
     for (const p of this.party) this.viewers.push(p);
     this.cute = null; this.target = null; this.cricketT = 2;
     initNightPlus(this);
+    NightWalk81.init(this);
     Cam.zoom = 1; Cam.follow(this.cat.x, this.cat.y + View.h * 0.06, this.map, 0, true);
     if (R3.on) PREWARM.add([...warmCat(), ...warmPeople(['lin', 'bo'].concat(this.patrol ? ['chief'] : [], this.butler ? ['butler'] : [], this.party.map(p => p.key)), true)]);
     if (R3.on && this.orange) PREWARM.add(warmOrange());
@@ -423,6 +424,7 @@ class NightScene {
   // ---------- 聲音事件 ----------
   noise(x, y, r, src) {
     if (this.event === 'rain') r *= src === 'cat' ? 0.6 : 0.85;
+    if (src === 'cat' && this.weather81?.mask > 0 && this.weather81.mask <= 2) r *= .12;
     if (src === 'cat') r *= noiseMulPlus(this, x, y);
     const masked = src === 'cat' && this.grill && dist(x, y, this.grill[0], this.grill[1]) < 5 * TS;
     this.fx.ring(x, y, r, src === 'cat' ? 'rgba(255,255,255,0.5)' : 'rgba(255,214,90,0.8)', src === 'cat' ? 0.5 : 0.9);
@@ -509,6 +511,7 @@ class NightScene {
       this.catNoise(realDt);
       this.findTarget();
     }
+    NightWalk81.step(this,dt);
     this.updateNPCs(dt);
     updateNightPlus(this, dt, realDt);
     this.detect(dt);
@@ -1040,6 +1043,7 @@ class NightScene {
     this.mode = 'done'; Input.release();
     UI.setAction(null); UI.setWait(false, false); UI.setSkills([]);
     if (this.raid) this.finishRaid(true);
+    NightWalk81.finish(this);
     Flow.nightDone({ n: this.n, deposited: this.deposited, stats: this.stats, timeUp, lost, tanhua: this.deposited.some(f => f.t === 'tanhua'), rose: this.deposited.some(f => f.t === 'rose'), rosePetals: this.petalsByType.rose || 0, heatHit: this.heatHit });
   }
 
@@ -1118,6 +1122,13 @@ class NightScene {
 
     // 光線之上：表情、互動提示
     Cam.begin(ctx);
+    for (const p of NightWalk81.paths) for (const [x,z] of [p.a,p.b]) {
+      ctx.fillStyle=this.run.paths81?.[p.key]?'#79ffd5':'#ffed78';
+      for (let i=0;i<3;i++) {
+        const a=this.cat.t*1.7+2.1*i+x;
+        ctx.fillRect(Math.round((x+.5)*TS+Math.cos(a)*4),Math.round(z*TS+Math.sin(a)*3),2,2);
+      }
+    }
     for (const n of [this.lin, this.bo, this.patrol, this.butler, ...this.party]) if (n && !n.hidden) this.drawAlert(ctx, n, n.x, n.y - 21);
     if (this.linCam && this.linCam.susp > 0.02) this.drawAlert(ctx, this.linCam, this.linCam.x, this.linCam.y - 18);
     if (this.temps) for (const k in this.temps) { const h = this.temps[k]; if (!h.hidden) h.drawOver(ctx); }

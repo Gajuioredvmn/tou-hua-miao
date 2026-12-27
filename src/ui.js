@@ -194,6 +194,7 @@ const UI = {
     if (this.modalOpen || !G.scene || G.scene.kind === 'title') return;
     if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
     const html = `<h2>暫停</h2>
+      <nav class="nav81"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}</nav>
       <details class="old listen"><summary>耳機定位試聽</summary>
         <p>${SFX.muted ? '先打開音效，再選方向。' : '戴上耳機，點選方向聽花店的門鈴。'}</p>
         <div class="listen-pad">${['左前','正前','右前','左側','','右側','左後','正後','右後'].map((label, i) => label
@@ -214,7 +215,6 @@ const UI = {
       <details class="old"><summary>貓叫聲都是真貓的錄音</summary><p style="margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-dim)">謝謝 Luke100000、steffcaffrey、peridactyloptrix、nathan-osman、megrez7274、sokworks、Countrygirls13、Lukey1028、Zabuhailo、Joseph Sardin 和他們的貓（公眾領域 CC0）</p></details>${(() => { let L = []; try { L = JSON.parse(localStorage.getItem('thm-err') || '[]'); } catch (e) { } return L.length ? `<details class="old errlog" open><summary>最近的錯誤紀錄（截圖給我）</summary><pre style="white-space:pre-wrap;font-size:11px;line-height:1.4;margin:6px 0 0;user-select:text">${esc(L.map(e => `[${e.t}] ${e.w} ${e.c}\n${e.m}\n${(e.f || []).join('\n')}`).join('\n\n'))}</pre></details>` : ''; })()}`;
     this.modal(html, [
       { label: SFX.muted ? '打開音效' : '關掉音效', onClick: () => { SFX.muted = !SFX.muted; try { localStorage.setItem('thm-mute', SFX.muted ? '1' : '0'); } catch (e) { } this.pause(); } },
-      ...(R3.on ? [{ label: '畫質：' + { auto: '自動', high: '精緻', low: '流暢' }[R3.qMode], onClick: () => { R3.setQ({ auto: 'high', high: 'low', low: 'auto' }[R3.qMode]); this.pause(); } }] : []),
       ...((() => { try { return localStorage.getItem('thm-err') ? [{ label: '清除錯誤紀錄', onClick: () => { try { localStorage.removeItem('thm-err'); } catch (e) { } this.pause(); } }] : []; } catch (e) { return []; } })()),
       { label: Film.voice ? '關掉說話聲' : '打開說話聲', onClick: () => { Film.voice = !Film.voice; try { localStorage.setItem('thm-voice', Film.voice ? '1' : '0'); } catch (e) { } this.pause(); } },
       ...(G.scene.kind === 'work' ? [{ label: '先不顧店', onClick: () => G.scene.zone.goBack({}) }] : []),
@@ -222,6 +222,11 @@ const UI = {
       { label: '重新開始', onClick: () => this.confirm('重新開始？', '這一輪的進度會清掉。', '重新開始', '取消', ok => { if (ok) Flow.restart(); }) },
       { label: '繼續', primary: true },
     ], { pause: true, resume: true });
+    const back = () => { this.closeModal(); this.pause(); };
+    for (const b of this.cardEl.querySelectorAll('[data-page]')) b.onclick = () => ({
+      settings: () => Prefs81.open(back), save: () => Vault81.open(back),
+      notes: () => NightWalk81.notes(back), layout: () => Layout81.open(G.run,back)
+    })[b.dataset.page]();
     for (const b of this.cardEl.querySelectorAll('[data-listen]')) b.onclick = () => {
       const i = Number(b.dataset.listen), x = i % 3 - 1, y = Math.floor(i / 3) - 1, k = 2 / Math.hypot(x, y);
       SFX.init(); SFX.resume();
@@ -408,7 +413,7 @@ const UI = {
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
         </div>${body}`;
-      this.modal(html, [{ label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), checkpoint) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
       this.cardEl.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { SFX.play('ui'); tab = b.dataset.tab; pickIdx = -1; render(false); }));
       // 頂樓花園
       const keep = () => { const sc = this.cardEl.scrollTop; render(); this.cardEl.scrollTop = sc; };
@@ -525,7 +530,7 @@ const UI = {
     const xe = nightEventFor(run, n), XE = xe && (xe.rare ? Object.assign({ when: xe.rare === 'meteor' }, RARE_NIGHTS[xe.rare], { name: '稀有的夜晚・' + RARE_NIGHTS[xe.rare].name }) : NIGHT_EVENTS[xe.id]);
     const xeHtml = XE ? `<div class="event ev-x"><b>還有：${esc(XE.name)}${XE.when ? `<small>大約 ${fmtTime(xe.t0)}</small>` : ''}</b><span>${esc(XE.desc)}</span></div>` : '';
     const html = `<p class="eyebrow">${monthPre(run)}22:30 – ${fmtTime(end)}</p><h2>第${NUM[n]}晚</h2>
-      <div class="event ev-${rules.event}"><b>${esc(ev.name)}</b><span>${esc(ev.desc)}</span></div>${xeHtml}
+      <div class="event ev-${rules.event}"><b>${esc(ev.name)}</b><span>${esc(ev.desc)}</span></div>${xeHtml}${NightWalk81.brief(run,n,rules,xe)}
       ${abHtml}${commissionBriefHTML(run)}${seasonBriefHTML(run)}${gangBriefHTML(run)}${zoneBriefHTML(run)}${masterHtml}${reactHtml}${ordHtml}
       ${news ? `<ul class="news">${news}</ul>` : ''}
       ${m <= 1 ? `<h3>${n === 1 ? '白天聽到的情報' : '今天聽到的情報'}</h3>
@@ -625,7 +630,7 @@ const Cloud = {
       while (this.pending) {
         const p = this.pending; this.pending = null;
         const d = await this.doc(); if (!d) break;
-        try { await d.set({ v: 1, kind: p.kind, n: p.n, t: p.t, run: JSON.stringify(p.run) }); } catch (e) { }
+        try { await d.set({ v: 1, release: p.release, kind: p.kind, n: p.n, t: p.t, run: JSON.stringify(p.run) }); } catch (e) { }
       }
     } finally { this.busy = false; }
   },
@@ -634,17 +639,17 @@ const Cloud = {
       const d = await this.doc(); if (!d) return null;
       const snap = await d.get(); if (!snap || !snap.exists) return null;
       const x = snap.data(); if (!x || !x.run) return null;
-      return { v: x.v, kind: x.kind, n: x.n, t: x.t, run: JSON.parse(x.run) };
+      return { v: x.v, release: x.release, kind: x.kind, n: x.n, t: x.t, run: JSON.parse(x.run) };
     } catch (e) { return null; }
   },
 };
 function saveGame(kind, n) {
   if (!G.run) return;
-  const p = { v: 1, release: 80, kind, n, t: Date.now(), run: G.run };
+  const p = { v: 1, release: 81, kind, n, t: Date.now(), run: G.run };
   let snapshot;
   try {
     snapshot = JSON.stringify(p);
-    localStorage.setItem(SAVE_KEY, snapshot);
+    Vault81.write(snapshot);
   } catch (e) {
     if (!window.claude?.use) UI.toast('無法儲存進度，請確認瀏覽器允許網站儲存資料並有足夠空間。', 5200);
   }
