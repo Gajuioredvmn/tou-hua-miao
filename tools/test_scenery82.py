@@ -61,9 +61,24 @@ with sync_playwright() as pw:
       check(Math.abs(turned.o.basis[1])>0.99, '側拍時水窪倒影應隨鏡頭轉動');
       GL3.photo82=false; Photo82.yaw=0;
       s.event='outage'; const n=s.lin;
-      n.x=5.5*tile; n.y=14.9*tile; n.ang=0.29; n.hidden=false; n.active=()=>true; n.noTorch=false;
-      place(7.2,15.5,10);
-      check(GL3.torchOn && GL3.torchF?.ok && GL3.torchVP.every(Number.isFinite), '手電筒投影應啟動');
+      // Simulate an actual patrol. An actor still marked 'inside' is not a valid street light.
+      n.appearAt([5.5*tile,14.9*tile]);n.startRoute();n.ang=.29;n.noTorch=false;n.torch=true;
+      function verifyTorch(t){
+        place(7.2,15.5,t);
+        const detail=()=>JSON.stringify({time:s.time,mode:s.mode,active:n.active(),ang:n.ang,torch:n.torch,hidden:n.hidden,
+          q:GL3.q,shadow:GL3.shOn,spot:light.spots[0],target:GL3.target,buffer:GL3.torchF?.ok,photo:GL3.photo82});
+        check(n.active() && !n.hidden, '巡邏者未出門 '+detail());
+        check(light.spots[0]?.torch && Math.abs(light.spots[0].x-n.x/tile)<.5,'手電筒光源遺失 '+detail());
+        check(GL3.shOn && GL3.torchF?.ok, '手電筒投影緩衝未建立 '+detail());
+        check(GL3.torchOn && GL3.torchVP.every(Number.isFinite), '手電筒投影應啟動 '+detail());
+      }
+      verifyTorch(10);
+      s.time=1440;
+      for(const a of [-Math.PI/2,Math.PI/2]){
+        GL3.photo82=true; Photo82.yaw=a;paint();
+        GL3.photo82=false;Photo82.yaw=0;
+        verifyTorch(10.5);
+      }
       check(!frame.blend.some(p=>p.o?.puddle), '非雨天移除水窪');
       R3.setQ('eco'); s.event='rain'; paint();
       check(!GL3.torchOn && !frame.blend.some(p=>p.o?.puddle), '省電時關閉即時反射與額外投影');
