@@ -176,7 +176,7 @@ const Bond82 = {
       <p data-bond-status role="status" style="min-height:2.8em"></p>
       <div class="nav81" style="margin:6px 0">${[0,1,2].map(i=>'<button type="button" data-bond="'+i+'"></button>').join('')}</div>
       <details><summary style="cursor:pointer;color:var(--lamp)">一起的故事</summary><div data-bond-stories></div></details>
-      <small>每天第一次完成各項互動可增加好感。遇見夥伴，停在牠面前還能碰鼻子。</small>`,
+      <small>每天第一次完成各項互動可增加好感。在夥伴前停一下可以碰鼻子，在美玲身旁停下來會撒嬌。</small>`,
       [{label:'返回',primary:true,onClick:back}],{cls:'folio81',pause:true,cancel:0});
     const root=UI.cardEl, find=q=>root.querySelector(q);
     const cv=find('canvas'),ctx=cv.getContext('2d'), hit=find('[data-hit]'),status=find('[data-bond-status]');

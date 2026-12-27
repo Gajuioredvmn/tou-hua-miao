@@ -7,7 +7,16 @@ const R3 = {
     this.ovCv = ovCanvas;
     if (!/[?&]gl=0/.test(location.search) && GL3.init(glCanvas)) {
       this.on = true;
-      PPU = GL3.maxTex >= 4096 ? 64 : 40;
+      this.device83=this.profile83(navigator.deviceMemory,navigator.hardwareConcurrency,GL3.gl2,GL3.maxTex);
+      if(this.qMode==='auto')this.tune83(this.device83.level);
+      PPU = GL3.maxTex >= 4096 && this.device83.level<2 ? 64 : 40;
+      // 長時間離開分頁時釋放最大的畫面緩衝。回來的第一格才依當時解析度重建。
+      document.addEventListener('visibilitychange',()=>{
+        clearTimeout(this.idle83);
+        if(document.hidden)this.idle83=setTimeout(()=>{
+          if(document.hidden && GL3.ok){GL3.releasePost();GL3.releaseShadow83();}
+        },45000);
+      });
       this.waitFonts();
     } else {
       glCanvas.hidden = true;
@@ -18,7 +27,10 @@ const R3 = {
     if (!this.on) return;
     GL3.resize(W, H, dpr);
     this.dpr = Math.min(dpr || 1, this.qMode === 'eco' ? 1.25 : this.qMode === 'low' ? 2 : this.ovMax || 3);   // 疊在上面的 2D 圖層跟手機螢幕一樣細（以前最多 2.5 倍，貓會糊）
-    this.ovCv.width = Math.round(W * this.dpr); this.ovCv.height = Math.round(H * this.dpr);
+    if(this.qMode==='auto' && this.qLow>=2)this.dpr=Math.min(this.dpr,1.5);
+    const w=Math.round(W*this.dpr), h=Math.round(H*this.dpr);
+    if(this.ovCv.width!==w)this.ovCv.width=w;
+    if(this.ovCv.height!==h)this.ovCv.height=h;
     this.ovCv.style.width = W + 'px'; this.ovCv.style.height = H + 'px';
     this.ov = this.ovCv.getContext('2d');
     this.W = W; this.H = H;
@@ -94,7 +106,7 @@ const R3 = {
       F.lit.push(...st.hedge);
     }
     env.time = (performance.now() / 1000) % 1000;
-    if (env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => m.sh && !(m.o.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.shOn = false;
+    if (gl.q && env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => m.sh && !(m.o.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.torchOn = gl.shOn = false;
     gl.begin(env, post);
     if (st.sky) for (const p of st.sky) gl.drawMesh(p.mesh, p.img, { unlit: 1, alphaTest: 0 });
     for (const p of st.ground) if (p.al === undefined) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 }); else if (p.al > 0.01) gl.drawMesh(p.mesh, p.img, { alphaTest: 0, blend: 'alpha', alpha: p.al });   // al：慢慢變出來的地面（四季）
@@ -121,17 +133,45 @@ const R3 = {
     if (F.glow.length) gl.drawColor(F.glow, TEX.glow, 'add', { depthTest: true });
     gl.postFx(post, F.focus);
   },
-  // ---- 畫質：自動的話，跑不順就先關影子、再降解析度 ----
-  qMode: 'auto', qA: 0, qN: 0, qLow: 0,
-  setQ(m) { this.qMode = m; this.qN = 0; this.qA = 0; this.qLow = 0; GL3.q = m === 'eco' || m === 'low' ? 0 : 1; GL3.qPr = m === 'eco' ? 0.63 : m === 'low' ? 0.7 : m === 'balanced' ? 0.83 : 1; try { localStorage.setItem('thm-q', m); } catch (e) { } if (this.W) this.resize(this.W, this.H, window.devicePixelRatio || 1); },
+  // 自動畫質先評估載入成本，再依實際幀時間分階段調整。手動設定不受取樣影響。
+  qMode:'auto', qA:0, qN:0, qLow:0, stable83:0,
+  profile83(memory,threads,webgl2,maxTexture) {
+    // 瀏覽器可能省略或取整裝置規格，未知的數值不視為弱機。
+    const tight=memory>0 && memory<=2, few=threads>0 && threads<=2;
+    const level=tight || maxTexture<=2048 || few && !webgl2 ? 2 :
+      !webgl2 || few || memory>0 && memory<=4 && threads>0 && threads<=4 ? 1 : 0;
+    return {level,webgl2,maxTexture};
+  },
+  tune83(level) {
+    const m=this.qMode;
+    this.qLow=level;this.qN=this.qA=this.stable83=0;
+    GL3.q=m==='eco'||m==='low'||level>=2 ? 0 : 1;
+    GL3.qPr=m==='eco'?0.63:m==='low'?0.7:m==='balanced'?0.83:[1,0.86,0.77,0.62][level];
+    if(GL3.ok) {
+      GL3.releaseShadow83();
+      GL3.releasePost();
+    }
+    if(this.W)this.resize(this.W,this.H,window.devicePixelRatio||1);
+  },
+  setQ(m) {
+    this.qMode=m;
+    this.tune83(m==='auto'?this.device83?.level||0:0);
+    try {localStorage.setItem('thm-q',m);} catch(e) {}
+  },
   autoQ() {
     // 暫停選單、拍照或分頁切換會刻意降幀，不列入效能取樣。
-    if (G.paused || document.hidden || GL3.photo82) { this.skipSample82=true; return; }
-    if (this.skipSample82) { this.skipSample82=false; return; }
-    if (this.qMode !== 'auto' || this.qLow > 1 || this.dt >= 0.099) return;
-    this.qA += this.dt; if (++this.qN < 120) return;
-    const a = this.qA / this.qN; this.qA = 0; this.qN = 0;
-    if (a > 0.03) { this.qLow++; if (this.qLow === 1) GL3.q = 0; else { GL3.qPr = 0.72; this.resize(this.W, this.H, window.devicePixelRatio || 1); } }
+    if(G.paused || document.hidden || GL3.photo82){this.skipSample82=true;return;}
+    if(this.skipSample82){this.skipSample82=false;return;}
+    if(this.qMode!=='auto'||!(this.dt>0))return;
+    this.qA+=Math.min(this.dt,0.10);this.qN++;
+    if(this.qA<2.4 || this.qN<30)return;
+    const mean=this.qA/this.qN;
+    this.qA=this.qN=0;
+    // 慢約兩秒降一級，連續五段都夠快才回升，避免畫質在臨界值反覆切換。
+    if(mean>0.032 && this.qLow<3){this.tune83(this.qLow+1);return;}
+    this.stable83=mean<0.019?this.stable83+1:0;
+    const floor=this.device83?.level===2?1:0;
+    if(this.stable83>=5 && this.qLow>floor)this.tune83(this.qLow-1);
   },
   // ---- 疊在 3D 上面的 2D 圖層（CSS 像素）----
   ovBegin() {

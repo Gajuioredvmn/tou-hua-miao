@@ -35,6 +35,7 @@ const SFX = {
   at(name, source, height = 0.5, preview = false, channel = name === 'ex' || name === 'q' ? 'people' : 'ambient') {
     const ctx = this.ctx, scene = G.scene;
     if (!ctx || this.muted || document.hidden || (G.paused && !preview)) return;
+    if (preview) Soundscape.stopPreview();
     const play = () => typeof name === 'function' ? name() : this.play(name);
     if (!scene || (!preview && !scene.cat) || !source || !Number.isFinite(source.x + source.y)) return play();
     const e = { source, scene, zone: scene.zone, height, preview, channel,
@@ -54,8 +55,6 @@ const SFX = {
       this.place(e, true);
       e.gain.connect(e.filter);
       if (e.pan) e.filter.connect(e.pan);
-      const out = preview ? this.master : Soundscape.bus(channel, scene.kind === 'night' && !scene.zone);
-      (e.pan || e.filter).connect(e.speaker ? Soundscape.speakerBus(out) : out);
     } catch (_) { return play(); }
     this.emitters.add(e);
     const previous = this.emitting;
@@ -76,7 +75,8 @@ const SFX = {
     // 耳朵跟著貓，左右跟著鏡頭。轉成 Web Audio 的相對座標，面前是負 Z。
     const view = !preview && R3.on && GL3.V, norm = view && Math.hypot(view[0], view[8]);
     const rx = norm ? view[0] / norm : 1, rz = norm ? view[8] / norm : 0;
-    const x = dx * rx + dz * rz, z = dz * rx - dx * rz;
+    const x = (dx * rx + dz * rz) * (!e.speaker && Soundscape.options.swap ? -1 : 1);
+    const z = (dz * rx - dx * rz) * (!e.speaker && Soundscape.options.reverse ? -1 : 1);
     const now = this.ctx.currentTime;
     const smooth = (param, v) => {
       if (initial) param.value = v;
@@ -87,11 +87,12 @@ const SFX = {
     } else if (pan) smooth(pan.pan, clamp(x / Math.max(1, d), -0.92, 0.92) * (e.speaker ? 0.65 : 1));
     // 高處較明亮，低處較沉；小喇叭也保留上下與前後的線索。
     const back = Math.max(0, z / Math.max(1, d)), elevation = dy / Math.max(0.6, d);
-    const under = !preview && cat.und?.k === 'truck';
+    Soundscape.connect(e);
+    const space = Soundscape.spaces[e.space];
     e.material = preview || d >= 20 ? 'open' : Soundscape.material(e, ear, sy);
-    const m = Soundscape.materials[e.material];
-    const cutoff = (under ? Math.min(1650, m.cutoff) : m.cutoff) * (1 + 0.18 * elevation) / (1 + 0.12 * d + 1.35 * back);
-    smooth(e.gain.gain, (under ? 0.73 : 1) * m.gain / (1 + 0.24 * Math.max(0, d - 1.5)));
+    const m = Soundscape.materials[e.material], transmission = e.material === 'open' ? 1 : e.transmit;
+    const cutoff = Math.min(space.cut, m.cutoff) * transmission * (1 + 0.18 * elevation) / (1 + 0.12 * d + 1.35 * back);
+    smooth(e.gain.gain, space.gain * m.gain * transmission / (1 + 0.24 * Math.max(0, d - 1.5)));
     smooth(e.filter.frequency, Math.min(this.ctx.sampleRate * 0.49, cutoff));
     e.updated = now;
   },
@@ -170,6 +171,7 @@ const Input = {
   knobEl: null, baseEl: null, R: 46,
   init(zone, baseEl, knobEl) {
     this.baseEl = baseEl; this.knobEl = knobEl;
+    Access83.init();
     zone.addEventListener('pointerdown', e => {
       if (this.game) { SFX.init(); SFX.resume(); e.preventDefault(); this.game('down', e); return; }
       if (this.stick) return;

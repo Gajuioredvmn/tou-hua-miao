@@ -155,7 +155,7 @@ function peekStep(n, dt, sc) {
     if (P.stick > 0 && here) { const w = beamTo(P, c.x / TS); P.a += clamp(w - P.a, -0.78 * dt, 0.78 * dt); }   // 好像看到什麼：光慢慢跟過來
     else if (od) P.a += clamp(beamTo(P, oc.x / TS) - P.a, -0.5 * dt, 0.5 * dt);
     else { P.a += P.dir * P.P.sp * dt; if (Math.abs(P.a) > P.lim && Math.sign(P.a) === P.dir) { P.a = P.lim * P.dir; P.hold = (P.hold || 0) + dt; if (P.hold > 0.3) { P.hold = 0; P.dir = -P.dir; P.turns++; } } }
-    P.hb = (P.hb || 0) - dt; if (here && P.hb <= 0) { P.hb = lerp(0.95, 0.42, P.ex); [0, 0.13].forEach((d, i) => SFX.tone(58 - i * 6, 0.1, { type: 'sine', vol: 0.16 + 0.12 * P.ex, delay: d, to: 40 })); }
+    if (here) Soundscape.beat(P, P.ex, dt);
     if (P.ex >= 1) { next('found'); peekSay(n, P.P.yes, 2.2); SFX.play('ex'); vibrate([60, 40, 60]); return; }
     if (P.light && !here) { P.lt = (P.lt || 0) + dt; if (P.lt > 1.1) { next('up'); P.end = 1; peekSay(n, '欸？燈怎麼亮了？', 1.5); return; } }
     if (P.turns >= (P.saw ? 2 : 1) && (P.stick || 0) <= 0 || P.t > 9 || (!here && P.t > 2.6)) next('up');

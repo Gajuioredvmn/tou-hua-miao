@@ -1,4 +1,4 @@
-"""Run with a V79, V80 or V81 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
+"""Run with a V79–V82 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -71,7 +71,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
         const save=JSON.parse(raw);
         const expected=gacha && save.release>=80 ? 'shop' : kind;
         if(save.kind!==expected || save.n!==(expected==='shop'?target:n) || gacha && !save.run.wardrobe?.pulls)
-          throw Error('Expected a V79, V80 or V81 checkpoint');
+          throw Error('Expected a V79–V82 checkpoint');
         result.push({raw, target, kind:gacha?'shop':kind});
       }
       for(let n=1;n<=4;n++) sample('night',n);

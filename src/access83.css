@@ -1,0 +1,75 @@
+/* 拇指按鈕與編排預覽共用安全區和相同的座標。 */
+#safe[data-hand83] #controls { inset:0; display:block; pointer-events:none; }
+#safe[data-hand83] #btn-act, [data-pad83=act] {
+  position:absolute; bottom:var(--pad-act-y); width:var(--pad-size); height:var(--pad-size); --edge83:var(--pad-act-x);
+}
+#safe[data-hand83] #btn-wait, [data-pad83=wait] {
+  position:absolute; bottom:var(--pad-wait-y); width:78px; height:42px; padding:0 4px; --edge83:var(--pad-wait-x);
+}
+#safe[data-hand83] #skills, [data-pad83=skills] {
+  position:absolute; bottom:var(--pad-skills-y); gap:var(--pad-gap); --edge83:var(--pad-skills-x);
+}
+#safe[data-hand83] .pad.sk, [data-pad83=skills] i { width:var(--pad-skill); height:var(--pad-skill); }
+#safe[data-hand83] :is(#btn-moon,#btn-oc), [data-pad83=extra] {
+  position:absolute; bottom:calc(var(--pad-extra-y) + 13px); --edge83:calc(var(--pad-extra-x) + 6px);
+}
+#safe[data-hand83=left] :is(#btn-act,#btn-wait,#skills,#btn-moon,#btn-oc),
+.board83[data-hand83=left] button { right:auto; left:var(--edge83); }
+#safe[data-hand83=right] :is(#btn-act,#btn-wait,#skills,#btn-moon,#btn-oc),
+.board83[data-hand83=right] button { left:auto; right:var(--edge83); }
+#safe[data-hand83=left] #skills, [data-hand83=left] [data-pad83=skills] { flex-direction:row-reverse; }
+#safe[data-hand83] #btn-moon span:not(:empty) {
+  bottom:-12px; right:auto; left:50%; transform:translateX(-50%); font-size:11px; line-height:16px;
+  border-radius:9px; padding:0 5px; background:#131831e8;
+}
+#safe[data-hand83] #dialog { bottom:calc(12px + max(92px, var(--a83,0px), var(--w83,0px), var(--s83,0px), var(--m83,0px))); }
+#safe.room83[data-hand83] #dialog { bottom:24px; max-width:calc(100% - var(--pad-occupied)); }
+#safe.room83[data-hand83=left] #dialog { left:var(--pad-occupied); }
+#safe.room83[data-hand83=right] #dialog { right:var(--pad-occupied); }
+#safe:has(#btn-act:not([hidden])) { --a83:var(--pad-act-top); }
+#safe:has(#btn-wait:not([hidden])) { --w83:var(--pad-wait-top); }
+#safe:has(.pad.sk:not([hidden])) { --s83:var(--pad-skills-top); }
+#safe:has(#btn-moon:not([hidden]),#btn-oc:not([hidden])) { --m83:calc(var(--pad-extra-top) + 16px); }
+body:is(.alcine,.cuteon,.hrcine) #safe .pad, body:is(.hriai,.sfjob) #safe .pad.sk { pointer-events:none; }
+#safe.editing83 :is(#controls,#skills,#btn-moon,#btn-oc,#dialog,#hud,#hud-orders,#meter,#toast,#banner) { visibility:hidden; }
+#safe[data-hand83] .pad { box-sizing:border-box; }
+.card.padEditor83 {
+  position:fixed; inset:0; width:auto; height:auto; max-height:none; padding:0; border:0; border-radius:0;
+  background:linear-gradient(#131831f2, #13183170 70%); box-shadow:none; touch-action:none; user-select:none; overflow:hidden;
+}
+.padHint83 { width:min(400px,100% - 40px); margin:max(16px,env(safe-area-inset-top)) auto 0; }
+.padHint83>div { display:flex; align-items:center; justify-content:space-between; }
+.padHint83 b { font-size:21px; font-weight:400; }
+.padHint83 span { color:var(--petal); font-size:14px; }
+.padHint83 p { margin:9px 0; color:var(--ink-dim); font-size:14px; line-height:1.6; }
+.padEditor83 .btns { position:static; max-width:400px; background:none; margin:0 auto; padding:4px 20px; }
+.padEditor83 .btn { min-height:42px; font-size:15px; padding:7px 12px; }
+.board83 {
+  position:absolute; border-radius:18px; outline:1px dashed #fff6e85c; outline-offset:-1px;
+  background:radial-gradient(circle,#fff6e82e 1px,transparent 1.5px) 0 0/18px 18px, #13183166;
+}
+.board83 button {
+  padding:0; margin:0; display:flex; align-items:center; justify-content:center; font:inherit; font-size:14px;
+  color:var(--ink); border:0; background:transparent; cursor:grab; touch-action:none; user-select:none;
+}
+.board83 button:focus-visible, .board83 button:active { outline:3px solid var(--petal); outline-offset:3px; cursor:grabbing; }
+.board83 i { font-style:normal; }
+.board83 [data-pad83=wait], .board83 [data-pad83=skills] i, .board83 [data-pad83=act], .board83 [data-pad83=extra] {
+  box-sizing:border-box; display:grid; place-items:center; background:#333967; border:2px solid var(--edge); border-radius:24px; box-shadow:0 4px 0 var(--edge);
+}
+.board83 [data-pad83=skills] { border-radius:15px; }
+.board83 [data-pad83=skills] i { border-radius:16px; font-size:13px; }
+.board83 [data-pad83=act] { border-radius:50%; font-size:21px; color:#251b10; background:var(--lamp); }
+.board83 [data-pad83=extra] { width:62px; height:62px; border-radius:50%; font-size:12px; line-height:1; padding:4px 0 9px; color:#34254e; background:#ffe0c1; }
+.board83 [data-pad83=extra] i { font:26px/1 sans-serif; }
+.folio81 .padChoices83 button { min-width:0; padding-inline:5px; }
+.folio81 .cal83 { margin:8px 0; }
+.cal83 summary { font-size:14px; color:var(--lamp); cursor:pointer; padding:8px 0; }
+.cal83 .nav81 button { padding-inline:5px; }
+@media (max-height:420px) {
+  .padHint83 { margin-top:max(8px,env(safe-area-inset-top)); }
+  .padHint83 b { font-size:17px; }
+  .padHint83 p { display:none; }
+  .padEditor83 .btns { padding-top:7px; }
+  .padEditor83 .btn { min-height:39px; }
+}

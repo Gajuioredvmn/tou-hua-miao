@@ -1,14 +1,17 @@
 // 保留原有主存檔及升版備份。歷史紀錄失敗時，仍優先保存最新進度。
 const Vault81 = {
-  key: 'thm-history-v1',
+  key: 'thm-history-v1'+(ACTIVE83===1?'':'-slot'+ACTIVE83),
   history() {
     try {
       const a = JSON.parse(localStorage.getItem(this.key) || '[]');
-      return Array.isArray(a) ? a.map(normSave).filter(Boolean).slice(0,3) : [];
+      return Array.isArray(a) ? a.map(x=>Safe83.inspect(JSON.stringify(x))).filter(Boolean).slice(0,3) : [];
     } catch (_) { return []; }
   },
   write(raw) {
-    const current = normSave(JSON.parse(raw));
+    Safe83.guard();
+    const input=Safe83.unpack(JSON.parse(raw));
+    raw=Safe83.pack(input);
+    const current = normSave(input);
     if (!current) throw Error('無法儲存進度。');
     const old = loadSave(), previous = this.history();
     try { localStorage.setItem(SAVE_KEY,raw); }
@@ -22,12 +25,13 @@ const Vault81 = {
         throw err;
       }
     }
-    if (!old) return;
+    Safe83.written(raw);
+    if (!old && !previous.length) return;
     const id = d => JSON.stringify([d.kind,d.n,d.run,d.mid82]);
     // 同晚的定時存檔只留上一個時間點，給出門前、傍晚等進度保留空間。
     let sameNight = false;
     const seen = new Set([id(current)]);
-    const keep = [old,...previous].filter(d => {
+    const keep = [...(old?[old]:[]),...previous].filter(d => {
       const k = id(d);
       if (d.mid82 && current.mid82 && d.n===current.n && d.run.month===current.run.month && !seen.has(k)) {
         if (sameNight) return false;
@@ -37,22 +41,24 @@ const Vault81 = {
       seen.add(k); return true;
     }).slice(0,3);
     for (;;) {
-      try { localStorage.setItem(this.key,JSON.stringify(keep)); return; }
+      try { localStorage.setItem(this.key,'['+keep.map(d=>Safe83.pack(d)).join(',')+']'); return; }
       catch (_) { if (keep.length <= 1) return; keep.pop(); }
     }
   },
   // 分店、跨城送花、旅行等都在同一個檢查點更新。一次寫完，避免中途的狀態佔掉備份。
   patch(run, keys) {
     const d=loadSave();
-    if (!d) return;
+    if (!d||Safe83.conflict) return false;
     for (const key of keys) d.run[key]=run[key];
-    d.t=Date.now(); d.release=82;
-    try { this.write(JSON.stringify(d)); Cloud.save(d); }
-    catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); }
+    d.t=Date.now(); d.release=83;
+    try { this.write(JSON.stringify(d)); Cloud.save(d); return true; }
+    catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); return false; }
   },
-  parse(raw) {
+  parse(raw, fromFile=false) {
     if (typeof raw !== 'string' || !raw || raw.length > 2*1024*1024) throw Error('檔案大小不符。');
-    const d = JSON.parse(raw.replace(/^\uFEFF/,''));
+    const data=JSON.parse(raw.replace(/^\uFEFF/,''));
+    if(fromFile && data?.release>=83 && !data.check83)throw Error('缺少存檔校驗碼，請重新匯出。');
+    const d = Safe83.unpack(data);
     const obj = v => v && typeof v === 'object' && !Array.isArray(v);
     const fail = () => { throw Error('這份檔案不是可讀取的《偷花喵》存檔，請重新選擇。'); };
     const integer = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -76,7 +82,7 @@ const Vault81 = {
     }
     visit(d, 0);
     if (!obj(d) || !obj(d.run) || d.v !== 1 || !Number.isInteger(d.n) ||
-        (d.release != null && !integer(d.release, 1, 82)) ||
+        (d.release != null && !integer(d.release, 1, 83)) ||
         (d.t != null && !integer(d.t, 0, 8640000000000000))) fail();
     const r = d.run, base = newRun();
     if (!Number.isInteger(r.month) || r.month < 1 || !Number.isFinite(r.money) || !Number.isFinite(r.cans)) fail();
@@ -136,6 +142,7 @@ const Vault81 = {
       NightWalk81.paths.some(p => p.key === k) && typeof found === 'boolean'))) fail();
     if (r.instinct81 !== undefined && !rows(r.instinct81, n => n === 1 || n === true)) fail();
     if (d.mid82 != null && (d.kind!=='night'||!Journey82.valid(d.mid82))) fail();
+    if (r.season83!=null && !Season83.valid(r.season83)) fail();
     if (r.bond82 != null && !Bond82.valid(r.bond82)) fail();
     if (r.wet82 != null && !(typeof r.wet82 === 'number' && r.wet82>=0 && r.wet82<=1)) fail();
     if (r.decor82 != null && !Decor82.valid(r.decor82)) fail();
@@ -146,7 +153,7 @@ const Vault81 = {
   },
   export(save) {
     const a = document.createElement('a');
-    const blob = new Blob([JSON.stringify(save)],{type:'application/json'});
+    const blob = new Blob([Safe83.pack(save)],{type:'application/json'});
     a.href = URL.createObjectURL(blob);
     a.download = '偷花喵-第'+save.run.month+'月-'+save.kind+save.n+'-'+save.t+'.json';
     document.body.appendChild(a); a.click(); a.remove();
@@ -157,7 +164,7 @@ const Vault81 = {
     const line = (s,i) => `<section class="slot81"><div><h3>${i<0?'目前進度':'備份 '+(i+1)}</h3>
       ${esc(saveLabel(s))}<small>${esc(new Date(s.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}　${money(s.run.money)}</small></div>
       <button data-slot="${i}">${i<0?'匯出檔案':'還原'}</button></section>`;
-    UI.modal(`<p class="eyebrow">換裝置・找回進度</p><h2>花喵存檔</h2>
+    UI.modal(`<p class="eyebrow">換裝置・找回進度</p><h2>花喵存檔</h2>${Safe83.panel(cur)}
       <p>匯出目前存檔，就可以到新裝置匯入。夜間每隔 20 秒在巷子裡安全存檔，跳躍、追逐和特殊場景會暫緩。</p>
       ${G.scene?.kind==='night' ? '<nav class="nav81"><button data-now82>儲存這一刻</button></nav>':''}
       ${cur ? line(cur,-1) : '<p>目前沒有自動存檔。</p>'}
@@ -174,15 +181,17 @@ const Vault81 = {
     const choose = (s, verb) => {
       UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
         if (!ok) return this.open(back);
-        s.t = Date.now(); s.release = 82;
+        s.t = Date.now(); s.release = 83;
         try { this.write(JSON.stringify(s)); }
         catch (_) { return this.open(back,'儲存失敗，原有進度仍在。請檢查瀏覽器儲存空間。'); }
         // reload 會觸發 pagehide。不可把還原前仍在執行的夜晚重新覆寫回去。
         Journey82.replacing=true;
+        try{localStorage.setItem('thm-current83',String(ACTIVE83));}catch(_){}
         Cloud.save(s);
         location.reload();
       });
     };
+    Safe83.bind(card,back,choose);
     for (const b of card.querySelectorAll('[data-slot]')) b.onclick = () => {
       if (b.dataset.slot === '-1') return this.export(cur);
       let save;
@@ -195,7 +204,7 @@ const Vault81 = {
       input.value='';
       try {
         if (f.size>2*1024*1024) throw Error('檔案過大，請選擇遊戲匯出的 JSON 檔。');
-        const s = this.parse(await f.text());
+        const s = this.parse(await f.text(),true);
         if (input.isConnected) choose(s,'匯入');
       } catch (e) {
         if (input.isConnected) card.querySelector('[role=alert]').textContent =
@@ -212,5 +221,11 @@ const Vault81 = {
     b.className='btn'; b.textContent='存檔'; b.type='button';
     b.onclick=()=>Vault81.open(()=>this.title(...args));
     this.cardEl.querySelector('.btns').appendChild(b);
+    if (ACTIVE83!==1) b.textContent='存檔・'+ACTIVE83;
+    if (Safe83.damaged||Safe83.backupFailed) {
+      const msg=document.createElement('p');msg.className='warn';
+      msg.textContent=Safe83.damaged?'存檔損壞，請到「存檔」查看可用的備份。':'備份空間不足，建議先匯出原有進度。';
+      b.parentNode.before(msg);
+    }
   };
 }

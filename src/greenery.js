@@ -163,12 +163,15 @@ const Blossoms = {
   },
   model(t,n,shop) {
     const key = t+'/'+n+'/'+shop;
-    if (this.models.has(key)) return this.models.get(key);
+    if(this.models.has(key)){
+      const old=this.models.get(key);
+      this.models.delete(key);this.models.set(key,old);return old;
+    }
     const m = new MeshBuilder(), uv = this.palette(t), group = name => name.split(' ').includes(t);
     const rose = group('rose galaxyrose bluerose dreamcam perfcarn camellia eighteen nightqueen ranunculus peony yaohuang carnation lisianthus'),
-          sun = group('sunflower goldsun forever chamomile anemone'), star = group('starflower iceflower pinktanhua nightlotus phoenix firebougain poinsettia lotus tanhua dahlia chrysanthemum protea'),
+          sun = group('sunflower goldsun forever chamomile anemone'), star = group('glasslotus starflower iceflower pinktanhua nightlotus phoenix firebougain poinsettia lotus tanhua dahlia chrysanthemum protea'),
           moth = group('orchid moonorchid bluemoth suxin egret ghostorchid damolan oncidium'), cup = group('tulip blacktulip magnolia calla'),
-          tiny = group('hydrangea rainbowhyd starbaby gyp osmanthus dangui babys galaxy jasmine goldrain'), spike = group('lavender pampas willow');
+          tiny = group('giltstar hydrangea rainbowhyd starbaby gyp osmanthus dangui babys galaxy jasmine goldrain'), spike = group('lavender pampas willow');
     const stems = shop ? [0,3,5,tiny||spike ? 6 : 8][n] : sun?2:spike?5:star?2:3;
     const base = shop?0.49:0.405;
     for (let i=0; i<stems; i++) {
@@ -202,6 +205,11 @@ const Blossoms = {
           for (const side of [-1,1]) Greenery.leaf(m,x*(0.2+0.8*k),base+(y-base)*k,z*(0.2+0.8*k),
             a+side*1.27, (fern?0.23:0.12)*(1-0.07*j),fern?0.022:0.059,0.11,2+j%3);
         }
+      } else if(t==='frostplum'||t==='mistpetal'){
+        const plum=t==='frostplum';
+        this.bloom(m,uv,[x,y,z],r*1.18,a,0.58+0.19*Math.sin(i*4),plum?7:5,
+          plum?0.38:0.54,plum?0.33:0.12,plum?7:5,false,plum?2:1);
+        if(!plum)this.bloom(m,uv,[x+0.084,y+0.115,z-0.07],0.08,a,0.91,5,0.45,0.24,5,false,1);
       } else if (tiny || spike) {
         const scale = group('babys starbaby gyp willow')?0.044:spike?0.057:0.087;
         for(let j=0;j<7;j++) {
@@ -209,16 +217,26 @@ const Blossoms = {
           this.bloom(m,uv,[x+Math.cos(b)*d,y+(spike?-0.045*j:Math.sin(b)*d),z+(j?0:0.05)],scale,b,0.56,4,0.46,0.18,spike?2:5,false,1);
         }
       } else {
-        const layers=rose?3:star?2:1, petals=sun?13:star?(t==='starflower'?5:9):rose?8:cup?6:5;
+        const layers=rose?3:star?2:1, petals=sun?13:t==='glasslotus'?8:star?(t==='starflower'?5:9):rose?8:cup?6:5;
         this.bloom(m,uv,[x,y,z],r,a, (cup?1.19:rose?0.78:0.54)+0.17*Math.sin(i*4),
-          petals, sun?0.175:star?0.22:rose?0.38:0.51, cup?0.89:rose?0.46:0.18,
+          petals, sun?0.175:star?0.22:rose?0.38:0.51, cup?0.89:t==='glasslotus'?0.54:rose?0.46:0.18,
           sun && t!=='chamomile'?6:rose?0:moth?7:5, star || cup,layers);
       }
     }
-    const model = m.build(); this.models.set(key,model); return model;
+    const model=m.build();this.models.set(key,model);
+    // 不同花種、花量和花盆排列不斷增加。保留最近常用網格，淘汰時一併釋放顯示記憶體。
+    while(this.models.size>(GL3.frugal83?36:72)){
+      const id=this.models.keys().next().value;
+      for(const {mesh} of this.models.get(id)) {
+        if(mesh.buf && mesh.gen===GL3.gen)GL3.gl.deleteBuffer(mesh.buf);
+        mesh.buf=null;
+      }
+      this.models.delete(id);
+    }
+    return model;
   },
   draw(F,t,n,x,y,z,shop,tint) {
-    const o = { off:[x,y,z], tint, minLight:shop?[0.83,0.79,0.75]:[0.58,0.55,0.68] };
+    const o = { off:[x,y,z], plant83:true, tint, minLight:shop?[0.83,0.79,0.75]:[0.58,0.55,0.68] };
     for (const part of this.model(t,Math.min(n,3),shop)) F.lit.push({...part, o, flower:t, sh:true});
   },
 };

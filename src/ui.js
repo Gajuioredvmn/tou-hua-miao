@@ -195,7 +195,7 @@ const UI = {
     if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
     const html = `<h2>暫停</h2>
       <nav class="nav81 pause82"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}
-        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button>':''}
+        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button>':''}
         ${Photo82.allowed(G.scene)?'<button data-page="photo">拍照</button>':''}
         ${G.scene.kind==='night'?'<button data-page="secrets">祕境地圖</button>':''}
       </nav>
@@ -229,7 +229,7 @@ const UI = {
     const back = () => { this.closeModal(); this.pause(); };
     for (const b of this.cardEl.querySelectorAll('[data-page]')) b.onclick = () => ({
       settings: () => Prefs81.open(back), save: () => Vault81.open(back),
-      bond: () => Bond82.open(back), photo: () => Photo82.open(back), secrets: () => Secrets82.guide(back),
+      spring83: () => Lounge83.open(G.run,back), bond: () => Bond82.open(back), photo: () => Photo82.open(back), secrets: () => Secrets82.guide(back),
       notes: () => NightWalk81.notes(back), layout: () => Layout81.open(G.run,back)
     })[b.dataset.page]();
     for (const b of this.cardEl.querySelectorAll('[data-listen]')) b.onclick = () => {
@@ -332,6 +332,7 @@ const UI = {
     const prev = run.nightTotals && run.nightTotals.length > 1 ? run.nightTotals[run.nightTotals.length - 2] : 0;
     const growth = prev > 0 && R.total > 0 ? `<p class="growth">這一晚的總價值 <b class="px">${N(R.total)}</b>，是上一晚的 <b class="px">×${(R.total / prev).toFixed(1)}</b></p>` : '';
     const html = `<p class="eyebrow">第${NUM[R.n]}晚的成果</p><h2>${title}</h2>${gradeHTML(R.grade)}
+      ${R.stamps83?`<p class="seal83">四季花語　花章 +${R.stamps83}　・　暫停可讀來信</p>`:''}
       ${items.length ? `<h3>今天店裡要賣的花</h3><ul class="tally">${rows}</ul>` : (R.deposited.length ? '' : '<p class="lead">店裡今天又是空的……</p>')}
       ${mults.length ? `<p class="mults">${mults.map(esc).join('<span>・</span>')}</p>` : ''}
       ${orders ? `<h3>訂單${st.scooter ? '<small>外送機車：獎勵 ×2</small>' : ''}</h3><ul class="tally">${orders}</ul>` : ''}
@@ -417,8 +418,10 @@ const UI = {
           <button type="button" class="tab ${tab === 'garden' ? 'on' : ''} ${BD.garden ? 'dot' : ''}" data-tab="garden" role="tab" aria-selected="${tab === 'garden'}">頂樓花園<small>${gardenOpen(run) ? (gardenOf(run).lv ? GARDEN_LV[gardenOf(run).lv - 1].pots + ' 盆' : '還沒蓋') : '第二個月'}</small></button>
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
-        </div>${body}`;
+        </div>${tab==='store'?'<button class="entry83" data-hub83>四季花語　·　委託、來信與擴建　 ›</button>':''}${body}`;
       this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), checkpoint) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      const open83=this.cardEl.querySelector('[data-hub83]');
+      if(open83)open83.onclick=()=>Lounge83.open(run,()=>render(false));
       this.cardEl.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { SFX.play('ui'); tab = b.dataset.tab; pickIdx = -1; render(false); }));
       // 頂樓花園
       const keep = () => { const sc = this.cardEl.scrollTop; render(); this.cardEl.scrollTop = sc; };
@@ -535,7 +538,7 @@ const UI = {
     const xe = nightEventFor(run, n), XE = xe && (xe.rare ? Object.assign({ when: xe.rare === 'meteor' }, RARE_NIGHTS[xe.rare], { name: '稀有的夜晚・' + RARE_NIGHTS[xe.rare].name }) : NIGHT_EVENTS[xe.id]);
     const xeHtml = XE ? `<div class="event ev-x"><b>還有：${esc(XE.name)}${XE.when ? `<small>大約 ${fmtTime(xe.t0)}</small>` : ''}</b><span>${esc(XE.desc)}</span></div>` : '';
     const html = `<p class="eyebrow">${monthPre(run)}22:30 – ${fmtTime(end)}</p><h2>第${NUM[n]}晚</h2>
-      <div class="event ev-${rules.event}"><b>${esc(ev.name)}</b><span>${esc(ev.desc)}</span></div>${xeHtml}${NightWalk81.brief(run,n,rules,xe)}
+      <div class="event ev-${rules.event}"><b>${esc(ev.name)}</b><span>${esc(ev.desc)}</span></div>${xeHtml}${NightWalk81.brief(run,n,rules,xe)}${Season83.brief(run,n)}
       ${abHtml}${commissionBriefHTML(run)}${seasonBriefHTML(run)}${gangBriefHTML(run)}${zoneBriefHTML(run)}${masterHtml}${reactHtml}${ordHtml}
       ${news ? `<ul class="news">${news}</ul>` : ''}
       ${m <= 1 ? `<h3>${n === 1 ? '白天聽到的情報' : '今天聽到的情報'}</h3>
@@ -609,13 +612,15 @@ function newRun() {
   };
 }
 // ---------- 存檔：每次天亮、天黑出門時自動存在這台裝置的瀏覽器 ----------
-const SAVE_KEY = 'thm-save-v1';
+const ACTIVE83 = (()=>{try{const x=+localStorage.getItem('thm-current83');return x===2||x===3?x:1;}catch(_){return 1;}})();
+const SAVE_KEY = 'thm-save-v1'+(ACTIVE83===1?'':'-slot'+ACTIVE83);
 const PRE_V80_KEY = 'thm-save-before-v80';
 // 在 Claude 裡打開時，同時存到這個遊戲自己的雲端資料庫（每個人私有的那一格），
 // 換裝置、重新打開都讀得到；GitHub 版沒有雲端，就只用瀏覽器的存檔。
 const Cloud = {
   ref: null, busy: false, pending: null,
   async doc() {
+    if(ACTIVE83!==1)return false;
     if (this.ref !== null) return this.ref;
     try {
       const C = window.claude;
@@ -649,8 +654,9 @@ const Cloud = {
   },
 };
 function saveGame(kind, n, mid82) {
-  if (!G.run) return;
-  const p = { v: 1, release: 82, kind, n, t: Date.now(), run: G.run, mid82 };
+  if (!G.run||Safe83.conflict) return false;
+  Season83.make(G.run);
+  const p = { v: 1, release: 83, kind, n, t: Date.now(), run: G.run, mid82 };
   let stored = false;
   let snapshot;
   try {
@@ -659,7 +665,7 @@ function saveGame(kind, n, mid82) {
   } catch (e) {
     if (!window.claude?.use) UI.toast('無法儲存進度，請確認瀏覽器允許網站儲存資料並有足夠空間。', 5200);
   }
-  if (snapshot && window.claude && window.claude.use) Cloud.save(JSON.parse(snapshot));
+  if (!Safe83.conflict && snapshot && window.claude && window.claude.use) Cloud.save(JSON.parse(snapshot));
   return stored;
 }
 function normSave(d) {
@@ -685,7 +691,7 @@ function normSave(d) {
 function loadSave(backupLegacy = false) {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    const save = normSave(JSON.parse(raw || 'null'));
+    const save = Safe83.read(backupLegacy);
     // 只在第一次啟動新版時保留舊檔原文。配額不足時仍應載入進度，
     // 也不要自動還原已經選擇重開或正常結局清除的進度。
     if (backupLegacy && save && !save.release) {
@@ -696,7 +702,7 @@ function loadSave(backupLegacy = false) {
     return save;
   } catch (e) { return null; }
 }
-function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
+function clearSave() { try { Safe83.guard();localStorage.removeItem(SAVE_KEY); Safe83.written(null); } catch (e) { return; } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
 function saveLabel(d) {
   const m = d.run.month || 1, n = d.n || 1;
   if (d.kind === 'shop') return `第${cn(m)}個月・第${NUM[n]}天傍晚`;

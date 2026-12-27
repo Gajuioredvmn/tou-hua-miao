@@ -268,7 +268,7 @@ class CatRig {
     // 後腳抓癢：很快的一陣
     if (goal.scr) { const l = Math.sin(t * 44); this.reach = { f: 'd', p: [7.1, 4.3 + l * 1.7, 0.2 + l * 1.4] }; G.hr += l * 0.05; G.np += l * 0.025; G.pz = l * 0.12; G.mo = 0.12; G.er += Math.sin(t * 44 + 1) * 0.3; }
     // 甩頭：耳朵啪啪啪
-    if (goal.shake) { const e = Math.max(0, 1 - this.ct / 0.45), l = Math.sin(t * 40) * e; G.hr = l * 0.75; G.hy = l * 0.2; G.er += 0.5 * Math.abs(l); G.el += 0.5 * Math.abs(l); G.eo = 0.03; G.arc = 0; }
+    if (goal.shake) { const e = Math.max(0, 1 - (goal.shakeTime83 ?? this.ct) / 0.45), l = Math.sin(t * 40) * e; G.hr = l * 0.75; G.hy = l * 0.2; G.er += 0.5 * Math.abs(l); G.el += 0.5 * Math.abs(l); G.eo = 0.03; G.arc = 0; }
     // 撲之前屁股扭兩下
     if (goal.wig) { const l = Math.sin(t * 15); G.pz = l * 0.95; G.rp = -l * 0.1; G.yp = l * 0.12; G.py += Math.abs(Math.cos(t * 15)) * 0.35; G.ty = Math.sin(t * 9) * 0.5; }
     if (goal.kick) { G.dx += Math.sin(t * 7) * 1.4; G.dy += Math.max(0, Math.sin(t * 7)) * 1.2; G.ax += Math.sin(t * 3.3) * 1.2; }
@@ -338,6 +338,7 @@ class CatRig {
   // reach：手（腳）要剛好碰到臉上的某個地方，先算出頭在哪，再把手擺過去
   solve() {
     const q = this.pose();
+    q.pressF83 = this.pressF83 || 0; q.pressH83 = this.pressH83 || 0;
     if (this.paws82) fitPaws82(q, this.paws82);
     // 相機繞著貓轉時，世界裡的視線和腳印要留在原處。
     const yaw = typeof GL3 !== 'undefined' && GL3.photo82 && typeof Photo82 !== 'undefined' ? Photo82.yaw || 0 : 0;

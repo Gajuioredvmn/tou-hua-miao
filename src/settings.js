@@ -32,22 +32,87 @@ const Prefs81 = {
     UI.modal(`<p class="eyebrow">這台裝置</p><h2>遊戲設定</h2>
       ${R3.on ? `<section><h3>畫質</h3><nav class="nav81">${choices}</nav><p id="tip81">${this.tips[mode]}</p>
         ${range('distance','鏡頭距離',this.distance,85,125)}</section>` : ''}
+      <section><h3>慣用手</h3>
+        <nav class="nav81 padChoices83" aria-label="按鈕位置">
+          <button data-hand="left">左手</button><button data-hand="right">右手</button>
+          <button data-pads="edit">調整位置</button><button data-pads="reset">復原</button>
+        </nav><p id="handTip83"></p></section>
       <section><h3>聽聲辨位</h3>
         <nav class="nav81" aria-label="音效輸出">${Object.entries(outputs).map(([k,name]) =>
           `<button data-output="${k}" aria-pressed="${Soundscape.output===k}">${name}</button>`).join('')}</nav>
         <p id="outputTip82">${outputTips[Soundscape.output]}</p>
         ${SFX.muted ? '' : `<nav class="nav81" aria-label="方位試聽">${Object.keys(samples).map(name =>
-          `<button data-preview="${name}" aria-label="試聽${name}">${name}</button>`).join('')}</nav>`}</section>
+          `<button data-preview="${name}" aria-label="試聽${name}">${name}</button>`).join('')}</nav>`}
+        <details class="cal83" ${Soundscape.output==='speaker'?'hidden':''}>
+          <summary>耳機方向校正</summary>
+          <p>戴好耳機，輕點方位試聽。如果聲音來自相反方向，切換下方設定再試一次。只影響耳機。</p>
+          ${SFX.muted ? '<p>請先從暫停選單打開音效。</p>' : `<nav class="nav81" aria-label="耳機校正試聽">
+            ${['左','前','後','右'].map((k,i)=>`<button data-cal-test="${i}" aria-label="試聽${k}方">${k}</button>`).join('')}</nav>`}
+          <nav class="nav81" aria-label="耳機方向">
+            <button data-cal="swap">左右互換</button><button data-cal="reverse">前後互換</button>
+            <button data-cal="reset">復原</button>
+          </nav><p data-cal-info role="status"></p>
+        </details>
+      </section>
       <section><h3>音量</h3>${SFX.muted || !MUSIC.on ? `<p>${SFX.muted?'音效已關閉':'音樂已關閉'}，可從暫停選單開啟。</p>` : ''}
       ${range('music','背景音樂',Soundscape.levels.music)}
       ${range('ambient','環境聲',Soundscape.levels.ambient)}
-      ${range('people','人物聲',Soundscape.levels.people)}</section>
+      ${range('people','人物聲',Soundscape.levels.people)}
+      <nav class="nav81"><button data-pulse></button></nav></section>
       <section>${range('haptic','震動強度',this.haptic)}<p>以震動長短調整手感，0% 關閉。${navigator.vibrate?'':'此瀏覽器不支援震動。'}</p></section>`,
       [{ label: '完成', primary: true, onClick: back }], { cls: 'folio81', pause:true, cancel:0 });
     const card = UI.cardEl;
+    const hands = card.querySelectorAll('[data-hand]');
+    const handState = () => {
+      const left = Access83.prefs.hand === 'left';
+      hands.forEach(b => b.setAttribute('aria-pressed',b.dataset.hand === Access83.prefs.hand));
+      card.querySelector('#handTip83').textContent = left ? '左手按鍵，右手拖曳移動。' : '右手按鍵，左手拖曳移動。';
+    };
+    handState();
+    for (const b of hands) b.onclick = () => {
+      Access83.save({ ...Access83.prefs, hand:b.dataset.hand });
+      handState();
+    };
+    card.querySelector('[data-pads=edit]').onclick = () => {
+      const scroll = card.scrollTop;
+      Access83.open(() => { this.open(back); card.scrollTop = scroll; });
+    };
+    card.querySelector('[data-pads=reset]').onclick = () => {
+      Access83.save(Access83.defaults()); handState();
+      card.querySelector('#handTip83').textContent = '已恢復直向與橫向的右手預設位置。';
+    };
+    const cal = card.querySelector('.cal83'), pulse = card.querySelector('[data-pulse]');
+    const audioState = () => {
+      const {swap,reverse,heartbeat} = Soundscape.options;
+      cal.querySelector('[data-cal=swap]').setAttribute('aria-pressed', swap);
+      cal.querySelector('[data-cal=reverse]').setAttribute('aria-pressed', reverse);
+      cal.querySelector('[data-cal-info]').textContent =
+        (swap?'已對調左右':'左右正常') + '・' + (reverse?'已對調前後':'前後正常');
+      pulse.textContent = '被發現時的心跳聲　' + (heartbeat?'開':'關');
+      pulse.setAttribute('aria-pressed', heartbeat);
+    };
+    audioState();
+    pulse.onclick = () => {
+      Soundscape.configure({ heartbeat:!Soundscape.options.heartbeat });
+      audioState();
+    };
+    for (const b of cal.querySelectorAll('[data-cal]')) b.onclick = () => {
+      const k = b.dataset.cal;
+      Soundscape.configure(k === 'reset' ? { swap:false, reverse:false } : { [k]:!Soundscape.options[k] });
+      audioState();
+    };
+    for (const b of cal.querySelectorAll('[data-cal-test]')) b.onclick = () => {
+      const [x,y] = [[-2,0],[0,-2],[0,2],[2,0]][b.dataset.calTest];
+      SFX.init(); SFX.resume();
+      SFX.at(() => {
+        Soundscape.rustle(1600, .21, .21, .025);
+        Soundscape.rustle(5500, .12, .24, .035, .13);
+      }, {x,y}, 0, true);
+    };
     const sound = card.querySelectorAll('[data-output]');
     for (const b of sound) b.onclick = () => {
       Soundscape.setOutput(b.dataset.output);
+      cal.hidden = Soundscape.output !== 'headphones';
       sound.forEach(el => el.setAttribute('aria-pressed',el===b));
       card.querySelector('#outputTip82').textContent = outputTips[Soundscape.output];
     };

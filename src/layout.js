@@ -32,7 +32,7 @@ const Layout81 = {
         // 白天暫停時只記錄布置，避免把已成交的訂單帶回當天早晨。
         const d=loadSave();
         if (d && d.run.month===run.month && d.kind==='day' && d.n===G.scene.n) {
-          d.run.layout81=draft; d.run.decor82=finish; d.t=Date.now(); d.release=82;
+          d.run.layout81=draft; d.run.decor82=finish; d.t=Date.now(); d.release=83;
           try { Vault81.write(JSON.stringify(d)); Cloud.save(d); }
           catch (_) { UI.toast('儲存空間不足，布置會在下次自動存檔時再試。'); }
         }

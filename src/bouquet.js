@@ -208,4 +208,4 @@ function bookRecord(run, spec, ev) {
   if (out.cans) run.cans += out.cans;
   return out;
 }
-function bookCount(run) { const B = bookOf(run); return { recipes: Object.keys(B.recipes).length, schemes: Object.keys(B.schemes).length, flowers: Object.keys(B.flowers).length }; }
+function bookCount(run) { const B = bookOf(run); return { recipes: Object.keys(B.recipes).length, schemes: Object.keys(B.schemes).length, flowers: FLOWER_ORDER.filter(t => B.flowers[t]).length }; }

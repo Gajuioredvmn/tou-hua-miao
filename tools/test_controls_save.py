@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     # 舊版的月初扭蛋會存成 day 5，真正月底（已過第四晚）則不能改成商店。
     page.evaluate("""() => {
       const save = __TH.loadSave();
-      Object.assign(save, {kind: 'day', n: 5});
+      Object.assign(save, {kind: 'day', n: 5, release: 82});
       for (const night of [4, 0]) {
         save.run.night = night;
         localStorage.setItem('thm-save-v1', JSON.stringify(save));

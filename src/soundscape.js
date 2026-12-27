@@ -2,13 +2,29 @@
 const Soundscape = {
   levels: { music: 1, ambient: 1, people: 1 },
   tracks: {}, walkers: new WeakMap(), skies: new WeakMap(), windows: new WeakMap(),
-  output: 'headphones', speakers: new WeakMap(),
+  output: 'headphones', speakers: new WeakMap(), pulses: new WeakMap(),
+  options: { swap: false, reverse: false, heartbeat: true },
   load() {
     try {
       if (localStorage.getItem('thm-output') === 'speaker') this.output = 'speaker';
+      const audio = JSON.parse(localStorage.getItem('thm-audio83'));
+      for (const k of Object.keys(this.options)) if (typeof audio?.[k] === 'boolean') this.options[k] = audio[k];
+    } catch (_) {}
+    try {
       const saved = JSON.parse(localStorage.getItem('thm-levels'));
       for (const k of Object.keys(this.levels)) if (saved && Number.isFinite(saved[k])) this.levels[k] = clamp(saved[k], 0, 1);
     } catch (_) { /* 儲存空間受限時只保留本次設定 */ }
+  },
+  configure(patch) {
+    for (const k of Object.keys(this.options)) if (typeof patch[k] === 'boolean') this.options[k] = patch[k];
+    try { localStorage.setItem('thm-audio83', JSON.stringify(this.options)); } catch (_) {}
+    this.stopPreview();
+  },
+  stopPreview() {
+    for (const e of SFX.emitters) if (e.preview) {
+      (e.pan || e.filter).disconnect();
+      SFX.emitters.delete(e);
+    }
   },
   setOutput(mode) {
     if (mode !== 'headphones' && mode !== 'speaker') return;
@@ -54,21 +70,29 @@ const Soundscape = {
     }
     return r.hit;
   },
-  // 沿著耳朵到聲源的連線取樣高度。只套用最厚的一層，穿過數格建物仍聽得到警示。
+  // 每層遮擋有不同透音率，厚牆比單面牆更悶。衰減設有下限，隔牆仍能聽見警示。
   barrier(e, ear, sy) {
     const { scene, zone, source } = e, c = scene.cat, map = scene.map;
     const ax = c.x / TS, az = c.y / TS, bx = source.x / TS, bz = source.y / TS;
-    let hit = 'open';
+    let hit = 'open', thickness = 0, last, layers = 0;
+    e.transmit = 1;
+    const absorb = (material, length) => {
+      if (material && last !== material) layers++;
+      last = material;
+      if (!material) return;
+      if (this.materials[material].gain < this.materials[hit].gain) hit = material;
+      thickness += length * (1 - this.materials[material].gain);
+    };
     if (zone) {
       if (zone.isHome && zone.vis) for (const q of zone.vis) {
         if (!segHit3(ax, ear, az, bx, sy, bz, q)) continue;
-        if (q[4] >= 2.2) return 'wall';
-        hit = 'furniture';
+        const wall = q[4] >= HM_WALL - 0.01;
+        absorb(wall ? 'wall' : 'furniture', wall ? 0.8 : 0.45);
+        last = null;
       }
-      return hit;
     }
-    if (!map) return hit;
-    const steps = Math.ceil(Math.hypot(bx - ax, bz - az) * 5);
+    if (!zone && !map) return hit;
+    const length = Math.hypot(bx - ax, bz - az), steps = zone ? 0 : Math.ceil(length * 5);
     for (let i = 1; i <= steps; i++) {
       const t = i / steps, x = lerp(ax, bx, t), z = lerp(az, bz, t), h = lerp(ear, sy, t);
       const tx = Math.floor(x), tz = Math.floor(z), k = map.at?.(tx, tz);
@@ -82,10 +106,11 @@ const Soundscape = {
         const display = (k === 'Q' || k === 'q') && h > 0.42 && h < 2.3;
         if (pane || display) material = 'glass';
         else if (k === 'D' || k === 'E' || k === 'e' || k === 'k') material = 'door';
-        else return 'wall';
+        else material = 'wall';
       }
-      if (material && this.materials[material].gain < this.materials[hit].gain) hit = material;
+      absorb(material, length / steps);
     }
+    e.transmit = 1 / (1 + Math.min(1.1, 0.19 * Math.max(0, layers-1) + 0.58 * Math.max(0, thickness-0.45)));
     return hit;
   },
   setLevel(key, value) {
@@ -106,7 +131,31 @@ const Soundscape = {
       track.out.gain.setTargetAtTime(v, SFX.ctx.currentTime, 0.012);
     }
   },
-  bus(key, alley = false) {
+  // 反射的延遲與頻寬取決於花喵所在的位置。每條音軌共用，不為每個聲音重建回聲。
+  spaces: {
+    dry: { gain:1, cut:20000 },
+    alley: { gain:1, cut:20000, hz:2550, echoes:[[.048,.18],[.103,.085]] },
+    box: { gain:.79, cut:3250, hz:1050, echoes:[[.007,.26],[.016,.12]] },
+    truck: { gain:.73, cut:1650, hz:1710, echoes:[[.014,.28],[.031,.145]] },
+    roof: { gain:1, cut:20000, hz:4800, echoes:[[.076,.084],[.139,.039]] }
+  },
+  space(scene) {
+    if (scene.cat?.und?.k === 'truck') return 'truck';
+    if (scene.cat?.box) return 'box';
+    if (scene.kind !== 'night' || scene.zone) return 'dry';
+    if (scene.cat?.top && scene.onRoof?.()) return 'roof';
+    return 'alley';
+  },
+  connect(e) {
+    const space = e.preview ? 'dry' : this.space(e.scene);
+    if (e.space === space) return;
+    const node = e.pan || e.filter;
+    const out = e.preview ? SFX.master : this.bus(e.channel, space);
+    if (e.space) node.disconnect();
+    node.connect(e.speaker ? this.speakerBus(out) : out);
+    e.space = space;
+  },
+  bus(key, space = 'dry') {
     const ctx = SFX.ctx;
     if (this.master !== SFX.master) {
       this.master = SFX.master; this.tracks = {}; this.buffer = null;
@@ -117,19 +166,19 @@ const Soundscape = {
       out.gain.value = level; out.connect(SFX.master);
       t = this.tracks[key] = { out, level };
     }
-    if (!alley || !ctx.createDelay) return t.out;
-    // 只在巷子裡聽見牆面反射。每軌共用兩次衰減的回聲，沒有回授。
-    if (!t.alley) {
-      t.alley = ctx.createGain(); t.alley.connect(t.out);
+    const profile = this.spaces[space];
+    if (!profile?.echoes || !ctx.createDelay) return t.out;
+    if (!t[space]) {
+      const mix = t[space] = ctx.createGain(); mix.connect(t.out);
       const wall = ctx.createBiquadFilter();
-      wall.type = 'lowpass'; wall.frequency.value = 2550; t.alley.connect(wall);
-      for (const [time, level] of [[0.048, 0.18], [0.103, 0.085]]) {
+      wall.type = 'lowpass'; wall.frequency.value = profile.hz; mix.connect(wall);
+      for (const [time, level] of profile.echoes) {
         const tap = ctx.createDelay(0.15), atten = ctx.createGain();
         tap.delayTime.value = time; atten.gain.value = level;
         wall.connect(tap); tap.connect(atten); atten.connect(t.out);
       }
     }
-    return t.alley;
+    return t[space];
   },
 
   // 隨機擷取同一段白噪音。每個聲部有不同的起伏、頻帶與長度，沒有常駐播放的音源。
@@ -204,30 +253,41 @@ const Soundscape = {
     const moved = Math.hypot(n.x - s.x, n.y - s.y);
     const closing = (n.x - s.x) * (area.cat.x - s.x) + (n.y - s.y) * (area.cat.y - s.y) > 0;
     const phase = n.peek?.ph, changing = phase !== s.phase && (phase === 'kneel' || phase === 'up');
-    s.phase = phase; s.x = n.x; s.y = n.y; s.breath -= dt; s.keys -= dt; s.cloth -= dt;
+    s.phase = phase; s.x = n.x; s.y = n.y; s.breath -= dt; s.keys -= dt; s.cloth -= dt; s.sinceKeys = (s.sinceKeys || 0) + dt;
     if (moved > TS || d >= 6.6) { s.stride = 0; return; }
     const day = area.kind === 'day', near = d < 2.1, searching = phase === 'scan' || phase === 'kneel';
     s.stride = n.moving ? s.stride + moved : 0;
     const step = s.stride >= 8.5;
     if (step) {
-      s.stride %= 8.5;
+      s.stride %= 8.5; s.side = !s.side;
       this.step(area, n, Math.min(1, (6.6 - d) / 2) * (day ? 0.48 : 1));
     }
     if (day) return;
     if (near && (changing || (step && s.cloth <= 0))) {
-      s.cloth = rnd(0.54, 0.79);
+      s.cloth = n.state === 'chase' ? 0.38 : rnd(0.54, 0.79);
       SFX.at(() => {
-        this.rustle(rnd(940, 1200), changing ? 0.085 : 0.057, 0.23, 0.068);
-        this.rustle(rnd(2800, 3450), 0.023, 0.19, 0.046, 0.069);
+        const v = (changing ? 1.4 : s.side ? 1.05 : 0.84) * clamp((3 - d) / 1.6, .5, 1.35);
+        this.rustle(rnd(940, 1200), 0.057 * v, 0.23, 0.068);
+        this.rustle(rnd(2800, 3450), 0.023 * v, 0.19, 0.046, 0.069);
+        // 跨步時兩袖交錯，蹲下時多一層較長的布料拉扯。
+        this.rustle(changing ? 490 : 670, .066 * v, changing ? .34 : .19, .048, .13, 1.8);
       }, n, 1.1, false, 'people');
     }
     // 先聽見鑰匙碰撞，再聽到近處的吸氣、吐氣。追逐時呼吸加快。
-    if (n.moving && closing && d < 4.8 && s.keys <= 0) {
-      s.keys = rnd(3.5, 5.5);
+    const enter = near && !s.near;
+    s.near = near;
+    if (n.moving && closing && d < 4.8 && (s.keys <= 0 || (enter && s.sinceKeys > .65))) {
+      s.keys = near ? rnd(1.55, 2.45) : rnd(3.5, 5.5);
+      s.sinceKeys = 0;
       SFX.at(() => {
-        for (const delay of [0, 0.045, 0.105]) {
-          this.rustle(rnd(2800, 4650), 0.16, 0.075, 0.002, delay, 23);
-          this.rustle(rnd(5200, 6800), 0.085, 0.038, 0.001, delay, 13);
+        const v = clamp((5.2-d)/2.9, .32, 1.16);
+        for (const delay of [0, rnd(.035,.06), rnd(.09,.125)]) {
+          this.rustle(rnd(2800, 4650), 0.16 * v, 0.075, 0.002, delay, 23);
+          this.rustle(rnd(5200, 6800), 0.085 * v, 0.038, 0.001, delay, 13);
+        }
+        if (near) {
+          this.rustle(1730, .09 * v, .15, .003, .052, 12);
+          this.rustle(3570, .066 * v, .12, .003, .18, 32);
         }
       }, n, 0.87, false, 'people');
     }
@@ -239,6 +299,30 @@ const Soundscape = {
         this.rustle(rnd(695, 800), 0.087 * v, 0.6 * pace, 0.19 * pace, 0.46 * pace, 1.45);
       }, n, 1.62, false, 'people');
     }
+  },
+  // 依懷疑值積分節拍，突然被盯上時不用等上一個慢拍結束。每次只排一組心跳。
+  beat(owner, risk, dt) {
+    if (!this.options.heartbeat || !this.levels.people || !SFX.ctx || SFX.muted || G.paused || document.hidden) return;
+    const k = clamp(risk || 0, 0, 1);
+    const phase = (this.pulses.get(owner) ?? 1) + dt / lerp(.92, .33, k);
+    this.pulses.set(owner, phase >= 1 ? 0 : phase);
+    if (phase < 1) return;
+    const phone = this.output === 'speaker';
+    for (const delay of [0, lerp(.155,.093,k)]) {
+      const vol = (.096 + .135*k) * (delay ? .65 : 1);
+      SFX.tone(delay ? 67 : 79, .135, { type:'sine', vol, delay, to:40, attack:.012, channel:'people' });
+      // 小喇叭也能重現的短促胸腔共鳴。
+      SFX.tone(delay ? 164 : 198, .089, { type:'sine', vol:vol*(phone ? .78 : .18), delay, to:90, attack:.007, channel:'people' });
+    }
+  },
+  watch(area, folk, dt) {
+    let risk = 0;
+    if (!area.cat.und) {
+      for (const n of area.viewers || folk) if (n && !n.hidden && n.susp > risk) risk = n.susp;
+      if (area.eyes) for (const n of area.eyes) if (!n.hidden && n.susp > risk) risk = n.susp;
+    }
+    if (risk > .08) this.beat(area, risk, dt);
+    else this.pulses.delete(area);
   },
   curtain(sc) {
     const w = sc.wang;
@@ -287,7 +371,9 @@ const Soundscape = {
     if (area.kind === 'night' && !sc.zone && this.levels.ambient) this.weather(sc, dt);
     if (!this.levels.people || (area.kind !== 'night' && area.kind !== 'day')) return;
     if (!sc.zone && area.kind === 'night') this.curtain(sc);
-    for (const n of area.kind === 'day' ? area.people : nightFolk(area)) this.nearby(area, n, dt);
+    const folk = area.kind === 'day' ? area.people : nightFolk(area);
+    if (area.kind === 'night') this.watch(area, folk, dt);
+    for (const n of folk) this.nearby(area, n, dt);
   },
 };
 Soundscape.load();

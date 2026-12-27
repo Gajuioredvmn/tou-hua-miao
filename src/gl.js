@@ -34,12 +34,20 @@ precision mediump float;
 `;
 const NPL = 10, NSL = 3;
 const ZERO3 = [0, 0, 0], ONE3 = [1, 1, 1];
-const LIT_VS = `
+// 影子與實體模型沿用相同的花莖、樹枝彎曲量。
+const FLEX83 = `
+uniform vec3 uFlex83;
+vec3 flex83(vec3 p) {
+  float rise=max(0.0,p.y-uFlex83.z);
+  p.xz+=uFlex83.xy*(rise*rise);
+  return p;
+}`;
+const LIT_VS = FLEX83+`
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
 uniform mat4 uVP; uniform mat4 uSVP; uniform vec3 uShOff; uniform float uTime; uniform float uSway; uniform vec3 uBrush; uniform float uGlassShift; uniform vec3 uOff; uniform float uFat; uniform vec3 uScl;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
 void main() {
-  vec3 q = aPos * uScl + uOff + aNor * uFat;
+  vec3 q = flex83(aPos * uScl) + uOff + aNor * uFat;
   // 風：花草的上半截輕輕搖
   if (uSway > 0.0) q.x += (1.0 - aUV.y) * uSway * (sin(uTime * 1.7 + aPos.x * 0.35 + aPos.z * 1.3) + 0.45 * sin(uTime * 4.1 + aPos.z * 2.7));
   // 草叢是一次繪製的靜態網格，在頂點著色器中只撥開接觸花喵的葉子。
@@ -51,12 +59,12 @@ void main() {
     q.x += q.y * uBrush.z * sin(uTime*2.1 + q.x + q.z);
   }
   vPos = q; vNor = aNor; vUV = aUV + vec2(uGlassShift,0.0); gl_Position = uVP * vec4(q, 1.0);
-  vec4 sp = uSVP * vec4(aPos + uOff + aNor * 0.05 + uShOff, 1.0); vSh = sp.xyz * 0.5 + 0.5;
+  vec4 sp = uSVP * vec4(q + aNor * 0.05 + uShOff, 1.0); vSh = sp.xyz * 0.5 + 0.5;
 }`;
 // 月光／陽光的影子圖：深度塞進 RGBA
-const SHD_VS = `
+const SHD_VS = FLEX83+`
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV; uniform mat4 uVP; uniform vec3 uOff; varying vec2 vUV;
-void main() { vUV = aUV; vec4 p = uVP * vec4(aPos + uOff, 1.0); gl_Position = p; }`;
+void main() { vUV = aUV; vec4 p = uVP * vec4(flex83(aPos) + uOff, 1.0); gl_Position = p; }`;
 const SHD_FS = `precision highp float;
 uniform sampler2D uTex; varying vec2 vUV;
 void main() { if (texture2D(uTex, vUV).a < 0.5) discard;
@@ -228,6 +236,20 @@ uniform highp sampler2D uDepth;
 uniform vec4 uLens; // 投影矩陣的 z 係數、對焦距離、鏡頭目標距離
 uniform vec2 uRadius;
 uniform vec3 uAir;
+uniform vec4 uBeamA[2]; uniform vec4 uBeamB[2]; uniform float uFocus83;
+// 以視線和光柱中心線的最近點估算散射，場景的實際深度會截短光路。
+float shaft83(vec3 ray,float depth,vec4 a,vec4 b){
+  vec3 axis=b.xyz-a.xyz;
+  float inv=1.0/dot(ray,ray);
+  vec3 lateral=axis-ray*(dot(ray,axis)*inv);
+  float t=clamp(-dot(a.xyz,lateral)/max(0.015,dot(lateral,lateral)),0.0,1.0);
+  vec3 p=a.xyz+axis*t;
+  float along=dot(ray,p)*inv;
+  float w=b.w*mix(0.16,1.0,t);
+  float r=length(p-ray*along)/w;
+  float clip=smoothstep(-w,w,depth-along)*smoothstep(0.0,1.0,along);
+  return a.w*(1.0-smoothstep(0.05,1.0,r))*clip*(1.0-0.77*t);
+}
 float viewDepth(vec2 uv) {
   return uLens.y / (texture2D(uDepth, uv).r * 2.0 - 1.0 + uLens.x);
 }
@@ -243,24 +265,32 @@ void main() {
   vec3 s = texture2D(uScene, vUV).rgb;
   vec3 bl = texture2D(uBlur, vUV).rgb;
   float y = vUV.y;
+  float light83=0.0;
   float m = 1.0 - smoothstep(uTilt.x - 0.22, uTilt.x, y) + smoothstep(uTilt.y, uTilt.y + 0.18, y);
   if (uLens.z > 0.0) {
     float z = viewDepth(vUV);
     vec2 span = uRadius / max(z, 1.0);
     float occ = cavity(z, span * vec2(0.055, 0.0), 0.055) + cavity(z, span * vec2(0.0, 0.055), 0.055)
               + cavity(z, span * vec2(0.104, 0.104), 0.147) + cavity(z, span * vec2(0.104, -0.104), 0.147);
-    s *= 1.0 - vec3(0.96, 0.90, 0.76) * min(0.42, 0.153 * occ);
+    if(uFocus83>0.0){
+      float fine=cavity(z,span*vec2(0.024,0.024),0.033)+cavity(z,span*vec2(-0.024,0.024),0.033);
+      occ+=0.39*fine;
+      vec3 ray=vec3((vUV-0.5)/uRadius,-1.0);
+      for(int j=0;j<2;j++)if(uBeamA[j].w>0.0)light83+=shaft83(ray,z,uBeamA[j],uBeamB[j]);
+    }
+    s *= 1.0 - vec3(0.93, 0.87, 0.76) * min(0.42, 0.153 * occ);
     // 依照世界距離對焦，保留主角附近的花和移動路線。高處遠景泛出一點空氣色。
     float d = z - uLens.z;
     float farBlur = smoothstep(1.55, 6.2, d);
     float nearBlur = smoothstep(1.6, 4.5, -d);
-    m = 0.33 * farBlur + 0.48 * nearBlur;
+    m = (0.33+0.085*uFocus83)*farBlur+(0.48+0.07*uFocus83)*nearBlur;
+    if (uFocus83>1.5) m+=0.20*smoothstep(0.8,3.9,abs(d));
     float haze = smoothstep(0.45, 7.0, z - uLens.w);
     s = mix(s, uAir, haze * 0.34);
     bl = mix(bl, uAir, haze * 0.34);
   }
   vec3 c = mix(s, bl, clamp(m, 0.0, 1.0));
-  c += texture2D(uBloom, vUV).rgb * uBloomK;
+  c += texture2D(uBloom, vUV).rgb * uBloomK + vec3(1.0,0.73,0.43)*light83;
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(vec3(l), c, uSat) * uGrade;
   // 電影感：亮部柔和收住、暗部偏冷、亮部偏暖
@@ -278,6 +308,7 @@ void main() {
 
 const GL3 = {
   q: 1, qPr: 1, ok: false, gl: null, cv: null, gen: 1, aa: false, maxTex: 2048, cssW: 1, cssH: 1, pr: 1, pitch: 0.9,
+  get frugal83() { return this.q===0 || R3.qMode==='balanced' || R3.qMode==='auto' && R3.qLow>0; },
   init(canvas) {
     try {
       const at = { antialias: true, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' }, g2 = canvas.getContext('webgl2', at);
@@ -292,6 +323,9 @@ const GL3 = {
   setup() {
     const gl = this.gl;
     this.gen++; this.anis = undefined;
+    this.shF=this.torchF=null;
+    this.shOn=this.torchOn=this.flex83=this.inPuddle82=false;
+    this.lastReveal82=null;this.revealing82=false;
     this.texMap = new WeakMap();
     this.lit = this.program(LIT_VS, LIT_FS, ['aPos', 'aNor', 'aUV']);
     this.col = this.program(COL_VS, COL_FS, ['aPos', 'aCol', 'aUV']);
@@ -352,13 +386,16 @@ const GL3 = {
     // 像素預算：太大的螢幕降一點解析度，手機才跑得動
     const ultra = R3.qMode === 'ultra';
     let pr = ultra ? clamp(dpr || 1, 1.25, 2.5) : Math.min(dpr || 1, R3.qMode === 'eco' ? 1.5 : 2);
-    const budget = ultra ? 3.6e6 : 2.4e6;
+    const budget = ultra ? 3.6e6 : !this.q ? 1.55e6 : this.frugal83 ? 2.0e6 : 2.4e6;
     if (cssW * cssH * pr * pr > budget) pr = Math.sqrt(budget / (cssW * cssH));
-    this.pr = Math.max(0.75, pr * (this.qPr || 1));
-    this.cv.width = Math.round(cssW * this.pr); this.cv.height = Math.round(cssH * this.pr);
+    this.pr = Math.min(this.maxTex/Math.max(cssW,cssH), Math.max(Math.min(0.75,pr),pr*(this.qPr||1)));
+    const width=Math.max(1,Math.round(cssW*this.pr)),height=Math.max(1,Math.round(cssH*this.pr));
+    if(this.cv.width!==width || this.cv.height!==height) {
+      this.releasePost();
+      this.cv.width=width;this.cv.height=height;
+    }
     this.cv.style.width = cssW + 'px'; this.cv.style.height = cssH + 'px';
     this.aspect = cssW / cssH;
-    this.releasePost();
   },
   // 相機：看著 target，從南邊上方往下看
   camera(tx, ty, tz, dist, pitch, fov, near) {
@@ -424,6 +461,8 @@ const GL3 = {
     if (o.puddle || this.inPuddle82) gl.uniform4fv(L.u.uPuddle,o.puddle || [0,0,0,0]);
     if (o.puddle) gl.uniform3fv(L.u.uPoolBasis,o.basis);
     this.inPuddle82=!!o.puddle;
+    if(o.flex83 || this.flex83)gl.uniform3fv(L.u.uFlex83,o.flex83 || ZERO3);
+    this.flex83=!!o.flex83;
     gl.uniform1f(L.u.uGlassShift, o.glassShift || 0);
     gl.uniform1f(L.u.uAlphaTest, o.alphaTest === undefined ? 0.5 : o.alphaTest);
     gl.uniform1f(L.u.uUnlit, o.unlit || 0);
@@ -476,7 +515,7 @@ const GL3 = {
     if (o.blend) this.blend(null);
   },
   // 只寫深度、不上色：半透明的模型先畫這一次，才不會看到自己裡面的面
-  depthOnly(m, canvas, o = {}) { const gl = this.gl; if (!m || !m.n) return; this.upload(m); this.useLit({ off: o.off, scl: o.scl, reveal:o.reveal, alphaTest: o.reveal?0.96:0.5 }); this.bindLitAttribs(m.buf); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex(canvas || this.white)); gl.colorMask(false, false, false, false); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.colorMask(true, true, true, true); },
+  depthOnly(m, canvas, o = {}) { const gl = this.gl; if (!m || !m.n) return; this.upload(m); this.useLit({ off: o.off, scl: o.scl, reveal:o.reveal, flex83:o.flex83, alphaTest: o.reveal?0.96:0.5 }); this.bindLitAttribs(m.buf); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex(canvas || this.white)); gl.colorMask(false, false, false, false); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.colorMask(true, true, true, true); },
   // 變淡的家具還是留一圈描邊，才看得出那裡有東西
   rimOnly(m, canvas, o = {}, al = 0.6) { const gl = this.gl; if (!m || !m.n || this.q === 0) return; this.useLit({ off: o.off, scl: o.scl, alphaTest: 0, alpha: al }); this.blend('alpha'); this.bindLitAttribs(m.buf); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex(canvas || this.white)); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.uniform1f(this.lit.u.uFat, 0.02); gl.uniform1f(this.lit.u.uUnlit, 1); gl.uniform4f(this.lit.u.uTint, 0.05, 0.05, 0.12, 1); gl.drawArrays(gl.TRIANGLES, 0, m.n); gl.cullFace(gl.BACK); gl.disable(gl.CULL_FACE); gl.uniform1f(this.lit.u.uFat, 0); this.blend(null); },
   // 立牌：list = [{img, v(48 floats), tint, minLight, unlit, alpha}]
@@ -560,11 +599,19 @@ const GL3 = {
     }
     return m.bounds82=q;
   },
+  releaseShadow83() {
+    for(const key of ['shF','torchF']) {
+      const t=this[key];this[key]=null;
+      if(!t || t.gen!==this.gen)continue;
+      this.gl.deleteFramebuffer(t.f);this.gl.deleteRenderbuffer(t.rb);this.gl.deleteTexture(t.t);
+    }
+    this.shOn=this.torchOn=false;
+  },
   shadowTarget(torch=false) {
     if (!this.shd || this.q === 0) return null;
     const key=torch?'torchF':'shF';
     if (this[key] && this[key].gen===this.gen) return this[key].ok?this[key]:null;
-    const gl = this.gl, n = torch ? 384 : this.maxTex >= 4096 ? 2048 : 1024;
+    const gl = this.gl, n = torch ? 384 : this.maxTex >= 4096 && !this.frugal83 ? 2048 : 1024;
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     for (const k of ['TEXTURE_MIN_FILTER', 'TEXTURE_MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl[k], gl.NEAREST);
@@ -574,7 +621,7 @@ const GL3 = {
     const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, n, n);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
     const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    this[key] = { gen:this.gen, ok,t,f,n };
+    this[key] = { gen:this.gen, ok,t,f,n,rb };
     return ok ? this[key] : null;
   },
   // meshes = [{mesh,img}]、sprites = 立牌（轉成面向月亮，影子才是完整的輪廓）
@@ -613,7 +660,16 @@ const GL3 = {
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.viewport(0, 0, T.n, T.n);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clearColor(1, 1, 1, 1); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(S.p); gl.uniformMatrix4fv(S.u.uVP, false, vp); gl.uniform1i(S.u.uTex, 0); gl.activeTexture(gl.TEXTURE0);
-    for (const m of meshes) { if (!m.mesh || !m.mesh.n) continue; this.upload(m.mesh); this.bindLitAttribs(m.mesh.buf); gl.uniform3fv(S.u.uOff, (m.o && m.o.off) || ZERO3); gl.bindTexture(gl.TEXTURE_2D, this.tex(m.img || this.white)); gl.drawArrays(gl.TRIANGLES, 0, m.mesh.n); }
+    let bent=false;
+    for (const m of meshes) {
+      if (!m.mesh?.n) continue;
+      this.upload(m.mesh); this.bindLitAttribs(m.mesh.buf);
+      gl.uniform3fv(S.u.uOff, m.o?.off || ZERO3);
+      if(bent || m.o?.flex83)gl.uniform3fv(S.u.uFlex83,m.o?.flex83 || ZERO3);
+      bent=!!m.o?.flex83;
+      gl.bindTexture(gl.TEXTURE_2D, this.tex(m.img || this.white)); gl.drawArrays(gl.TRIANGLES, 0, m.mesh.n);
+    }
+    if(bent) gl.uniform3fv(S.u.uFlex83,ZERO3);
     gl.uniform3fv(S.u.uOff, ZERO3);
     if (sprites.length) {
       const h = Math.hypot(L[0], L[2]) || 1, px = L[2] / h, pz = -L[0] / h, data = new Float32Array(sprites.length * 48), sq = Math.cos(this.pitch);
@@ -641,7 +697,8 @@ const GL3 = {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
     const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    return ok ? { f, t, w, h } : null;
+    if(!ok){gl.deleteFramebuffer(f);gl.deleteTexture(t);return null;}
+    return {f,t,w,h};
   },
   // WebGL 2 高畫質使用真正的場景深度。舊裝置、低畫質或附件建立失敗時沿用原本的畫面複製。
   depthTarget(F) {
@@ -658,7 +715,7 @@ const GL3 = {
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
       F.f = f; F.depth = depth;
       // 高像素密度螢幕省下多重取樣的記憶體。
-      if (this.aa && W * H <= 1100000 && this.pr < 1.6) {
+      if (!this.frugal83 && this.aa && W * H <= 1100000 && this.pr < 1.6) {
         const counts = fmt => gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES);
         const ds = counts(gl.DEPTH_COMPONENT24), n = counts(gl.RGBA8).find(v => v > 1 && v <= 4 && ds.includes(v));
         if (n) {
@@ -702,8 +759,8 @@ const GL3 = {
     if (this.gl2 && this.q) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const fb = { gen: this.gen, q: this.q, scene: sc, W, H, a: this.makeFbo(q, r), b: this.makeFbo(q, r), c: this.makeFbo(q, r), d: this.makeFbo(q, r) };
-    fb.ok = !!(fb.a && fb.b && fb.c && fb.d);
+    const fb = { gen: this.gen, q: this.q, scene: sc, W, H, a: this.makeFbo(q, r), b: this.makeFbo(q, r), c: this.makeFbo(q, r), d: this.q ? this.makeFbo(q, r) : null };
+    fb.ok = !!(fb.a && fb.b && fb.c && (fb.d || !this.q));
     if (fb.ok && this.gl2 && this.q) this.depthTarget(fb);
     if (!fb.depth) {
       // 預設畫布為 alpha:false。複製時沿用 RGB，否則 WebGL 2 會因缺少來源 alpha 拒絕複製。
@@ -745,10 +802,11 @@ const GL3 = {
     const blur = (src, dst, dx, dy) => this.pass(this.ppBlur, dst, u => { gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(u.uTex, 0); gl.uniform2fv(u.uDir, [dx / src.w, dy / src.h]); });
     // 光暈
     down(F.scene, F.a, o.thresh === undefined ? 0.72 : o.thresh);
-    blur(F.a, F.b, 1, 0); blur(F.b, F.a, 0, 1); blur(F.a, F.b, 2, 0); blur(F.b, F.a, 0, 2);
+    blur(F.a,F.b,1,0); blur(F.b,F.a,0,1);
+    if(!this.frugal83){blur(F.a,F.b,2,0);blur(F.b,F.a,0,2);}
     // 景深模糊
     down(F.scene, F.c, 0);
-    blur(F.c, F.d, 1, 0); blur(F.d, F.c, 0, 1);
+    if(this.q){blur(F.c,F.d,1,0);blur(F.d,F.c,0,1);}
     this.pass(this.ppComp, null, u => {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, F.scene); gl.uniform1i(u.uScene, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, F.a.t); gl.uniform1i(u.uBloom, 1);
@@ -757,6 +815,15 @@ const GL3 = {
       gl.uniform4f(u.uLens, this.P[10], this.P[14], this.useDepth ? focus || this.dist : 0, this.dist);
       gl.uniform2f(u.uRadius, this.P[0] * 0.5, this.P[5] * 0.5);
       gl.uniform3fv(u.uAir, o.air || [0.28, 0.34, 0.5]);
+      const rich=this.useDepth && !this.frugal83 && this.env?.beams83;
+      gl.uniform1f(u.uFocus83,rich?(this.photo82?2:1):0);
+      if(rich){
+        const V=this.V, A=new Float32Array(8), B=new Float32Array(8);
+        const camera=([x,y,z],k)=>[V[0]*x+V[4]*y+V[8]*z+V[12],V[1]*x+V[5]*y+V[9]*z+V[13],
+          V[2]*x+V[6]*y+V[10]*z+V[14],k];
+        rich.forEach(({a,b,k,r},j)=>{A.set(camera(a,k),4*j);B.set(camera(b,r),4*j);});
+        gl.uniform4fv(u.uBeamA,A);gl.uniform4fv(u.uBeamB,B);
+      }
       gl.uniform1f(u.uBloomK, o.bloom === undefined ? 0.8 : o.bloom);
       gl.uniform2fv(u.uTilt, o.tilt || [0.22, 0.86]);
       gl.uniform1f(u.uVig, o.vig === undefined ? 0.35 : o.vig);

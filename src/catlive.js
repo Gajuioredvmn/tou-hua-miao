@@ -78,6 +78,9 @@ CatRig.prototype.drive = function (c) {
   } else if (c.jump) {
     const j = c.jump, k = j.flight !== undefined ? j.flight : j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
     goal = gaitJump(k, {}, j.x1 !== undefined ? Math.hypot(j.x1 - j.x0, (j.y1 || 0) - (j.y0 || 0)) / PAW_PX : 0, (typeof c.hop === 'number' ? c.hop : (c.hopZ || 0) * TS) / PAW_PX * (j.big ? 1.5 : 1)); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; if (k < 0.2) for (const f of ['dx', 'dy', 'ex', 'ey', 'wd', 'we']) opt.direct[f] = 70; else if (k > 0.55) for (const f of ['ax', 'ay', 'bx', 'by', 'wa', 'wb']) opt.direct[f] = 60; psi = this.heading = head; this.clip = null; this.idleN = this.idleT = this.down = 0;
+    // 跳得越高、落差越大或下落越快，就要多吸收一些衝擊。
+    const drop = (j.h0 || 0) - (j.h1 || 0);
+    this.impact83 = clamp(.55 + (j.hopPx || 14) / (64 * Math.max(.23,j.dur || .5)) + .14*drop + (j.big ? .12 : 0),.65,1.32);
     if (j.flight === 0) {
       goal = cposeQ('crouch', { py: 7.4, cy: 9.4, arch: 2.2, kp: 0.48, np: 0.64, hp: 0.12, pu: 0.9, tb: 0.3 });
       for (const f of GAIT_BODY.concat(GAIT_FEET)) opt.direct[f] = 55;
@@ -110,6 +113,9 @@ CatRig.prototype.drive = function (c) {
     const p = Bond82.greetPose(c.greet82);
     goal = cposeQ(p.n, p.o); psi = p.psi; opt.turn = p.turn; opt.k = p.k;
     this.clip = null; this.idleT = this.idleN = this.down = 0;
+  } else if (!walking && !this.landT && c.life83?.act && !c.moving && !c.und && !c.box && !c.bed && !c.carry.length) {
+    ({goal,psi,opt}=Life83.perform(c.life83.act,S));
+    this.clip=null; this.idleT=this.idleN=this.down=0;
   } else if (c.warn && c.state === 'follow' && !walking) {
     const [x, y] = c.warn.v.eye();
     goal = cposeQ('stand', { pu: 0.89, er: -0.2, el: -0.2, tb: 1.22, cam: 0.12 });
@@ -172,16 +178,26 @@ CatRig.prototype.drive = function (c) {
   this.air = !!c.jump && !c.play;
   if (landing) this.landT = 0.28;
   if (c.jump || c.play || c.climb || c.pose || c.spin !== undefined) this.landT = 0;
+  this.pressF83 = this.pressH83 = 0;
+  if (this.air && c.jump.flight === 0) {
+    this.pressH83 = .65; this.pressF83 = .23;
+  }
   if (this.landT > 0) {
     const t = 0.28 - this.landT;
     const fore = keyW([[0, 0.84], [0.05, 1], [0.16, 0.14], [0.22, -0.09], [0.28, 0]], t);
     const rear = keyW([[0, 0], [0.09, 1], [0.21, 0], [0.28, 0]], t);
+    const load = this.impact83 || 1;
+    this.pressF83 = clamp(fore*load,0,1);
+    this.pressH83 = clamp(rear*load*.9,0,1);
     if (!landing) {
-      goal.cy -= 3.25 * fore; goal.py -= 1.85 * rear;
-      goal.arch += 1.35 * fore; goal.np += 0.18 * fore; goal.tb += 0.23 * rear;
+      goal.cy -= 3.25 * fore * load; goal.py -= 1.85 * rear * load;
+      goal.arch += 1.35 * fore * load; goal.np += 0.18 * fore; goal.tb += 0.23 * rear;
+      goal.cx += .68 * fore * load; goal.hp -= .09 * rear * load;
     }
+    goal.fat = (goal.fat || 1) * (1+.073*fore*load);
+    goal.belly = (goal.belly || 1) * (1+.062*rear*load);
     opt.direct = opt.direct || {};
-    for (const f of ['cy', 'py', 'np', 'arch']) opt.direct[f] = 36;
+    for (const f of ['cy', 'py', 'np', 'arch','fat','belly']) opt.direct[f] = 36;
     this.landT = Math.max(0, this.landT - dt);
   }
   if (!walking) {
@@ -199,7 +215,7 @@ CatRig.prototype.drive = function (c) {
     if (this.rise > 0) { this.rise -= dt; const u = smooth(clamp((0.32 - this.rise) / 0.32, 0, 1)); for (const k of RISE_KEYS) goal[k] = lerp(RISE[k] === undefined ? CAT_REST[k] : RISE[k], goal[k] === undefined ? CAT_REST[k] : goal[k], u); opt.k = Math.max(opt.k || 1, 1.2); }
   }
   // 往左躺的時候整個身體要反過來翻（肚子一直朝著鏡頭）
-  if (!walking && psi !== undefined && Math.cos(psi) < 0) for (const k of ['rp', 'rc', 'hr', 'ny', 'hy', 'ty', 'yp', 'yc', 'pz', 'cz']) if (goal[k]) goal[k] = -goal[k];
+  if (!walking && !opt.chase83 && psi !== undefined && Math.cos(psi) < 0) for (const k of ['rp', 'rc', 'hr', 'ny', 'hy', 'ty', 'yp', 'yc', 'pz', 'cz']) if (goal[k]) goal[k] = -goal[k];
   if (psi !== undefined && Math.cos(psi) < 0 && (goal.th || 0.35) > 0.45) mirrorLegs(goal);
   if ((goal.th || 0) > 0.45 && R3.on && GL3.pitch) goal.th = clamp(GL3.pitch + 0.1, 0.26, 0.62);   // 躺著的時候，看下去的角度要跟場景的鏡頭一樣，身體才貼得住地板
   if (this.thO !== undefined && (goal.th === undefined ? 0.35 : goal.th) < 0.45) goal.th = this.thO;   // 鏡頭降到地上的時候，貓也要用平平的角度畫
@@ -217,6 +233,7 @@ CatRig.prototype.drive = function (c) {
       goal.tb = (goal.tb || 0) - 0.19 * wet;
     }
   }
+  if (c.life83) Life83.look(c,this,goal,psi,opt,walking);
   if (fresh) { this.snap(goal, psi); this.owner = c.keep; }
   else if (dt > 0) this.step(dt, goal, Object.assign(opt, { psi }));
   this.paws82 = c.senses81 && c.senses81.active ? catPaws82(c, this) : null;
@@ -279,6 +296,7 @@ catSprites = function (F, c, o = {}) {
   const b = pushSprite(F.sprites, a, c.x + w, cy, { lift: hop + lift0, minLight: ml, tint, unlit: o.unlit, alpha: alpha < 1 ? alpha : undefined });
   if (b && !c.home) F.sil.push(b);
   if (!c.climb) shadowAt(F, c.x + (r && !c.box ? r.midx * TS * 0.6 : 0), cy + bd * 12, (c.box || !r ? 0.78 * BOXK : clamp(r.wide * 0.98, 0.5 * CZ, 1.1)) * (1 - hop * 0.35), (c.box ? 0.27 : 0.3 * CZ) * (1 - hop * 0.35), 1 - hop * 0.4, hw);
+  if (c.life83?.fly) Life83.drawFly(F,c.life83.fly);
   if (c.box) return b;
   if (c.senses81 && c.senses81.active && c.senses81.shake) wetDrops81(F, c, hw, c.senses81.shake);
   if (!o.noGear) gearEyeGlow(F, c, lift0);

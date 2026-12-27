@@ -72,7 +72,11 @@ NightScene.prototype.render3D = function () {
   R3.pitch -= 0.14*rooftop;
   let fx = c.x + V.x * TS, fz = c.y + (0.95 + V.y - 0.62*rooftop) * TS;
   if (this.cute) { const a = this.cute.actor; fx = (c.x + a.x) / 2; fz = (c.y + a.y) / 2 + 0.25 * TS; R3.cam.tzoom = 0.7; } else R3.cam.tzoom = V.zoom;
-  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 4.45, ty: ch, fov: 0.755, zmin: 5.5, zmax: 46 }, this.map); catShake(this);
+  // 靠近新店面時，略抬取景中心，二樓窗台和花喵同時留在畫面裡。
+  const porch83=Air83.level(this) && !Film.k && !this.cute && !c.und
+    ? (1-rooftop)*smooth(clamp((12-c.y/TS)/3.2,0,1)) : 0;
+  R3.pitch -= 0.065*porch83;
+  R3.follow(fx / TS, fz / TS-1.51*porch83, R3.dt, !!this.snapCam, { w: 4.45+0.91*porch83, ty: ch+0.76*porch83, fov: 0.755, zmin: 5.5, zmax: 46 }, this.map); catShake(this);
   this.snapCam = false;
   R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.3, c.top); lowCam(this);   // 躲在車底、桌下：鏡頭降到貓的眼睛高度
   if (!Film.k && !this.cute) F.focus = GL3.project(c.x / TS, ch + 0.24, c.y / TS)[2];
@@ -327,8 +331,10 @@ NightScene.prototype.render3D = function () {
   }
   if (this.time < 1470) { wlit('lin', TEX.litWarm, { unlit: cu }); glowQuad(F.glow, 10.5, 0.95, 12.1, 0.8, [1, 0.75, 0.45, 0.25 * cu]); }
   wlit('bo', TEX.litWarm, { unlit: cu }); glowQuad(F.glow, 11.5, 0.95, 32.1, 0.8, [1, 0.75, 0.45, 0.25 * cu]);
-  wlit('shop2a', Scenery82.window(vt), { unlit: cu });
-  wlit('shop2b', Scenery82.window(vt+8), { unlit: cu });
+  if(Air83.level(this)<2) {
+    wlit('shop2a', Scenery82.window(vt), { unlit: cu });
+    wlit('shop2b', Scenery82.window(vt+8), { unlit: cu });
+  }
   if (store.neon && !outage) {
     const on = !(Math.floor(vt * 1.7) % 9 === 0 && (vt * 10) % 1 < 0.5);
     for (const p of st.up.neon) F.lit.push({ mesh: p.mesh, img: p.img, o: { unlit: on ? 1 : 0.4, alphaTest: 0.05 } });

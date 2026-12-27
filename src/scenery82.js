@@ -41,6 +41,7 @@ const Scenery82 = {
     }
   },
   shop(sc,st,F,env,eve) {
+    Air83.prepare(sc,st,F,env);
     this.clearSight(sc,st,F,env);
     // 顧店到打烊，餘暉從櫥窗移入。有揭曉動畫時也沿用當時的天色。
     const target=eve?1:0;
@@ -54,6 +55,7 @@ const Scenery82 = {
     this.street(sc,F,st,k);
   },
   night(sc,st,F,env) {
+    Air83.prepare(sc,st,F,env);
     this.clearSight(sc,st,F,env);
     const wet=sc.event==='rain', clock=clamp((sc.time-NIGHT_START)/Math.max(1,sc.end-NIGHT_START),0,1);
     const dusk=1-smooth(clamp(clock*5.5,0,1)), dawn=smooth(clamp((clock-0.78)/0.22,0,1));
@@ -121,21 +123,7 @@ const Scenery82 = {
       off:p.off,unlit:1,keepSolid:true,alpha:0.85*smooth(1-(t-p.time)/4)}});
   },
   // 花店二樓窗內的人影，與會提示玩家危險的鄰居窗戶分開。
-  window(t) {
-    if (!GL3.q || t%16>7) return TEX.litWarm;
-    const i=Math.round((0.5-0.5*Math.cos(Math.PI*(t%16)/3.5))*12);
-    if (!this.rooms) this.rooms=[];
-    if (!this.rooms[i]) {
-      const [img,g]=cvs(192,64), x=20+13*i;
-      g.drawImage(TEX.litWarm,0,0,192,64);
-      g.fillStyle='#834653';g.globalAlpha=0.8*smooth(Math.min(1,i/3));
-      g.beginPath();g.arc(x,31,12,0,TAU);g.arc(x-8,21,6,0,TAU);
-      g.ellipse(x,64,18,26,0,0,TAU);g.fill();g.globalAlpha=1;
-      g.fillStyle='#934d49';g.fillRect(94,0,5,64);g.fillRect(0,0,192,3);
-      this.rooms[i]=img;
-    }
-    return this.rooms[i];
-  },
+  window(t) { return GL3.q && t%16<=9 ? Air83.window(t,false) : TEX.litWarm; },
   // 街上的小花車與櫥窗共用一張側面圖。玻璃按每一格窗框裁掉車子的倒影。
   flowerVan() {
     const [img,g]=cvs(256,128);

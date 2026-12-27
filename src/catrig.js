@@ -152,6 +152,8 @@ function catSolve(q, psi, th) {
       if (!v && !el) break; if (v) off = V3.add(off, v, Math.min(m, 3) / BODY_K); L = go(off, pk);
     }
     if (tuck < 0.98 && tuck > 0.02) L = go(V3.mul(off, tuck), V3.mul(pk, tuck));
+    const contact = clamp(1 - (L.paw[1]/BODY_K-ground-.9)*2,0,1);
+    L.press83 = ((fr ? q.pressF83 : q.pressH83) || 0) * contact * (1-L.lm);
     return L;
   });
   // 尾巴：從骨盆後面長出來；麒麟尾只有短短一截，尾端折一個角
@@ -321,6 +323,10 @@ function drawLegFill(g, J, L, P, o) {
 function drawPaw(g, J, L, P, o) {
   // 腳掌：往前一點的橢圓、兩條趾縫、腳底是黑的
   const F = J.F, f = L.fd || F, c = J.pj(V3.add(L.paw, f, 0.55)), e = J.pj(V3.add(L.paw, f, 1.9)), d = [e[0] - c[0], e[1] - c[1]], sk = o.sock ? o.sock(L.near > 0) : null, col = sk ? sk.c : P.paw;
+  const press = L.press83 || 0;
+  if (press) {
+    g.save();g.translate(c[0],c[1]+1.45);g.scale(1+.15*press,1-.22*press);g.translate(-c[0],-c[1]-1.45);
+  }
   const T = tubePath([[c[0] - d[0] * 0.55, c[1] - d[1] * 0.55, 1.45], [c[0] + d[0] * 0.6, c[1] + d[1] * 0.6, 1.6]]);
   g.fillStyle = col; g.fill(T);
   g.save(); g.clip(T);
@@ -329,6 +335,7 @@ function drawPaw(g, J, L, P, o) {
   const S = L.lm > 0.5 ? V3.norm(V3.cross(f, J.V)) : J.R, up = L.lm > 0.5 ? V3.cross(S, f) : [0, 1, 0], tc = V3.add(L.paw, f, 2.1);
   for (const s of [-0.62, 0.62]) { const a = J.pj(V3.add(V3.add(V3.add(tc, S, s), up, 0.5), f, L.lm > 0.5 ? -1.1 : 0)), b = J.pj(V3.add(V3.add(tc, S, s * 1.15), up, L.lm > 0.5 ? 0 : -0.75)); g.strokeStyle = sk ? sk.toe : P.stripe; g.lineWidth = 0.5; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
   g.restore();
+  if (press) g.restore();
 }
 function pawPath(J, L, e) { const f = L.fd || J.F, c = J.pj(V3.add(L.paw, f, 0.55)), x = J.pj(V3.add(L.paw, f, 1.9)), d = [x[0] - c[0], x[1] - c[1]]; return tubePath([[c[0] - d[0] * 0.55, c[1] - d[1] * 0.55, 1.45], [c[0] + d[0] * 0.6, c[1] + d[1] * 0.6, 1.6]], e); }
 function drawTail(g, J, P, o) {

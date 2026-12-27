@@ -8,7 +8,9 @@ function catNodes(J, q) {
   for (const L of J.legs) {
     const [A, K, Hk, W] = L.pts.map(p => p[0]), S = L.front ? J.Sc : J.Sp, d1 = V3.sub(K, A), d2 = V3.sub(Hk, K), d3 = V3.sub(W, Hk), u1 = V3.norm(d1), u2 = V3.norm(d2), u3 = V3.norm(d3), l1 = V3.len(d1), l2 = V3.len(d2), l3 = V3.len(d3), up = u => V3.mul(u, -1);
     N.push(fr(V3.norm(V3.mix(up(u1), L.front ? J.Dc : J.Dp, LEG_CAP)), S, A, [1, l1, 1]), fr(up(u1), S, V3.mix(A, K, 0.5), [1, l1, 1]), fr(up(V3.norm(V3.add(u1, u2))), S, K, [1, (l1 + l2) / 2, 1]), fr(up(u2), S, V3.mix(K, Hk, 0.5), [1, l2, 1]), fr(up(V3.norm(V3.add(u2, u3))), S, Hk, [1, (l2 + l3) / 2, 1]));
-    const X = L.fd, Z = V3.norm(V3.add(S, X, -V3.dot(S, X))); N.push([X, V3.cross(Z, X), Z, W]);
+    const X = L.fd, Z = V3.norm(V3.add(S, X, -V3.dot(S, X))), Y = V3.cross(Z,X), p = L.press83;
+    // 肉球接地時壓扁、向兩旁攤開，掌心往下降以免腳底浮起。
+    N.push(p ? [V3.mul(X,1+.09*p), V3.mul(Y,1-.24*p), V3.mul(Z,1+.19*p), V3.add(W,Y,-.23*p)] : [X,Y,Z,W]);
   }
   const T = J.tail.map(p => p[0]), S = J.Sp; { const P = []; const n = T.length - 1; for (let i = 0; i < 6; i++) { const f = i / 5 * n, k = Math.min(n - 1, Math.floor(f)); P.push(V3.mix(T[k], T[k + 1], f - k)); } let Sp = S; for (let i = 0; i < 6; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(5, i + 1)], t = V3.sub(b, a), l = V3.len(t), f = fr(V3.mul(t, 1 / l), Sp, P[i], [1, l, 1]); Sp = f[2]; N.push(f); } }   // 每一節接著上一節轉，尾巴捲起來才不會打結
   return N;

@@ -312,7 +312,7 @@ class HomeFolk extends NightNPC {
       else if (P.ph === 'scan') {
         const lit = here ? beamLit(hm, P) : 0; P.lit += (lit - P.lit) * Math.min(1, dt * 14); if (lit > 0.3) { P.stick = 0.55; P.ex = Math.min(1, P.ex + dt / P.P.rec * (0.45 + 0.55 * lit)); if (!P.seen) { P.seen = true; SFX.tone(990, 0.08, { vol: 0.12 }); } } else { P.stick = Math.max(0, P.stick - dt); P.ex = Math.max(0, P.ex - dt * 0.55); if (P.ex <= 0) P.seen = false; }
         if (P.stick > 0 && here) P.a += clamp(beamTo(P, c.x / TS) - P.a, -0.7 * dt, 0.7 * dt); else { P.a += P.dir * P.P.sp * 1.15 * dt; if (Math.abs(P.a) > P.lim && Math.sign(P.a) === P.dir) { P.a = P.lim * P.dir; P.hold = (P.hold || 0) + dt; if (P.hold > 0.35) { P.hold = 0; P.dir = -P.dir; P.turns++; } } }
-        P.hb = (P.hb || 0) - dt; if (here && P.hb <= 0) { P.hb = lerp(0.95, 0.42, P.ex); [0, 0.13].forEach((d, i) => SFX.tone(58 - i * 6, 0.1, { type: 'sine', vol: 0.16 + 0.12 * P.ex, delay: d, to: 40 })); }
+        if (here) Soundscape.beat(P, P.ex, dt);
         if (P.ex >= 1) { next('found'); this.talk(P.P.yes, 2.2); SFX.play('ex'); vibrate([60, 40, 60]); } else if ((P.turns >= 2 && P.stick <= 0) || P.t > 9 || (!here && P.t > 1.6)) { next('up'); this.talk(pick(P.P.no), 1.9); if (here) hideWin(hm, this, P); }
       }
       else if (P.ph === 'found') { if (here) c.moving = false; if (P.t > 1.0) { if (here) { this.sitK = 0; this.wantSit = false; this.at = null; this.y = P.y; hm.sleeping = false; hidePull(hm, this); return; } done(); return; } }

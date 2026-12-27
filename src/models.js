@@ -28,12 +28,17 @@ const MDL = {
     return g;
   },
   // 換一家：前一家的家具全部丟掉（貼圖、網格也從顯示卡拿掉）
-  only(id) {
+  async only(id) {
+    await Bundles83.need(id,PROP_HOME[id]||[]);
     const keep = new Set(PROP_HOME[id] || []); for (const h in PROP_HOME) for (const k of PROP_HOME[h]) if (!keep.has(k) && this.geo[k]) {
       const c = this.img[k]; delete this.geo[k]; delete this.img[k]; if (GL3.texMap) { const e = GL3.texMap.get(c); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(c); } } c.width = c.height = 1;
       for (const [q, m] of this.cache) if (q.split('|').includes(k)) { for (const x of m.buf !== undefined ? [m] : [m.rest, ...(m.legs || [])]) if (x && x.buf && x.gen === GL3.gen) { GL3.gl.deleteBuffer(x.buf); x.buf = null; x.gen = 0; } this.cache.delete(q); }
     }
-    return this.need([...keep]);
+    await this.need([...keep]);
+    // 換場後釋放舊包的壓縮字串，下次造訪可用瀏覽器的快取。
+    if(typeof PROP_PACKS83!=='undefined'){
+      for (const key of Object.values(PROP_HOME).flat()) if(!keep.has(key)) delete MODEL_DATA[key];
+    }
   },
   has(k) { return this.ok && !!this.geo[k]; },
   // 換烤漆：只動薄荷綠的地方，座墊、輪子、燈不變

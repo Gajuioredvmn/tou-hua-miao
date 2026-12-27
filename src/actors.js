@@ -256,5 +256,17 @@ class Pot {
     if (this.t === 'tanhua') return G.S.pot[scene.tanhuaState ? scene.tanhuaState() : 'tanhua'];
     return G.S.pot[this.t];
   }
-  draw(ctx, scene) { shadow(ctx, this.x, this.y, 10); drawSpr(ctx, this.sprite(scene), this.x, this.y + 1); }
+  draw(ctx, scene) {
+    shadow(ctx, this.x, this.y, 10);
+    drawSpr(ctx, this.sprite(scene), this.x, this.y + 1);
+    if(!this.avail || !FLOWERS[this.t]?.festival)return;
+    ctx.save();
+    ctx.fillStyle='#ffdb6b';
+    for(let i=0;i<3;i++){
+      const a=(scene.cat?.t||0)*1.8+TAU*i/3;
+      const x=Math.round(this.x+6*Math.cos(a)),y=Math.round(this.y-14+3*Math.sin(a));
+      ctx.fillRect(x-1,y,3,1);ctx.fillRect(x,y-1,1,3);
+    }
+    ctx.restore();
+  }
 }

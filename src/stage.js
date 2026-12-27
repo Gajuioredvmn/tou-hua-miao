@@ -715,9 +715,16 @@ const AlleyLife = {
       }
       if (!y && GL3.q) ringVerts(F.decalAdd,x,z,r*1.18,0.016,[0.51,0.78,1,0.38*alpha]);
     };
-    if(GL3.q) for(const [x,h,z] of st.eaves) {
+    if(GL3.q) for(const [x,h0,z0] of st.eaves) {
+      const canopy=z0===5.64 && Air83.level(sc)>0;
+      const h=canopy?1.39:h0,z=canopy?5.795:z0;
       if(Math.abs(z-c.y/TS)>8 || Math.abs(x-c.x/TS)>7) continue;
       const phase=(t*(1.07+0.24*Math.cos(x*8))+x*4.35+z)%1;
+      if(z0===5.64 && phase>0.69) {
+        const r=(phase-0.69)/0.31;
+        const roof=k=>[x,(canopy?1.97:1.89)-k*(canopy?0.31:0.34),5+k*(z-5)];
+        this.thread(F.decalAdd,roof(Math.max(0,r-0.22)),roof(r),0.008,[0.63,0.8,1,0.42]);
+      }
       if(phase<0.65) {
         const q=phase/0.65, y=h*(1-q*q);
         this.thread(F.decalAdd,[x,y,z],[x,Math.min(h,y+0.045+0.14*q),z],0.008,[0.62,0.78,1,0.68]);
