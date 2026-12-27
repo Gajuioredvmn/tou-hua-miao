@@ -7,7 +7,10 @@ const Scenery82 = {
     if (!F.player || c.und || sc.mode === 'raid' || Film.k > 0.4) return;
     const o = [c.x/TS, (c.h || 0)+0.32+(c.hop || 0)/TS, c.y/TS+0.045];
     const d = GL3.camPos.map((v,i) => v-o[i]);
-    env.reveal = [...o, c.running ? 0.71 : 0.62];
+    const tall = c.jump ? .13 : c.carry?.length ? .067 : 0;
+    const target = (c.running ? .78 : .66)+tall;
+    sc.reveal86 = lerp(sc.reveal86||target,target,1-Math.exp(-R3.dt*10));
+    env.reveal = [...o, sc.reveal86];
     const kept=[], faded=[];
     for (const part of F.lit) {
       const opts=part.o || {}, m=part.mesh;
@@ -94,7 +97,7 @@ const Scenery82 = {
   },
   rain(sc,F,st) {
     const c=sc.cat,x=c.x/TS,z=c.y/TS,t=c.t;
-    if (!GL3.q) return;
+    if (GL3.q) {
     if (!st.pools82) st.pools82=PUDDLES.map(([x,z,r])=>{
       const m=new MeshBuilder(), h=0.016, d=r*0.76;
       m.quad(GL3.white,[x-r,h,z-d],[x+r,h,z-d],[x+r,h,z+d],[x-r,h,z+d],[0,1,0]);
@@ -107,10 +110,10 @@ const Scenery82 = {
     const basis=w?[(v[16]-v[0])/w,(v[18]-v[2])/w,v[9]]:ZERO3;
     for (const p of st.pools82) if (Math.abs(p.z-z)<11 && Math.abs(p.x-x)<8)
       F.blend.push({mesh:p.mesh,img:F.player?.img || GL3.white,o:{puddle,basis,ripples84:Air84.ripples(sc,F,p),keepSolid:true}});
-    if (!st.paw82) st.paw82=this.paw();
+    }
     const last=sc.step82, marks=(sc.prints82 || []).filter(p=>t-p.time<4);
     const dist=last && Math.hypot(x-last.x,z-last.z);
-    if (!c.moving || c.jump || c.hop || c.box || c.und || !last || dist>1.5)
+    if (G.paused || !c.moving || c.jump || c.hop || c.box || c.und || c.hidden || !last || dist>1.5)
       sc.step82={x,z,side:1};
     else if (dist>=0.29) {
       const a=Math.atan2(x-last.x,last.z-z), d=last.side*0.094;
@@ -119,8 +122,7 @@ const Scenery82 = {
       sc.step82={x,z,side:-last.side};
     }
     sc.prints82=marks.slice(-12);
-    for(const p of sc.prints82) F.blend.push({...st.paw82[p.idx],o:{
-      off:p.off,unlit:1,keepSolid:true,alpha:0.85*smooth(1-(t-p.time)/4)}});
+    Atmosphere86.trail(sc,F);
   },
   // 花店二樓窗內的人影，與會提示玩家危險的鄰居窗戶分開。
   window(t) { return GL3.q && t%16<=9 ? Air83.window(t,false) : TEX.litWarm; },

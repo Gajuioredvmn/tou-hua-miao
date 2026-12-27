@@ -116,13 +116,13 @@ class DayScene {
     if (!avail.length && !st.neon && !this.bouquets.length) return false;
     const key = SHOPPER_KEYS[(this.shopperN++ * 3 + this.n) % SHOPPER_KEYS.length];
     const h = new Human(key, SHOP_DOOR_OUT[0] + rnd(-5, 5), SHOP_DOOR_OUT[1], 'up');
-    h.shop = { st: 'in', want: null, wantN: 0, carry: null, t: 0, via: null };
+    h.shop = { guest86:key, st: 'in', want: null, wantN: 0, carry: null, t: 0, via: null };
     if (this.bouquets.length && (!avail.length || Math.random() < 0.7)) {
       // 花束擺在櫃台上：客人走到櫃台前面挑
       h.shop.want = 'bouquet'; h.shop.wantN = 1;
       h.goTo([SHOP_DOOR_IN, [7.6 * TS, 12.0 * TS], [BQ_BROWSE[0] * TS + rnd(-3, 3), BQ_BROWSE[1] * TS]], this.rush ? 60 : 40);
     } else if (avail.length) {
-      const f = avail[Math.floor(Math.random() * avail.length)];
+      const f = Life86.prefer(this.run,key,avail)||avail[Math.floor(Math.random() * avail.length)];
       const same = avail.filter(x => x.t === f.t).length;
       h.shop.want = f.t; h.shop.wantN = Math.min(same, this.rush ? 3 : 1 + (Math.random() < 0.4 ? 1 : 0));
       const d = this.dispFor(f.t), pts = [SHOP_DOOR_IN, [7.6 * TS, 12.0 * TS]];
@@ -192,7 +192,8 @@ class DayScene {
     if (S.carryB) v += S.carryB.value;
     const pot = st.neon ? SMALL_POT_PRICE : 0, wrap = (S.carry || S.carryB) && (st.decor || 0) >= 3 ? WRAP_FEE : 0;
     const coffee = (st.expand || 0) >= 1 ? COFFEE_PRICE : 0;
-    this.sell(v + pot + wrap + coffee, pot, wrap);
+    const tip86=Life86.checkout(this,h,S.guest86);
+    this.sell(v + pot + wrap + coffee + tip86, pot, wrap);
     if (coffee) this.fx.text(REGISTER[0] * TS - 16, REGISTER[1] * TS - 4, '咖啡', '#e8c49a', 1.2, 1.1);
     if (S.carryB) this.fx.text(REGISTER[0] * TS - 6, REGISTER[1] * TS - 10, S.carryB.name, '#ffb3c8', 1.4, 1.2);
     S.carry = null; S.st = 'out'; S.outB = S.carryB; S.carryB = null;

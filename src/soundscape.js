@@ -245,6 +245,8 @@ const Soundscape = {
   // 反射的延遲與頻寬取決於花喵所在的位置。每條音軌共用，不為每個聲音重建回聲。
   spaces: {
     dry: { gain:1, cut:20000 },
+    room86: { gain:.97, cut:17100, hz:2960, echoes:[[.014,.155],[.033,.094]] },
+    hall86: { gain:.96, cut:18600, hz:3550, echoes:[[.027,.18],[.063,.094],[.091,.05]] },
     alley: { gain:1, cut:20000, hz:2550, echoes:[[.048,.18],[.103,.085]] },
     box: { gain:.79, cut:3250, hz:1050, echoes:[[.007,.26],[.016,.12]] },
     truck: { gain:.73, cut:1650, hz:1710, echoes:[[.014,.28],[.031,.145]] },
@@ -253,6 +255,9 @@ const Soundscape = {
   space(scene) {
     if (scene.cat?.und?.k === 'truck') return 'truck';
     if (scene.cat?.box) return 'box';
+    if (scene.kind==='night'&&scene.zone?.isHome&&scene.zone.D){
+      return scene.zone.D.id==='mansion'?'hall86':'room86';
+    }
     if (scene.kind !== 'night' || scene.zone) return 'dry';
     if (scene.cat?.top && scene.onRoof?.()) return 'roof';
     return 'alley';
@@ -379,7 +384,12 @@ const Soundscape = {
         this.rustle(535*k,(soft ? .098 : .24)*v,.117,.012,delay+.061,2.1,e.sole);
       }
     }
-    if (floor === 'wood') {
+    if (floor === 'wet' && !level) {
+      // 鞋跟落地和鞋尖撥水有不同的起音。
+      this.rustle(850*k,.155*v,.092,.004,delay);
+      this.rustle(3510*k,.109*v,.148,.022,delay+.013);
+      this.rustle(1740*k,.071*v,.082,.017,delay+.081);
+    } else if (floor === 'wood') {
       this.rustle(320*k,.48*v,.125,.003,delay,3.8);
       this.rustle(1250*k,.057*v,.06,.003,delay);
     } else if (soft || floor === 'gravel') {
@@ -528,6 +538,43 @@ const Soundscape = {
       sky = { rain: 0, strike: 0, side: 1 };
       this.skies.set(sc, sky);
     }
+    const inside=!!sc.zone?.isHome;
+    if (sky.area!==sc.zone){sky.area=sc.zone;sky.rain=0;sky.roll=12;}
+    if (inside){
+      const hm=sc.zone, c=sc.cat, floor=hm.floor;
+      const gate=floor?.gate, room=hm.room?.(c.y/TS);
+      const basement=floor?.id==='b1';
+      const door=gate&&Math.abs(floor.z1-c.y/TS)<3.5;
+      const x=door?gate.x:(c.x/TS<hm.W/2?.2:hm.W-.2);
+      const z=door?floor.z1-.12:room?.z0+.46;
+      if(!Number.isFinite(x+z))return;
+      const opening=door&&hm.doorT?1:basement?.18:.56;
+      const src={x:x*TS,y:z*TS};
+      // 窗外的雨打在玻璃上；房門打開時，高頻和聲量一併回來。
+      if((sky.rain-=dt)<=0){
+        sky.rain=.93;
+        SFX.at(()=>{
+          this.rustle(door&&hm.doorT?3120:1370,.074*opening,1.84,.82);
+          this.rustle(640,.084*opening,1.53,.52,.18);
+          if(storm)this.rustle(294,.091*opening,1.88,.87);
+        },src,1.5);
+      }
+      if(!storm)return;
+      const strike=sc.weather81.strike;
+      const flash=strike && strike!==sky.strike && sc.weather81.flash>0;
+      if(strike)sky.strike=strike;
+      // 部分住宅暫停戶外天氣時鐘，以室內經過的遊戲秒數補上遠雷。
+      sky.roll=(sky.roll??12)-dt;
+      if(flash||sky.roll<=0){
+        sky.roll=rnd(13,23);
+        const lag=flash?.43:.82;
+        SFX.at(()=>{
+          this.rustle(192,.73*opening,1.43,.16,lag,1.23);
+          this.rustle(103,.85*opening,2.19,.32,lag+.31);
+        },src,2.46);
+      }
+      return;
+    }
     if ((sky.rain -= dt) <= 0) {
       sky.rain = 0.93; sky.side *= -1;
       SFX.at(() => {
@@ -552,7 +599,7 @@ const Soundscape = {
     if (!SFX.ctx || SFX.muted || document.hidden || G.paused || !(dt > 0) || !sc?.cat) return;
     const area = sc.zone || sc;
     if (area.mode !== 'play' || (sc.zone && !area.isHome)) return;
-    if (area.kind === 'night' && !sc.zone && this.levels.ambient) this.weather(sc, dt);
+    if (area.kind === 'night' && sc.kind==='night' && this.levels.ambient) this.weather(sc, dt);
     if (area.kind !== 'night' && area.kind !== 'day') return;
     if (this.levels.ambient && sc.kind !== 'work') this.walk(area);
     if (!this.levels.people) return;

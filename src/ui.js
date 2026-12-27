@@ -195,10 +195,11 @@ const UI = {
   pause() {
     if (this.modalOpen || !G.scene || G.scene.kind === 'title') return;
     if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
+    if(G.explore86)return Progress86.pause();
     Day84.flush();
-    const html = `<h2>暫停</h2>
+    const html = `<h2>暫停</h2><p class="pause-save86">${Progress86.state()}</p>
       <nav class="nav81 pause82"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}
-        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button><button data-page="neighborhood85">巷弄日記</button><button data-page="courtyard85">花喵庭院</button>':''}
+        ${['day','night'].includes(G.scene.kind)?'<button data-page="life86">第二人生</button><button data-page="bond">貓咪相簿</button><button data-page="spring83">四季花語</button><button data-page="alley84">巷口拾光</button><button data-page="neighborhood85">巷弄日記</button><button data-page="courtyard85">花喵庭院</button>':''}
         ${Photo82.allowed(G.scene)?'<button data-page="photo">拍照</button>':''}
         ${G.scene.kind==='night'?'<button data-page="secrets">祕境地圖</button>':''}
       </nav>
@@ -232,7 +233,7 @@ const UI = {
     const back = () => { this.closeModal(); this.pause(); };
     for (const b of this.cardEl.querySelectorAll('[data-page]')) b.onclick = () => ({
       settings: () => Prefs81.open(back), save: () => Vault81.open(back),
-      neighborhood85:()=>Neighborhood85.open(G.run,back),courtyard85:()=>Courtyard85.open(G.run,back),
+      life86:()=>Life86.open(G.run,back), neighborhood85:()=>Neighborhood85.open(G.run,back),courtyard85:()=>Courtyard85.open(G.run,back),
       alley84: () => World84.open(G.run,back), spring83: () => Lounge83.open(G.run,back), bond: () => Bond82.open(back), photo: () => Photo82.open(back), secrets: () => Secrets82.guide(back),
       notes: () => NightWalk81.notes(back), layout: () => Layout81.open(G.run,back)
     })[b.dataset.page]();
@@ -428,8 +429,10 @@ const UI = {
           <button type="button" class="tab ${tab === 'garden' ? 'on' : ''} ${BD.garden ? 'dot' : ''}" data-tab="garden" role="tab" aria-selected="${tab === 'garden'}">頂樓花園<small>${gardenOpen(run) ? (gardenOf(run).lv ? GARDEN_LV[gardenOf(run).lv - 1].pots + ' 盆' : '還沒蓋') : '第二個月'}</small></button>
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
-        </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button><button class="entry83" data-hub85>巷弄日記</button><button class="entry83" data-yard85>花喵庭院</button></div>':''}${body}`;
+        </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button><button class="entry83" data-hub85>巷弄日記</button><button class="entry83" data-life86>第二人生</button><button class="entry83" data-yard85>花喵庭院</button></div>':''}${body}`;
       this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), checkpoint) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      const life=this.cardEl.querySelector("[data-life86]");
+      if(life)life.onclick=()=>Life86.open(run,()=>render(false));
       const open85=this.cardEl.querySelector('[data-hub85]'),yard85=this.cardEl.querySelector('[data-yard85]');
       if(open85)open85.onclick=()=>Neighborhood85.open(run,()=>render(false));
       if(yard85)yard85.onclick=()=>Courtyard85.open(run,()=>render(false));
@@ -572,7 +575,7 @@ const UI = {
     if (save) {
       const html2 = html + `<p class="save-note"><b>${esc(saveLabel(save))}</b><br>${Archive85.summary(save)}</p>`;
       this.modal(html2, [
-        { label: '重新開始', onClick: () => this.confirm('重新開始？', '上次的進度會被蓋掉，從第一個月重來。', '重新開始', '算了', ok => { if (ok) onStart(); else this.title(onStart, save, onContinue); }) },
+        { label: '重新開始', onClick: () => this.confirm('重新開始？', '正式進度會重新開始。珍藏存檔仍會保留。', '重新開始', '算了', ok => { if (ok) onStart(); else this.title(onStart, save, onContinue); }) },
         { label: '繼續', primary: true, onClick: onContinue },
       ], { cls: 'title' });
       return;
@@ -648,6 +651,7 @@ const Cloud = {
   },
   // 一次只寫一筆；寫的時候又有新存檔，就等這筆寫完再寫最新的
   async save(payload) {
+    if(G.explore86)return;
     this.pending = payload;
     if (this.busy) return;
     this.busy = true;
@@ -669,9 +673,9 @@ const Cloud = {
   },
 };
 function saveGame(kind, n, mid82, day84) {
-  if (!G.run||Safe83.conflict) return false;
+  if (!G.run||Safe83.conflict||G.explore86) return false;
   Season83.make(G.run);
-  const p = { v: 1, release: 85, kind, n, t: Date.now(), run: G.run, mid82, day84 };
+  const p = { v: 1, release: 86, kind, n, t: Date.now(), run: G.run, mid82, day84 };
   let stored = false;
   let snapshot;
   try {
@@ -770,6 +774,7 @@ const Flow = {
     });
   },
   nightDone(res) {
+    if(G.explore86)return Progress86.exit();
     const run = G.run, st = storeOf(run), n = res.n;
     const dep = res.deposited;
     // 花喵幫：天亮前各自叼回來的花（算訂單、算鄰居警戒）
@@ -822,6 +827,7 @@ const Flow = {
   },
   resume(d) {
     G.run = d.run;
+    Progress86.saved(d);
     UI.fade(() => {
       if (d.kind==='day' && d.day84) {
         setScene(new DayScene(d.n,false,d.day84),undefined,true);

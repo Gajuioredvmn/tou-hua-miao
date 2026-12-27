@@ -29,6 +29,7 @@ const Vault81 = {
       Safe83.changed();throw Error('寫入後核對失敗。');
     }
     Safe83.written(raw);
+    Progress86.saved(current);
     if (!old && !previous.length) return;
     const id = d => JSON.stringify([d.kind,d.n,d.run,d.mid82,d.day84]);
     // 同晚的定時存檔只留上一個時間點，給出門前、傍晚等進度保留空間。
@@ -51,9 +52,9 @@ const Vault81 = {
   // 分店、跨城送花、旅行等都在同一個檢查點更新。一次寫完，避免中途的狀態佔掉備份。
   patch(run, keys) {
     const d=loadSave();
-    if (!d||Safe83.conflict) return false;
+    if (!d||Safe83.conflict||G.explore86) return false;
     for (const key of keys) d.run[key]=run[key];
-    d.t=Date.now(); d.release=85;
+    d.t=Date.now(); d.release=86;
     try { this.write(JSON.stringify(d)); Cloud.save(d); return true; }
     catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); return false; }
   },
@@ -85,7 +86,7 @@ const Vault81 = {
     }
     visit(d, 0);
     if (!obj(d) || !obj(d.run) || d.v !== 1 || !Number.isInteger(d.n) ||
-        (d.release != null && !integer(d.release, 1, 85)) ||
+        (d.release != null && !integer(d.release, 1, 86)) ||
         (d.t != null && !integer(d.t, 0, 8640000000000000))) fail();
     const r = d.run, base = newRun();
     if (!Number.isInteger(r.month) || r.month < 1 || !Number.isFinite(r.money) || !Number.isFinite(r.cans)) fail();
@@ -146,6 +147,7 @@ const Vault81 = {
     if (r.instinct81 !== undefined && !rows(r.instinct81, n => n === 1 || n === true)) fail();
     if (d.day84 != null && (d.kind!=='day'||!Day84.valid(d.day84))) fail();
     if (d.mid82 != null && (d.kind!=='night'||!Journey82.valid(d.mid82))) fail();
+    if (r.life86!=null && !Life86.valid(r.life86)) fail();
     if (r.neighborhood85!=null && !Neighborhood85.valid(r.neighborhood85)) fail();
     if (r.courtyard85!=null && !Courtyard85.valid(r.courtyard85)) fail();
     if (r.world84!=null && !World84.valid(r.world84)) fail();
@@ -173,6 +175,7 @@ const Vault81 = {
       <button data-slot="${i}">${i<0?'匯出檔案':'還原'}</button></section>`;
     UI.modal(`<p class="eyebrow">換裝置・找回進度</p><h2>花喵存檔</h2>${Safe83.panel(cur)}
       <article class="check85" data-diagnosis85>正在核對進度與備份…</article>
+      <article data-vault86 class="vault86"></article>
       <nav class="nav81"><button data-cloud85>換裝置・雲端備份</button></nav>
       ${rescue?`<section class="slot81"><div><h3>這次尚未寫入</h3>${esc(saveLabel(rescue))}<small>${Safe83.date(rescue)}　${money(rescue.run.money)}</small></div>
       <button data-rescue84>匯出救援檔</button></section><p class="warn">關頁後這份暫存會消失。請先匯出，再於有儲存空間時匯入。</p>`:''}
@@ -196,7 +199,7 @@ const Vault81 = {
     const choose = (s, verb) => {
       UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
         if (!ok) return this.open(back);
-        Archive85.pin();s.t = Date.now(); s.release = 85;
+        Archive85.pin();s.t = Date.now(); s.release = 86;
         try { this.write(JSON.stringify(s)); }
         catch (_) { return this.open(back,'儲存失敗，原有進度仍在。請檢查瀏覽器儲存空間。'); }
         // reload 會觸發 pagehide。不可把還原前仍在執行的夜晚重新覆寫回去。
@@ -208,6 +211,7 @@ const Vault81 = {
     };
     Safe83.bind(card,back,choose);
     Archive85.inspect(card,choose);
+    Progress86.bind(card,choose,back);
     card.querySelector('[data-cloud85]').onclick=()=>Cloud85.open((msg='')=>this.open(back,msg),choose);
     for (const b of card.querySelectorAll('[data-slot]')) b.onclick = () => {
       if (b.dataset.slot === '-1') return this.export(cur);
@@ -252,6 +256,7 @@ const Vault81 = {
     const b = document.createElement('button');
     b.className='btn'; b.dataset.titleFiles85='';b.textContent='存檔'; b.type='button';
     b.onclick=files;
+    Progress86.title(this.cardEl,()=>this.title(...args));
     this.cardEl.querySelector('.btns').appendChild(b);
     if (ACTIVE83!==1) b.textContent='存檔・'+ACTIVE83;
     if(Safe83.future){

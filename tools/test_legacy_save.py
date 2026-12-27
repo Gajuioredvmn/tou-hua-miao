@@ -1,4 +1,4 @@
-"""Run with a V79–V84 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
+"""Run with a V79–V85 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -86,12 +86,12 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
             p.evaluate("""raw => {
                 localStorage.removeItem('thm-save-before-v80');
                 localStorage.removeItem('thm-save-before-v84');
-                localStorage.removeItem('thm-save-before-v85');
+                localStorage.removeItem('thm-save-before-v86');
                 localStorage.setItem('thm-save-v1',raw);
             }""", raw)
         load()
         assert p.evaluate("localStorage.getItem('thm-save-v1')") == raw
-        assert p.evaluate("localStorage.getItem('thm-save-before-v85')")==raw
+        assert p.evaluate("localStorage.getItem('thm-save-before-v86')")==raw
         if before.get('release')==83:
             assert p.evaluate("localStorage.getItem('thm-save-before-v84')")==raw
         assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == (None if before.get('release') else raw)
@@ -102,7 +102,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
         assert (d['kind'], d['n']) == (sample['kind'], sample['target']), sample['kind']
         for key in ('month','night','nightIdx','money','cans','rentPaid','ach','upg','store','stock','stats','orders','wardrobe','flags'):
             assert d['run'].get(key) == before['run'].get(key), (key,before['kind'],before['n'],sample['kind'])
-        assert p.evaluate("localStorage.getItem('thm-save-before-v85')")==raw
+        assert p.evaluate("localStorage.getItem('thm-save-before-v86')")==raw
         if before.get('release')==83:
             assert p.evaluate("localStorage.getItem('thm-save-before-v84')")==raw
         assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == (None if before.get('release') else raw)
@@ -110,7 +110,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
         print('V'+str(before.get('release',79)), before['kind'], before['n'], '->', d['kind'], d['n'], 'OK', flush=True)
     load()
     assert p.evaluate("localStorage.getItem('thm-save-before-v80')") == (None if before.get('release') else raw)
-    if before.get('release') in (83,84):
+    if before.get('release') in (83,84,85):
         # Each slot must retain its own upgrade backup even after another visit.
         main=p.evaluate("localStorage.getItem('thm-save-v1')")
         for i in [2,3]:
@@ -123,12 +123,12 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
             }""",[i,key,original])
             load()
             assert p.evaluate("k=>localStorage.getItem(k)",key)==original
-            assert p.evaluate("k=>localStorage.getItem(k+'-before-v85')",key)==original
+            assert p.evaluate("k=>localStorage.getItem(k+'-before-v86')",key)==original
             p.keyboard.press('Enter')
             p.wait_for_function("__TH.G.scene.kind==='night'",polling=25)
             assert p.evaluate("__TH.loadSave().n")==i
             load()
-            assert p.evaluate("k=>localStorage.getItem(k+'-before-v85')",key)==original
+            assert p.evaluate("k=>localStorage.getItem(k+'-before-v86')",key)==original
             assert p.evaluate("localStorage.getItem('thm-save-v1')")==main
         print('V'+str(before['release'])+' upgrade backup and isolation for all three slots OK',flush=True)
     assert not errors, errors

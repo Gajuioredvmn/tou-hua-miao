@@ -150,6 +150,7 @@ const World84={
   Flow.nightDone=function(res){
     const result=night.call(this,res);
     World84.finish(G.run,res);
+    Life86.finish(G.run,res,G.scene?.weather81?.id);
     // 結算即時寫入。若收工動畫途中關閉，接續次日，避免重複領取。
     saveGame('day',res.n+1);
     return result;

@@ -1,0 +1,38 @@
+.pause-save86{font-size:13px;line-height:1.4;margin:0 0 8px;color:#b1e3da}
+.vault86{background:#171d37;border:1px solid #e9ba6a66;padding:12px;margin:12px 0;border-radius:16px}
+.vault86 b,.life86 .reply86{color:#ffdb96}
+.vault86 small,.life86 small{color:#bfd1e4}
+.vault86 .nav81{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.vault86 button{min-height:42px}
+.life86 .profile86{display:flex;align-items:center;justify-content:space-between;gap:8px;background:radial-gradient(circle at 88% 25%,#987392 0%,#4d4775 40%,#2c3153 75%);border:1px solid #fec58466;border-radius:18px;padding:14px;margin:12px 0}
+.profile86 canvas{width:32%;height:auto;flex-shrink:0}
+.profile86 progress{width:100%;height:9px;accent-color:#ffc966;display:block;margin-bottom:6px}
+.life86 .tabs83{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.life86 .tabs83 button{padding:7px 3px;min-height:40px}
+.life86 h3{font-size:17px;margin:6px 0;color:#fff2cf}
+.life86 .nav81 button{min-height:42px;padding-inline:10px}
+.life86 .nav81 [aria-pressed=true]{background:#ffd276;color:#30253e}
+.life86 [role=status]:not(:empty){color:#b8ecd8;padding:6px}
+.life86 .guest86{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}
+.guest86 section{display:flex;align-items:center;gap:8px;padding:10px 6px;background:#161b34;border-radius:12px}
+.guest86 img{width:36px;height:42px;object-fit:contain}.guest86 small{display:block}
+#modal .card.title .btns{flex-wrap:wrap;gap:6px}
+#modal .card.title .btns .roam86{background:#27585c;color:#d4fff1;border:1px solid #a6ffda55}
+.save84:not(.fail84){font-variant-numeric:tabular-nums;z-index:19;bottom:max(2px,env(safe-area-inset-bottom));opacity:.9;font-size:11px;line-height:1;padding:3px 7px}
+.save84.compact86:not(.fail84){font-size:10px;bottom:env(safe-area-inset-bottom,0px);padding:1px 6px;border:0}
+body:has(#modal:not([hidden])) .save84{visibility:hidden}
+@media(max-width:400px){
+ #modal .card.title .btns{display:grid;grid-template-columns:1fr 1fr}
+ #modal .card.title .btns .btn{min-width:0;min-height:42px}
+ #modal .card.title .btns .btn:first-child:nth-last-child(3){grid-column:1/-1}
+ .pause82 button{font-size:14px;min-height:44px;padding-inline:3px}
+ .vault86 .nav81 button{flex:1 1 86px}
+ .card .door84{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .card .door84 [data-life86]{grid-column:1/-1;grid-row:1}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #modal .card.title{max-height:94dvh;overflow:auto}
+ #modal .card.title .howto-mini,#modal .card.title .lead{display:none}
+ #modal .card.title .btns{position:sticky;bottom:0;background:#151936e6;padding-block:4px}
+ .card .pause82{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

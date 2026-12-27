@@ -127,7 +127,7 @@ with sync_playwright() as pw:
       }finally{window.fetch=old;}
       return 'Two simulated WebDAV devices, checksum and stale write guard OK';
     }"""))
-    p.evaluate("""()=>{const d=__TH.loadSave();d.release=86;localStorage.setItem('thm-save-v1',__TH.Safe83.pack(d));}""")
+    p.evaluate("""()=>{const d=__TH.loadSave();d.release=87;localStorage.setItem('thm-save-v1',__TH.Safe83.pack(d));}""")
     p.reload();ready()
     assert p.evaluate("!!__TH.Safe83.future && document.querySelector('.title .primary').disabled")
     assert not errors,errors

@@ -1,7 +1,7 @@
 // 每個欄位有自己的升級快照和 IndexedDB 副本。只從明確的還原操作取回副本。
 const Archive85={
   pending:Promise.resolve(),db:null,openTask:null,items:{},unavailable:false,blocked:false,
-  key(){return ACTIVE83===1?'thm-save-before-v85':SAVE_KEY+'-before-v85';},
+  key(){return ACTIVE83===1?'thm-save-before-v86':SAVE_KEY+'-before-v86';},
   get(k){try{return localStorage.getItem(k);}catch(_){this.blocked=true;return null;}},
   summary(d){
     const r=d.run,st=r.store||{};
@@ -44,7 +44,7 @@ const Archive85={
   init(){
     this.queue(db=>new Promise((resolve,reject)=>{
       const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
-      for(const k of ['protected','last','prior','rescue','upgrade']){
+      for(const k of ['protected','last','prior','rescue','upgrade','upgrade86','favorite86']){
         const get=store.get(SAVE_KEY+'/'+k);
         get.onsuccess=()=>{
           this.items[k]=get.result||null;
@@ -68,13 +68,13 @@ const Archive85={
     });
   },
   backup(raw,d){
-    if((d.release||0)>=85)return;
+    if((d.release||0)>=86)return;
     const key=this.key();
     try{
       const saved=this.get(key);
       if(!saved)localStorage.setItem(key,raw);
-      if(!saved||saved===raw)this.mirror(raw,'upgrade');
-    }catch(_){Safe83.backupFailed=true;this.mirror(raw,'upgrade');}
+      if(!saved||saved===raw)this.mirror(raw,'upgrade86');
+    }catch(_){Safe83.backupFailed=true;this.mirror(raw,'upgrade86');}
   },
   pin(){
     const raw=this.get(SAVE_KEY);
@@ -94,7 +94,9 @@ const Archive85={
     add('本機獨立副本',Safe83.inspect(this.items.last));
     add('主檔異常前',Safe83.inspect(this.items.protected));
     add('重開或還原前',Safe83.inspect(this.get(SAVE_KEY+'-prior85'))||Safe83.inspect(this.items.prior));
-    add('升級前副本',Safe83.inspect(this.get(this.key()))||Safe83.inspect(this.items.upgrade));
+    add('升級前副本',Safe83.inspect(this.get(this.key()))||Safe83.inspect(this.items.upgrade86));
+    add('V85 更新前',Safe83.inspect(this.get(ACTIVE83===1?'thm-save-before-v85':SAVE_KEY+'-before-v85'))||Safe83.inspect(this.items.upgrade));
+    add('手動珍藏',Progress86.favorite());
     for(const d of Vault81.history())add('最近的歷史紀錄',d);
     add('前期版本備份',Safe83.inspect(this.get(Safe83.upgrade()))||Safe83.inspect(this.get(Safe83.before())));
     return list.sort((a,b)=>(b.d.t||0)-(a.d.t||0));

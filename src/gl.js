@@ -156,9 +156,17 @@ vec4 puddle() {
     vec2 uv=vec2(0.5+dot(hit.xz-uPuddle.xy,uPoolBasis.xy)/uPuddle.z,1.0-(hit.y-uPoolBasis.z)/uPuddle.w);
     if(k>0.0 && min(uv.x,uv.y)>0.0 && max(uv.x,uv.y)<1.0) {
       vec4 sprite=texture2D(uTex,uv);
+      if(uPane84>2.5) {
+        float fade86=smoothstep(0.0,0.3,uv.y)*mask*uAlpha;
+        return vec4(sprite.rgb*vec3(0.43,0.52,0.71)+vec3(0.018,0.037,0.065),sprite.a*fade86*0.65);
+      }
       col=mix(col,sprite.rgb*vec3(0.57,0.62,0.77),0.86*sprite.a);
     }
   }
+  if(uPane84>2.5)return vec4(0.0);
+  float edge86=smoothstep(0.60,0.93,rim);
+  float sky86=pow(1.0-clamp(dot(normalize(uCam-vPos),vec3(0.,1.,0.)),0.0,1.0),3.0);
+  col+=vec3(0.17,0.29,0.46)*(sky86+0.24*edge86);
   col+=vec3(0.48,0.67,0.95)*glint;
   return vec4(col,mask*0.72);
 }
