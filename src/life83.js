@@ -296,7 +296,7 @@ if (typeof Cat!=='undefined') {
         rig.ink83=rig.t;
       }
       g.save();
-      if(this.inv>0)g.globalAlpha=.55+.3*Math.sin(this.t*20);
+      if(catInvPulse(this))g.globalAlpha=.55+.3*Math.sin(this.t*20);
       g.drawImage(cv,this.x-20.5,this.y-21.5-(this.hop||0)-(s.act?.lift||0)*TS,41,34);
       g.restore();
     } else oldDraw83.call(this,g);

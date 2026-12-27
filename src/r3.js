@@ -112,7 +112,10 @@ const R3 = {
       F.lit.push(...st.hedge);
     }
     env.time = env.time85 ?? (performance.now() / 1000) % 1000;
-    if (gl.q && env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => (m.sh || (!gl.frugal83 && m.o?.hedge)) && !(m.o?.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.torchOn = gl.shOn = false;
+    if (!gl.q && env.shadow && st.shadowCenter86) {
+      // 降畫質時保留屋簷與樹影。移動角色只保留腳下的接觸陰影。
+      gl.shadowPass(env,st.statics,[],st);
+    } else if (gl.q && env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => (m.sh || (!gl.frugal83 && m.o?.hedge)) && !(m.o?.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.torchOn = gl.shOn = false;
     gl.begin(env, post);
     if (st.sky) for (const p of st.sky) gl.drawMesh(p.mesh, p.img, { unlit: 1, alphaTest: 0 });
     for (const p of st.ground) if (p.al === undefined) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 }); else if (p.al > 0.01) gl.drawMesh(p.mesh, p.img, { alphaTest: 0, blend: 'alpha', alpha: p.al });   // al：慢慢變出來的地面（四季）

@@ -89,6 +89,7 @@ const Secrets82={
 for(const [id,d] of Object.entries(Secrets82.sites)){
   ZONES[id]={...d,owner:'public',theme:'park',dark:.42,secret82:true,
     exits:[{x:4,y:10,id:'A',label:'回巷子',stand:[4,9],to:'alley',i:0}]};
+  ZONE_3D[id]=z=>SecretArt82.render(z);
   ZONE_INIT[id]=z=>Secrets82.init(z,id);
   ZONE_TGT[id]=z=>Secrets82.task(z);
 }
@@ -280,7 +281,8 @@ const SecretArt82={
     const ox=c.x,oy=c.y;
     try{c.x=z.cx*TS;c.y=z.cy*TS;F.player=catSprites(F,c,{minLight:[.65,.63,.72]});}
     finally{c.x=ox;c.y=oy;}
-    const env={...NIGHT_ENV,amb:[.24,.25,.36],sunCol:[.39,.43,.62],points:R3.pickLights(L,NPL),spots:[],fog:[GL3.dist+2,GL3.dist+9],fogCol:[.08,.09,.19]};
+    // 使用區域動畫時間，暫停或掉幀後，雲影不會跳到另一個位置。
+    const env={...NIGHT_ENV,time85:t,amb:[.24,.25,.36],sunCol:[.39,.43,.62],points:R3.pickLights(L,NPL),spots:[],fog:[GL3.dist+2,GL3.dist+9],fogCol:[.08,.09,.19]};
     Scenery82.clearSight({cat:{x:z.cx*TS,y:z.cy*TS,running:c.running}},st,F,env);
     R3.render(st,F,env,{...NIGHT_POST,exp:1.03});
     const g=R3.ovBegin();if(!g)return;
@@ -290,11 +292,6 @@ const SecretArt82={
   }
 };
 {
-  const render=Zone.prototype.render;
-  Zone.prototype.render=function(g,w,h){
-    if(this.def.secret82 && R3.on)return SecretArt82.render(this);
-    return render.call(this,g,w,h);
-  };
   for(const [id,d] of Object.entries(Secrets82.sites)) {
     ZONES[id].lights=d.points.map(([x,y])=>[x,y,2,[1,.7,.55]]);
     ZONE_SPR[id]=(z,push,S,cs,g)=>{

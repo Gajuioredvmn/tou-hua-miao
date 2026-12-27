@@ -8,6 +8,14 @@ function angTurn(a, b, st) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2
 const DIR_ANG = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 const tileC = (tx, ty) => [(tx + 0.5) * TS, (ty + 0.5) * TS];
 
+// 暗巷不扣主街的保護時間，探索模式則永久保護。兩種情況都不應一直閃爍。
+function catInvPulse(c) {
+  if (!(c.inv > 0)) return false;
+  if (G.scene?.cat !== c) return true;
+  const area = G.scene.zone?.def;
+  return !G.explore86 && !area?.lane85 && !area?.secret82;
+}
+
 class Cat {
   constructor(x, y) {
     this.x = x; this.y = y; this.dir = 'down'; this.t = 0;
@@ -166,7 +174,7 @@ class Cat {
     const behind = this.dir === 'up' && !loaf;
     if (behind) this.drawCarry(ctx);
     const w = this.wiggle ? Math.round(Math.sin(this.t * 40) * 1.5) : 0;
-    ctx.globalAlpha = this.inv > 0 ? 0.55 + 0.3 * Math.sin(this.t * 20) : 1;
+    ctx.globalAlpha = catInvPulse(this) ? 0.55 + 0.3 * Math.sin(this.t * 20) : 1;
     drawSpr(ctx, this.sprite(), this.x + w, this.y + 1 - hop + this.bob());
     ctx.globalAlpha = 1;
     if (!behind) this.drawCarry(ctx);
