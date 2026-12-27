@@ -37,12 +37,13 @@ const SFX = {
     if (!ctx || this.muted || document.hidden || (G.paused && !preview)) return;
     const play = () => typeof name === 'function' ? name() : this.play(name);
     if (!scene || (!preview && !scene.cat) || !source || !Number.isFinite(source.x + source.y)) return play();
-    const e = { source, scene, zone: scene.zone, height, preview, end: ctx.currentTime };
+    const e = { source, scene, zone: scene.zone, height, preview, channel,
+      speaker: Soundscape.output === 'speaker', end: ctx.currentTime };
     try {
       e.gain = ctx.createGain();
       e.filter = ctx.createBiquadFilter(); e.filter.type = 'lowpass'; e.filter.Q.value = -3;
       // 每個音效只開一個 HRTF 節點，繁忙時以等功率左右聲道分擔。
-      if (ctx.createPanner && this.emitters.size < 8) {
+      if (!e.speaker && ctx.createPanner && this.emitters.size < 8) {
         try {
           const p = ctx.createPanner();
           p.panningModel = 'HRTF'; p.rolloffFactor = 0;
@@ -54,7 +55,7 @@ const SFX = {
       e.gain.connect(e.filter);
       if (e.pan) e.filter.connect(e.pan);
       const out = preview ? this.master : Soundscape.bus(channel, scene.kind === 'night' && !scene.zone);
-      (e.pan || e.filter).connect(out);
+      (e.pan || e.filter).connect(e.speaker ? Soundscape.speakerBus(out) : out);
     } catch (_) { return play(); }
     this.emitters.add(e);
     const previous = this.emitting;
@@ -67,7 +68,9 @@ const SFX = {
     const grid = zone && !zone.isHome && Number.isFinite(zone.cx + zone.cy);
     const dx = preview ? source.x : grid ? source.x - zone.cx : (source.x - cat.x) / TS;
     const dz = preview ? source.y : grid ? source.y - zone.cy : (source.y - cat.y) / TS;
-    const dy = preview ? 0 : height + (source.h || 0) - (cat.h || 0) - 0.38;
+    const ear = preview ? 0 : Soundscape.lift(cat) + (cat.und ? 0.24 : 0.38);
+    const sy = preview ? height : Soundscape.lift(source) + height * (e.channel === 'people' && height > 0.2 ? Soundscape.posture(source) : 1);
+    const dy = sy - ear;
     const d = Math.hypot(dx, dy, dz);
     if (!Number.isFinite(d)) return;
     // 耳朵跟著貓，左右跟著鏡頭。轉成 Web Audio 的相對座標，面前是負 Z。
@@ -81,19 +84,15 @@ const SFX = {
     };
     if (pan && pan.positionX) {
       smooth(pan.positionX, x); smooth(pan.positionY, dy); smooth(pan.positionZ, z);
-    } else if (pan) smooth(pan.pan, clamp(x / Math.max(1, d), -0.92, 0.92));
-    // 隔牆的動靜較悶，仍保留腳步與警示。沒有 HRTF 時也聽得出遠近和前後。
-    let blocked = false;
-    if (!preview && zone && zone.isHome && zone.vis) {
-      blocked = zone.vis.some(q => segHit3(cat.x / TS, (cat.h || 0) + 0.38, cat.y / TS,
-        source.x / TS, height + (source.h || 0), source.y / TS, q));
-    } else if (!preview && !zone && !cat.top && scene.map && scene.map.opaquePx && d < 20) {
-      blocked = !lineOfSight(scene.map, cat.x, cat.y, source.x, source.y);
-    }
-    const back = Math.max(0, z / Math.max(1, d));
+    } else if (pan) smooth(pan.pan, clamp(x / Math.max(1, d), -0.92, 0.92) * (e.speaker ? 0.65 : 1));
+    // 高處較明亮，低處較沉；小喇叭也保留上下與前後的線索。
+    const back = Math.max(0, z / Math.max(1, d)), elevation = dy / Math.max(0.6, d);
     const under = !preview && cat.und?.k === 'truck';
-    smooth(e.gain.gain, (under ? 0.73 : 1) * (blocked ? 0.7 : 1) / (1 + 0.24 * Math.max(0, d - 1.5)));
-    smooth(e.filter.frequency, (under ? 1650 : blocked ? 3000 : 17500) / (1 + 0.12 * d + 1.35 * back));
+    e.material = preview || d >= 20 ? 'open' : Soundscape.material(e, ear, sy);
+    const m = Soundscape.materials[e.material];
+    const cutoff = (under ? Math.min(1650, m.cutoff) : m.cutoff) * (1 + 0.18 * elevation) / (1 + 0.12 * d + 1.35 * back);
+    smooth(e.gain.gain, (under ? 0.73 : 1) * m.gain / (1 + 0.24 * Math.max(0, d - 1.5)));
+    smooth(e.filter.frequency, Math.min(this.ctx.sampleRate * 0.49, cutoff));
     e.updated = now;
   },
   tickSpace() {
@@ -101,7 +100,7 @@ const SFX = {
     if (!this.emitters.size) return;
     const now = this.ctx.currentTime;
     for (const e of this.emitters) {
-      if (this.muted || document.hidden || (G.paused && !e.preview) || now >= e.end || G.scene !== e.scene || e.zone !== e.scene.zone) {
+      if (this.muted || document.hidden || (G.paused && !e.preview) || now >= e.end || e.speaker !== (Soundscape.output === 'speaker') || G.scene !== e.scene || e.zone !== e.scene.zone) {
         (e.pan || e.filter).disconnect();
         this.emitters.delete(e);
       } else if (now - e.updated >= 1 / 40) this.place(e, false);

@@ -337,8 +337,17 @@ class CatRig {
   pose() { const q = Object.assign({}, this.q, { hk: this.hk }), r = clamp((this.turnRate || 0) * 0.056, -0.66, 0.66); q.ny += r; q.yc += r * 0.56; q.yp -= r * 0.4; if (this.tU) { q.tU = this.tU; q.tL = this.tL.map((v, i) => v - r * (0.5 + i * 0.12)); } else q.ty -= r; return q; }   // 轉彎：頭先轉、胸口跟著、屁股最後
   // reach：手（腳）要剛好碰到臉上的某個地方，先算出頭在哪，再把手擺過去
   solve() {
-    const q = this.pose(); let J = catSolve(q, this.psi, q.th); const r = this.reach;
-    if (r && this.rk > 0) { const p = V3.mul(J.h(r.p[0], r.p[1], r.p[2]), 1 / BODY_K), k = smooth(this.rk), f = r.f; for (const [a, v] of [[f + 'x', V3.dot(p, J.F)], [f + 'y', p[1] - 0.9], [f + 'z', V3.dot(p, J.R)]]) q[a] += (v - q[a]) * k; J = catSolve(q, this.psi, q.th); }
+    const q = this.pose();
+    if (this.paws82) fitPaws82(q, this.paws82);
+    // 相機繞著貓轉時，世界裡的視線和腳印要留在原處。
+    const yaw = typeof GL3 !== 'undefined' && GL3.photo82 && typeof Photo82 !== 'undefined' ? Photo82.yaw || 0 : 0;
+    const view = this.psi + yaw;
+    if (yaw) {
+      q.hy += (clamp(wrapA(Math.PI / 2 - this.psi), -1.5, 1.5) - q.hy) * q.cam;
+      q.cam = 0;
+    }
+    let J = catSolve(q, view, q.th); const r = this.reach;
+    if (r && this.rk > 0) { const p = V3.mul(J.h(r.p[0], r.p[1], r.p[2]), 1 / BODY_K), k = smooth(this.rk), f = r.f; for (const [a, v] of [[f + 'x', V3.dot(p, J.F)], [f + 'y', p[1] - 0.9], [f + 'z', V3.dot(p, J.R)]]) q[a] += (v - q[a]) * k; J = catSolve(q, view, q.th); }
     this.tilt = hatTilt(J); return [J, q];
   }
 }

@@ -87,7 +87,7 @@ folkTalk = function (S, p) {
   const run = S.run, st = folkState(run, p), i = folkStep(run, p), T = townOf(run); if (st === 'no' || S.play || Film.on || S.leaving || S.phase !== 'idle') return; const nm = p.name;
   const fin = () => {
     folkOf(run)[p.id] = i + 1; (T.folkDay || (T.folkDay = {}))[p.id] = dayKey(run); SFX.play('heart'); const C = p.ch[i];
-    if (i === 3) { SFX.tone(784, 0.8, { vol: 0.1, type: 'sine' }); SFX.tone(1175, 1.2, { delay: 0.25, vol: 0.08, type: 'sine' }); if (p.id === 'yu') repOf(run).xp += 40; UI.banner(`${nm}的故事`); setTimeout(() => UI.toast(p.gift, 4600), 1500); run.cans += 20; checkAchievements(run); } else if (C.ask) UI.toast(C.ask, 3200); S.ui();
+    if (i === 3) { SFX.tone(784, 0.8, { vol: 0.1, type: 'sine' }); SFX.tone(1175, 1.2, { delay: 0.25, vol: 0.08, type: 'sine' }); if (p.id === 'yu') repOf(run).xp += 40; UI.banner(`${nm}的故事`); setTimeout(() => UI.toast(p.gift, 4600), 1500); run.cans += 20; } else if (C.ask) UI.toast(C.ask, 3200); saveEvening(run); S.ui();
   };
   let fn, done = () => S.ui(); const w = i ? p.want[i - 1] : null;
   if (st === 'want') { const mem = folkMemo(p, i); fn = function* (A) { mem(A); yield* A.enter(); yield* A.lines('「不急，等你。」', 'tender nod', { shot: 'withcat', shot2: 'close' }); yield* A.paper('', { cls: 'want', html: `<img src="${G.icons[w]}" alt=""><p>${esc(p.ch[i - 1].ask)}</p><small>晚上偷到帶回店裡，明天傍晚再來找${nm}。${FLOWERS[w].where ? `（${esc(FLOWERS[w].where)}）` : ''}</small>`, dur: 6 }); }; }

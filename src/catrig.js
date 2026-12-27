@@ -103,7 +103,7 @@ function catSolve(q, psi, th) {
   const f0 = [Math.cos(yaw) * Math.cos(hp), Math.sin(hp), Math.sin(yaw) * Math.cos(hp)], r0 = [-Math.sin(yaw), 0, Math.cos(yaw)], u0 = V3.cross(r0, f0);
   J.hf = f0; J.hs = V3.add(V3.mul(r0, Math.cos(q.hr)), u0, Math.sin(q.hr)); J.hu = V3.add(V3.mul(u0, Math.cos(q.hr)), r0, -Math.sin(q.hr));
   // 踩在地上（不是被拎著、不是跳在半空中）：頭放到地板就停住
-  const flat = J.flat = q.dy > -1 && q.ey > -1 && q.ay > -0.7 && q.by > -0.7; if (flat && H[1] * BODY_K < 9) { let lo = 9; for (const p of HEAD_PTS) lo = Math.min(lo, J.hf[1] * p[0] + J.hu[1] * p[1] + J.hs[1] * p[2]); H[1] = Math.max(H[1], (0.15 - lo) / BODY_K); }
+  const flat = J.flat = !!q.floor82 || q.dy > -1 && q.ey > -1 && q.ay > -0.7 && q.by > -0.7; if (flat && H[1] * BODY_K < 9) { let lo = 9; for (const p of HEAD_PTS) lo = Math.min(lo, J.hf[1] * p[0] + J.hu[1] * p[1] + J.hs[1] * p[2]); H[1] = Math.max(H[1], (0.15 - lo) / BODY_K); }
   // 脊椎控制點（位置、半徑、上面、右邊）
   const M = V3.add(V3.mix(P, C, 0.48), Dm, q.arch), ft = q.fat, pf = q.puff;
   const ctl = [
@@ -126,11 +126,11 @@ function catSolve(q, psi, th) {
     }
   }
     // 腳
-  const leg = (front, sd, tx, ty, tz, w = 0, off = null, pk = null) => {
+  const leg = (front, sd, tx, ty, tz, w = 0, off = null, pk = null, ground = 0) => {
     const Do = front ? Dc : Dp, S = front ? Sc : Sp, Tg = front ? Tc : Tp, paw = W(tx, ty + 0.9, tz); if (off) { for (let i = 0; i < 3; i++) paw[i] += off[i]; if (flat) paw[1] = Math.max(paw[1], Math.min(0.9, ty + 0.9)); }
     const lm = clamp((front ? q.pf : q.ph) + (sd > 0 ? (front ? q.la : q.ld) || 0 : 0), 0, 1), act = 1 - lm, cw = Math.cos(w), sw = Math.sin(w), pit = w > 0.25 ? (w - 0.25) * 1.08 : w < 0 ? w : 0, Fw = V3.add(V3.mul(F, Math.cos(pit)), Y, -Math.sin(pit));
     // 有踩在地上、撐著體重的那一邊肩膀（屁股）比較高，伸出去的那一邊往前滑、往下掉——貓走路肩胛骨一上一下就是這樣來的
-    const load = clamp(1 - ty / 1.6, 0, 1), sl = q.sl || 0;
+    const load = clamp(1 - (ty - ground) / 1.6, 0, 1), sl = q.sl || 0;
     if (front) {
       const s0 = V3.add(V3.add(V3.add(C, S, sd * 2.75), Do, -1.5 + clamp((8.2 - q.cy) * 0.55, 0, 1.8) * clamp(1.6 - Math.abs(q.rc) * 2, 0, 1)), Tg, 0.5),   // 趴低的時候肩胛骨往上頂，手肘才不會陷進地板
         ex = V3.dot(V3.sub(paw, s0), F), sh = V3.add(V3.add(s0, Tg, clamp(ex * 0.17, -1.8, 1.8) * act), Do, act * (sl * load * 0.9 - (1 - load) * (0.9 + sl * 0.5) - Math.min(1, Math.abs(ex) / 10) * 0.3 * load)), pole0 = V3.add(V3.mul(T, -1), Do, -0.35), pole = pk ? V3.add(pole0, pk) : pole0;
@@ -144,8 +144,9 @@ function catSolve(q, psi, th) {
   // 身體整個放大一點（大人貓的比例：頭小、身體長）；頭、身體先定好，手腳和尾巴碰到了就讓開
   const K = p => V3.mul(p, BODY_K); H[0] *= BODY_K; H[1] *= BODY_K; H[2] *= BODY_K; J.H = H; J.sp = sp;
   J.legs = [['a', true, 1], ['b', true, -1], ['d', false, 1], ['e', false, -1]].map(([n, fr, sd]) => {
-    const go = (off, pk) => { const L = leg(fr, sd, q[n + 'x'], q[n + 'y'], q[n + 'z'], q['w' + n], off, pk); L.root = K(L.root); L.paw = K(L.paw); L.pts = L.pts.map(([p, r]) => [K(p), r * (0.5 + BODY_K * 0.5)]); return L; };
-    let L = go(), off = [0, 0, 0], pk = [0, 0, 0]; const tuck = 1 - clamp(q.tuck || 0, 0, 1), air = Math.max(smooth(clamp((L.lm - 0.3) / 0.4, 0, 1)), smooth(clamp((q[n + 'y'] - 1.2) / 2.4, 0, 1)));   // 蜷起來睡的時候手腳整個收在身體裡面，看不到，不用推
+    const ground = q.floor82 ? q.floor82[n].h : 0;
+    const go = (off, pk) => { const L = leg(fr, sd, q[n + 'x'], q[n + 'y'], q[n + 'z'], q['w' + n], off, pk, ground); L.root = K(L.root); L.paw = K(L.paw); L.pts = L.pts.map(([p, r]) => [K(p), r * (0.5 + BODY_K * 0.5)]); return L; };
+    let L = go(), off = [0, 0, 0], pk = [0, 0, 0]; const tuck = 1 - clamp(q.tuck || 0, 0, 1), air = Math.max(smooth(clamp((L.lm - 0.3) / 0.4, 0, 1)), smooth(clamp((q[n + 'y'] - ground - 1.2) / 2.4, 0, 1)));   // 蜷起來睡的時候手腳整個收在身體裡面，看不到，不用推
     for (let it = 0; it < 6 && tuck > 0.02; it++) {
       let m = 0.04, v = null, el = 0; for (const [i, r, w] of fr ? LIMB_F : LIMB_H) { const p = limbAt(L, i), h = headHit(J, p, r), b = w > 0.4 && air > 0.02 ? bodyHit(J, p, (r - 0.6) * air - 6 * (1 - air)) : null; for (const x of [h, b]) if (x) { if (w < 0.3) { if (x[1] > 0.1) { pk = V3.add(pk, x[0], Math.min(2, x[1]) * 0.6); el = 1; } } else if (x[1] / w > m) { m = x[1] / w; v = x[0]; } } }
       if (!v && !el) break; if (v) off = V3.add(off, v, Math.min(m, 3) / BODY_K); L = go(off, pk);

@@ -85,9 +85,12 @@ class OrangeCat {
   follow(dt, scene) {
     const c = scene.cat;
     const still = !c.moving && !c.jump;
+    if (still && this.greet82 && !this.warn) { this.pose = this.act = null; return null; }
     this.stillT = still ? this.stillT + dt : 0;
     if (!still && this.beh) this.endBeh(scene, true);
-    const p = this.trailPoint(17);
+    const hello = still && !c.top && !c.box && !c.carry.length && !this.carry.length && !this.warn &&
+      !this.beh && !scene.helloCD82 && this.stillT > .15 && this.stillT < 1.7;
+    const p = this.trailPoint(hello ? 9.6 : 17);
     const dd = dist(this.x, this.y, p.x, p.y);
     if (dd > 7 * TS) { this.x = p.x; this.y = p.y; this.h = p.h; this.ws = null; }
     // 把風：豎起耳朵、轉向危險
@@ -98,7 +101,7 @@ class OrangeCat {
       if (this.ws.t <= 0) { this.ws = null; this.pose = null; this.act = null; if (this.talkCD <= 0) { this.say(scene, '等等我！', 0.6); this.talkCD = 8; } }
       return null;
     }
-    if (!still || this.stillT < 0.9) {
+    if (!still || this.stillT < 0.9 || hello) {
       this.h += (p.h - this.h) * Math.min(1, dt * 10);
       this.pose = null; this.act = null;
       this.wsCD -= dt;
@@ -106,7 +109,7 @@ class OrangeCat {
         const pot = scene.pots.find(q => q.avail && !q.top && dist(q.x, q.y, this.x, this.y) < 1.6 * TS);
         if (pot) { this.ws = { pot, t: 0.85 }; this.wsCD = rnd(9, 15); this.setEmote('note', 0.9); } else this.wsCD = 1.5;
       }
-      return { x: p.x, y: p.y, sp: dd > 30 ? 70 : dd > 3 ? 34 : 0 };
+      return { x: p.x, y: p.y, sp: dd > 30 ? 70 : dd > (hello ? 1 : 3) ? 34 : 0 };
     }
     return this.idle(dt, scene, this.trailPoint(14));
   }

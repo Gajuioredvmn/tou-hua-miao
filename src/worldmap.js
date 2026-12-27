@@ -30,7 +30,7 @@ class WorldScene {
   update(dt) { this.t += dt; if (!this.uiOn) { this.uiOn = 1; this.ui(); } }
   ui() { worldUI.draw(this); } onAction() { }
   buy(c) {
-    const run = this.run, W = worldOf(run); if (run.money < c.cost || W[c.id]) { SFX.play('nope'); return; } run.money -= c.cost; W[c.id] = 1; if (R3.stages.world) R3.stages.world.dirty = true; checkAchievements(run); vibrate([40, 30, 80]);
+    const run = this.run, W = worldOf(run); if (run.money < c.cost || W[c.id]) { SFX.play('nope'); return; } run.money -= c.cost; W[c.id] = 1; if (R3.stages.world) R3.stages.world.dirty = true; saveEvening(run); vibrate([40, 30, 80]);
     [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => SFX.tone(f, 0.4, { delay: i * 0.1, vol: 0.12, type: 'triangle' })); for (let i = 0; i < (c.id === 'moon' ? 40 : 9); i++) this.works.push({ t: -i * 0.3, x: rnd(0.1, 0.9), y: rnd(0.1, 0.5), c: pick(['#ff8ab8', '#ffd45a', '#7fe0ff', '#b8ff9a', '#ffffff']), n: 30, r: rnd(60, 120), snd: false });
     UI.banner(c.id === 'moon' ? '全宇宙第一花店！' : `${c.name}　攻下！`); this.ui(); setTimeout(() => { if (G.scene === this) UI.modal(`<p class="eyebrow">花店統治率 ${worldPct(run)}%</p><h2>${c.name}分店開幕</h2><p class="lead">${c.line}</p>${c.id === 'moon' ? '<p class="lead">從一條小巷子，到全世界、到月亮上。每一束花，都是那隻虎斑貓挑的。</p><p class="lead">美玲抬頭看月亮：「花喵……我們當初不是只想繳房租嗎？」</p>' : ''}`, [{ label: c.id === 'moon' ? '喵。' : '下一個！', primary: true }], { pause: true, cls: 'small' }); }, c.id === 'moon' ? 6000 : 1700);
   }

@@ -60,6 +60,7 @@ const R3 = {
     const ty = view.ty || 0; if (snap || !c.ready) { c.x = x; c.z = z; c.ty = ty; c.ready = true; }
     else { const k = Math.min(1, dt * 6); c.x += (x - c.x) * k; c.z += (z - c.z) * k; c.ty = (c.ty || 0) + (ty - (c.ty || 0)) * k; }   // ty：貓爬到高處，鏡頭整個跟著升高
     GL3.camera(c.x, c.ty, c.z, d, this.pitch, view.fov || this.fov);
+    if (GL3.photo82) Photo82.camera();
     this.ppu = GL3.cssW / (hw * 2);
   },
   // 世界像素座標 + 看起來的高度（格）→ 螢幕
@@ -124,6 +125,9 @@ const R3 = {
   qMode: 'auto', qA: 0, qN: 0, qLow: 0,
   setQ(m) { this.qMode = m; this.qN = 0; this.qA = 0; this.qLow = 0; GL3.q = m === 'eco' || m === 'low' ? 0 : 1; GL3.qPr = m === 'eco' ? 0.63 : m === 'low' ? 0.7 : m === 'balanced' ? 0.83 : 1; try { localStorage.setItem('thm-q', m); } catch (e) { } if (this.W) this.resize(this.W, this.H, window.devicePixelRatio || 1); },
   autoQ() {
+    // 暫停選單、拍照或分頁切換會刻意降幀，不列入效能取樣。
+    if (G.paused || document.hidden || GL3.photo82) { this.skipSample82=true; return; }
+    if (this.skipSample82) { this.skipSample82=false; return; }
     if (this.qMode !== 'auto' || this.qLow > 1 || this.dt >= 0.099) return;
     this.qA += this.dt; if (++this.qN < 120) return;
     const a = this.qA / this.qN; this.qA = 0; this.qN = 0;

@@ -24,7 +24,7 @@ function catIdleNext(r, c) {
   r.idleN = (r.idleN || 0) + 1; const n = r.idleN, danger = r.danger, home = c.home || c.pose === 'loaf';
   if (danger) return r.play('crouchLook');
   if (c.bed) r.down = 0;
-  if (n === 2 && c.senses81 && c.senses81.active && !c.carry.length && !c.und) {
+  if (!c.bed && n === 2 && c.senses81 && c.senses81.active && !c.carry.length && !c.und) {
     c.senses81.stretch = !c.senses81.stretch;
     return r.play(c.senses81.stretch ? 'stretch' : 'groom');
   }
@@ -41,13 +41,15 @@ const PAW_PX = UPX * BODY_K;   // catSolve 會把腳掌和身體一起放大
 const LAY_RATE = {}; for (const k of ['px', 'py', 'pz', 'cx', 'cy', 'cz', 'arch', 'rp', 'rc', 'yp', 'yc', 'np', 'ny', 'nl', 'hy', 'hp', 'hr', 'ax', 'ay', 'az', 'bx', 'by', 'bz', 'dx', 'dy', 'dz', 'ex', 'ey', 'ez']) LAY_RATE[k] = 24;   // 打滾、伸懶腰：緊緊跟著時間走
 const RISE = cposeQ('loaf', { cx: 5.4, cy: 7.6, py: 5.4, np: 0.85, ax: 9.2, bx: 8.6, az: 2.4, bz: -2.4, tb: 0.1, ty: 0.5 }), RISE_KEYS = ['px', 'py', 'pz', 'cx', 'cy', 'cz', 'arch', 'fat', 'belly', 'rp', 'rc', 'yp', 'yc', 'kp', 'kc', 'np', 'nl', 'hr', 'hp', 'ax', 'ay', 'az', 'bx', 'by', 'bz', 'dx', 'dy', 'dz', 'ex', 'ey', 'ez', 'pf', 'ph', 'hf', 'tb', 'ty', 'tk'];
 CatRig.prototype.drive = function (c) {
+  const yaw = typeof GL3 !== 'undefined' && GL3.photo82 && typeof Photo82 !== 'undefined' ? Photo82.yaw || 0 : 0;
+  if (yaw !== this.photoYaw82) { this.info = null; this.photoYaw82 = yaw; }
   const now = performance.now() / 1000; let dt = c.live ? Math.min(0.1, now - (this.wall === undefined ? now : this.wall)) : c.t - (this.lastCT === undefined ? c.t : this.lastCT);
   const fresh = this.lastCT === undefined || Math.abs(dt) > 1.2 || (this.owner && c.keep && this.owner !== c.keep); this.wall = now; this.lastCT = c.t; if (dt < 0 || dt > 1.2) dt = 0; dt = Math.min(dt, 0.12);
   const D = DIR_ANG[c.dir] === undefined ? Math.PI / 2 : DIR_ANG[c.dir];
   // 走路按實際位移計步。電影裡只有動作、沒有地圖位置的貓才用預設速度。
   if (fresh) {
     this.sp = this.mv = this.runK = this.sneak = this.trot = this.idleT = 0;
-    this.air = false; this.landT = 0; this.heading = undefined; this.stride = null;
+    this.air = false; this.landT = this.lean82 = this.brake82 = this.brakeTime82 = 0; this.heading = undefined; this.stride = null;
   }
   const pos = Number.isFinite(c.x) && Number.isFinite(c.y) && !!(c.x || c.y);
   const measured = pos && !fresh && dt > 0.001 && Number.isFinite(this.lx) && Number.isFinite(this.ly);
@@ -59,6 +61,10 @@ CatRig.prototype.drive = function (c) {
   const walking = c.moving && !blocked && !landing && !c.jump && !c.climb && !c.play && c.spin === undefined && c.pose !== 'belly' && c.pose !== 'meow' && c.pose !== 'rub';
   const sp = walking ? (tracked ? speed : (c.running ? 62 : 30) * 0.8) : 0;
   const accel = clamp((sp - this.sp) / 45, -1, 1);
+  if (!walking && this.mv > 0.45 && this.sp > 12 && !this.brake82 && !c.jump && !c.play && !c.climb && !c.pose && !landing) {
+    this.brake82 = clamp(this.sp / 62, 0.18, 1); this.brakeTime82 = 0;
+  }
+  if (walking || landing || c.jump || c.play || c.pose || c.climb) this.brake82 = 0;
   this.sp = lerp(this.sp, sp, 1 - Math.exp(-dt * 13));
   let head = walking && tracked ? Math.atan2(dy, dx) : D;
   if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; else if (!this.side) this.side = 1;
@@ -100,6 +106,10 @@ CatRig.prototype.drive = function (c) {
     const w = Math.sin(this.t * 3.6), w2 = Math.sin(this.t * 3.6 - 0.9); goal = cposeQ('rub', { cx: 7.6 + w * 1.9, px: -8.8 + w2 * 1.3, cz: w * 1.1, pz: w2 * 0.9, yc: w * 0.3, yp: -w * 0.18, rc: w * 0.12, rp: w2 * 0.1, hr: 0.4 + w * 0.3, ny: w * 0.4, hp: -0.06 + w * 0.18, py: 14.5 + Math.abs(w2) * 0.4, tb: 1.42 + Math.sin(this.t * 31) * 0.035 }); psi = S > 0 ? 0.25 : Math.PI - 0.25; this.clip = null;
   } else if (!walking && !c.und && !this.landT && c.senses81 && c.senses81.active && (c.senses81.tense || c.senses81.shake || c.senses81.sniff)) {
     [goal, psi] = catPause81(this, c.senses81, head, opt);
+  } else if (!walking && c.greet82) {
+    const p = Bond82.greetPose(c.greet82);
+    goal = cposeQ(p.n, p.o); psi = p.psi; opt.turn = p.turn; opt.k = p.k;
+    this.clip = null; this.idleT = this.idleN = this.down = 0;
   } else if (c.warn && c.state === 'follow' && !walking) {
     const [x, y] = c.warn.v.eye();
     goal = cposeQ('stand', { pu: 0.89, er: -0.2, el: -0.2, tb: 1.22, cam: 0.12 });
@@ -117,11 +127,14 @@ CatRig.prototype.drive = function (c) {
     const W = gaitWalk(this.ph, 1, {}, { L: Lw, tr, sn }), Q = R > 0.02 ? gaitRun(this.ph, Lr / RUN_L) : null; goal = {}; for (const k of CAT_KEYS) { const a = W[k] === undefined ? CAT_REST[k] : W[k]; goal[k] = Q ? lerp(a, Q[k] === undefined ? CAT_REST[k] : Q[k], R) : a; }
     // 附近有人：身體壓低、肩胛骨聳起來、頭放低往前伸、尾巴放下，躡手躡腳
     if (sn > 0.01) { goal.py -= 3.0 * sn; goal.cy -= 3.6 * sn; goal.sl = sn; goal.np -= 0.42 * sn; goal.nl += 0.7 * sn; goal.tb -= 1.0 * sn; goal.tk -= 0.5 * sn; goal.lid = lerp(goal.lid || 0.2, 0.1, sn); goal.pu = lerp(goal.pu, 0.95, sn); goal.arch += 0.3 * sn; goal.er = goal.el = -0.1 * sn; }
-    if (c.carry && c.carry.length) { goal.np += 0.12; goal.hp += 0.06; }
     // 先望向拐彎方向，再移重心，起步時後腳蹬地、肩膀稍微壓低。
     const turn = clamp(turnWay(this, head), -1, 1), spring = Math.max(0, accel);
     goal.hy += turn * 0.47; goal.gx += turn * 0.58; goal.hr -= turn * 0.12;
-    goal.rc += turn * 0.10; goal.rp += turn * 0.05;
+    // 急轉時肩與臀向彎心偏移，尾巴反向平衡；頭部稍晚回正。
+    this.lean82 = lerp(this.lean82, clamp(turn * Math.min(1, v / 53) * 1.4, -1, 1), 1 - Math.exp(-dt * 12));
+    goal.rc += turn * 0.10 + this.lean82 * 0.19; goal.rp += this.lean82 * 0.14;
+    goal.cz += this.lean82 * 1.2; goal.pz += this.lean82 * 0.54; goal.ty -= this.lean82 * 0.74;
+    goal.hr -= this.lean82 * 0.08;
     goal.cy -= spring * 0.85; goal.cx += spring * 0.55; goal.tb -= spring * 0.19;
     // 背對鏡頭時，不因為方向在正上方左右偏了一點就把頭左右甩。
     goal.cam *= (1 - Math.abs(turn)) * smooth(clamp((1 + Math.sin(head)) * 4, 0, 1));
@@ -137,12 +150,18 @@ CatRig.prototype.drive = function (c) {
     if (blocked) { this.idleT = 0; this.clip = null; this.heading = D; }
     this.idleT = (this.idleT || 0) + dt; const act = c.act && ACT_CLIP[c.act === 'sleep' && (this.curler === undefined ? this.curler = Math.random() < 0.6 : this.curler) ? 'curl' : c.act];
     if (act && (c.act !== 'meow' || c.pose === 'loaf') && (this.main !== true)) { goal = cposeQ(act[0], act[1]); this.clip = null; psi = act[0] === 'curl' ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; }
+    else if (c.carry && c.carry.length && !c.und && this.idleT > 0.44 && !this.landT) {
+      goal = cposeQ(this.danger ? 'crouch' : 'stand', { cam: 0.28, hy: Math.sin(this.t*1.7)*0.14 });
+      this.clip = null; psi = this.heading === undefined ? show(head) : this.heading;
+    }
     else if (this.idleT < 0.45 && c.pose !== 'loaf') {
       goal = c.und ? cposeQ('crouch') : cposeQ('stand', { np: 0.9 });
       psi = this.heading === undefined ? show(head) : this.heading;
       if (!c.und && !this.landT) {
-        const brake = Math.max(0, -accel);
-        goal.cy -= brake * 1.2; goal.cx += brake * 0.65; goal.tb += brake * 0.32;
+        const brake = this.brake82 * keyW([[0,0.55],[0.06,1],[0.17,0.16],[0.235,-0.16],[0.34,0]], this.brakeTime82);
+        goal.cy -= brake * 1.95; goal.cx += brake * 1.3; goal.tb += brake * 0.42;
+        goal.py += brake * 0.56; goal.px += brake * 0.52; goal.hp -= brake * 0.11;
+        goal.rc += this.lean82 * 0.1; goal.ty -= this.lean82 * 0.5;
         if (brake > 0.08) opt.k = 1.35;
       }
     }
@@ -165,7 +184,11 @@ CatRig.prototype.drive = function (c) {
     for (const f of ['cy', 'py', 'np', 'arch']) opt.direct[f] = 36;
     this.landT = Math.max(0, this.landT - dt);
   }
-  if (!walking) this.mv = Math.max(0, this.mv - dt * 6);
+  if (!walking) {
+    this.mv = Math.max(0, this.mv - dt * 6);
+    this.lean82 *= Math.exp(-dt * 8);
+    if (this.brake82 && (this.brakeTime82 += dt) > 0.34) this.brake82 = 0;
+  }
   if (c.spin !== undefined) { psi = undefined; opt.psi = undefined; this.psi = wrapA(c.spin); this.vpsi = 0; this.turnRate = 0; this.sph = (this.sph || 0) + dt * 3.4; goal = gaitSpin(this.sph); opt.moving = true; opt.direct = opt.direct || {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 40; }
   // 從躺著爬起來：先翻成趴著、兩手撐住地板，胸口起來、屁股再起來（不會一下子彈起來）
   if (c.tight && psi !== undefined && lie === undefined && Math.abs(Math.cos(psi)) > 0.5) psi += 0.4 * Math.sign(Math.cos(psi));   // 窄路塞不下整隻：身體斜一點站
@@ -185,8 +208,18 @@ CatRig.prototype.drive = function (c) {
     catListen81(this, c.senses81, goal);
     if (c.senses81.tense) (opt.direct || (opt.direct = {})).pu = 13;
   }
+  if (!c.play && !c.climb && !c.jump && !c.box && c.spin === undefined && (!c.pose || c.pose === 'loaf')) {
+    if (c.carry && c.carry.length) carryPose82(c,this,goal,walking);
+    if (c.senses81 && c.senses81.active && c.senses81.wet) {
+      const wet = c.senses81.wet;
+      goal.puff = (goal.puff || 0) - 0.37 * wet;
+      goal.ef = Math.max(goal.ef || 0, 0.23 * wet);
+      goal.tb = (goal.tb || 0) - 0.19 * wet;
+    }
+  }
   if (fresh) { this.snap(goal, psi); this.owner = c.keep; }
   else if (dt > 0) this.step(dt, goal, Object.assign(opt, { psi }));
+  this.paws82 = c.senses81 && c.senses81.active ? catPaws82(c, this) : null;
   this.dt = dt; return this;
 };
 function mirrorLegs(q) { for (const [a, b] of [['ax', 'bx'], ['ay', 'by'], ['dx', 'ex'], ['dy', 'ey'], ['oa', 'ob']]) { const A = q[a], B = q[b]; q[a] = B; q[b] = A; } for (const [a, b] of [['az', 'bz'], ['dz', 'ez']]) { const A = q[a], B = q[b]; q[a] = -B; q[b] = -A; } }
@@ -261,7 +294,7 @@ catSprites = function (F, c, o = {}) {
 const FLK = 0.4 + 0.56 * CZ;
 function mouthFlowers(F, c, r, items, lift) {
   if (!r || !r.mouth) return; const u = CF.sc / TU, mx = r.mouth[0] * u, my = -r.mouth[1] * u, side = Math.abs(r.faceX) > 0.45, sg = r.faceX < 0 ? -1 : 1, front = r.mouthF > -0.15, dzc = (r.low || 0) * u / Math.max(0.35, Math.sin(GL3.pitch || 0.8));
-  items.forEach((t, i) => { const a0 = side ? ART.carry(t, sg < 0) : ART.icon(t), a = a0 && Object.assign({}, a0, { w: a0.w * FLK, h: a0.h * FLK, lift: (a0.lift || 0) * FLK }), ox = (i - (items.length - 1) / 2) * 0.2 * FLK; pushSprite(F.sprites, a, c.x + (mx + ox * (side ? 0.35 : 1)) * TS, c.y + 0.6 + (dzc + (front ? 0.045 : -0.06) + i * 0.004) * TS, { lift: my + (side ? -0.03 : -0.2) * FLK + lift + (i % 2) * 0.05 + (dzc ? (r.low || 0) * u : 0), minLight: [0.45, 0.42, 0.48] }); });
+  items.forEach((t, i) => { const size = FLK * bloomSize82(t), a0 = side ? ART.carry(t, sg < 0) : ART.icon(t), a = a0 && Object.assign({}, a0, { w: a0.w * size, h: a0.h * size, lift: (a0.lift || 0) * size }), ox = (i - (items.length - 1) / 2) * 0.2 * FLK; pushSprite(F.sprites, a, c.x + (mx + ox * (side ? 0.35 : 1)) * TS, c.y + 0.6 + (dzc + (front ? 0.045 : -0.06) + i * 0.004) * TS, { lift: my + (side ? -0.03 : -0.2) * size - 0.012 * (r.q.mo || 0) + lift + (i % 2) * 0.05 + (dzc ? (r.low || 0) * u : 0), minLight: [0.45, 0.42, 0.48] }); });
 }
 gearEyeGlow = function (F, c, lift0) {
   const g = gearNow(), r = c.rig; if (!g || !g.glow || !r || !r.eyes || c.box || c.pose === 'belly' || c.home || !(G.scene && G.scene.kind === 'night')) return;

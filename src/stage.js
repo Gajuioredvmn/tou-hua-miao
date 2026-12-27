@@ -429,7 +429,7 @@ function buildFixture(x, z) {
 
 // 射線（貓 → 相機）有沒有穿過這個盒子
 function rayHitsBox(o, d, b) {
-  let t0 = 0, t1 = 1e9;
+  let t0 = 0, t1 = 1;   // 只檢查貓與鏡頭之間，鏡頭後方不算
   for (let i = 0; i < 3; i++) {
     const lo = b[i], hi = b[i + 3];
     if (Math.abs(d[i]) < 1e-6) { if (o[i] < lo || o[i] > hi) return false; continue; }
@@ -465,8 +465,10 @@ function buildShopStage(map) {
   m.box(1, H, 0, 14, H + 0.08, 3, { top: { img: TEX.woodDark }, front: cap });
   // 兩側牆
   const sideW = paintShopWall(14, H, { seed: 3 });
-  m.quad(sideW, [1, H, 3], [1, H, 16.2], [1, 0, 16.2], [1, 0, 3], [1, 0, 0], [0, 0, 1, 1]);
-  m.quad(sideW, [14, H, 16.2], [14, H, 3], [14, 0, 3], [14, 0, 16.2], [-1, 0, 0], [0, 0, 1, 1]);
+  const left = new MeshBuilder(), right = new MeshBuilder();
+  left.quad(sideW, [1, H, 3], [1, H, 16.2], [1, 0, 16.2], [1, 0, 3], [1, 0, 0], [0, 0, 1, 1]);
+  right.quad(sideW, [14, H, 16.2], [14, H, 3], [14, 0, 3], [14, 0, 16.2], [-1, 0, 0], [0, 0, 1, 1]);
+  st.up.sides = left.build().concat(right.build());
   m.box(0, 0, 0, 1, H, 17, { top: { img: TEX.woodDark } });
   m.box(14, 0, 0, 15, H, 17, { top: { img: TEX.woodDark } });
   st.blocks.push({ id: 'shopwalls', meshes: m.build(), box: [0, 0, 0, 15, H, 3], fade: 1, h: H, noFade: true });
@@ -544,7 +546,8 @@ function buildShopStage(map) {
   const frame = { img: TEX.lampHead }, fr = new MeshBuilder();
   for (const x of [1, 7, 8, 14]) fr.box(x - 0.05, 0, 16.22, x + 0.05, 2.35, 16.38, { front: frame, left: frame, right: frame });
   fr.box(1, 2.3, 16.18, 14, 2.42, 16.42, { front: frame, top: frame });
-  st.statics.push(...fm.build()); st.blocks.push({ meshes: fr.build(), box: [1, 0.3, 16.1, 14, 2.6, 16.5], fade: 1 });
+  // 玻璃、橫樑和矮牆共用局部淡出，遠離花喵的窗格和槽口仍保持實色。
+  st.up.front = fm.build().concat(fr.build());
   st.glassMeshes = gm2.build();
   // ---- 花店升級：買了才出現 ----
   {
@@ -673,6 +676,7 @@ const AlleyLife = {
       return [x+u*span,y-sag*(0.16+n*0.28+wind*0.23*Math.cos(u*4+t*2.3)),z+sag*wind*Math.sin(t*2+z)+n*0.08];
     };
     for (const n of [0,1]) for (let i=0;i<16;i++) this.thread(F.flat,line(i/16,n),line((i+1)/16,n),0.011,dark);
+    if (!h.worn && wind<0.11) Scenery82.birds(F,line,t,h);
     if (h.worn) return;
     const colors=[[0.56,0.72,0.83],[0.79,0.48,0.57],[0.82,0.77,0.66],[0.36,0.56,0.6]];
     for(let j=0;j<4;j++){

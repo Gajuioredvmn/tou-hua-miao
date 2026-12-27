@@ -194,7 +194,11 @@ const UI = {
     if (this.modalOpen || !G.scene || G.scene.kind === 'title') return;
     if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
     const html = `<h2>暫停</h2>
-      <nav class="nav81"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}</nav>
+      <nav class="nav81 pause82"><button data-page="settings">設定</button><button data-page="save">存檔</button><button data-page="notes">夜行筆記</button>${G.scene.kind === 'day' ? '<button data-page="layout">布置</button>' : ''}
+        ${['day','night'].includes(G.scene.kind)?'<button data-page="bond">貓咪相簿</button>':''}
+        ${Photo82.allowed(G.scene)?'<button data-page="photo">拍照</button>':''}
+        ${G.scene.kind==='night'?'<button data-page="secrets">祕境地圖</button>':''}
+      </nav>
       <details class="old listen"><summary>耳機定位試聽</summary>
         <p>${SFX.muted ? '先打開音效，再選方向。' : '戴上耳機，點選方向聽花店的門鈴。'}</p>
         <div class="listen-pad">${['左前','正前','右前','左側','','右側','左後','正後','右後'].map((label, i) => label
@@ -225,6 +229,7 @@ const UI = {
     const back = () => { this.closeModal(); this.pause(); };
     for (const b of this.cardEl.querySelectorAll('[data-page]')) b.onclick = () => ({
       settings: () => Prefs81.open(back), save: () => Vault81.open(back),
+      bond: () => Bond82.open(back), photo: () => Photo82.open(back), secrets: () => Secrets82.guide(back),
       notes: () => NightWalk81.notes(back), layout: () => Layout81.open(G.run,back)
     })[b.dataset.page]();
     for (const b of this.cardEl.querySelectorAll('[data-listen]')) b.onclick = () => {
@@ -630,7 +635,7 @@ const Cloud = {
       while (this.pending) {
         const p = this.pending; this.pending = null;
         const d = await this.doc(); if (!d) break;
-        try { await d.set({ v: 1, release: p.release, kind: p.kind, n: p.n, t: p.t, run: JSON.stringify(p.run) }); } catch (e) { }
+        try { await d.set({ v: 1, release: p.release, kind: p.kind, n: p.n, t: p.t, run: JSON.stringify(p.run), mid82: p.mid82 ? JSON.stringify(p.mid82) : null }); } catch (e) { }
       }
     } finally { this.busy = false; }
   },
@@ -639,21 +644,23 @@ const Cloud = {
       const d = await this.doc(); if (!d) return null;
       const snap = await d.get(); if (!snap || !snap.exists) return null;
       const x = snap.data(); if (!x || !x.run) return null;
-      return { v: x.v, release: x.release, kind: x.kind, n: x.n, t: x.t, run: JSON.parse(x.run) };
+      return { v: x.v, release: x.release, kind: x.kind, n: x.n, t: x.t, run: JSON.parse(x.run), mid82: x.mid82 ? JSON.parse(x.mid82) : undefined };
     } catch (e) { return null; }
   },
 };
-function saveGame(kind, n) {
+function saveGame(kind, n, mid82) {
   if (!G.run) return;
-  const p = { v: 1, release: 81, kind, n, t: Date.now(), run: G.run };
+  const p = { v: 1, release: 82, kind, n, t: Date.now(), run: G.run, mid82 };
+  let stored = false;
   let snapshot;
   try {
     snapshot = JSON.stringify(p);
-    Vault81.write(snapshot);
+    Vault81.write(snapshot); stored = true;
   } catch (e) {
     if (!window.claude?.use) UI.toast('無法儲存進度，請確認瀏覽器允許網站儲存資料並有足夠空間。', 5200);
   }
   if (snapshot && window.claude && window.claude.use) Cloud.save(JSON.parse(snapshot));
+  return stored;
 }
 function normSave(d) {
   if (!d || d.v !== 1 || !d.run || !['day', 'shop', 'night'].includes(d.kind)) return null;
@@ -671,6 +678,7 @@ function normSave(d) {
     const base = newRun(), r = Object.assign(base, d.run);
     for (const k of ['upg', 'store', 'stats']) r[k] = Object.assign(newRun()[k], d.run[k] || {});
     d.run = r;
+    if (d.mid82 && (d.kind!=='night' || !Journey82.valid(d.mid82))) delete d.mid82;
     return d;
   } catch (e) { return null; }
 }
@@ -692,12 +700,13 @@ function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } 
 function saveLabel(d) {
   const m = d.run.month || 1, n = d.n || 1;
   if (d.kind === 'shop') return `第${cn(m)}個月・第${NUM[n]}天傍晚`;
+  if (d.kind === 'night' && d.mid82) return `第${cn(m)}個月・第${NUM[n]}晚 ${fmtTime(d.mid82.time)}`;
   if (d.kind === 'night') return `第${cn(m)}個月・第${NUM[n]}晚出門前`;
   if (n >= 5) return `第${cn(m)}個月・月底繳房租`;
   return `第${cn(m)}個月・第${NUM[n]}天早上`;
 }
-function setScene(sc, hudMode) {
-  if ((sc.kind === 'day' && !sc.evening) || sc.kind === 'night') saveGame(sc.kind, sc.n);
+function setScene(sc, hudMode, resume82) {
+  if ((sc.kind === 'day' && !sc.evening) || sc.kind === 'night') { if (!resume82) saveGame(sc.kind, sc.n); }
   G.scene = sc; R3.cam.ready = false; R3.cam.zoom = R3.cam.tzoom = 1;
   // 換場景時把賣萌小遊戲的輸入、選招面板一起收掉（例如小遊戲中按暫停→重新開始）
   Input.game = null;
@@ -785,7 +794,11 @@ const Flow = {
   resume(d) {
     G.run = d.run;
     UI.fade(() => {
-      setScene(d.kind === 'night' ? new NightScene(d.n) : new DayScene(d.n, d.kind === 'shop'));
+      if (d.kind==='night' && d.mid82) {
+        const sc = Journey82.restore(d);
+        setScene(sc, undefined, true);
+        UI.toast('接續 '+fmtTime(sc.time)+' 的夜行，已送回 '+sc.deposited.length+' 朵花。');
+      } else setScene(d.kind === 'night' ? new NightScene(d.n) : new DayScene(d.n, d.kind === 'shop'));
       if (d.kind === 'shop') this.dayDone(d.n);
     });
   },

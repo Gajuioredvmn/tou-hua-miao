@@ -10,7 +10,7 @@ function fsS(run, id) { const A = fsOf(run); return A[id] || (A[id] = { lv: 1, f
 function fsCost(run, id) { const S = fsS(run, id), D = FSH[id]; if (S.lv >= 5) return 0; if (worldOf(run)[id]) return 0; const c = CITIES.find(q => q.id === id); return Math.round(D.cost[S.lv] * (c.cost / D.raw) / 1000) * 1000; }
 const fsSell = S => Math.min(S.fl, 8 + S.lv * 4);
 function fsDay(run, id, lv) { if (!fsHas(run, id)) return 0; const S = fsS(run, id), D = FSH[id]; return Math.round(D.day[(lv || S.lv) - 1] * (1 + 0.25 * tpS(run, id).st) * (1 + 0.1 * S.st) * (1 + 0.03 * fsSell(S)) / 100) * 100; }
-function fsSave(run) { Vault81.patch(run,['fs', 'trip', 'town', 'cans', 'money', 'rt', 'stats', 'td', 'sw', 'ga', 'bx']); }
+function fsSave(run) { saveEvening(run); }
 {
   worldIncome = function (run) { const k = 1 + Math.min(0.6, (townOf(run).lastN || 0) * 0.02); let x = 0; for (const c of CITIES) x += FSH[c.id] ? fsDay(run, c.id) : worldOf(run)[c.id] ? c.cost * 0.1 : 0; return Math.round(x * k / 100) * 100; };
   worldPct = function (run) { const T = townOf(run); return Math.round(brN(run) * 2 + (T.own ? 5 : 0) + CITIES.reduce((a, c) => a + (worldOf(run)[c.id] ? c.w : fsHas(run, c.id) ? c.w * (fsS(run, c.id).lv - 1) / 5 : 0), 0)); };
@@ -44,14 +44,14 @@ class FsZone extends MsWork {
   *flow() {
     const W = this.AL, run = this.run, id = this.cid = this.id2.slice(2), D = FSH[id], S = fsS(run, id), O = FS_ARG || {}; FS_ARG = null; this.O = O; this.ret2 = O.ret || { id }; this.lv = S.lv; this.film(true); D.place(this);
     if (O.route) yield* this.rush(O.route); else if (O.ev) yield* this.sudden(O.ev); else if (O.redo) { this.wide(); this.sc.snapCam = true; yield* this.hold2(0.12); } else if (!S.n) { yield* D.first(this); S.n = 1; fsSave(run); } else { S.n++; this.wide(); this.pal.say(pick(swAt(run, id) === id ? D.hi : FSH[swAt(run, id)].hi), 1.8); yield* this.hold(1.1); }
-    if (O.add) { const n = Math.min(99, S.fl + O.add) - S.fl; S.fl += n; fsSave(run); yield* this.stock(n); }
+    if (O.stocked) yield* this.stock(O.stocked);
     if (swOf(run).pend[id]) yield* this.shift9();
     if (tdOf(run).pend) yield* this.vogue();
     if (bxStart(run)) yield* this.zero9();
     for (;;) {
       this.idle(true); fsUI.draw(this); this.pick = null; while (!this.pick) yield; const k = this.pick; fsUI.hide(); this.idle(false);
       if (k === 'home') { this.goBack(this.ret2); return; }
-      if (k === 'up') { const c = fsCost(run, id); if (S.lv >= 5 || run.money < c) { SFX.play('nope'); continue; } run.money -= c; S.lv++; if (S.lv >= 5) { worldOf(run)[id] = 1; if (R3.stages.world) R3.stages.world.dirty = true; } run.stats.fsUp = (run.stats.fsUp || 0) + 1; fsSave(run); yield* this.remake(S.lv); checkAchievements(run); const sc = this.sc, ret = sc.ret; FS_ARG = { redo: 1, ret: this.ret2 }; sc.done = 1; this.cine2(false); setScene(new WorkScene(run, this.id2, ret), 'work'); return; }
+      if (k === 'up') { const c = fsCost(run, id); if (S.lv >= 5 || run.money < c) { SFX.play('nope'); continue; } run.money -= c; S.lv++; if (S.lv >= 5) { worldOf(run)[id] = 1; if (R3.stages.world) R3.stages.world.dirty = true; } run.stats.fsUp = (run.stats.fsUp || 0) + 1; fsSave(run); yield* this.remake(S.lv); const sc = this.sc, ret = sc.ret; FS_ARG = { redo: 1, ret: this.ret2 }; sc.done = 1; this.cine2(false); setScene(new WorkScene(run, this.id2, ret), 'work'); return; }
       if (k === 'cat') { yield* this.swap9(); continue; }
       yield* this.business(S);
     }
@@ -75,7 +75,7 @@ class FsZone extends MsWork {
   *business(S) {
     const W = this.AL, run = this.run, B = W.biz; for (;;) {
       this.score = 0; this.over2 = false; this.star = null; this.biz = 1; this.crowd(false); this.film(true); this.pal.off = B.noPal ? 1 : 0; B.reset(this); this.shotAt(...B.view); this.sc.snapCam = false; if (B.tell && !S.st) { this.pal.say(B.tell, 2.2); yield* this.hold(1.9); } this.film(false); this.shout('開店！', 0.9); SFX.play('chime'); this.tml = B.time; while (this.tml > 0 && !this.over2) { const dt = yield; this.tml = Math.max(0, this.tml - dt); B.play(this, dt); }
-      this.film(true); this.shout('打烊！', 1.1); SFX.play('chime'); yield* this.hold(1.2, dt => B.after && B.after(this, dt)); const st = B.stars(this), was = S.st, dk = 'n' + (run.nightIdx || run.night || 0), fresh = S.day !== dk, pay = st && fresh ? Math.round(fsDay(run, this.cid) * [0, 0.3, 0.5, 0.8][st] / 100) * 100 : 0; S.st = Math.max(S.st, st); if (st && fresh) S.day = dk; run.money += pay; this.pay3 = pay; this.fresh3 = fresh; run.stats.fsBiz = (run.stats.fsBiz || 0) + 1; fsSave(run); checkAchievements(run); if (st) this.pal.say(pick(['生意真好！', '客人都在笑耶。', '明天再來一次！']), 2); const k = yield* this.result(st, was, 0); if (k === 'again') continue; this.biz = 0; this.pal.off = 0; FSH[this.cid].place(this); this.wide(); this.star = null; return;
+      this.film(true); this.shout('打烊！', 1.1); SFX.play('chime'); yield* this.hold(1.2, dt => B.after && B.after(this, dt)); const st = B.stars(this), was = S.st, dk = 'n' + (run.nightIdx || run.night || 0), fresh = S.day !== dk, pay = st && fresh ? Math.round(fsDay(run, this.cid) * [0, 0.3, 0.5, 0.8][st] / 100) * 100 : 0; S.st = Math.max(S.st, st); if (st && fresh) S.day = dk; run.money += pay; this.pay3 = pay; this.fresh3 = fresh; run.stats.fsBiz = (run.stats.fsBiz || 0) + 1; fsSave(run); if (st) this.pal.say(pick(['生意真好！', '客人都在笑耶。', '明天再來一次！']), 2); const k = yield* this.result(st, was, 0); if (k === 'again') continue; this.biz = 0; this.pal.off = 0; FSH[this.cid].place(this); this.wide(); this.star = null; return;
     }
   }
   goLb(st) { return '好了'; }

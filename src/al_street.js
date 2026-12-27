@@ -10,18 +10,36 @@ class StreetScene {
   constructor(run, n, o = {}) { Object.assign(this, { kind: 'town', al: 1, run, n, town: o.town || null, t: 0, sel: null, coins: [], works: [], fx: new FX(), cat: { x: 0, y: 0 }, o, pop: null, inT: 0, bits: [] }); this.walk = Array.from({ length: 16 }, (_, i) => ({ key: ['cust1', 'coupleA', 'student', 'aunt', 'shopF', 'teacher', 'coupleB', 'kidA', 'aman', 'libboy', 'shopB', 'fen', 'stud', 'shopD', 'chief', 'kidB'][i], k: ((i >> 1) * 0.375 + (i % 2) * 0.06 + (i >> 1) % 3 * 0.01) % 1, s: (i % 2 ? 1 : -1) * 0.52, off: i % 2 ? 0.52 : -0.52, h: null })); this.fc = new Cat(0, 0); Object.assign(this.fc, { dir: 'right', moving: false, calm: true, carry: [] }); this.film = null; if (o.flag) this.film = { id: o.flag, t: 0, k: 'flag' }; else if (o.up) this.film = { id: o.up, t: 0, k: 'up' }; this.here = o.flag || o.up || o.at || MS_IDS.filter(k => alDone(run, k)).pop() || 'ji'; }
   update(dt) {
     this.t += dt; this.fx.update(dt); this.fc.t += dt; for (const c of this.coins) c.t += dt; this.coins = this.coins.filter(c => c.t < 2.1); const run = this.run, A = alOf(run);
-    if (this.film) { this.filmTick(dt); return; } if (!this.uiOn) { this.uiOn = 1; const dk = (run.month || 1) + '-' + this.n; if (A.paid !== dk && alIncome(run)) { A.paid = dk; this.pay = MS_IDS.filter(k => alPay(run, k)).map(k => [k, alPay(run, k)]); this.payT = 0.5; } this.ui(); if (!A.seen) { A.seen = 1; alSave(run); this.intro(); } }
-    if (this.pay && (this.payT -= dt) < 0) { const q = this.pay.shift(); if (q) { run.money += q[1]; A.earn += q[1]; this.coins.push({ id: q[0], v: q[1], t: 0 }); SFX.play('coin'); this.payT = 0.24; } else { this.pay = null; this.ui(); } }
+    if (this.film) { this.filmTick(dt); return; }
+    if (!this.uiOn) {
+      const dk = (run.month || 1) + '-' + this.n, first = !A.seen;
+      // 入帳不等金幣飛完，立刻顧店、離開或重新整理都不會漏領。
+      if (A.paid !== dk && alIncome(run)) {
+        this.pay = MS_IDS.filter(k => alPay(run, k)).map(k => [k, alPay(run, k)]);
+        const sum = this.pay.reduce((total, q) => total + q[1], 0);
+        run.money += sum; A.earn += sum; A.paid = dk; this.payT = 0.5;
+      }
+      A.seen = 1;
+      if (first || this.pay || (!A.all && alN(run) === MS_IDS.length)) alSave(run);
+      if (A.finalePending) { this.film = { k: 'all', id: null, t: 0 }; return; }
+      this.uiOn = 1; this.ui();
+      if (first) this.intro();
+    }
+    if (this.pay && (this.payT -= dt) < 0) {
+      const q = this.pay.shift();
+      if (q) { this.coins.push({ id: q[0], v: q[1], t: 0 }); SFX.play('coin'); this.payT = 0.24; }
+      else this.pay = null;
+    }
   }
   intro() { UI.modal(`<p class="eyebrow">花街</p><h2>十位高手，十家店</h2><p class="lead">「花喵，我想了很久。」美玲站在路口，「與其每天晚上去偷看別人的花……不如，正式去談合作。」</p><p class="lead">要讓高手點頭，方法只有一種：<b>替他顧一次店</b>。</p><p class="hint">談成了，花喵的旗子就插上他的屋頂；以後每天傍晚，那家店都會分錢過來。想玩再玩，不玩什麼都不會扣。</p>`, [{ label: '走吧！', primary: true, onClick: () => { const k = MS_IDS.find(k => alOk(this.run, k) && AL[k] && !alDone(this.run, k)); if (k) { this.sel = k; this.ui(); } } }], { pause: true, cls: 'small' }); }
   // 十面旗子都插上了：鏡頭從街口一路飄到山上，每一家的主人都站在門口
   allTick(dt) {
-    const f = this.film, t0 = f.t; f.t += dt; const t = f.t, c = this.fc; if (!f.in) { f.in = 1; f.d = {}; streetUI.hide(); MUSIC.M.alall && SFX.play('chime'); Input.game = k => { if ((k === 'down' || k === 'tap' || k === 'key') && t0 > 0.8 && f.t < ST_ALL.T) f.t = ST_ALL.T - 0.01; return true; }; }
+    const f = this.film, t0 = f.t; f.t += dt; const t = f.t, c = this.fc; if (!f.in) { f.in = 1; f.d = {}; streetUI.hide(); MUSIC.M.alall && SFX.play('chime'); Input.game = k => { if ((k === 'down' || k === 'tap' || k === 'key') && f.t > 0.8 && f.t < ST_ALL.T) f.t = ST_ALL.T - 0.01; return true; }; }
     const u = clamp((t - 0.8) / (ST_ALL.T - 2.2), 0, 1); f.z = lerp(27.5, 4.6, u); f.zoom = lerp(0.72, 0.66, Math.min(1, t)); if (t > ST_ALL.T - 1.2) { const k = smooth(clamp((t - ST_ALL.T + 1.2) / 2.6, 0, 1)); f.zoom = lerp(0.66, 1, k); f.z = lerp(4.6, GL3.cssW / GL3.cssH > 0.9 ? 15 : 17.9, k); }
     for (const id of MS_IDS) { const [x, , z] = alPos(id); if (!f.d[id] && f.z < z + 2.2) { f.d[id] = t; this.pop = { x, z, t: 0 }; const i = MS_IDS.indexOf(id); SFX.tone(392 * Math.pow(1.0595, [0, 2, 4, 5, 7, 9, 11, 12, 14, 16][i]), 0.6, { vol: 0.12, type: 'triangle' }); SFX.tone(784 * Math.pow(1.0595, [0, 2, 4, 5, 7, 9, 11, 12, 14, 16][i]), 0.4, { vol: 0.05, type: 'sine', delay: 0.06 }); } }
     { const k = clamp(1 - u * 1.02, 0.03, 0.97), [x, z] = stAt(1 - k), [x2] = stAt(clamp(1.02 - k, 0, 0.99)); c.p = [x, 0, z]; c.moving = c.running = u > 0 && u < 1; c.play = c.moving ? null : { n: 'sit', o: { cam: 0.9, smile: 1 }, psi: 1.4, k: 1.4 }; c.dir = Math.abs(x2 - x) > 0.12 ? (x2 > x ? 'right' : 'left') : 'up'; }
     if (t0 < ST_ALL.T && t >= ST_ALL.T) { for (let i = 0; i < 34; i++) this.works.push({ t: -0.1 - i * 0.16, x: rnd(0.1, 0.9), y: rnd(0.05, 0.36), c: pick(MS_IDS.map(k => msM(k).col)), n: 30, r: rnd(60, 120), snd: false }); [523, 659, 784, 1047, 1319, 1568].forEach((q, i) => SFX.tone(q, 0.5, { delay: i * 0.1, vol: 0.11, type: 'triangle' })); UI.banner('十面旗子，都插上了'); CATV.say('trill', { vol: 0.7 }); }
-    if (t > ST_ALL.T + 6.2) { this.film = null; Input.game = null; this.ending(); }
+    if (t > ST_ALL.T + 6.2) { this.film = null; Input.game = null; delete alOf(this.run).finalePending; alSave(this.run); this.ending(); }
   }
   // 插旗：從路上跳到屋頂，把旗子插下去——整間店亮起來
   filmTick(dt) {
@@ -31,11 +49,11 @@ class StreetScene {
       if (t0 < 3.0 && t >= 3.0) { SFX.play('knock'); vibrate([40, 30, 90]); [523, 659, 784, 1047, 1319].forEach((q, i) => SFX.tone(q, 0.34, { delay: 0.1 + i * 0.09, vol: 0.12, type: 'triangle' })); this.pop = { x: X, z: Z, t: 0 }; const N = id === 'saint' ? 26 : 7; for (let i = 0; i < N; i++) this.works.push({ t: -0.2 - i * 0.3, x: rnd(0.12, 0.88), y: rnd(0.06, 0.34), c: pick([msM(id).col, '#ff8ab8', '#ffd45a', '#7fe0ff', '#b8ff9a']), n: 28, r: rnd(60, 110), snd: false }); CATV.say('mew', { vol: 0.6, delay: 0.4 }); }
       if (t0 < 3.5 && t >= 3.5) UI.banner(`${MSHOP[id].who}　加入！　${alN(this.run)}／10`);
     } else { c.p = b; c.moving = false; c.play = { n: 'sit', o: { cam: 0.9, smile: 0.8 }, psi: 1.3, k: 1.4 }; if (t0 < 0.7 && t >= 0.7) { this.pop = { x: X, z: Z, t: 0 }; SFX.play('chime'); SFX.play('heart'); for (let i = 0; i < 3; i++) this.works.push({ t: -i * 0.3, x: rnd(0.2, 0.8), y: rnd(0.08, 0.3), c: pick(['#ff8ab8', '#ffd45a', '#7fe0ff']), n: 24, r: rnd(50, 90), snd: false }); } }
-    if (t > (f.k === 'flag' ? (id === 'saint' ? 8 : 5.4) : 2.6)) { this.film = null; Input.game = null; this.sel = null; checkAchievements(this.run); if (alN(this.run) === 10 && !alOf(this.run).all) { alOf(this.run).all = 1; this.run.cans += 200; alSave(this.run); this.film = { k: 'all', id: null, t: 0 }; } }
+    if (t > (f.k === 'flag' ? (id === 'saint' ? 8 : 5.4) : 2.6)) { this.film = null; Input.game = null; this.sel = null; }
   }
   ending() { UI.modal(`<p class="eyebrow">花街</p><h2>十面旗子，都插上了</h2><p class="lead">山上到山下，整條街的燈都亮著。阿吉在喊客人，Rose 姐的唱片放到第三首，桂嬸又煮了一大鍋粥。</p><p class="lead">「以前他們排名次。」美玲說，「現在，他們排班表。」</p><p class="hint">罐罐 +200　世界各地開分店，因為有他們撐腰，便宜兩成</p>`, [{ label: '喵。', primary: true }], { pause: true, cls: 'small' }); }
   play(id) { if (this.leaving) return; this.leaving = true; streetUI.hide(); const { run, n, town } = this; SFX.play('ui'); UI.fade(() => alGo(run, id, o => setScene(new StreetScene(run, n, Object.assign({ town, at: id }, o)), 'none'))); }
-  go() { if (this.leaving) return; this.leaving = true; streetUI.hide(); const { run, n, town } = this; if (this.pay) { for (const q of this.pay) { run.money += q[1]; alOf(run).earn += q[1]; } this.pay = null; } if (town) UI.fade(() => { setScene(town, 'none'); town.sel = null; town.ui(); }); else UI.brief(n, run, () => Flow.startNight(n)); }
+  go() { if (this.leaving) return; this.leaving = true; streetUI.hide(); const { run, n, town } = this; if (town) UI.fade(() => { setScene(town, 'none'); town.sel = null; town.ui(); }); else UI.brief(n, run, () => Flow.startNight(n)); }
   ui() { streetUI.draw(this); }
   onAction() { }
 }

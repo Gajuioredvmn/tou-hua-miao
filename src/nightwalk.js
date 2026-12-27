@@ -37,7 +37,7 @@ const NightWalk81 = {
   },
   brief(run,n,rules,ev) {
     const id=this.forecast(run,rules,ev), note=this.hint(run);
-    const clue = !run.paths81?.ivy && n===1 ? '花店左下方有螢火蟲，鑽進草叢試試「探路」。' : '';
+    const clue = !run.paths81?.ivy && n===1 ? '金色螢光帶你走捷徑，粉紅色通往祕境。暫停可看祕境地圖。' : '';
     if (!id && !note && !clue) return '';
     return `<div class="event ev-x"><b>${id?this.sky[id][0]:'巷口消息'}</b><span>${id?this.sky[id][1]:''}${note}${clue}</span></div>`;
   },

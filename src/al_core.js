@@ -11,7 +11,14 @@ function alOk(run, id) { return msGot(run, id) && msOf(run).gift !== id; }   // 
 const alDone = (run, id) => alS(run, id).st > 0, alN = run => MS_IDS.filter(k => alDone(run, k)).length, alStars = run => MS_IDS.reduce((a, k) => a + alS(run, k).st, 0), alAny = run => MS_IDS.some(k => alOk(run, k));
 const alPay = (run, id) => Math.round(AL_PAY[id] * AL_K[alS(run, id).st] / 10) * 10, alIncome = run => MS_IDS.reduce((a, k) => a + alPay(run, k), 0);
 // 傍晚簽下來的約，馬上寫進存檔（就算在這裡關掉也還在）
-function alSave(run) { Vault81.patch(run,['al']); }
+function alSave(run) {
+  const a = alOf(run);
+  // 第十面旗子的獎勵跟星數同時入帳，慶祝動畫可等回花街再播放。
+  if (!a.all && alN(run) === MS_IDS.length) {
+    a.all = 1; a.finalePending = true; run.cans += 200;
+  }
+  saveEvening(run);
+}
 
 // ---------- 在店裡演戲、走來走去的人 ----------
 class AlMan extends MsWalker {
@@ -73,7 +80,7 @@ class MsWork extends MsHome {
     for (;;) {
       this.score = 0; this.over2 = false; this.star = null; W.reset(this); this.film(false); this.ph = 'teach'; if (W.teach) yield* W.teach(this); this.ph = 'play'; this.shout('開始！', 0.9); SFX.play('chime'); this.tml = W.time; W.start(this);
       while (this.tml > 0 && !this.over2) { const dt = yield; this.tml = Math.max(0, this.tml - dt); W.play(this, dt); if (this.tml < 5.01 && Math.ceil(this.tml) !== this.tk) { this.tk = Math.ceil(this.tml); if (this.tk > 0) SFX.tone(880, 0.05, { vol: 0.07 }); } }
-      this.film(true); this.shout(this.over2 && this.fin >= 3 ? '三張都畫完了！' : '時間到！', 1.2); SFX.play('chime'); yield* W.end(this); const st = W.stars(this), S = A.s[this.id2] || (A.s[this.id2] = { st: 0, n: 0 }), was = S.st; S.n++; S.best = Math.max(S.best || 0, this.score); S.st = Math.max(S.st, st); const nw = Math.max(0, S.st - was), cans = nw * 15; if (cans) run.cans += cans; run.stats.alPlay = (run.stats.alPlay || 0) + 1; alSave(run); checkAchievements(run);
+      this.film(true); this.shout(this.over2 && this.fin >= 3 ? '三張都畫完了！' : '時間到！', 1.2); SFX.play('chime'); yield* W.end(this); const st = W.stars(this), S = A.s[this.id2] || (A.s[this.id2] = { st: 0, n: 0 }), was = S.st; S.n++; S.best = Math.max(S.best || 0, this.score); S.st = Math.max(S.st, st); const nw = Math.max(0, S.st - was), cans = nw * 15; if (cans) run.cans += cans; run.stats.alPlay = (run.stats.alPlay || 0) + 1; alSave(run);
       yield* W.react(this, st); const pick = yield* this.result(st, was, cans); if (pick === 'again') { this.film(true); yield* this.hold(0.1); continue; } if (!was && st) yield* this.sign(); this.goBack(!was && st ? { flag: this.id2 } : st > was ? { up: this.id2 } : {}); return;
     }
   }

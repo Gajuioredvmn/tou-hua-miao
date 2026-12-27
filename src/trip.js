@@ -9,7 +9,6 @@ const tpS = (run, id) => tpOf(run).s[id] || { st: 0, n: 0, best: 0 };
 const tpReady = id => !!(AL[id] && AL[id].trip);
 const tpOpen = (run, id) => { const i = TRIPS.indexOf(id); return i >= 0 && tpReady(id) && (i === 0 || tpS(run, TRIPS[i - 1]).st > 0 || !!worldOf(run)[id] || tpS(run, id).n > 0); };
 const tpAny = run => alAny(run) || townOf(run).own, tpNext = run => TRIPS.find(k => tpOpen(run, k) && !tpS(run, k).st);
-function tpSave(run) { Vault81.patch(run,['trip', 'cans']); }
 // 分店的價錢、收入
 {
   for (const c of CITIES) if (TRIPS.includes(c.id)) { const d = Object.getOwnPropertyDescriptor(c, 'cost'), g0 = d.get || (() => d.value); Object.defineProperty(c, 'cost', { configurable: true, get: () => { const v = g0(); return G.run ? Math.round(v * (1 - 0.1 * tpS(G.run, c.id).st) / 1000) * 1000 : v; } }); c.base = g0; }
@@ -30,12 +29,18 @@ class TpPal extends MsPal {
 class TripZone extends MsWork {
   // 不分店員、店主：開場 → 玩 → 結局 → 星星 → 回世界地圖
   *flow() {
-    const W = this.AL, run = this.run, A = tpOf(run); this.film(true); yield* W.intro(this, tpS(run, this.id2).n);
+    const W = this.AL, run = this.run, A = tpOf(run); let stocked = 0; this.film(true); yield* W.intro(this, tpS(run, this.id2).n);
     for (;;) {
       this.score = 0; this.over2 = false; this.star = null; W.reset(this); this.film(false); this.shout('開始！', 0.9); SFX.play('chime'); this.tml = W.time; W.start(this);
       while (this.tml > 0 && !this.over2) { const dt = yield; this.tml = Math.max(0, this.tml - dt); W.play(this, dt); if (this.tml < 5.01 && Math.ceil(this.tml) !== this.tk) { this.tk = Math.ceil(this.tml); if (this.tk > 0) SFX.tone(880, 0.05, { vol: 0.07 }); } }
-      this.film(true); this.shout(W.over1 ? W.over1(this) : '時間到！', 1.2); SFX.play('chime'); yield* W.end(this); const st = W.stars(this), S = A.s[this.id2] || (A.s[this.id2] = { st: 0, n: 0 }), was = S.st; S.n++; S.best = Math.max(S.best || 0, this.score); S.st = Math.max(S.st, st); const nw = Math.max(0, S.st - was), cans = nw * 20; if (cans) run.cans += cans; run.stats.trip = (run.stats.trip || 0) + 1; tpSave(run); checkAchievements(run);
-      yield* W.react(this, st, !was); const pick = yield* this.result(st, was, cans); if (pick === 'again') { this.film(true); yield* this.hold(0.1); continue; } if (!was && st && W.bye) yield* W.bye(this); const R = { id: this.id2, first: !was && st > 0, up: st > was }; if (fsHas(run, this.id2)) { const sc = this.sc, id = this.id2, add = this.score; this.takeIn(null); UI.setAction(null); UI.setSkills([]); UI.fade(() => { sc.done = 1; this.cine2(false); Input.game = null; fsGo(run, id, sc.ret, { add, ret: R }); }); return; } this.goBack(R); return;
+      this.film(true); this.shout(W.over1 ? W.over1(this) : '時間到！', 1.2); SFX.play('chime'); yield* W.end(this); const st = W.stars(this), S = A.s[this.id2] || (A.s[this.id2] = { st: 0, n: 0 }), was = S.st; S.n++; S.best = Math.max(S.best || 0, this.score); S.st = Math.max(S.st, st); const nw = Math.max(0, S.st - was), cans = nw * 20; if (cans) run.cans += cans; run.stats.trip = (run.stats.trip || 0) + 1;
+      // 每一局偷來的花跟星數同時存下。選「再一次」、跳過過場也不會少一批。
+      if (fsHas(run, this.id2) && this.score > 0) {
+        const shop = fsS(run, this.id2), add = Math.min(this.score, 99 - shop.fl);
+        shop.fl += add; stocked += add;
+      }
+      saveEvening(run);
+      yield* W.react(this, st, !was); const pick = yield* this.result(st, was, cans); if (pick === 'again') { this.film(true); yield* this.hold(0.1); continue; } if (!was && st && W.bye) yield* W.bye(this); const R = { id: this.id2, first: !was && st > 0, up: st > was }; if (fsHas(run, this.id2)) { const sc = this.sc, id = this.id2; this.takeIn(null); UI.setAction(null); UI.setSkills([]); UI.fade(() => { sc.done = 1; this.cine2(false); Input.game = null; fsGo(run, id, sc.ret, { stocked, ret: R }); }); return; } this.goBack(R); return;
     }
   }
   goLb() { return FSH[this.id2] ? '去店裡' : '回家'; }

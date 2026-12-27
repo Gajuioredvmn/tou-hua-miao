@@ -60,7 +60,7 @@ const POST_BY_EVENT = {
   bbq: { grade: [1.03, 1.0, 0.99], sat: 1.12 },
   outage: { grade: [0.98, 0.98, 1.05], vig: 0.52, bloom: 0.9 },
 };
-const PUDDLES = [[7.2, 9.5, 1.3], [7.8, 18.6, 1.0], [6.6, 25.4, 1.5], [7.6, 33.2, 1.1], [3.5, 38.6, 1.4], [10.8, 40.2, 1.0], [12.2, 7.3, 0.9]];
+const PUDDLES = [[7.35, 7.1, 0.94], [7.2, 9.5, 1.3], [7.8, 18.6, 1.0], [6.6, 25.4, 1.5], [7.6, 33.2, 1.1], [3.5, 38.6, 1.4], [10.8, 40.2, 1.0], [12.2, 7.3, 0.9]];
 NightScene.prototype.render3D = function () {
   const st = R3.stage('night'); if (!st) { R3.blank(); R3.ovBegin(); return; }
   const F = R3.newFrame(), c = this.cat, vt = c.t;
@@ -128,7 +128,7 @@ NightScene.prototype.render3D = function () {
     if (n === this.lin && !outage) continue;
     if (!(n.active() || n.state === 'alert') || this.mode === 'cute' || peekDown(n) || n.noTorch) continue;
     const dx = Math.cos(n.ang), dz = Math.sin(n.ang), l = Math.hypot(dx, 0.45, dz);
-    S.push({ x: n.x / TS + dx * 0.25, y: 1.0, z: n.y / TS + dz * 0.25, r: 6, dx: dx / l, dy: -0.45 / l, dz: dz / l, cos: 0.86, c: n.susp > 0.35 ? [1.5, 0.75, 0.55] : [1.35, 1.2, 0.85] });
+    S.push({ torch: true, x: n.x / TS + dx * 0.25, y: 1.0, z: n.y / TS + dz * 0.25, r: 6, dx: dx / l, dy: -0.45 / l, dz: dz / l, cos: 0.86, c: n.susp > 0.35 ? [1.5, 0.75, 0.55] : [1.35, 1.2, 0.85] });
   }
   // ---- 東西 ----
   for (const p of this.pots) {
@@ -208,7 +208,7 @@ NightScene.prototype.render3D = function () {
     // 牠在追的螢火蟲
     if (oc.bug) { const b = oc.bug, tw = 0.65 + 0.35 * Math.sin(vt * 11); glowQuad(F.glow, b.x / TS, b.hz + 0.15, b.y / TS + 0.2, 0.07, [0.88, 1, 0.5, tw]); glowQuad(F.glow, b.x / TS, b.hz + 0.15, b.y / TS + 0.21, 0.24, [0.7, 1, 0.4, 0.3 * tw]); }
   }
-  if (this.mode !== 'raid') catSprites(F, c);   // 熟門熟路：花喵出門去了
+  if (this.mode !== 'raid') F.player = catSprites(F, c);   // 熟門熟路：花喵出門去了
   nightPlus3D(this, F);
   const gustK = this.nev && this.nev.id === 'typhoon' ? Math.max(0, this.nev.gust || 0) / 1.6 : 0;
   const breeze = 0.045 + gustK * 0.14 + (this.weather81?.id === 'typhoon' ? 0.15 : 0);
@@ -312,7 +312,12 @@ NightScene.prototype.render3D = function () {
     groundQuad(F.decalGlow, n.x / TS + dx * 1.6, n.y / TS + dz * 1.6, 1.4, 1.1, n.ang, [1, 0.92, 0.7, 0.35], 0.013);
   }
   // ---- 亮燈的窗戶 ----
-  const wlit = (id, img, o) => { const w = st.windows.find(q => q.id === id); if (w) F.lit.push(winQuad(w, img, Object.assign({ unlit: 1, alphaTest: 0 }, o || {}))); };
+  const wlit = (id, img, o) => {
+    const w = st.windows.find(q => q.id === id);
+    // 環繞相機繞到房子背面時，別讓前窗的亮片漂在淡出的牆前。
+    if (!w || (GL3.photo82 && GL3.camPos[2]<w.z)) return;
+    F.lit.push(winQuad(w, img, Object.assign({ unlit: 1, alphaTest: 0 }, o || {})));
+  };
   const cu = outage ? 0.55 + 0.25 * candle : 1;
   for (const tx of [2, 4]) {
     const s = this.wang.lit(tx); if (!s) continue;
@@ -322,7 +327,8 @@ NightScene.prototype.render3D = function () {
   }
   if (this.time < 1470) { wlit('lin', TEX.litWarm, { unlit: cu }); glowQuad(F.glow, 10.5, 0.95, 12.1, 0.8, [1, 0.75, 0.45, 0.25 * cu]); }
   wlit('bo', TEX.litWarm, { unlit: cu }); glowQuad(F.glow, 11.5, 0.95, 32.1, 0.8, [1, 0.75, 0.45, 0.25 * cu]);
-  wlit('shop2a', TEX.litWarm, { unlit: cu }); wlit('shop2b', TEX.litWarm, { unlit: cu });
+  wlit('shop2a', Scenery82.window(vt), { unlit: cu });
+  wlit('shop2b', Scenery82.window(vt+8), { unlit: cu });
   if (store.neon && !outage) {
     const on = !(Math.floor(vt * 1.7) % 9 === 0 && (vt * 10) % 1 < 0.5);
     for (const p of st.up.neon) F.lit.push({ mesh: p.mesh, img: p.img, o: { unlit: on ? 1 : 0.4, alphaTest: 0.05 } });
@@ -353,6 +359,7 @@ NightScene.prototype.render3D = function () {
   env.brush = ch < 0.45 ? [c.x/TS,c.y/TS,breeze] : [-10,-10,breeze];
   AlleyLife.night(this, F, st, breeze);
   if (typeof weatherLight81 === 'function') weatherLight81(this, F, env);
+  Scenery82.night(this,st,F,env);
   R3.render(st, F, moonEnv(this, env), lowDress(this, F, st, env, moonPost(this, Object.assign({}, NIGHT_POST, POST_BY_EVENT[ev] || {}))));
   // ---- 疊加層 ----
   const g = R3.ovBegin(); if (!g) return;
@@ -477,7 +484,13 @@ DayScene.prototype.render3D = function () {
   const cpd = Math.cos(R3.pitch);
   const lit = (list, o) => { for (const p of list) F.lit.push({ mesh: p.mesh, img: p.img, o: o || {} }); };
   // 地板：磨石子 → 人字拼木地板
-  lit(decor >= 1 ? st.up.floorNew : st.up.floorOld, { alphaTest: 0 });
+  const floor = decor >= 1 ? st.up.floorNew : st.up.floorOld;
+  const wall = decor >= 2 ? st.up.wallChic : (store.lights || 0) >= 2 ? st.up.wallNew : st.up.wallOld;
+  const sides = st.up.sides;
+  const room = typeof shopMaterials82 === 'function' ? shopMaterials82(this, st, store, {floor,wall,sides}) : {};
+  lit(room.floor || floor, {alphaTest:0});
+  lit(room.sides || sides);
+  lit(st.up.front, {front:true});
   // 花桶：塑膠桶 → 鐵桶；花越多越滿，空位放綠葉
   const style = decor >= 1 ? 'zinc' : 'plastic';
   const lampK = q => { if (!store.lights) return undefined; const n = Math.min(...[[5.8, 9.3], [1.5, 7.9], [11.6, 7.4]].map(([a, b]) => Math.hypot(q.x / TS - a, q.y / TS - b))), k = smooth(clamp((n - 1) / 2.2, 0, 1)); return [lerp(0.46, 0.82, k), lerp(0.52, 0.84, k), lerp(0.68, 0.92, k), 1]; };   // 投射燈很亮：花先調暗一點再打光，才不會整片變成白的
@@ -493,7 +506,7 @@ DayScene.prototype.render3D = function () {
   lit(decor >= 1 ? st.up.stand2 : st.stand);
   for (const k of this.knocks) { pushSprite(F.sprites, ART.smallPot(k.used), k.x, k.y + 0.5); shadowAt(F, k.x, k.y + 0.4, 0.6, 0.24); }
   // 後牆、架子：破舊 → 翻新 → 墨綠色的花藝店
-  lit(decor >= 2 ? st.up.wallChic : (store.lights || 0) >= 2 ? st.up.wallNew : st.up.wallOld);
+  lit(room.wall || wall);
   lit(decor >= 2 ? st.up.shelfChic : (store.lights || 0) >= 1 ? st.up.shelfNew : st.up.shelfOld);
   shopDecor3D(this, F, st, store);
   const tubeOn = (store.lights || 0) === 0 ? (Math.sin(t * 31) * Math.sin(t * 7.7) < -0.6 || Math.floor(t * 3) % 11 === 4 ? 0 : 1) : -1;
@@ -547,7 +560,7 @@ DayScene.prototype.render3D = function () {
     if (hb) { const side = p.dir === 'left' ? -1 : 1; pushSprite(F.sprites, ART.bouquet(hb.spec, 0.3), p.x + side * 5, p.y + 1.4, { lift: 0.5, minLight: [0.62, 0.58, 0.55] }); }
   }
   if (this.dog) { const d = this.dog, jump = d.barkT > 0 ? Math.abs(Math.sin(d.t * 18)) * 0.12 : 0; pushSprite(F.sprites, ART.dog(d), d.x, d.y + 0.5, { lift: jump }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28); }
-  catSprites(F, c, Film.k > 0.3 ? { minLight: [0.8, 0.77, 0.74], unlit: 0.55 } : { minLight: [0.62, 0.58, 0.55] });
+  F.player = catSprites(F, c, Film.k > 0.3 ? { minLight: [0.8, 0.77, 0.74], unlit: 0.55 } : { minLight: [0.62, 0.58, 0.55] });
   // 情報泡泡：浮在空中，地上有影子告訴你去哪抓
   for (const b of this.bubbles) { if (b.type === 'gold' && Film.on) continue;
     const left = b.life - b.t;
@@ -594,9 +607,9 @@ DayScene.prototype.render3D = function () {
     : lv === 0 ? { clear: [0.42, 0.42, 0.44], amb: [0.4, 0.4, 0.42], sky: [0.12, 0.12, 0.13], sunDir: [0.35, 0.8, 0.5], sunCol: [0.2, 0.19, 0.17], toon: 0, points: pts, spots }
     : { clear: [0.4, 0.36, 0.32], amb: [0.38 * warm, 0.35, 0.32], sky: [0.1, 0.09, 0.09], sunDir: [0.5, 0.62, 0.6], sunCol: [0.42, 0.36, 0.25], toon: 0, shadow: 12, ao: 0.5, rim: [1, 0.86, 0.62, 0.6], points: pts, spots };
   AlleyLife.shop(this, F, st, eve);
-  env.windowLight = eve ? -0.46 : 0.42;
   if (!lv && !eve) Object.assign(env, { shadow: 12, ao: 0.55, sunCol: [0.31, 0.28, 0.21], amb: [0.34, 0.35, 0.4] });
   const grade = eve ? [1.05, 0.96, 0.9] : lv === 0 ? [0.97, 0.98, 1.0] : [1.03, 0.99, 0.93];
+  Scenery82.shop(this,st,F,env,eve);
   R3.render(st, F, env, { air: eve ? [0.56, 0.36, 0.32] : [0.54, 0.51, 0.5], bloom: lv === 2 ? 0.3 : 0.22, thresh: 0.9, tilt: [0.12, 0.93], vig: 0.42, grade, film: lv === 0 ? 0.52 : 1, exp: 0.86, sat: lv === 0 ? 0.98 : 1.08 });
   const g = R3.ovBegin(); if (!g) return;
   const sc = (R3.ppu || 40) / 44;

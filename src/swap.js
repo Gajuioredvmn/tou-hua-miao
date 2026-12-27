@@ -81,7 +81,7 @@ FsZone.prototype.shift9 = function* (from) {
     p.say(T[3], 2.4); yield* swGag(this, p, n, SW_GAG[key]); p.oc.play = { n: 'sit', o: { cam: 0.8, smile: 1 }, psi: 0.9, k: 2 }; n.do('laugh', 'clap', 3); this.conf = Array.from({ length: 16 * T[0] }, () => ({ x: rnd(3, 9), y: rnd(2.6, 5), z: rnd(4.6, 7), t: -rnd(0, 0.4), c: pick(D.conf), s: rnd(0.7, 1.3) })); if (f) { A.seen[key] = 1; run.cans += 5 + T[0] * 3; }
     SFX.play('chime'); this.diary = { t: 0, cat, id, T, f, n: swN(run) }; let ok = 0; this.cine2(false); UI.setAction('好'); this.wantBtn = () => { ok = 1; }; while (!ok) { this.diary.t += yield; } this.wantBtn = null; UI.setAction(null); SFX.play('ui'); this.diary = null;
   }
-  if (!B.gone) { yield* p.leap(7.9, 6.4, 0); yield* rise(); } this.bx9 = null; this.cmY = undefined; this.folk = this.folk.filter(n => !n.ev); fsSave(run); checkAchievements(run); D.place(this); this.wide();
+  if (!B.gone) { yield* p.leap(7.9, 6.4, 0); yield* rise(); } this.bx9 = null; this.cmY = undefined; this.folk = this.folk.filter(n => !n.ev); fsSave(run); D.place(this); this.wide();
 };
 {
   const d0 = fsDraw; fsDraw = function (hm, F, L, D) { d0(hm, F, L, D); const B = hm.bx9; if (B && !B.gone) { if (B.who) { B.who.oc.x = (B.x + 0.1) * TS; B.who.oc.y = B.z * TS; B.who.oc.h = B.y + 0.34; B.who.oc.top = true; } rtBox(F, B.x, B.y, B.z, 0, hm.t, { wing: B.w, ml: [0.24, 0.21, 0.2] }); shadowAt(F, B.x * TS, B.z * TS, 1.7, 1.1, clamp(1 - B.y * 0.12, 0.15, 1)); } };

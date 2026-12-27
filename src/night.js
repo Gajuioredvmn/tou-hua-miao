@@ -115,7 +115,7 @@ class WindowWatcher {
         if (this.t <= 0) { this.state = 'pre'; this.t = 0.9; this.wi = (this.wi + 1) % 2; }
         break;
       case 'pre': case 'wakepre':
-        if (this.t <= 0) { this.state = 'look'; this.t = this.state === 'wakepre' ? 3.2 : 2.6; }
+        if (this.t <= 0) { this.t = this.state === 'wakepre' ? 3.2 : 2.6; this.state = 'look'; }
         break;
       case 'look':
         if (this.susp > 0.3) this.t = Math.max(this.t, 0.4);
@@ -202,8 +202,9 @@ function topGrid(map) {
 }
 
 class NightScene {
-  constructor(n) {
+  constructor(n,event82) {
     this.kind = 'night'; this.n = n; this.run = G.run; this.rules = Object.assign({}, nightRulesFor(G.run, n));
+    if (event82) this.rules.event=event82;
     // 大宅警戒兩顆星：管家整晚在花園巡
     if (starsOf(G.run, 'mansion') >= 2) this.rules.butler = true;
     this.map = G.maps.night; this.bg = G.bg.night;
@@ -1122,6 +1123,11 @@ class NightScene {
 
     // 光線之上：表情、互動提示
     Cam.begin(ctx);
+    for (const d of Object.values(Secrets82.sites)) {
+      const [x,y]=d.gate;
+      ctx.fillStyle='#ff98ce';
+      for(let i=0;i<4;i++)ctx.fillRect((x+.5)*TS+4*Math.sin(i*1.57+this.cat.t),y*TS+3*Math.cos(i*1.57+this.cat.t),2,2);
+    }
     for (const p of NightWalk81.paths) for (const [x,z] of [p.a,p.b]) {
       ctx.fillStyle=this.run.paths81?.[p.key]?'#79ffd5':'#ffed78';
       for (let i=0;i<3;i++) {

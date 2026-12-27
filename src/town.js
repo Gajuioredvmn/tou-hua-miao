@@ -79,21 +79,34 @@ function venueState(run, v) {
   };
 })();
 
+// 傍晚還在同一個商店存檔。先結算成就，再把日期、進度、餘額一起寫回，
+// 避免讀檔後出現「領過獎，但罐罐還沒入帳」或同一筆分紅領兩次。
+function saveEvening(run) {
+  checkAchievements(run);
+  Vault81.patch(run, ['money', 'cans', 'debt', 'stats', 'ach', 'rep', 'town', 'al',
+    'trip', 'fs', 'rt', 'td', 'sw', 'ga', 'bx']);
+}
+
 class TownScene {
   constructor(run, n) { this.kind = 'town'; this.run = run; this.n = n; this.t = 0; this.fx = new FX(); this.sel = null; this.focus = 0; this.coins = []; this.works = []; this.phase = 'in'; this.pt = 0.7; this.walkers = Array.from({ length: 12 }, (_, i) => ({ key: ['cust1', 'cust2', 'shopA', 'shopB', 'shopC', 'shopD', 'shopE', 'teacher'][i % 8], r: i % 5, k: Math.random(), s: rnd(0.35, 0.6) * (i % 2 ? 1 : -1), off: rnd(-0.25, 0.25) })); this.cat = { x: 0, y: 0 }; }
   update(dt) {
     this.t += dt; this.fx.update(dt); const T = townOf(this.run), run = this.run;
     if (this.phase === 'in' && (this.pt -= dt) <= 0) {
       const dk = (run.month || 1) + '-' + this.n; this.queue = [];
-      if (T.paid !== dk) { T.paid = dk; for (const B of TBR) if (T.b[B.id]) this.queue.push([B, brIncome(run, B)]); if (worldIncome(run)) this.queue.push([{ id: 'world', pos: [7.5, 6.5] }, worldIncome(run)]); }
+      this.newDay = T.paid !== dk;
+      if (this.newDay) { T.paid = dk; for (const B of TBR) if (T.b[B.id]) this.queue.push([B, brIncome(run, B)]); if (worldIncome(run)) this.queue.push([{ id: 'world', pos: [7.5, 6.5] }, worldIncome(run)]); }
       this.phase = 'pay'; this.pt = 0.1; this.sum = 0; this.paidB = this.queue.length;
     } else if (this.phase === 'pay' && (this.pt -= dt) <= 0) {
       const q = this.queue.shift();
       if (q) { const [B, v] = q; run.money += v; T.earn += v; this.sum += v; this.coins.push({ x: B.pos[0], z: B.pos[1], t: 0, v, hit: T.hit[B.id] || 0 }); SFX.tone(880 + this.queue.length * 90, 0.12, { vol: 0.12, type: 'triangle' }); SFX.play('coin'); this.pt = 0.42; }
       else {
         if (this.paidB) { for (const k in T.bad) if (T.bad[k] > 0) T.bad[k]--; T.boost = null; T.hit = {}; townWants(run); }
+        // 所有分店（含花街）都付完才記錄，過場中離開可完整重播這次結算。
+        const first = !T.seen;
+        T.seen = 1;
+        if (this.newDay || this.sum || first) saveEvening(run);
         this.phase = 'idle'; this.ui();
-        if (!T.seen) { T.seen = 1; this.intro(); }
+        if (first) this.intro();
         else if (this.paidB && Math.random() < 0.5) this.event();
       }
     }
@@ -107,22 +120,22 @@ class TownScene {
   event() {
     const run = this.run, bs = TBR.filter(b => townOf(run).b[b.id]); if (!bs.length) return;
     const last = townOf(run).lastEv, E = pick(TOWN_EVENTS.filter((e, i) => i !== last)), B = pick(bs), c = E.a[1](run); townOf(run).lastEv = TOWN_EVENTS.indexOf(E);
-    const res = txt => { this.ui(); UI.toast(txt, 4200); };
+    const res = txt => { saveEvening(run); this.ui(); UI.toast(txt, 4200); };
     UI.modal(`<p class="eyebrow">${B.name}</p><h2>店裡來電話了</h2><p class="lead">${E.t(B)}</p>`, [
       { label: E.b[0], onClick: () => res(E.b[2](run, B)) },
       { label: `${E.a[0]}　${money(c)}`, primary: run.money >= c, onClick: () => { if (run.money < c) { res('錢不夠……' + E.b[2](run, B)); return; } run.money -= c; SFX.play('coin'); res(E.a[2](run, B)); } }], { pause: true, cls: 'small' });
   }
   buy(B) {
-    const run = this.run, T = townOf(run); if (run.money < B.cost || (run.month || 1) < B.m) { SFX.play('nope'); return; }
+    const run = this.run, T = townOf(run); if (T.b[B.id] || run.money < B.cost || (run.month || 1) < B.m) { SFX.play('nope'); return; }
     run.money -= B.cost; T.b[B.id] = { lv: 1, mg: null }; const free = MANAGERS.find(m => m.ok(run) && !Object.values(T.b).some(b => b.mg === m.id) && m.fit === B.id) || MANAGERS.find(m => m.ok(run) && !Object.values(T.b).some(b => b.mg === m.id)); if (free) T.b[B.id].mg = free.id;
-    townWants(run); this.party(B.pos); UI.banner(`${B.name}　開幕！`); setTimeout(() => UI.toast(B.open, 4600), 1600); this.ui(); checkAchievements(run);
+    townWants(run); this.party(B.pos); UI.banner(`${B.name}　開幕！`); setTimeout(() => UI.toast(B.open, 4600), 1600); saveEvening(run); this.ui();
   }
   party(pos) { this.pop = { x: pos[0], z: pos[1], t: 0 }; [523, 659, 784, 1047, 1319].forEach((f, i) => SFX.tone(f, 0.3, { delay: i * 0.09, vol: 0.12, type: 'triangle' })); vibrate([40, 30, 80]); for (let i = 0; i < 6; i++) this.works.push({ t: -i * 0.35, x: rnd(0.15, 0.85), y: rnd(0.08, 0.32), c: pick(['#ff8ab8', '#ffd45a', '#7fe0ff', '#b8ff9a', '#c8a0ff']), n: 28, r: rnd(60, 105), snd: false }); }
-  upgrade(B) { const s = townOf(this.run).b[B.id], c = this.upCost(B); if (s.lv >= 3 || this.run.money < c) { SFX.play('nope'); return; } this.run.money -= c; s.lv++; this.party(B.pos); UI.toast(`${B.name}擴建完成！店面變大、每天多賺 ${money(brIncome(this.run, B, { hit: 0 }) * (1 - BLV[s.lv - 1] / BLV[s.lv]))}`, 3200); this.ui(); }
+  upgrade(B) { const s = townOf(this.run).b[B.id], c = this.upCost(B); if (s.lv >= 3 || this.run.money < c) { SFX.play('nope'); return; } this.run.money -= c; s.lv++; saveEvening(this.run); this.party(B.pos); UI.toast(`${B.name}擴建完成！店面變大、每天多賺 ${money(brIncome(this.run, B, { hit: 0 }) * (1 - BLV[s.lv - 1] / BLV[s.lv]))}`, 3200); this.ui(); }
   upCost(B) { return Math.round(B.cost * [0, 0.7, 1.4][townOf(this.run).b[B.id].lv] / 1000) * 1000; }
   buyHome() {
-    const run = this.run, T = townOf(run); if (run.money < BUILDING_COST) { SFX.play('nope'); return; }
-    run.money -= BUILDING_COST; T.own = true; run.debt = 0; checkAchievements(run); this.finale = 0.01; this.sel = null; this.ui(true);
+    const run = this.run, T = townOf(run); if (T.own || run.money < BUILDING_COST) { SFX.play('nope'); return; }
+    run.money -= BUILDING_COST; T.own = true; run.debt = 0; saveEvening(run); this.finale = 0.01; this.sel = null; this.ui(true);
     for (let i = 0; i < 40; i++) this.works.push({ t: -i * 0.42, x: rnd(0.08, 0.92), y: rnd(0.06, 0.42), c: pick(['#ff8ab8', '#ffd45a', '#7fe0ff', '#b8ff9a', '#c8a0ff', '#ffffff']), n: 34, r: rnd(70, 130), snd: false });
     [392, 523, 659, 784, 1047, 1319, 1568].forEach((f, i) => SFX.tone(f, 0.9, { delay: i * 0.16, vol: 0.12, type: 'triangle' }));
     setTimeout(() => { if (G.scene === this) UI.modal(`<p class="eyebrow">第${cn(run.month)}個月</p><h2>這間店，是我們的了</h2><p class="lead">從一間快倒的小花店，到鎮上每個街區都有美玲花坊。房東把鑰匙放在櫃台上，鞠了一個躬。</p><p class="lead">「花喵……」美玲抱起妳，很久沒有說話。</p><p class="lead">分店一共賺了 <b>${money(T.earn)}</b>，偷了 <b>${run.stats.stolen}</b> 朵花。從今天起，不用再付房租了。</p><p class="hint">巷子裡的花還開著。想繼續偷，隨時可以出門。</p>`, [{ label: '回到小鎮', primary: true, onClick: () => { this.finale = 0; this.ui(); } }], { pause: true }); }, 9000);
@@ -164,7 +177,7 @@ const townUI = {
     on('.tw-pin', b => { S.sel = S.sel === b.dataset.b ? null : b.dataset.b; S.ui(); }); on('[data-x]', () => { S.sel = null; S.ui(); });
     on('[data-globe]', () => { townUI.hide(); UI.fade(() => setScene(new WorldScene(S), 'none')); });
     on('[data-buy]', () => S.buy(B)); on('[data-up]', () => S.upgrade(B)); on('[data-home]', () => S.buyHome());
-    on('[data-m]', b => { const id = b.dataset.m; for (const k in T.b) if (T.b[k].mg === id && k !== B.id) T.b[k].mg = T.b[B.id].mg && T.b[B.id].mg !== id ? T.b[B.id].mg : null; T.b[B.id].mg = id; S.ui(); });
+    on('[data-m]', b => { const id = b.dataset.m; for (const k in T.b) if (T.b[k].mg === id && k !== B.id) T.b[k].mg = T.b[B.id].mg && T.b[B.id].mg !== id ? T.b[B.id].mg : null; T.b[B.id].mg = id; saveEvening(run); S.ui(); });
     on('.tw-v', b => S.go(VENUES.find(v => v.id === b.dataset.v)));
     el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation()));
     this.place();

@@ -65,8 +65,8 @@ function folkTalk(S, p) {
   if (st === 'end') { show(`<p class="fk-p">${p.ch[3].t[p.ch[3].t.length - 1]}</p><p class="hint">${p.gift}</p>`, [{ label: '喵', primary: true }], 'laugh wave'); return; }
   const C = p.ch[i]; let k = 0; const need = i ? p.want[i - 1] : null;
   const finish = () => {
-    folkOf(run)[p.id] = i + 1; (T.folkDay || (T.folkDay = {}))[p.id] = dayKey(run); SFX.play('heart'); if (i === 3) { SFX.tone(784, 0.8, { vol: 0.1, type: 'sine' }); SFX.tone(1175, 1.2, { delay: 0.25, vol: 0.08, type: 'sine' }); if (p.id === 'yu') repOf(run).xp += 40; UI.banner(`${p.name}的故事`); setTimeout(() => UI.toast(p.gift, 4600), 1500); run.cans += 20; checkAchievements(run); }
-    else if (C.ask) UI.toast(C.ask, 3200); S.ui();
+    folkOf(run)[p.id] = i + 1; (T.folkDay || (T.folkDay = {}))[p.id] = dayKey(run); SFX.play('heart'); if (i === 3) { SFX.tone(784, 0.8, { vol: 0.1, type: 'sine' }); SFX.tone(1175, 1.2, { delay: 0.25, vol: 0.08, type: 'sine' }); if (p.id === 'yu') repOf(run).xp += 40; UI.banner(`${p.name}的故事`); setTimeout(() => UI.toast(p.gift, 4600), 1500); run.cans += 20; }
+    else if (C.ask) UI.toast(C.ask, 3200); saveEvening(run); S.ui();
   };
   const FM = FOLK_MOOD[p.id], md = () => FM[i][Math.min(k, FM[i].length - 1)], tk = () => C.t[k].startsWith('「');
   const step = () => {
@@ -95,7 +95,14 @@ function townTap(S, sx, sy) {
   if (!b) { S.taps = S.taps || []; S.taps.push({ x: sx, y: sy, t: 0 }); SFX.tone(500 + Math.random() * 500, 0.06, { vol: 0.04, type: 'sine' }); return; }
   if (b.folk) { SFX.play('ui'); folkTalk(S, b.folk); return; }
   const F = T.finds || (T.finds = {}), n = F[b.i] = (F[b.i] || 0) + 1, c = Object.keys(F).length; S.found = { i: b.i, t: 0 }; SFX.tone(1175, 0.15, { vol: 0.09, type: 'triangle' }); SFX.tone(1568, 0.2, { delay: 0.08, vol: 0.07, type: 'triangle' });
-  UI.toast(`${b.f.n}：${b.f.t[n > 1 ? 1 : 0]}${n === 1 ? `（小鎮見聞 ${c}/${FINDS.length}，罐罐 +2）` : ''}`, 5200); if (n === 1) { run.cans += 2; if (c === FINDS.length) setTimeout(() => { run.cans += 40; UI.toast('整個小鎮都被你摸透了！罐罐 +40', 4000); checkAchievements(run); }, 5400); }
+  UI.toast(`${b.f.n}：${b.f.t[n > 1 ? 1 : 0]}${n === 1 ? `（小鎮見聞 ${c}/${FINDS.length}，罐罐 +2）` : ''}`, 5200); if (n === 1) {
+    run.cans += 2;
+    if (c === FINDS.length) {
+      run.cans += 40;
+      setTimeout(() => { if (G.run === run) UI.toast('整個小鎮都被你摸透了！罐罐 +40', 4000); }, 5400);
+    }
+    saveEvening(run);
+  }
 }
 document.addEventListener('click', e => { const s = G.scene; if (!s || s.kind !== 'town' || s.phase !== 'idle' || s.leaving || s.play || Film.on || UI.modalOpen || s.finale || !R3.on || (e.target.closest && e.target.closest('button, .tw-card, .tw-top, #modal'))) return; const r = GL3.cv.getBoundingClientRect(); townTap(s, e.clientX - r.left, e.clientY - r.top); });
 // 小鎮畫面：居民、光點、發現

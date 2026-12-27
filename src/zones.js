@@ -1104,6 +1104,36 @@ function kingTalk(z) {
   });
 }
 
+// 同一晚離開小區再讀檔，保留該晚抽到的內容，避免重抽物品和刷新撈魚次數。
+const ZoneSave82 = {
+  capture(z) {
+    return {
+      pots:z.pots.map(p=>[p.t,p.x,p.y,!!p.avail,p.s||0,!!p.glow]),
+      items:z.items.map(i=>[i.kind,i.x,i.y,!!i.got,i.id||null,i.n||0]),
+      fish:(z.fishSpots||[]).map(f=>!!f.used),king:!!z.king,black:z.blackcat?.state==='sit'
+    };
+  },
+  valid(k,a) {
+    if (!['sewer','park','nb'].includes(k)||!a||typeof a.king!=='boolean'||typeof a.black!=='boolean') return false;
+    const own=(dict,id)=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(dict,id);
+    const row=p=>Array.isArray(p)&&p.length===6&&Number.isFinite(p[1])&&Number.isFinite(p[2])
+      &&p[1]>=0&&p[1]<ZONES[k].rows[0].length&&p[2]>=0&&p[2]<ZONES[k].rows.length&&typeof p[3]==='boolean';
+    return Array.isArray(a.pots)&&a.pots.length<=20&&a.pots.every(p=>row(p)&&own(FLOWERS,p[0])&&!FLOWERS[p[0]].toxic
+        &&Number.isFinite(p[4])&&p[4]>=0&&p[4]<=2&&typeof p[5]==='boolean')
+      && Array.isArray(a.items)&&a.items.length<=(k==='sewer'?5:0)&&a.items.every(i=>row(i)&&Number.isInteger(i[5])
+        && (i[0]==='lost'?own(LOST_ITEMS,i[4]):i[0]==='cans'?i[5]>=2&&i[5]<=5:
+          i[0]==='coins'?i[5]>=200&&i[5]<=700&&i[5]%100===0:i[0]==='key'))
+      && Array.isArray(a.fish)&&a.fish.length===(k==='park'?3:0)&&a.fish.every(f=>typeof f==='boolean');
+  },
+  restore(z,a) {
+    z.pots=a.pots.map(([t,x,y,avail,s,glow])=>({t,x,y,avail,s,glow}));
+    z.items=a.items.map(([kind,x,y,got,id,n])=>({kind,x,y,got,id,n}));
+    z.fishSpots?.forEach((f,i)=>f.used=a.fish[i]);
+    if(!a.king) z.king=null;
+    if(z.id==='nb')z.blackcat=a.black?{x:11.5,y:23.6,state:'sit',t:0}:null;
+  }
+};
+
 // ---------- 進出 ----------
 const MANHOLES = [[7.5, 15.5], [7.4, 27.2], [6.6, 40.5]];
 function zoneEnter(sc, id, from) {
@@ -1143,7 +1173,7 @@ function zoneExit(sc, z, e, kicked) {
   z.leaving = true;
   if (e.to === 'alley') {
     const [mx, my] = MANHOLES[e.i];
-    sc.zone = null; sc.mode = 'play';
+    sc.zone = null; sc.mode = 'play'; sc.saveSoon82 = true;
     const c = sc.cat; c.x = mx * TS; c.y = my * TS; c.top = false; c.h = 0; c.moving = false; c.inv = 1.2; sc.snapCam = true;
     SFX.play('door'); UI.banner('巷子');
     return;
