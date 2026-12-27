@@ -714,11 +714,11 @@ const GL3 = {
     }
     this.shOn=this.torchOn=false;
   },
-  shadowTarget(torch=false) {
-    if (!this.shd || this.q === 0) return null;
+  shadowTarget(torch=false, compact=false) {
+    if (!this.shd || (!this.q && !compact)) return null;
     const key=torch?'torchF':'shF';
     if (this[key] && this[key].gen===this.gen) return this[key].ok?this[key]:null;
-    const gl = this.gl, n = torch ? 384 : this.maxTex >= 4096 && !this.frugal83 ? 2048 : 1024;
+    const gl = this.gl, n = compact ? Math.min(this.maxTex,512) : torch ? 384 : this.maxTex >= 4096 && !this.frugal83 ? 2048 : 1024;
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     for (const k of ['TEXTURE_MIN_FILTER', 'TEXTURE_MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl[k], gl.NEAREST);
@@ -732,10 +732,17 @@ const GL3 = {
     return ok ? this[key] : null;
   },
   // meshes = [{mesh,img}]、sprites = 立牌（轉成面向月亮，影子才是完整的輪廓）
-  shadowPass(env, meshes, sprites) {
-    this.torchOn = this.shOn = false; const T = env.shadow ? this.shadowTarget() : null; if (!T) return;
+  shadowPass(env, meshes, sprites, fixedStage=null) {
+    this.torchOn = this.shOn = false;
+    const T = env.shadow ? this.shadowTarget(false,!!fixedStage) : null;
+    if (!T) return;
+    // 快取跟著投影貼圖釋放。換場景、換畫質或還原 WebGL 後都會重建。
+    if (fixedStage && T.fixedStage===fixedStage) {
+      this.SVP=T.fixedVP; this.shOn=true; return;
+    }
     const l0 = env.sunDir, ll = Math.hypot(l0[0], l0[1], l0[2]), L = l0.map(v => v / ll);
-    const R = env.shadow, tx = this.target[0], tz = this.target[2] - R * 0.12;
+    const R = env.shadow;
+    const [tx,tz] = fixedStage?.shadowCenter86 || [this.target[0],this.target[2]-R*.12];
     const V0 = M4.lookAt(L, [0, 0, 0], [0, 0, -1]);
     // 對齊到影子圖的格子，鏡頭移動時影子邊緣才不會抖
     const ps = R * 2 / T.n; const uy = env.shUp ? this.target[1] : 0; let ex = V0[0] * tx + V0[4] * uy + V0[8] * tz, ey = V0[1] * tx + V0[5] * uy + V0[9] * tz;
@@ -743,6 +750,8 @@ const GL3 = {
     const D = 30, O = new Float32Array([1 / R, 0, 0, 0, 0, 1 / R, 0, 0, 0, 0, -1 / D, 0, -ex / R, -ey / R, ez / D, 1]);
     this.SVP = M4.mul(O, V0);
     this.depthPass82(T, this.SVP, L, meshes, sprites,env);
+    T.fixedStage=fixedStage;
+    T.fixedVP=fixedStage?this.SVP:null;
     this.shOn = true;
     const s=env.spots?.[0];
     if (!s?.torch || Math.hypot(s.x-this.target[0],s.z-this.target[2])>s.r+6) return;

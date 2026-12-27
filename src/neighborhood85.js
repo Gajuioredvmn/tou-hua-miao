@@ -389,6 +389,8 @@ const NeighborhoodArt85={
     const st=SecretArt82.build(z);
     if(st.done85)return st;
     st.done85=true;
+    // 暗巷和花園共用 9 × 11 的地圖。固定日照投影以地圖中心為準。
+    st.shadowCenter86=[4.5,5.5];
     const {i,garden}=z.def,m=new MeshBuilder(),mat={};
     const tile=['#24516b','#68425d','#335553'][i],plaster=['#8cb6bd','#c69592','#8bb696'][i];
     const color=['#6bf7db','#ffadc0','#c3de87'][i],wood='#624354',gold='#ffa85e';

@@ -27,7 +27,9 @@ with sync_playwright() as pw:
       check(R3.on,'requires WebGL');
       UI.closeModal();UI.fade=fn=>fn();C3.sync(true);
       const gl=GL3.gl, render=R3.render, overlay=R3.ovBegin, blank=R3.blank;
-      let calls,player,frames=0,largest=0;
+      let calls,player,frames=0,largest=0,center=0,casts=0,qualityJump=0;
+      const cast=GL3.depthPass82;
+      GL3.depthPass82=function(...args){casts++;return cast.apply(this,args)};
       R3.render=function(st,f,...args){
         calls.push('scene');player=f.player;
         return render.call(this,st,f,...args);
@@ -47,6 +49,13 @@ with sync_playwright() as pw:
         for(let i=0;i<pixels.length;i+=4) light+=pixels[i]+pixels[i+1]+pixels[i+2];
         const mean=light/(w*h*3);
         check(mean>35&&mean<215,z+' blank or washed out '+mean);
+        // 取畫面中央的路面，避免上下留白稀釋了光影差異。
+        let middle=0,count=0;
+        for(let y=Math.floor(h/3);y<h*.75;y++)for(let x=Math.floor(w/8);x<w*.875;x++){
+          const k=(y*w+x)*4;
+          middle+=.299*pixels[k]+.587*pixels[k+1]+.114*pixels[k+2];count++;
+        }
+        center=middle/count;
         frames++;
         return mean;
       }
@@ -69,20 +78,32 @@ with sync_playwright() as pw:
           if(j)largest=Math.max(largest,Math.abs(value-prev));
           prev=value;
         }
+        if(i===2){
+          R3.tune83(1);sample(sc);
+          const lit=center,before=casts;
+          R3.tune83(2);sample(sc);
+          qualityJump=Math.abs(center-lit);
+          check(qualityJump<7,'light jump on quality change '+qualityJump);
+          check(GL3.shOn&&GL3.shF.n<=512&&casts===before+1,'missing fixed map');
+          sample(sc);
+          check(casts===before+1,'static shadows redrawn');
+        }
         const start=sc.zone.cy,vector=Input.vector;
         Input.vector=()=>({x:0,y:-1,mag:1});sc.update(.04);Input.vector=vector;
         check(sc.zone.cy<start,'movement');
         sample(sc);
         sc.zone.folk85.met=sc.zone.turn85;sc.zone.place(4.5,1.65);sc.update(.02);sc.onAction();
         check(sc.zone?.id==='grove85'+i,'garden '+i);
+        const oldStage=GL3.shF?.fixedStage;
         sc.update(.04);sample(sc);
+        if(oldStage)check(GL3.shF?.fixedStage&&GL3.shF.fixedStage!==oldStage,'stale alley shadows');
         N.leave(sc.zone);
         check(!sc.zone&&sc.mode==='play','return');
         if(i===2){S.enter(sc,'shrine');sc.update(.02);sample(sc);}
       }
       check(largest<8,'stationary brightness jump '+largest);
       check(!localStorage.getItem('thm-err'),'runtime error');
-      return [frames+' complete frames, 3 lanes, 3 gardens, shrine, no extra clears or pulses',largest];
+      return [frames+' complete frames, 3 lanes, 3 gardens, shrine, no extra clears or pulses',largest,qualityJump];
     }"""),flush=True)
     assert not errors, errors
     browser.close()
