@@ -88,7 +88,7 @@ function coatFns(P) {
   const K = {}; for (const k of ['fur', 'furL', 'furD', 'stripe', 'white', 'belly', 'bellyL', 'spine', 'tailC', 'tip', 'paw', 'ear', 'earB', 'brow', 'chest']) K[k] = rgbOf(P[k] || P.fur); const pl = P.plain || kind !== 'tabby' ? 0 : 1, L = cu(); if (kind === 'tabby') { K.belly = mix3(K.belly, [232, 206, 168], 0.42); K.bellyL = mix3(K.bellyL, [240, 222, 194], 0.55); }   // 肚子是奶茶色，不是亮橘色
  
   // 主角的暖棕虎斑與奶油色毛尖，保留深色脊線、麒麟尾。
-  if (hero) Object.assign(K, {
+  if (hero && !P.silver86) Object.assign(K, {
     fur: [191, 125, 71], furL: [240, 176, 108], furD: [145, 83, 54],
     stripe: [83, 45, 34], spine: [67, 41, 34], brow: [255, 216, 153],
     ear: [248, 154, 132], earB: [120, 65, 44], white: [255, 244, 224],

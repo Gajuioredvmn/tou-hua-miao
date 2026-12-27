@@ -100,12 +100,12 @@ const Day84={
   },
   flush(){
     const s=G.scene;
-    if(!s||Journey82.replacing)return;
+    if(!s||G.explore86||Journey82.replacing)return;
     if(s.kind==='day')return this.save(s);
     if(s.kind==='night')return Journey82.save(s);
   },
   status(ok){
-    if(typeof document==='undefined'||!UI.toastEl)return;
+    if(typeof document==='undefined'||!UI.toastEl||G.explore86)return;
     if(!this.note){
       const el=this.note=document.createElement('div');
       el.className='save84';el.setAttribute('role','status');document.body.append(el);
@@ -113,8 +113,7 @@ const Day84={
     const el=this.note;
     clearTimeout(this.timer);el.hidden=false;
     if(ok){
-      el.classList.remove('fail84');el.textContent='✓ 已儲存';
-      this.timer=setTimeout(()=>{el.hidden=true;},1100);
+      Progress86.indicator(el);
     }else{
       el.classList.add('fail84');el.textContent=Safe83.conflict?'其他分頁已更新，請從存檔重新載入':Vault81.rescue84?'尚未寫入，請在關頁前到「存檔」匯出救援檔':'儲存失敗，請檢查裝置空間與網站權限';
     }

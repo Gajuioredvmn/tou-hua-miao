@@ -75,7 +75,7 @@ with TemporaryDirectory(dir=repo.parent) as temp:
             tests.append((path.name,['node' if path.suffix=='.cjs' else sys.executable,path]))
     old=args.previous or []
     if not old:
-        for ver in range(79,85):
+        for ver in range(79,86):
             name='V'+str(ver)
             ref=subprocess.run(['git','log','-1','--format=%H','--grep=^'+name+' '],
                                cwd=repo,capture_output=True,text=True).stdout.strip()

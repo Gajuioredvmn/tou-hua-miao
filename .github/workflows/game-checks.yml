@@ -12,12 +12,41 @@ concurrency:
   group: game-checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  prepare:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v86-checks'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      build: ${{ steps.stage.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build entry and worker
+        run: |
+          python3 build.py --index
+          node --check dist/game.js
+          node --check sw84.js
+      - name: Save generated web files to the testing branch only
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- index.html sw84.js assets/props
+          if ! git diff --quiet --cached; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "建置 V86 測試網頁與離線程式"
+            git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/release/v86-checks
+          fi
+          echo "build=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   verify:
+    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.prepare.outputs.build }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5

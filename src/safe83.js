@@ -25,7 +25,7 @@ const Safe83={
   inspect(raw) {
     try {
       const data=JSON.parse(raw);
-      if(!data || data.release>85 || (data.release>=83 && !data.check83))return null;
+      if(!data || data.release>86 || (data.release>=83 && !data.check83))return null;
       const obj=this.unpack(data), r=obj.run;
       const record=x=>!!x && typeof x==='object' && !Array.isArray(x);
       if(!record(r)||!Number.isFinite(r.money)||!Number.isFinite(r.cans)||
@@ -33,7 +33,8 @@ const Safe83={
          (r.stock!==undefined&&(!Array.isArray(r.stock)||!r.stock.every(f=>record(f)&&typeof f.t==='string'&&Object.hasOwn(FLOWERS,f.t))))||
          (r.orders!==undefined&&(!record(r.orders)||!Object.values(r.orders).every(x=>Array.isArray(x)&&x.every(o=>o&&Object.hasOwn(FLOWERS,o.t)))))||
          ['upg','store','stats','flags'].some(k=>r[k]!==undefined&&!record(r[k])))return null;
-      if(r.courtyard85!=null&&!Courtyard85.valid(r.courtyard85)||
+      if(r.life86!=null&&!Life86.valid(r.life86)||
+        r.courtyard85!=null&&!Courtyard85.valid(r.courtyard85)||
         r.neighborhood85!=null&&!Neighborhood85.valid(r.neighborhood85)||
         obj?.day84&&(obj.kind!=='day'||!Day84.valid(obj.day84))||
         obj?.mid82&&!Journey82.valid(obj.mid82)||
@@ -48,7 +49,7 @@ const Safe83={
     const d=this.inspect(raw);
     if(boot&&d)Archive85.backup(raw,d);
     if(boot&&!d&&raw){
-      try{if(JSON.parse(raw)?.release>85){this.future=true;return null;}}catch(_){}
+      try{if(JSON.parse(raw)?.release>86){this.future=true;return null;}}catch(_){}
     }
     if(this.future)return null;
     if(boot&&d&&d.release===83){
@@ -74,6 +75,7 @@ const Safe83={
   },
   guard() {
     const raw=localStorage.getItem(SAVE_KEY);
+    if(G.explore86)throw Error('自由探索不會寫入進度');
     if(this.future)throw Error('存檔版本較新，已停止寫入。');
     if(this.conflict||this.known!==undefined&&this.known!==raw) {
       this.changed();throw Error('請重新載入最新存檔。');

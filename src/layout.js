@@ -22,7 +22,7 @@ const Layout81 = {
     const finish=Decor82.valid(run.decor82)?{...run.decor82}:{floor:0,wall:0};
     finish.turn={...finish.turn};
     let pick='bench';
-    const items=Object.keys(this.pieces).filter(k=>k!=='arch'||draft.arch!=null||run.courtyard85?.harvest?.every(n=>n>0));
+    const items=Object.keys(this.pieces).filter(k=>k==='star86'?draft.star86!=null||run.life86?.letters?.length===3:k!=='arch'||draft.arch!=null||run.courtyard85?.harvest?.every(n=>n>0));
     const extension=run.world84?.extension||0;
     const undo=[];
     const remember=()=>{undo.push({draft:{...draft},finish:{...finish,turn:{...finish.turn}}});if(undo.length>30)undo.shift();};
@@ -135,7 +135,14 @@ const Layout81 = {
     };
     const disc=(col,x,y,z,r,h)=>m.cyl(surf(col).img,x,y,z,r,h,14,undefined,surf(col));
     const wood='#975436', gold='#eca759', cream='#ffe6b3', mint='#5fa498';
-    if (k==='gardenSeat'){
+    if(k==='star86'){
+      disc('#4c788f',0,.01,0,.3,.09);disc(gold,0,.095,0,.23,.055);disc('#446786',0,.145,0,.038,.75);
+      disc('#579aaa',0,.87,0,.26,.07);disc('#fff1bb',0,.94,0,.21,.34);disc(gold,0,1.27,0,.24,.056);
+      for(let j=0;j<5;j++){
+        const a=j*1.256637;box('#ffcb62',.21*Math.cos(a),1.01,.21*Math.sin(a),.04,.26,.04);
+        disc('#fff6da',.13*Math.cos(a),1.34+.05*(j%2),.13*Math.sin(a),.044,.055);
+      }
+    }else if (k==='gardenSeat'){
       for(const x of [-.28,.28])for(const z of [-.22,.22])box(wood,x,0,z,.055,.4,.055);
       box('#55949b',0,.34,0,.72,.1,.56);box('#ffdca6',0,.44,0,.64,.045,.45);
       for(const x of [-.3,.3])box(wood,x,.35,-.23,.06,.52,.06);
@@ -225,6 +232,7 @@ const Layout81 = {
       const [x,z]=this.xy(i);
       for (const p of this.mesh(k,sc.run.decor82?.turn?.[k]||0)) F.lit.push({...p,sh:k!=='rug',o:{off:[x,0,z]}});
       if (k!=='rug') shadowAt(F,x*TS,z*TS,.84,.52,.74);
+      if(k==='star86')glowQuad(F.glow,x,1.15,z+.16,1.08,[.55,.86,1,.72]);
       if (k==='tall') glowQuad(F.glow,x,1.19,z+.25,.64,[1,.74,.45,.62]);
       if (k==='light') {
         glowQuad(F.glow,x,.76,z+.08,.53,[1,.65,.29,.52]);
@@ -241,7 +249,7 @@ const Layout81 = {
       if (k==='bloom') {drawSpr(ctx,G.S.obj.smallPot,x+5,y+7);continue;}
       ctx.save();ctx.translate(x+5,y+4);ctx.rotate((sc.run.decor82?.turn?.[k]||0)*Math.PI/2);ctx.translate(-x-5,-y-4);
       ctx.fillStyle='#783e37'; ctx.fillRect(x+1,y+3,8,6);
-      ctx.fillStyle=({bench:'#70b3a6',light:'#ffdc83',tea:'#ffd79c',rug:'#cb627d',cushion:'#ffa8a7',shelf:'#826443',tall:'#ffe28d',tree:'#75b271',crate:'#e6a876',trellis:'#eeb2aa',gardenSeat:'#68bdaa',bird:'#74cecd',clock85:'#ffcd74',arch:'#cd93d6'})[k];
+      ctx.fillStyle=({star86:'#69bbc8',bench:'#70b3a6',light:'#ffdc83',tea:'#ffd79c',rug:'#cb627d',cushion:'#ffa8a7',shelf:'#826443',tall:'#ffe28d',tree:'#75b271',crate:'#e6a876',trellis:'#eeb2aa',gardenSeat:'#68bdaa',bird:'#74cecd',clock85:'#ffcd74',arch:'#cd93d6'})[k];
       ctx.fillRect(x,y,10,7);ctx.fillStyle='#fff5cf';ctx.fillRect(x+3,y+2,4,3);ctx.restore();
     }
     ctx.restore();

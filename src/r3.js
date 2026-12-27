@@ -98,11 +98,15 @@ const R3 = {
     const k = Math.min(1, this.dt * 7);
     for (const b of st.blocks) {
       const q = b.box, on = top && fx > q[0] && fx < q[3] && fz > q[2] - 0.2 && fz < q[5], hit = !b.noFade && !on && rayHitsBox(o, d, q);
-      b.fade += ((hit ? 0.28 : 1) - b.fade) * k;
+      // 耳朵和肩膀會先經過屋角。預先淡化擦過鏡頭的邊緣，離開時慢慢恢復。
+      const edge=!hit&&!b.noFade&&!on&&rayHitsBox(o,d,[q[0]-.32,q[1]-.29,q[2]-.22,q[3]+.32,q[4]+.29,q[5]+.22]);
+      const target=hit?.19:edge?.56:1;
+      b.fade += (target-b.fade)*Math.min(1,k*(target<b.fade?1.83:.92));
     }
   },
   render(st, F, env, post) {
     const gl = GL3; this.autoQ();
+    Atmosphere86.frame(G.scene,st,F,env);
     if (gl.q && st.kind === 'night' && st.bushes && st.bushes.length) {
       if (!st.hedge) st.hedge = Greenery.hedge(st);
       F.lit.push(...st.hedge);
@@ -118,6 +122,7 @@ const R3 = {
     gl.drawSprites(F.sprites);
     gl.drawSilhouettes(F.sil, [1, 0.95, 0.85, 0.42]);
     gl.drawSprites(F.bushes, { sway: 0.035 });
+    Atmosphere86.draw(gl,F);
     gl.drawColor(F.decal, TEX.shadow, 'alpha', { offset: true });
     if(F.shadow85) gl.drawColor(F.shadow85,F.player.img,'alpha',{offset:true});
     if (F.flat.length) gl.drawColor(F.flat, null, 'alpha', { offset: true });
