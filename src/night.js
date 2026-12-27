@@ -414,7 +414,11 @@ class NightScene {
   tanhuaState() { if ((this.run.flags && this.run.flags.tanhuaNight === this.run.nightIdx) || (this.nev && this.nev.rare === 'fullmoon')) return 'tanhua'; return this.time < 1440 ? 'tanhuaBud' : this.time < 1500 ? 'tanhua' : 'tanhuaDead'; }
   capacity() { return 1 + this.run.upg.mouth; }
   pawsMult() { return [1, 0.6, 0.3][this.run.upg.paws]; }
-  sfxNear(x, y, name) { if (Cam.visible(x, y, 60)) SFX.play(name); }
+  sfxNear(x, y, name, actor) {
+    // 以花喵能聽到的距離為準，畫面外的動靜也聽得見。
+    if (dist(this.cat.x, this.cat.y, x, y) <= 13 * TS)
+      SFX.at(name, actor || { x, y }, name === 'bark' ? 0.55 : name === 'door' ? 1 : 1.5);
+  }
 
   // ---------- 聲音事件 ----------
   noise(x, y, r, src) {
@@ -442,7 +446,7 @@ class NightScene {
     d.cool = 4; d.barkT = 1.2; d.emote = 'ex'; d.emoteT = 1.2;
     if (d.state === 'sleep') d.state = 'awake';
     d.dir = this.cat.x < d.x ? 'left' : 'right';
-    this.sfxNear(d.x, d.y, 'bark');
+    this.sfxNear(d.x, d.y, 'bark', d);
     if (!this.tips.dog) { this.tips.dog = 1; UI.toast('小柴在叫！林先生要出來看了'); }
     this.fx.ring(d.x, d.y, 5 * TS, 'rgba(255,214,90,0.8)', 0.9);
     const L = this.lin;
@@ -474,7 +478,12 @@ class NightScene {
     const sdt = dt * this.timeScale / sub;
     for (let i = 0; i < sub; i++) this.simulate(i === 0 ? dt : 0, sdt);
     this.followCam(dt);
-    this.cricketT -= dt; if (this.cricketT <= 0) { this.cricketT = rnd(1.5, 4); SFX.play('cricket'); }
+    this.cricketT -= dt;
+    if (this.cricketT <= 0) {
+      this.cricketT = rnd(1.5, 4);
+      const near = this.bushes.filter(b => dist(b.x, b.y, c.x, c.y) < TS * 9);
+      if (near.length) SFX.at('cricket', pick(near), 0.12);
+    }
     UI.nightHud(this);
   }
   simulate(realDt, dt) {
@@ -593,7 +602,7 @@ class NightScene {
   // 橘貓撒嬌：把人（或狗）引開
   // 每次演出不一樣（不會連續重複），左上角跳出漫畫特寫
   charm(T, oc) {
-    SFX.play('meowO'); setTimeout(() => SFX.play('purr'), 420);
+    SFX.at('meowO', oc); setTimeout(() => { if (G.scene === this && !this.zone) SFX.at('purr', oc); }, 420);
     this.fx.hearts(T.x, T.y - 18, 5);
     const dog = T === this.dog;
     const pool = ORANGE_ROUTINES.filter(r => r !== ORANGE_LAST && !(dog && (r === 'rub' || r === 'headbutt')));
@@ -789,10 +798,10 @@ class NightScene {
     } else if (tg.kind === 'knock') {
       const o = tg.ref; o.used = true; this.stats.knocks++;
       if (o.knock === 'trash') {
-        SFX.play('knock'); this.noise(o.px, o.py - 4, 7 * TS, 'obj');
+        SFX.at('knock', { x: o.px, y: o.py }); this.noise(o.px, o.py - 4, 7 * TS, 'obj');
         this.fx.text(o.px, o.py - 14, '鏗鏘！', '#ffd25a');
       } else {
-        SFX.play('scooter'); this.noise(o.px, o.py - 4, 9 * TS, 'obj');
+        SFX.at('scooter', { x: o.px, y: o.py }); this.noise(o.px, o.py - 4, 9 * TS, 'obj');
         this.fx.text(o.px, o.py - 14, '嗶嗶嗶！', '#ffd25a');
         setTimeout(() => { if (this.mode === 'play') this.fx.ring(o.px, o.py - 4, 9 * TS, 'rgba(255,214,90,0.8)', 0.9); }, 600);
       }
@@ -857,11 +866,15 @@ class NightScene {
   }
 
   checkOrders(types) {
-    for (const o of this.orders) {
+    for (const { o, got } of orderProgress(this.orders, this.deposited)) {
       if (!types.includes(o.t)) continue;
-      const got = this.deposited.filter(f => f.t === o.t).length;
+      if (got < o.n) delete o.doneAt;
       if (o.mode === 'all' && got >= o.n && !o.doneAt) { o.doneAt = this.time; SFX.play('heart'); setTimeout(() => UI.toast('訂單湊齊了！' + o.who + '的' + FLOWERS[o.t].name + ' ×' + o.n, 2600), 900); }
-      if (o.mode === 'each' && got <= o.n) { SFX.play('coin'); setTimeout(() => UI.toast(o.who + '的' + FLOWERS[o.t].name + ' ' + got + '/' + o.n + '（每朵 +' + money(o.reward) + '）', 2600), 900); }
+      if (o.mode === 'each') {
+        const reward = o.reward * (storeOf(this.run).scooter ? 2 : 1);
+        if (got > (o.lastGot || 0)) { SFX.play('coin'); setTimeout(() => UI.toast(o.who + '的' + FLOWERS[o.t].name + ' ' + got + '/' + o.n + '（每朵 +' + money(reward) + '）', 2600), 900); }
+        o.lastGot = got;
+      }
     }
   }
 
@@ -874,7 +887,7 @@ class NightScene {
     if (v.type === 'window') {
       actor = this.tempActor('wang');
     } else if (v.type === 'camera') {
-      SFX.play('alarm');
+      SFX.at('alarm', v, v.poleH || 1.5);
       if (v.cuteKey === 'lin') { actor = this.lin; if (actor.state === 'inside' || actor.hidden) actor.returnInside = true; }
       else actor = this.butler || this.tempActor('butler');
     }
@@ -890,7 +903,7 @@ class NightScene {
     actor.face(c.x, c.y); actor.moving = false;
     c.dir = actor.x < c.x ? 'left' : 'right'; c.moving = false;
     actor.setEmote('ex', 1.5);
-    SFX.play('ex'); vibrate([60, 40, 60]);
+    SFX.at('ex', actor, 1.5); vibrate([60, 40, 60]);
     // 橘貓在旁邊：雙貓合體，輸一回合可以讓牠救場
     const oc = this.orange, assist = !!(oc && oc.state === 'follow' && dist(oc.x, oc.y, c.x, c.y) < 6 * TS);
     if (oc && oc.state === 'follow') { oc.endBeh(this, false); oc.ws = null; oc.warn = null; oc.pose = 'loaf'; oc.act = null; oc.dir = oc.x < c.x ? 'right' : 'left'; }

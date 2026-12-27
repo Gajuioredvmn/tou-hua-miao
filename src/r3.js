@@ -46,20 +46,20 @@ const R3 = {
   // view: {w: 直式螢幕看得到的寬（格）, zmin, zmax}
   camDist(view) {
     const a = GL3.cssW / GL3.cssH;
-    return (view.w / 2) / (Math.tan(this.fov / 2) * Math.min(a, 1)) * this.cam.zoom;
+    return (view.w / 2) / (Math.tan((view.fov || this.fov) / 2) * Math.min(a, 1)) * this.cam.zoom;
   },
   follow(tx, tz, dt, snap, view, map) {
     const c = this.cam;
     c.zoom += (c.tzoom - c.zoom) * Math.min(1, dt * 5);
     const d = this.camDist(view);
-    const hw = d * Math.tan(this.fov / 2) * (GL3.cssW / GL3.cssH);
+    const hw = d * Math.tan((view.fov || this.fov) / 2) * (GL3.cssW / GL3.cssH);
     const W = map.w;
     let x = W <= hw * 2 + 0.4 ? W / 2 : clamp(tx, Math.max(hw - 0.2, view.xmin !== undefined ? Math.min(view.xmin, W / 2) : -1e9), Math.min(W - hw + 0.2, view.xmax !== undefined ? Math.max(view.xmax, W / 2) : 1e9));
     if (view.mx) x = clamp(tx, Math.min(W / 2, hw - view.mx), Math.max(W / 2, W - hw + view.mx));   // 露天的大場景：左右還有東西可以看
     let z = clamp(tz, view.zmin, view.zmax);
     const ty = view.ty || 0; if (snap || !c.ready) { c.x = x; c.z = z; c.ty = ty; c.ready = true; }
     else { const k = Math.min(1, dt * 6); c.x += (x - c.x) * k; c.z += (z - c.z) * k; c.ty = (c.ty || 0) + (ty - (c.ty || 0)) * k; }   // ty：貓爬到高處，鏡頭整個跟著升高
-    GL3.camera(c.x, c.ty, c.z, d, this.pitch, this.fov);
+    GL3.camera(c.x, c.ty, c.z, d, this.pitch, view.fov || this.fov);
     this.ppu = GL3.cssW / (hw * 2);
   },
   // 世界像素座標 + 看起來的高度（格）→ 螢幕
@@ -88,9 +88,13 @@ const R3 = {
   },
   render(st, F, env, post) {
     const gl = GL3; this.autoQ();
+    if (gl.q && st.kind === 'night' && st.bushes && st.bushes.length) {
+      if (!st.hedge) st.hedge = Greenery.hedge(st);
+      F.lit.push(...st.hedge);
+    }
     env.time = (performance.now() / 1000) % 1000;
     if (env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => m.sh && !(m.o.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.shOn = false;
-    gl.begin(env);
+    gl.begin(env, post);
     if (st.sky) for (const p of st.sky) gl.drawMesh(p.mesh, p.img, { unlit: 1, alphaTest: 0 });
     for (const p of st.ground) if (p.al === undefined) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 }); else if (p.al > 0.01) gl.drawMesh(p.mesh, p.img, { alphaTest: 0, blend: 'alpha', alpha: p.al });   // al：慢慢變出來的地面（四季）
     for (const b of st.blocks) if (b.fade > 0.97) for (const p of b.meshes) gl.drawMesh(p.mesh, p.img, { alphaTest: 0.5 });
@@ -114,7 +118,7 @@ const R3 = {
     if (F.after && F.after.length) { gl.gl.disable(gl.gl.DEPTH_TEST); gl.drawSprites(F.after, { blend: 'alpha', alphaTest: 0.1 }); gl.gl.enable(gl.gl.DEPTH_TEST); }   // 躲在變淡的家具後面的貓：再描一次，才看得清楚
     if (F.beams && F.beams.length) gl.drawColor(F.beams, null, 'add');
     if (F.glow.length) gl.drawColor(F.glow, TEX.glow, 'add', { depthTest: true });
-    gl.postFx(post);
+    gl.postFx(post, F.focus);
   },
   // ---- 畫質：自動的話，跑不順就先關影子、再降解析度 ----
   qMode: 'auto', qA: 0, qN: 0, qLow: 0,

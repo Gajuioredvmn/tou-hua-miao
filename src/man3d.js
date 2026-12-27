@@ -27,7 +27,29 @@ const HAND_OF = {
 };
 // 頭（連頭髮、帽子、眼鏡）往每個方向有多遠：從這個人自己的立體模型量出來（24 個角度 × 9 個側偏，左右對稱）
 const MHEAD = new Map(), MBODY = new Map();
+// 把花喵別在耳旁的花做成髮夾。共用原本的花瓣、花心和葉子網格，只把它們放到美玲的瀏海上。
+function meilingClip() {
+  if (CG_LIB.clipBloom || !CG_LIB.g_flw) return;
+  const c = [6.1, 5.8, 7.5], pivot = [1.7, 4.9, 5.3];
+  const make = (key, source, size, offset, angle) => {
+    const m = CG_LIB[source], P = m.P.slice(), N = m.N.slice();
+    const u = V3.norm([0.72, 0.45, 0.62]), cs = Math.cos(angle), sn = Math.sin(angle);
+    const turn = v => V3.add(V3.add(V3.mul(v, cs), V3.cross(u, v), sn), u, V3.dot(v, u) * (1 - cs));
+    for (let i = 0; i < P.length; i += 3) {
+      const v = turn(V3.sub(P.subarray(i, i + 3), pivot));
+      P.set(V3.add(V3.add(c, offset), v, size), i);
+      N.set(turn(N.subarray(i, i + 3)), i);
+    }
+    CG_LIB[key] = { ...m, P, N, F: null, b: 'rigid' };
+  };
+  make('clipBloom', 'g_flw', 1.13, [0,0,0], 0.2);
+  make('clipHeart', 'g_flwC', 1.13, [0,0,0], 0.2);
+  make('clipLeaf', 'g_flwL', 1.17, [0.48,-0.64,0.64], 0.20);
+  make('clipBud', 'g_flw', 0.58, [0.75,1.65,-2.15], 0.85);
+  make('clipSeed', 'g_flwC', 0.58, [0.75,1.65,-2.15], 0.85);
+}
 function manHeadTab(S) {
+  if (S.clip) meilingClip();
   let T = MHEAD.get(S); if (T) return T; T = new Float32Array(216); let any = 0;
   for (const [m, , sp] of S.kit) { if (sp !== 'head' || /mustache|emblem/.test(m) || !CG_LIB[m]) continue; const P = CG_LIB[m].P; any = 1; for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1], z = P[i + 2]; if (y < -8.6) continue; const l = Math.hypot(x, y, z), a = Math.round((Math.atan2(y, x) + Math.PI) / (Math.PI * 2) * 24) % 24, b = Math.round(Math.asin(Math.min(1, Math.abs(z) / l)) / (Math.PI / 2) * 8); if (l > T[a * 9 + b]) T[a * 9 + b] = l; } }
   for (let k = 0; k < 216; k++) if (T[k] < 9.2) T[k] = 9.4; if (any) MHEAD.set(S, T); return T;
@@ -160,13 +182,30 @@ function manKits() {
  const HAIR={short:[['hair_short','hair','head']],short2:[['hair_short2','hair','head']],bowl:[['hair_bowl','hair','head']],slick:[['hair_slick','hair','head']],perm:[['hair_perm','hair','head']],bald:[['hair_bald','hair','head']],cap:[['hair_cap','hair','head'],['cap','cap','head'],['visor','cap','head'],['emblem','gold','head']],st:[['hair_cap','hair','head'],['st_cap','cap','head'],['st_band','dark','head'],['st_cord','gold','head'],['visor','visor','head']],pony:i=>[['hair_pony'+i,'hair','head'],['pony_tail','hair','tail'],['scrunchie','trim','tail']]};
  const TOP={ blouse:[['blouse','shirt','torso'],['collar_round','trim','torso'],['buttons4','button','torso'],['sleeve_s','shirt','arm'],...L.arm], polo:b=>[['shirt_'+b,'shirt','torso'],['collar_polo','trim','torso'],['placket','trim','torso'],['buttons2','button','torso'],['sleeve_m','shirt','arm'],...L.arm], plain:b=>[['shirt_'+b,'shirt','torso'],['crew','trim','torso'],['sleeve_m','shirt','arm'],...L.arm], tank:b=>[['chest_'+b,'skin','torso',{noLine:1}],['tank_'+b,'shirt','torso'],...L.arm], vest:[['shirt_m','shirt','torso'],['collar_polo','shirt','torso'],['vest','extra','torso'],['sleeve_l','shirt','arm'],...L.arm], suit:t=>[['shirt_v','white','torso'],['collar_shirt','white','torso'],[t,'red','torso'],['jacket','shirt','torso'],['lapels','shirt','torso'],['sleeve_l','shirt','arm'],['cuff','white','arm'],['hand','glove','hand'],['arm','skin','arm']], apron:b=>[['shirt_'+b,'shirt','torso'],['crew','trim','torso'],['sleeve_m','shirt','arm'],[b==='m'?'apron_m':'apron','extra','torso'],[b==='m'?'apron_bits_m':'apron_bits','extra','torso'],['pocket','extra','torso'],...L.arm] };
  const GL=[['glasses','metal','head',{noSh:1}]],GS=[['glasses_sq','frame','head',{noSh:1}]],PE=[['pearls','pearl','torso']];
- kit('wang',[H],HAIR.perm,[...TOP.blouse,...PE,...GL],[...L.legs,...L.shoe],{trim:'#ffe6ee',curl:1,shine:0.42,pat:{shirt:{k:2,c:'#ffc2d2'},pants:{k:5}},face:{lash:1,iris:'#7a4a2c',old:0.55,lip:'#d2445c',brow:'#4c2c58',bw:0.85}});
- kit('lin',[H],HAIR.short,TOP.polo('m'),[...L.legs,...L.shoe],{trim:'#5c9be6',pat:{shirt:{k:1},pants:{k:5}},face:{iris:'#5a3a2c',ew:1.55,eh:2.0,bw:1.0,by:-2.5}});
- kit('bo',[HO],HAIR.bald,TOP.tank('o'),[['hips','pants','pel'],['leg_short','pants','leg'],['shin','skin','leg'],['foot','skin','foot'],['slip_sole','sole','foot'],['slip_strap','shoes','foot']],{sole:'#f2f4f8',pal:{sole:'#f2f4f8'},pat:{shirt:{k:1},pants:{k:5}},face:{iris:'#5a4030',ew:1.4,eh:1.65,old:1,brow:'#eceef4',bw:1.25,bl:2.5,by:-2.2}});
+ kit('wang',[H],HAIR.perm,[...TOP.blouse,...PE,...GL],[...L.legs,...L.shoe],{
+  trim:'#ffe8d5',curl:1,shine:0.25, pal:{hair:'#62334f',shirt:'#c74462',pants:'#483450',shoes:'#99374c',metal:'#e69c3c'},
+  pat:{shirt:{k:2,c:'#ffdbc0'},pants:{k:5}},face:{lash:1,iris:'#883d3a',old:0.55,lip:'#d2445c',brow:'#632442',bw:0.76,ew:1.85,eh:2.15,ex:3.68}
+ });
+ kit('lin',[H],HAIR.short,TOP.polo('m'),[...L.legs,...L.shoe],{
+  trim:'#87ccd2',shine:0.18,pal:{hair:'#292232',shirt:'#28669a',pants:'#b58753',shoes:'#683e32'},
+  pat:{shirt:{k:1},pants:{k:5}},face:{iris:'#693c25',ew:1.82,eh:2.02,bw:0.84,by:-2.22,tilt:0.15}
+ });
+ kit('bo',[HO],HAIR.bald,TOP.tank('o'),[['hips','pants','pel'],['leg_short','pants','leg'],['shin','skin','leg'],['foot','skin','foot'],['slip_sole','sole','foot'],['slip_strap','shoes','foot']],{
+  pal:{sole:'#f9e4bc',shirt:'#fff4df',pants:'#345380',hair:'#eee1d6',shoes:'#27798a'},
+  pat:{shirt:{k:1},pants:{k:5}},face:{iris:'#774627',ew:1.65,eh:1.65,old:1,brow:'#eedace',bw:1.25,bl:2.5,by:-1.88}
+ });
  kit('patrol',[H],HAIR.cap,TOP.vest,[...L.legs,...L.shoe],{pat:{extra:{k:6,c:'#d7f23c'},shirt:{k:5},pants:{k:5}},pal:{extra:'#ff8a2a'},face:{iris:'#4a3428',ew:1.6,eh:2.05,bw:1.0,by:-2.3}});
  kit('butler',[H],HAIR.slick,TOP.suit('tie'),[...L.legs,...L.shoe],{pat:{shirt:{k:5},pants:{k:5}},face:{iris:'#4a4452',ew:1.6,eh:1.7,bw:0.85,by:-2.2}});
  P.butler.kit.push(['mustache','hair','head']); P.butler.pal = { shirt: '#3c3d55', pants: '#33344a' };
- kit('meiling',[H],HAIR.pony(0),TOP.apron('f'),[...L.legs,...L.shoe],{trim:'#ffb3c4',pat:{shirt:{k:5},extra:{k:5},pants:{k:5}},face:{lash:1,iris:'#7a4a30',lip:'#e8707e',bw:0.6}});
+ kit('meiling',[H],HAIR.pony(0),TOP.apron('f'),[...L.legs,...L.shoe],{
+  trim:'#fd8d84',shine:0.25,clip:true,
+  pal:{hair:'#582d28',shirt:'#fff0d5',extra:'#247b71',pants:'#473448',shoes:'#bb5044',sole:'#663c36',
+    red:'#ff7374',gold:'#ffb940',white:'#fff1d0',strap:'#71bd63'},
+  typ:{gold:0},pat:{shirt:{k:5},extra:{k:12,c:'#ffe8bc'},pants:{k:4}},
+  face:{lash:1,iris:'#813f25',lip:'#dc5d57',bw:0.58,by:-2.05,brow:'#672c23',ey:1.42,ex:3.65,ew:2.02,eh:2.52,freckles:1}
+ });
+ P.meiling.kit.push(['clipLeaf','strap','head'],['clipBloom','red','head'],['clipHeart','gold','head',{noLine:1}],
+   ['clipBud','white','head'],['clipSeed','gold','head',{noLine:1}]);
  kit('zhou',[HO],HAIR.st,TOP.suit('tie'),[...L.legs,...L.shoe],{pat:{shirt:{k:5},pants:{k:5}},face:{iris:'#5a4030',ew:1.4,eh:1.65,old:1,brow:'#eceef4',bw:1.2,bl:2.5,by:-2.0}}); P.zhou.kit.push(['mustache2','brow','head']);
  kit('yu',[H],HAIR.pony(1),[...TOP.polo('f'),['camera','dark','torso'],['camlens','metal','torso'],['camstrap','strap','torso']],[...L.legs,...L.sneak],{trim:'#dfe6f4',pat:{shirt:{k:5},pants:{k:4}},face:{lash:1,iris:'#4a3a5a',bw:0.6}});
  kit('hua',[H],HAIR.cap,[...TOP.plain('m'),['spots','spot','torso']],[...L.legs,...L.shoe],{trim:'#cfc6b4',pat:{shirt:{k:5},pants:{k:4}},face:{iris:'#5a4632',ew:1.55,eh:1.8,bw:0.9,stub:1}});
@@ -208,9 +247,29 @@ function manKits() {
 function face3(S, q, o = {}) {
   const FACE_N = o.N || 512, FACE_K = FACE_N / 20, C = face3.cv || (face3.cv = {}), cv = C[FACE_N] || (C[FACE_N] = makeCanvas(FACE_N, FACE_N)), g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, FACE_N, FACE_N); g.setTransform(FACE_K, 0, 0, FACE_K, FACE_N / 2, FACE_N / 2); g.lineJoin = g.lineCap = 'round';
   const F = Object.assign({ ex: 3.75, ey: 1.45, ew: 1.75, eh: 2.25, iris: '#6a4128', lash: 0, lid: 0.16, old: 0, lip: null, brow: shade(S.hair, -0.25), bw: 0.62, bl: 2.35, by: -2.35 }, S.face || {}), skD = shade(S.skin, -0.32), line = '#3a1f22', bl = (x, y, rx, ry, c, a) => { g.save(); g.translate(x, y); g.scale(rx, ry); const r = g.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, hexA(c, a)); r.addColorStop(0.55, hexA(c, a * 0.55)); r.addColorStop(1, hexA(c, 0)); g.fillStyle = r; g.fillRect(-1, -1, 2, 2); g.restore(); };
-  // 腮紅、鼻頭、眼窩的淡淡陰影
-  const blush = Math.max(q.bl, S.blush ? 0.24 : 0.1); for (const s of [-1, 1]) { bl(s * 5.9, 4.7, 3.3, 2.1, '#ff5f6e', 0.62 * blush); if (q.bl > 0.75) { g.strokeStyle = hexA('#e8405a', (q.bl - 0.75) * 2.2); g.lineWidth = 0.24; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(s * 5.9 + i * 0.9 + 0.3, 4.1); g.lineTo(s * 5.9 + i * 0.9 - 0.3, 5.2); g.stroke(); } } bl(s * F.ex, F.ey - 0.6, 3.1, 2.5, skD, 0.2); }
-  bl(0, 3.0, 1.7, 1.1, '#f0705a', 0.16); bl(0, 4.35, 1.5, 0.5, skD, 0.45);
+  // 杏桃色臉頰與鼻尖的暖反光
+  const blush = Math.max(q.bl, S.blush ? 0.39 : 0.19);
+  for (const s of [-1, 1]) {
+    bl(s * 5.6, 4.36, 3.25, 1.92, '#ff5a66', 0.81 * blush);
+    bl(s * 5.6, 4.32, 1.83, 0.84, '#f65864', 0.38 * blush);
+    if (q.bl > 0.75) {
+      g.strokeStyle = hexA('#d35257', (q.bl - 0.75) * 2.2); g.lineWidth = 0.21;
+      for (let i = -1; i <= 1; i++) {
+        g.beginPath(); g.moveTo(s * 5.9 + i * 0.9 + 0.3, 4.1);
+        g.lineTo(s * 5.9 + i * 0.9 - 0.3, 5.2); g.stroke();
+      }
+    }
+    if (F.freckles) {
+      for (const [x,y,r] of [[3.62,4.06,0.088],[4.18,4.44,0.128],[4.78,3.97,0.105],[5.53,4.36,0.092],[6.07,3.84,0.112]]) {
+        _ell(g, s*x, y+0.09*s, r, r, 'rgba(154,61,40,0.52)');
+      }
+      _ell(g, s*5.25, 3.97+s*0.05, 0.17, 0.10, 'rgba(255,241,211,0.86)', -s*0.2);
+    }
+    bl(s * F.ex, F.ey - 0.6, F.ew*1.68, F.eh*1.37, '#b94934', 0.24);
+  }
+  bl(0, 3.1, 1.57, 1.2, '#df4d30', 0.24);
+  bl(0, 4.03, 1.06, 0.52, '#b85c3a', 0.32);
+  bl(0.2, 2.9, 0.5, 0.28, '#fffadd', 0.86);
   for (const s of [-1, 1]) faceEye(g, S, F, q, s, o);
   for (const s of [-1, 1]) faceBrow(g, S, F, q, s);
   faceMouth(g, S, F, q, bl);
@@ -222,36 +281,90 @@ function faceEye(g, S, F, q, s, o) {
   if (q.heart > 0.5) { const k = 1 + Math.sin((o.t || 0) * 6) * 0.06; g.scale(k * 1.12, k * 1.12); const hp = () => { g.beginPath(); g.moveTo(0, 2.0); g.bezierCurveTo(-3.7, -0.5, -2.2, -3.0, 0, -1.15); g.bezierCurveTo(2.2, -3.0, 3.7, -0.5, 0, 2.0); }; hp(); g.fillStyle = '#c21e50'; g.fill(); g.lineWidth = 0.36; g.strokeStyle = '#8e1238'; g.stroke(); g.save(); g.clip(); const r = g.createLinearGradient(0, -2, 0, 2); r.addColorStop(0, '#ff4f80'); r.addColorStop(1, '#ff9ab8'); g.fillStyle = r; g.translate(0, 0.12); g.scale(0.9, 0.9); hp(); g.fill(); g.restore(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-0.95, -1.0, 0.42, 0.3, -0.6, 0, 7); g.fill(); g.restore(); return; }
   if (eo <= 0.2 && !wide) { // 閉眼：往上彎＝笑、往下彎＝睡
     const k = q.arc; g.strokeStyle = ink; g.lineWidth = 0.52; g.beginPath(); g.moveTo(-W * 1.08, 0.62 * k); g.quadraticCurveTo(0, -1.9 * k, W * 1.08, 0.62 * k); g.stroke(); if (F.lash) { g.lineWidth = 0.3; for (const i of [0, 1, 2]) { const t = 0.72 + i * 0.16, px = s * (t * 2 - 1) * W * 1.05, py = lerp(0.62 * k, -0.6 * k, 1 - Math.abs(t * 2 - 1)); g.beginPath(); g.moveTo(px, py); g.lineTo(px + s * (0.55 + i * 0.12), py + (k > 0 ? -0.55 + i * 0.22 : 0.55)); g.stroke(); } } if (k > 0.5) { g.strokeStyle = hexA(shade(S.skin, -0.34), 0.5); g.lineWidth = 0.2; g.beginPath(); g.moveTo(-W * 0.8, 1.45); g.quadraticCurveTo(0, 0.55, W * 0.8, 1.45); g.stroke(); } g.restore(); return; }
-  const es = q.es * (wide ? 1.13 : 1), w = W * es, h = Hh * es, top = -h * (wide ? 1.05 : clamp(eo, 0.2, 1.15)) * 1.0, tilt = (F.tilt || 0) * s;   // 眼白的形狀：上緣跟著睜眼的程度
-  const shape = () => { g.beginPath(); g.moveTo(-w, h * 0.12 + (s < 0 ? tilt : -tilt) * 0); g.bezierCurveTo(-w * 1.02, top * 1.12, w * 1.02, top * 1.12, w, h * 0.12); g.bezierCurveTo(w * 0.94, h * 1.02, -w * 0.94, h * 1.02, -w, h * 0.12); g.closePath(); };
-  shape(); g.fillStyle = '#fffdf8'; g.fill(); g.save(); g.clip(); { const r = g.createLinearGradient(0, top, 0, h); r.addColorStop(0, 'rgba(120,90,130,0.42)'); r.addColorStop(0.38, 'rgba(120,90,130,0)'); g.fillStyle = r; g.fillRect(-w - 1, top - 1, w * 2 + 2, h * 2 + 2); }
-  // 眼珠
-  const gx = clamp(q.gx, -1.2, 1.2) * w * 0.34, gy = -clamp(q.gy, -1.2, 1.2) * h * 0.26, ir = (wide ? 0.62 : 0.86) * w, ih = ir * 1.16; g.translate(gx - s * w * 0.07, gy + h * 0.02);
-  const warm = mixC(F.iris, '#e0813a', 0.42); g.fillStyle = shade(F.iris, -0.66); g.beginPath(); g.ellipse(0, 0, ir, ih, 0, 0, 7); g.fill(); const r2 = g.createLinearGradient(0, -ih, 0, ih); r2.addColorStop(0, shade(F.iris, -0.45)); r2.addColorStop(0.45, F.iris); r2.addColorStop(0.8, warm); r2.addColorStop(1, mixC(warm, '#ffd9a0', 0.35)); g.fillStyle = r2; g.beginPath(); g.ellipse(0, 0, ir * 0.88, ih * 0.88, 0, 0, 7); g.fill();
-  g.fillStyle = '#170c14'; g.beginPath(); g.ellipse(0, -ih * 0.05, ir * (wide ? 0.34 : 0.5), ih * (wide ? 0.34 : 0.5), 0, 0, 7); g.fill(); g.fillStyle = hexA('#ffe0b0', 0.42); g.beginPath(); g.ellipse(0, ih * 0.6, ir * 0.5, ih * 0.2, 0, 0, 7); g.fill();
-  g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-ir * 0.36, -ih * 0.4, ir * 0.31, ih * 0.29, -0.3, 0, 7); g.fill(); g.beginPath(); g.ellipse(ir * 0.4, ih * 0.36, ir * 0.14, ih * 0.13, 0, 0, 7); g.fill(); if (q.wet > 0.2) { g.fillStyle = hexA('#dff2ff', 0.9 * q.wet); g.beginPath(); g.ellipse(0, ih * 0.82, ir * 0.85, ih * 0.28, 0, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(ir * 0.1, -ih * 0.1, ir * 0.16, ih * 0.16, 0, 0, 7); g.fill(); }
+  // 上眼線的角度、弧度跟著表情走，閉眼與驚訝時仍保留原有的輪廓。
+  const scale = q.es * (wide ? 1.13 : 1);
+  const w = W * scale, h = Hh * scale, lid = h * (wide ? 1.05 : clamp(eo, 0.2, 1.15));
+  const tilt = (F.tilt || (F.lash ? 0.11 : 0.03)) * s;
+  const contour = () => {
+    g.beginPath(); g.moveTo(-w, h*0.14 + tilt);
+    g.bezierCurveTo(-w*0.96, -lid*1.18 + tilt, w*0.96, -lid*1.18 - tilt, w, h*0.14 - tilt);
+    g.bezierCurveTo(w*0.94, h*1.12, -w*0.94, h*1.12, -w, h*0.14 + tilt); g.closePath();
+  };
+  contour();
+  const whites = g.createLinearGradient(0,-lid,0,h);
+  whites.addColorStop(0,'#c69b9e'); whites.addColorStop(0.48,'#fff9ef'); whites.addColorStop(1,'#fffdfa');
+  g.fillStyle=whites; g.fill(); g.save(); g.clip();
+  const gx = clamp(q.gx, -1.2, 1.2) * w * 0.32, gy = -clamp(q.gy,-1.2,1.2) * h * 0.27;
+  const ir = w*(wide ? 0.57 : 0.83), ih = ir*(F.old ? 1.07 : 1.19);
+  g.translate(gx-s*w*0.096, gy-h*0.026);
+  const amber = mixC(F.iris,'#ffa63c',0.64);
+  _ell(g,0,0,ir,ih,'#381c26');
+  const iridescence = g.createLinearGradient(0,-ih,0,ih);
+  for (const [pos,col] of [[0,'#321a26'],[0.28,shade(F.iris,-0.56)],[0.62,F.iris],[0.84,amber],[1,'#ffe399']]) {
+    iridescence.addColorStop(pos,col);
+  }
+  _ell(g,0,0,ir*0.91,ih*0.92,iridescence);
+  // 虹膜下緣的透光弧線
+  g.strokeStyle='rgba(255,205,130,0.65)'; g.lineWidth=ir*0.095;
+  g.beginPath(); g.ellipse(0,0,ir*0.76,ih*0.81,0,0.61,2.72); g.stroke();
+  const pupil = wide ? 0.39 : 0.64;
+  _ell(g,0,-ih*0.11,ir*pupil,ih*pupil,'#271420');
+  const glint = g.createLinearGradient(0,-ih,0,0);
+  glint.addColorStop(0,'rgba(126,99,153,0.9)'); glint.addColorStop(1,'rgba(81,62,104,0)');
+  _ell(g,0,-ih*0.5,ir*0.76,ih*0.36,glint);
+  _ell(g,-ir*0.39,-ih*0.42,ir*0.287,ih*0.244,'#fffdf7',0.43);
+  _ell(g,ir*0.26,-ih*0.27,ir*0.103,ih*0.092,'#fffdf7');
+  _ell(g,ir*0.46,ih*0.47,ir*0.14,ih*0.13,'#fffce0');
+  _ell(g,-ir*0.31,ih*0.63,ir*0.105,ih*0.07,'#ffe8b5');
+  if (q.wet>0.2) {
+    _ell(g,0,ih*0.82,ir*0.92,ih*0.33,hexA('#cde8ff',q.wet*0.92));
+    _ell(g,ir*0.11,ih*0.61,ir*0.24,ih*0.075,'#ffffff');
+  }
   g.restore();
-  // 上眼皮：粗一點、尾巴有睫毛；下緣細細一條
-  g.strokeStyle = ink; g.lineWidth = 0.5; g.beginPath(); g.moveTo(-w * 1.04, h * 0.1); g.bezierCurveTo(-w * 1.02, top * 1.13, w * 1.02, top * 1.13, w * 1.04, h * 0.1); g.stroke(); g.strokeStyle = hexA('#5a2f36', 0.6); g.lineWidth = 0.2; g.beginPath(); g.moveTo(-w * 0.8, h * 0.62); g.quadraticCurveTo(0, h * 0.98, w * 0.8, h * 0.62); g.stroke();
-  if (F.lash) { g.strokeStyle = ink; g.lineWidth = 0.32; for (const [t, l] of [[0.92, 0.95], [0.8, 0.85], [0.68, 0.65]]) { const u = 1 - t, px = s * (u * u * u * -w + 3 * u * u * t * -w * 1.02 + 3 * u * t * t * w * 1.02 + t * t * t * w), py = u * u * u * h * 0.12 + 3 * u * u * t * top * 1.12 + 3 * u * t * t * top * 1.12 + t * t * t * h * 0.12; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + s * l * 0.5, py - l * 0.35, px + s * l * 0.8, py - l * 0.8); g.stroke(); } }
-  // 雙眼皮
-  g.strokeStyle = hexA(shade(S.skin, -0.42), 0.55); g.lineWidth = 0.2; g.beginPath(); g.moveTo(-w * 0.86, top * 0.86 - 0.42); g.quadraticCurveTo(0, top * 1.0 - 0.95, w * 0.92, top * 0.8 - 0.42); g.stroke();
+  // 由內眼角到眼尾逐漸變厚，讓小尺寸的眼睛輪廓仍然清楚。
+  g.scale(s,1);
+  const outerTilt=tilt*s;
+  g.fillStyle=ink;
+  g.beginPath(); g.moveTo(-w*1.01,h*0.15+outerTilt);
+  g.bezierCurveTo(-w*0.95,-lid*1.15+outerTilt, w*0.89,-lid*1.11-outerTilt,w*0.94,h*0.14-outerTilt);
+  g.quadraticCurveTo(w*1.03,h*0.22-outerTilt,w*1.09,h*0.1-outerTilt);
+  g.bezierCurveTo(w*1.03,-lid*1.47-outerTilt,-w*1.11,-lid*1.39+outerTilt,-w*1.01,h*0.15+outerTilt); g.fill();
+  g.beginPath(); g.moveTo(-w*0.74,h*0.63);
+  g.quadraticCurveTo(w*0.06,h*1.08,w*0.86,h*0.44); g.lineWidth=0.15; g.strokeStyle='#914f41'; g.stroke();
+  if(F.lash) {
+    for (const [x,y,l] of [[0.97,-0.13,0.54],[0.84,-0.56,0.48],[0.65,-0.77,0.26]]) {
+      g.save(); g.translate(x*w,y*lid-outerTilt); g.beginPath(); g.moveTo(-0.27,-0.11);
+      g.quadraticCurveTo(0.15,0,l*w,-0.86); g.quadraticCurveTo(l*w*0.71,0.01,-0.06,0.36); g.fill(); g.restore();
+    }
+  }
+  g.strokeStyle=hexA('#a84433',0.56); g.lineWidth=0.13; g.beginPath(); g.moveTo(-w*0.74,-lid*0.81-0.4);
+  g.quadraticCurveTo(0,-lid*1.19-0.85,w*0.81,-lid*0.79-0.35); g.stroke();
   g.restore();
 }
 function faceBrow(g, S, F, q, s) {
   g.save(); g.translate(s * (F.ex + 0.05), F.by - 0.25 * q.bv); const i = q.bi * 0.92, u = q.bo * 0.92, L = F.bl, th = F.bw; // i 內側、u 外側（正＝往下）
   g.fillStyle = F.brow; g.beginPath(); g.moveTo(-s * L * 0.92, i - th * 0.35); g.quadraticCurveTo(0, (i + u) / 2 - 0.75 - th * 0.55, s * L * 1.05, u + 0.05); g.quadraticCurveTo(0, (i + u) / 2 - 0.7 + th * 0.62, -s * L * 0.92, i + th * 0.55); g.quadraticCurveTo(-s * L * 1.08, i + 0.1, -s * L * 0.92, i - th * 0.35); g.fill();
-  if (S.brows) { g.strokeStyle = F.brow; g.lineWidth = 0.3; for (let k = 0; k < 9; k++) { const t = k / 8, x = -s * L * 0.92 + s * L * 1.95 * t, y = lerp(i, u, t) - 0.7 * Math.sin(t * 3.14); g.beginPath(); g.moveTo(x, y + 0.2); g.lineTo(x + s * 0.55, y - 0.62 + (k % 2) * 0.2); g.stroke(); } g.strokeStyle = 'rgba(120,120,150,0.35)'; g.lineWidth = 0.16; for (let k = 0; k < 6; k++) { const t = (k + 0.5) / 6, x = -s * L * 0.85 + s * L * 1.8 * t, y = lerp(i, u, t) - 0.7 * Math.sin(t * 3.14); g.beginPath(); g.moveTo(x, y + 0.35); g.lineTo(x + s * 0.5, y - 0.2); g.stroke(); } }
+  if (S.brows) { g.strokeStyle = F.brow;
+    for (const [layer, color] of [F.brow, '#fff8ee', '#9d685741'].entries()) {
+      g.strokeStyle = color; g.lineWidth = [0.38,0.20,0.11][layer];
+      for (let k = 0; k < 6; k++) {
+        const t = (k + layer*0.18) / 6, x = s * L * (-0.86 + 1.68*t);
+        const y = lerp(i, u, t) - 0.33 * Math.sin(t*Math.PI) - Math.cos(k*4)*0.13 - 0.06*layer;
+        g.beginPath(); g.moveTo(x,y+0.24); g.quadraticCurveTo(x+s*0.4,y-0.49,x+s*0.95,y-0.47+0.27*t); g.stroke();
+      }
+    }
+  }
   g.restore();
 }
 function faceMouth(g, S, F, q, bl) {
-  const mo = clamp(q.mo, 0, 1.4), w = q.mw * 1.02, k = q.mc; g.save(); g.translate(q.mx * 0.9, 6.15); const line = F.lip ? shade(F.lip, -0.45) : '#5a2430'; g.strokeStyle = line; g.lineCap = 'round';
+  const mo = clamp(q.mo, 0, 1.4), w = q.mw * (F.lash ? 0.86 : 0.98), k = q.mc; g.save(); g.translate(q.mx * 0.9, 5.79); const line = F.lip ? shade(F.lip, -0.45) : '#5a2430'; g.strokeStyle = line; g.lineCap = 'round';
   if (mo > 0.12) {
     const h = 0.55 + mo * 1.75, gr = q.mg, ww = w * lerp(0.86, 1.25, gr), up = -0.5 * k, sh = () => { g.beginPath(); if (gr > 0.4) { g.moveTo(-ww, up - 0.4); g.quadraticCurveTo(0, up + 0.35, ww, up - 0.4); g.bezierCurveTo(ww * 0.98, h * 0.8, ww * 0.5, h * 1.28, 0, h * 1.28); g.bezierCurveTo(-ww * 0.5, h * 1.28, -ww * 0.98, h * 0.8, -ww, up - 0.4); } else g.ellipse(0, 0.2, Math.max(0.7, ww * (1 - mo * 0.12)), h * 0.9, 0, 0, 7); g.closePath(); };
     sh(); const r = g.createLinearGradient(0, -h, 0, h * 1.2); r.addColorStop(0, '#4a0f1c'); r.addColorStop(1, '#8a2434'); g.fillStyle = r; g.fill(); g.save(); g.clip(); g.fillStyle = '#ee7d86'; g.beginPath(); g.ellipse(0, h * 1.12, ww * 0.74, h * 0.62, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.ellipse(-ww * 0.15, h * 0.82, ww * 0.25, h * 0.1, 0, 0, 7); g.fill(); g.fillStyle = '#fffaf2'; if (gr > 0.4 || mo > 0.6) { g.beginPath(); g.moveTo(-ww * 1.1, up - 1.2); g.lineTo(ww * 1.1, up - 1.2); g.lineTo(ww * 0.86, up + 0.42 + (gr > 0.4 ? 0.1 : -0.35 - h * 0.35)); g.quadraticCurveTo(0, up + 0.98 + (gr > 0.4 ? 0.05 : -0.35 - h * 0.35), -ww * 0.86, up + 0.42 + (gr > 0.4 ? 0.1 : -0.35 - h * 0.35)); g.fill(); } g.restore(); sh(); g.lineWidth = F.lip ? 0.5 : 0.34; if (F.lip) g.strokeStyle = F.lip; g.stroke(); if (F.lip) { g.strokeStyle = line; g.lineWidth = 0.16; g.stroke(); } bl(0, h * 1.28 + 0.75, 1.8, 0.55, shade(S.skin, -0.34), 0.4);
   } else {
-    const path = () => { g.beginPath(); if (q.wv > 0.3) { g.moveTo(-w * 1.1, 0.4); g.bezierCurveTo(-w * 0.55, -0.75, -w * 0.2, 0.9, w * 0.25, 0.05); g.quadraticCurveTo(w * 0.7, -0.5, w * 1.1, 0.3); } else { g.moveTo(-w * 1.1, -0.42 * k); g.quadraticCurveTo(q.mx * 0.8, 0.98 * k + 0.1, w * 1.1, -0.42 * k - q.mx * 0.5); } }; if (F.lip) { g.lineWidth = 1.05; g.strokeStyle = hexA(F.lip, 0.75); path(); g.stroke(); g.strokeStyle = line; } g.lineWidth = 0.4; path(); g.stroke();
-    if (q.wv <= 0.3 && k > 0.3) for (const s of [-1, 1]) { g.lineWidth = 0.26; g.beginPath(); g.arc(s * w * 1.18, -0.42 * k - 0.05 + (s > 0 ? -q.mx * 0.5 : 0), 0.42, s > 0 ? -0.9 : Math.PI - 0.6, s > 0 ? 0.6 : Math.PI + 0.9); g.stroke(); } bl(0, 1.75 + Math.max(0, k) * 0.35, 1.6, 0.42, shade(S.skin, -0.34), 0.34);
+    const path = () => { g.beginPath(); if (q.wv > 0.3) { g.moveTo(-w * 1.1, 0.4); g.bezierCurveTo(-w * 0.55, -0.75, -w * 0.2, 0.9, w * 0.25, 0.05); g.quadraticCurveTo(w * 0.7, -0.5, w * 1.1, 0.3); } else { g.moveTo(-w * 1.1, -0.42 * k); g.quadraticCurveTo(q.mx * 0.8, 0.98 * k + 0.1, w * 1.1, -0.42 * k - q.mx * 0.5); } }; if (F.lip) { g.lineWidth = F.old ? 0.88 : 0.66; g.strokeStyle = hexA(F.lip, 0.68); path(); g.stroke(); g.strokeStyle = line; } g.lineWidth = 0.275; path(); g.stroke();
+    if (q.wv <= 0.3 && k > 0.3) for (const s of [-1, 1]) { g.lineWidth = 0.19; g.beginPath(); g.arc(s * w * 1.04, -0.42 * k - 0.05 + (s > 0 ? -q.mx * 0.5 : 0), 0.235, s > 0 ? -0.9 : Math.PI - 0.6, s > 0 ? 0.6 : Math.PI + 0.9); g.stroke(); } bl(0, 1.16+Math.max(0,k)*0.22,1.14,0.43,'#bf6351',0.21);
+    if (F.lip && q.wv<0.3) _ell(g,0.15,0.53+Math.max(0,k)*0.23,0.38,0.079,'#fff2d4');
   }
   g.restore();
 }

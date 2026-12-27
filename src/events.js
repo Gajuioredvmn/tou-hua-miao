@@ -45,10 +45,8 @@ function* evKids(S) {
   const t = S.customer('cust2');
   yield S.walkIn(t, COUNTER_SPOT2);
   yield* S.talk(t, '帶隊老師', [['不好意思，我們班在做「認識社區」的作業……'], ['小朋友可以每個人買一朵小花嗎？還有……可以摸摸那隻貓嗎？']]);
-  const tie = pkLoose(S, () => true, 6);
-  const cheap = S.stock.filter(f => S.canSell(f)).sort((a, b) => FLOWERS[a.t].price - FLOWERS[b.t].price).slice(0, 6);
-  let v = 0; for (const f of cheap) { S.stock.splice(S.stock.indexOf(f), 1); v += flowerValue(S.run, f.t, f.fresh); }
-  pkTie(S, tie);
+  const cheap = pkTakeUpTo(S, 6);
+  const v = cheap.reduce((sum, f) => sum + flowerValue(S.run, f.t, f.fresh), 0);
   S.cat.pose = 'belly'; S.fx.hearts(S.cat.x, S.cat.y - 10, 8); SFX.play('heart');
   yield S.say('花喵被摸得好開心……');
   S.cat.pose = null;

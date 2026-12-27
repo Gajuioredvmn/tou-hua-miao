@@ -185,9 +185,8 @@ function moonUpdate(sc, dt) {
 function moonBtn(sc) {
   let b = moonBtn.el;
   if (!b) {
-    b = moonBtn.el = document.createElement('button'); b.type = 'button'; b.id = 'btn-moon'; b.hidden = true; b.innerHTML = '<i></i><span></span>'; b.setAttribute('aria-label', '月下花開');
+    b = moonBtn.el = document.createElement('button'); b.type = 'button'; b.id = 'btn-moon'; b.hidden = true; b.innerHTML = '<i></i><span></span>'; b.setAttribute('aria-label', '月下花開'); b.title = '月下花開（M）';
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); SFX.init(); SFX.resume(); const s = G.scene; if (s && s.mn) { if (s.mn.gauge >= s.mn.need) moonRush(s); else if (!s.mn.rush) { SFX.play('nope'); UI.toast('月光還沒滿。偷花、連擊、驚險脫身都會累積', 2200); } } });
-    window.addEventListener('keydown', e => { if (e.key === 'e' && G.scene && G.scene.mn && !UI.modalOpen) moonRush(G.scene); });
     document.getElementById('btn-act').closest('#safe').appendChild(b);
   }
   const M = sc && sc.mn, show = !!M && sc === G.scene && sc.kind === 'night' && sc.mode === 'play' && !sc.zone;

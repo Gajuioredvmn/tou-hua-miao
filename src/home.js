@@ -45,7 +45,7 @@ class Home {
   }
   // 跟巷子的場景長得一樣，這樣躲藏、跟蹤、腳步聲那些都能直接用
   get mode() { return this.sc.mode === 'zone' ? 'play' : this.sc.mode; } get cat() { return this.sc.cat; } get time() { return this.sc.time; } get event() { return this.sc.event; } get orange() { const D = this.duo; return D && D.on && !D.off ? D.oc : null; } get waiting() { return false; } get snapCam() { return this.sc.snapCam; } set snapCam(v) { this.sc.snapCam = v; } get mn() { return this.sc.mn; } get timeScale() { return 1; }
-  stopWait() { } pawsMult() { return this.sc.pawsMult(); } capacity() { return this.sc.capacity(); } sfxNear(x, y, n) { SFX.play(n); } startCute(v) {
+  stopWait() { } pawsMult() { return this.sc.pawsMult(); } capacity() { return this.sc.capacity(); } sfxNear(x, y, n) { SFX.at(n, { x, y }, 1.2); } startCute(v) {
     const ox = v.x, oy = v.y, c = this.cat; hsReset(this); this.tr = null; this.gone = false; this.cu = null; this.doll = null; this.held = null; this.nap = null; if (this.ride || this.mount) { this.ride = this.mount = null; c.play = null; c.top = false; c.h = 0; } c.pose = null; this.sc.startCute(v); const cu = this.cu = this.sc.cute, a = cu && cu.actor; if (!a || a.x === undefined) return;
     // 她站到貓旁邊：找一塊空的地板，不會站進沙發、盆栽裡
     const free = (x, y) => !this.npcSolid(x, y) && !this.npcSolid(x - 4, y) && !this.npcSolid(x + 4, y) && !this.npcSolid(x, y + 2), d = Math.hypot(a.x - c.x, a.y - c.y); if (free(a.x, a.y) && d > 8 && d < 24) return; let b = null, bs = 1e9;
@@ -86,7 +86,7 @@ class Home {
       if (k > 0) {
         const [ex, , ez] = n.eye3(), d = Math.hypot(c.x / TS - ex, c.y / TS - ez), was = n.susp; let r = 0.95 * (1.5 - 0.9 * Math.min(1, d * TS / n.range)) * (c.running ? 1.45 : c.moving ? 0.85 : 0.6) * (0.5 + 0.5 * k) * (n.notice || 1); if ((this.sc.alert3 || []).includes(this.D.owner)) r *= 1.25; r *= this.dangerMul(n); if (this.cloak) r *= 0.55; if (hasCombo(this.run, 'housecat')) r *= 0.75;
         n.susp = Math.min(1, n.susp + r * dt); n.lastSeen = [c.x, c.y];
-        if (was < 0.35 && n.susp >= 0.35) { SFX.play('q'); n.spot(this); }
+        if (was < 0.35 && n.susp >= 0.35) { SFX.at('q', n, 1.5); n.spot(this); }
         if (n.susp >= 1) { if (n.onFull) { n.onFull(this); continue; } this.caught(n); return; }
       } else n.susp = Math.max(0, n.susp - 0.38 * dt);
     }
@@ -262,7 +262,7 @@ class HomeFolk extends NightNPC {
     for (const same of [true, false]) for (let r = 1.5; r <= 36; r += 1.5) { let b = null, bd = 1e9; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, p = x + Math.cos(a) * r, q = y + Math.sin(a) * r; if (!ok(p, q) || hm.fl(q / TS) !== f || (same && hm.room(q / TS) !== R)) continue; const d = dist(p, q, this.x, this.y); if (d < bd) { bd = d; b = [p, q]; } } if (b) return b; }
     return super.clampPt(x, y, hm);
   }
-  goSee(x, y, sp = 1.3) { const p = this.clampPt(x, y, this.hm); this.script = null; this.state = 'investigate'; this.goTo([p], this.baseSpeed * sp); this.setEmote('q', 1); SFX.play('q'); }
+  goSee(x, y, sp = 1.3) { const p = this.clampPt(x, y, this.hm); this.script = null; this.state = 'investigate'; this.goTo([p], this.baseSpeed * sp); this.setEmote('q', 1); SFX.at('q', this, 1.5); }
   // 起身、坐下的時候慢慢移過去
   seatStep(dt) { const want = this.wantSit ? 1 : 0; if (this.sitK !== want) { const d = this.at && this.at.dur; this.sitK = clamp(this.sitK + (want ? dt / (d || 0.5) : -dt / (d || 0.42)), 0, 1); } if (this.sitK <= 0 && !this.wantSit) this.at = null; return this.sitK === want; }
   update(dt, hm) {
@@ -302,7 +302,7 @@ class HomeFolk extends NightNPC {
     }
   }
   // 坐在沙發上，覺得底下有東西：站起來、繞到後面，跪下去看
-  *lookUnder(hm, h) { this.setEmote('q', 1.2); SFX.play('q'); this.talk(pick(this.T.hangSofa), 1.7); this.lookAng = undefined; yield* this.wait(0.7, () => this.feel('doubt', 'sofa')); yield* this.rise(); hm.hideW = hm.hideW || { cool: 0, t: 0, n: 0, far: 0 }; startPeek(hm, this, h, true); this.script = null; yield; }
+  *lookUnder(hm, h) { this.setEmote('q', 1.2); SFX.at('q', this, 1.5); this.talk(pick(this.T.hangSofa), 1.7); this.lookAng = undefined; yield* this.wait(0.7, () => this.feel('doubt', 'sofa')); yield* this.rise(); hm.hideW = hm.hideW || { cool: 0, t: 0, n: 0, far: 0 }; startPeek(hm, this, h, true); this.script = null; yield; }
   *hang(hm, h, x) {
     const c = hm.cat, x0 = this.x, y0 = this.y, P = this.peek = { h, x: x * TS, y: (h.z1 + 0.4) * TS, ph: 'stand', t: 0, hang: 1, hand: (c.x / TS < x ? -1 : 1) * 0.47, k: 0, ex: 0, lit: 0, stick: 0, a: 0, dir: 1, seen: false, saw: true, turns: 0, lim: 1.15, P: PEEKER[this.key] }, next = p => { P.ph = p; P.t = 0; }, done = () => { this.peek = null; this.x = x0; this.y = y0; if (hm.hideW) hm.hideW.cool = 8; }; this.talk(pick(h.k === 'bed' ? this.T.hangBed : this.T.hangSofa), 1.7); SFX.play('q');
     for (;;) {

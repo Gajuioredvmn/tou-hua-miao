@@ -3,7 +3,7 @@
 // 每個月繳一次房租，房租一個月比一個月高；每個月有一個節慶，行情跟著變
 
 const CN_D = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-function cn(n) { n = Math.max(0, Math.floor(n)); if (n <= 10) return n === 10 ? '十' : CN_D[n]; if (n < 20) return '十' + CN_D[n - 10]; const t = Math.floor(n / 10), o = n % 10; return CN_D[t] + '十' + (o ? CN_D[o] : ''); }
+function cn(n) { n = Math.max(0, Math.floor(n)); if (n >= 100) return String(n); if (n <= 10) return n === 10 ? '十' : CN_D[n]; if (n < 20) return '十' + CN_D[n - 10]; const t = Math.floor(n / 10), o = n % 10; return CN_D[t] + '十' + (o ? CN_D[o] : ''); }
 
 // ---------- 房租 ----------
 // 房租：前半年越漲越快，第六個月之後每個月固定再漲一萬二（後期靠新品種、花園、遠征這些收入撐住）
@@ -294,6 +294,24 @@ function apologize(run, o) {
 }
 
 // ---------- 白天：第二個月起的訂單（照節慶挑花） ----------
+// 夜間進度、送回店裡的提示和早上結帳都照同一個順序配貨。一朵花只能交給一張訂單。
+function orderProgress(orders, deposited) {
+  if (!orders.length) return [];
+  const left = {};
+  for (const f of deposited) left[f.t] = (left[f.t] || 0) + 1;
+  const results = orders.map(o => {
+    const have = left[o.t] || 0;
+    const k = o.mode === 'each' ? Math.min(o.n, have) : (have >= o.n ? o.n : 0);
+    left[o.t] = have - k;
+    return { o, k, got: k };
+  });
+  // 湊不齊整單的花，扣掉其他客人買走的部分才顯示進度。
+  for (const r of results) if (!r.k && left[r.o.t]) {
+    r.got = Math.min(r.o.n, left[r.o.t]);
+    left[r.o.t] -= r.got;
+  }
+  return results;
+}
 const ORDER_WHO = ['熟客', '上班族', '咖啡店老闆', '婚禮花藝師', '學生', '隔壁巷的阿姨', '飯店採購'];
 function genOrder(run, n) {
   const th = themeOf(run), m = run.month || 1;

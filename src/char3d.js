@@ -93,26 +93,70 @@ void main() {
   else if (pt == 9) { float a2 = atan(r.z, r.x), k = E.z > 2.5 ? smoothstep(0.1, 0.55, sin(a2 * 9.0 + sin(r.y * 2.2) * 0.7)) : E.z > 1.5 ? 0.45 * smoothstep(0.2, 0.9, abs(sin(a2 * 22.0))) + 0.2 * smoothstep(0.3, 0.9, sin(r.y * 11.0 + a2 * 44.0)) : 0.5 * smoothstep(0.1, 0.9, sin(length(r.xz) * 9.0 + r.y * 7.0)) * (0.6 + 0.4 * sin(a2 * 40.0)); base = mix(base, D.rgb, k); }   // 草編、毛線、西瓜紋
   else if (pt == 10) { vec2 q = vec2(r.x + r.y * 0.1, r.z * 0.8 + r.y * 0.6) / 2.6, f = abs(fract(q) - 0.5); float k = 0.42 * (step(0.34, f.x) + step(0.34, f.y)) + 0.3 * (step(f.x, 0.05) + step(f.y, 0.05)); base = mix(base, D.rgb, min(k, 0.9)); }   // 格紋
   else if (pt == 11) { float u = fract((r.x + 13.0) / 23.0) * 6.0; vec3 a3 = clamp(vec3(abs(u - 3.0) - 1.0, 2.0 - abs(u - 2.0), 2.0 - abs(u - 4.0)), 0.0, 1.0); base = mix(vec3(1.0), a3, 0.52) * vec3(1.0, 0.94, 0.98); }   // 彩虹
+  else if (pt == 12) {
+    // 美玲手縫的圍裙。花、葉和車線沿著布料的原始座標，蹲下也跟著彎。
+    vec2 q = vec2(r.z, r.y);
+    float aa = clamp(fwidth(q.y) * .6, .035, .28);
+    vec3 thread = D.rgb;
+    base *= .95 + .09 * vn3(r*5.2);
+    if (uPart == 11.0) {
+      float hem = q.y + 5.75 + .14*sin(q.x*1.65);
+      base = mix(base, base * .73, 1.-smoothstep(-.2,.8,hem));
+      float line = min(abs(hem),abs(q.y-12.05));
+      float tick = 1.-smoothstep(.28,.4,abs(fract(q.x*1.78)-.5));
+      base = mix(base,thread, (1.-smoothstep(.035,.06+aa,line))*tick*.89);
+      float side = abs(q.x);
+      float dotD = length(vec2(side-2.94,q.y-11.53));
+      base = mix(base,vec3(1.,.74,.36),1.-smoothstep(.17,.23+aa,dotD));
+      vec2 uv = q - vec2(.0,9.76);
+      float ang=atan(uv.y,uv.x),d=length(uv);
+      float petal = .99 + .22*cos(ang*7.-1.42);
+      vec2 leaf = vec2(abs(uv.x)-1.42,uv.y+.90);
+      float stem = abs(uv.x-.25*sin(uv.y*2.0)) + max(0.,abs(uv.y+1.36)-.88);
+      float blade = length(vec2(leaf.x+.55*leaf.y,(leaf.y-.59*leaf.x)*2.75));
+      base = mix(base,vec3(.68,.83,.45),max(1.-smoothstep(.71,.78+aa,blade),1.-smoothstep(.06,.09+aa,stem)));
+      base = mix(base, mix(vec3(1.,.47,.42),vec3(1.,.83,.71),smoothstep(.2,1.25,d)), 1.-smoothstep(petal-aa,petal+aa,d));
+      base = mix(base,vec3(1.,.78,.26),1.-smoothstep(.29,.36+aa,d));
+      vec2 sprig = vec2(abs(q.x)-4.,q.y+3.8);
+      d=length(sprig);ang=atan(sprig.y,sprig.x);
+      petal=.49+.13*cos(ang*5.-1.57);
+      base=mix(base,thread,1.-smoothstep(petal-aa,petal+aa,d));
+      base=mix(base,vec3(1.,.57,.26),1.-smoothstep(.10,.17+aa,d));
+    } else {
+      if (q.y < 3. && r.x>4.) {
+        base*=.83;
+        float line = max(abs(q.x)/2.25, (.66-q.y)/1.72);
+        base=mix(base,thread,.85*(1.-smoothstep(.022,.04+aa*.38,abs(line-1.)))*step(.29,fract((q.x+q.y)*1.9)));
+        if(q.y>1.93)base=mix(thread,vec3(.9,.55,.28),.3);
+      }
+      if (abs(q.y-4.9)<.62) base=base*.64;
+    }
+  }
   float ao = ty == 6.0 ? mix(vA, max(vA, 0.94), vU.z) : vA; vec3 V = vec3(0.0, 0.0, 1.0);   // 腿跟身體接在一起的地方不要有一圈暗的
-  float d = dot(n, uL), sh = shad(); float soft = ty == 1.0 ? 0.42 : 0.3; float lit = smoothstep(-0.12, soft, d) * mix(1.0, sh, smoothstep(-0.05, 0.2, d)); 
+  float d = dot(n, uL), sh = shad(); float soft = ty == 1.0 ? 0.69 : 0.56; float lit = smoothstep(-0.48, soft, d) * mix(1.0, sh, smoothstep(-0.09, 0.36, d)*0.73);
   float hemi = n.y * 0.5 + 0.5; vec3 amb = mix(uGnd, uSky, hemi) * mix(0.62, 1.0, ao);
-  float lum = dot(base, vec3(0.3, 0.59, 0.11)); vec3 st = ty == 1.0 ? vec3(0.90, 0.71, 0.67) : ty == 6.0 ? vec3(0.70, 0.60, 0.58) : uShT; if (ty == 2.0) st = mix(uShT, vec3(0.7, 0.62, 0.8), 0.5); st = mix(st, vec3(0.80, 0.78, 0.84), smoothstep(0.72, 0.95, lum) * 0.75);                                 // 陰影的顏色：皮膚偏紅、布偏冷
-  vec3 dark = base * st, light = base * (1.0 + 0.10 * smoothstep(0.35, 1.0, d)); vec3 c = mix(dark, light * uKey, ty == 1.0 && uPart == 5.0 ? mix(0.30, 1.0, lit) : lit); c *= mix(vec3(1.0), amb, 0.55);
+  float lum = dot(base, vec3(0.3, 0.59, 0.11)); vec3 st = ty == 1.0 ? vec3(0.97, 0.63, 0.58) : ty == 6.0 ? vec3(0.72, 0.57, 0.65) : uShT; if (ty == 2.0) st = mix(uShT, vec3(0.7, 0.62, 0.8), 0.5); st = mix(st, vec3(0.80, 0.78, 0.84), smoothstep(0.72, 0.95, lum) * 0.75);                                 // 陰影的顏色：皮膚偏紅、布偏冷
+  vec3 dark = base * st, light = base * (1.0 + 0.055 * smoothstep(0.2, 1.0, d)); vec3 c = mix(dark, light * uKey, ty == 1.0 && uPart == 5.0 ? mix(0.30, 1.0, lit) : lit); c *= mix(vec3(1.0), amb, 0.55);
   if (ty == 1.0) { float tm = exp(-pow((d - 0.05) * 4.6, 2.0)) * 0.085 * sh; c += vec3(0.95, 0.30, 0.20) * tm * base; }                            // 皮膚的明暗交界透一點紅
   c *= mix(ty == 1.0 ? vec3(0.80, 0.60, 0.56) : ty == 6.0 ? vec3(0.52, 0.44, 0.44) : vec3(0.56, 0.5, 0.62), vec3(1.0), smoothstep(0.0, 1.0, ao));
   float fr = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.6);
   if (ty == 0.0) c += base * fr * 0.16;                                                                                                       // 布邊的絨光
   vec3 H = normalize(uL + V);
   if (ty == 2.0) { vec3 hn = normalize(vRN); if (E.y > 0.5) { float s = pow(max(dot(n, H), 0.0), 9.0); c += D.rgb * s * E.x * (0.25 + 0.75 * lit); c += base * fr * 0.5 * (0.4 + 0.6 * lit); c *= 0.94 + 0.12 * vn3(r * 2.6); }
-    else { float a = atan(r.z, r.x), wv = sin(a * 9.0) * 0.05 + sin(a * 23.0 + 1.3) * 0.02 + (vn3(r * vec3(2.4, 0.5, 2.4)) - 0.5) * 0.14, y = hn.y + wv; float b1 = smoothstep(0.38, 0.56, y) * (1.0 - smoothstep(0.58, 0.80, y)); c += D.rgb * b1 * E.x * (0.3 + 0.7 * lit) * smoothstep(-0.2, 0.5, dot(n, normalize(vec3(-0.35, 0.5, 0.8)))); c += base * fr * 0.4; c *= 0.92 + 0.16 * vn3(r * vec3(3.4, 0.7, 3.4)); } }
+    else { float a = atan(r.z, r.x), wv = sin(a * 9.0) * 0.05 + sin(a * 23.0 + 1.3) * 0.02 + (vn3(r * vec3(2.4, 0.5, 2.4)) - 0.5) * 0.14, y = hn.y + wv; float b1 = smoothstep(0.38, 0.56, y) * (1.0 - smoothstep(0.58, 0.80, y)); c += mix(D.rgb,base*1.4,.24) * b1 * E.x * .72 * (0.3 + 0.7 * lit) * smoothstep(-0.2, 0.5, dot(n, normalize(vec3(-0.35, 0.5, 0.8)))); c += base * fr * 0.4; c *= 0.92 + 0.16 * vn3(r * vec3(3.4, 0.7, 3.4)); } }
   else if (ty == 3.0) { float s = pow(max(dot(n, H), 0.0), E.y); c += vec3(1.0, 0.97, 0.92) * s * E.x * (0.25 + 0.75 * sh) + base * fr * 0.35; }
   else if (ty == 4.0) { vec3 R = reflect(-V, n); float e = smoothstep(-0.25, 0.3, R.y) * 0.75 + smoothstep(0.45, 0.8, R.y) * 0.6; c = mix(base * 0.42, base * 1.12 + 0.05, clamp(e, 0.0, 1.0)); c += vec3(1.0, 0.95, 0.8) * pow(max(dot(n, H), 0.0), 40.0) * 0.8; }
   else if (ty == 5.0) c = base;
   if (uFaceOn > 1.5 && uPart > 0.5 && uPart < 1.5 && r.y > -3.75) { vec2 uv = vec2(r.z, -r.y) / 16.0 + 0.5; float k = smoothstep(-0.05, 0.25, vRN.x) * smoothstep(1.5, 2.6, r.x); vec4 f = texture(uFace, uv); float s2 = mix(0.66, 1.0, lit); c = mix(c, f.rgb / max(f.a, 0.001) * mix(st, vec3(1.0), mix(0.35, 1.0, s2)), f.a * k); }
   if (uMo > 0.0 && uPart > 0.5 && uPart < 1.5 && r.x > 1.0) { float az = abs(r.z), ly = -(3.02 + 0.71 * az - 0.31 * az * az), k = smoothstep(ly + 0.02, ly - 0.16, r.y) * (1.0 - smoothstep(1.7, 2.15, az)) * uMo; c = mix(c, vec3(0.31, 0.075, 0.095) * mix(0.72, 1.0, lit), k); }   // 嘴張開：上嘴唇下面就是嘴巴裡面
   else if (uFaceOn > 0.5 && uPart == 5.0) { vec2 uv = vec2(r.z, -r.y) / 20.0 + 0.5; float k = smoothstep(0.02, 0.22, vRN.x); vec4 f = texture(uFace, uv); float s2 = mix(0.72, 1.0, lit) * mix(0.8, 1.0, ao); c = mix(c, f.rgb / max(f.a, 0.001) * mix(st, vec3(1.0), mix(0.55, 1.0, s2)), f.a * k); }
-  if (ty == 1.0) { float s = pow(max(dot(n, H), 0.0), 26.0); c += vec3(1.0, 0.93, 0.86) * s * 0.10 * (0.3 + 0.7 * sh); }
+  if (ty == 1.0) { float s = pow(max(dot(n, H), 0.0), 26.0); c += vec3(1.0, 0.93, 0.86) * s * 0.036 * (0.3 + 0.7 * sh); }
   float rm = smoothstep(uRim.a, 1.0, 1.0 - clamp(n.z, 0.0, 1.0)) * smoothstep(-0.1, 0.55, dot(n, uRimD)); c += uRim.rgb * rm * mix(0.4, 1.0, ao);   // 背光的勾邊
+  // 暖邊光和偏紫的補光，夜景仍由場景燈決定亮度。
+  float edge = smoothstep(0.10,0.97, 1.-max(0.,n.z));
+  float bounce = 1.0 - smoothstep(-.68, .28, n.y);
+  c += (vec3(.072,.041,.085)*bounce+vec3(.097,.052,.032)*edge)*(1.-clamp(c,0.,1.));
+  c += vec3(.135,.084,.028) * edge * max(0., -n.x*.72+n.y*.72);
   o = vec4(c, 1.0);
 }`;
 const CG_SVS = `#version 300 es

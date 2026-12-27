@@ -115,7 +115,9 @@ function gaitFoot(p, D, s, h, front, big = 1) {
   if (p < D) { const k = p / D, w = front ? 0.72 * smooth(clamp((k - 0.6) / 0.4, 0, 1)) : 0.78 * smooth(clamp((k - 0.55) / 0.45, 0, 1)); return [s * (1 - 2 * k), pit(w), w]; }
   // 擺動：離地、落地那一瞬間的速度都跟地面一樣，所以腳不會「頓」一下
   const u = (p - D) / (1 - D), m = -2 * s / D * (1 - D), u2 = u * u, u3 = u2 * u, x = (2 * u3 - 3 * u2 + 1) * -s + (u3 - 2 * u2 + u) * m + (3 * u2 - 2 * u3) * s + (u3 - u2) * m, w = keyW(front ? ROLL_F : ROLL_H, u) * (u > 0 && u < 0.75 ? 1 + (big - 1) * Math.sin(Math.min(1, u / 0.75) * Math.PI) : 1);
-  return [x, h * Math.sin(Math.PI * Math.pow(u, 0.8)) + pit(w) * (1 - u * 0.3), w];
+  // 抬腳略快，伸出去後再輕輕落下；接地時垂直速度歸零。
+  const lift = Math.sin(Math.PI * (u + 0.12 * Math.sin(Math.PI * u)));
+  return [x, h * lift * (1.65 - 0.65 * lift) * smooth(clamp((1 - u) * 6, 0, 1)) + pit(w) * (1 - u * 0.3), w];
 }
 // L：走一圈前進多遠（骨架單位）；tr 0 走、1 小跑；sn 0～1 躡手躡腳
 const WALK_L = 31, RUN_L = 60;
@@ -132,7 +134,8 @@ function gaitWalk(ph, a = 1, q = {}, o = {}) {
 function gaitRun(ph, a = 1, q = {}) {
   const D = 0.27, s = RUN_L * a * D / 2, F = (at, x0, h, f) => { const r = gaitFoot(ph - at, D, s, h, f, f ? 1.3 : 1.15); return [x0 + r[0], r[1], r[2]]; }, d = F(0, -7.6, 3.9, 0), e = F(0.09, -8.2, 3.9, 0), b = F(0.46, 8.6, 4.9, 1), A = F(0.57, 8.2, 4.9, 1);
   const g = WAVE(ph, 0.98), air = 0.9 * Math.max(0, WAVE(ph, 0.41, 2)), py = 13.0 - WAVE(ph, 0.17) * 1.25 + air, cy = 13.5 - WAVE(ph, 0.64) * 1.5 + air;
-  return Object.assign({ dx: d[0], dy: d[1] + air * (d[1] > 0.6 ? 0.5 : 0), wd: d[2], ex: e[0], ey: e[1] + air * (e[1] > 0.6 ? 0.5 : 0), we: e[2], ax: A[0], ay: A[1] + air * (A[1] > 0.6 ? 0.5 : 0), wa: A[2], bx: b[0], by: b[1] + air * (b[1] > 0.6 ? 0.5 : 0), wb: b[2], az: 1.5, bz: -1.5, dz: 1.9, ez: -1.9,
+  const raised = leg => leg[1] + air * 0.5 * smooth(clamp(leg[1] / 1.2, 0, 1));
+  return Object.assign({ dx: d[0], dy: raised(d), wd: d[2], ex: e[0], ey: raised(e), we: e[2], ax: A[0], ay: raised(A), wa: A[2], bx: b[0], by: raised(b), wb: b[2], az: 1.5, bz: -1.5, dz: 1.9, ez: -1.9,
     px: -9.0 + g * 2.1, cx: 8.1 - g * 1.6, arch: 1.0 + g * 2.5, kp: 0.1 + g * 0.42, py, cy, np: 0.4 - (cy - 13.5) * 0.12, hp: -0.03, nl: 8.4, rp: -WAVE(ph, 0.15) * 0.06, rc: WAVE(ph, 0.6) * 0.06, yp: -WAVE(ph, 0.02) * 0.06, yc: -WAVE(ph, 0.5) * 0.06, tb: 0.42 - WAVE(ph, 0.2) * 0.34, tk: 0.35, ty: WAVE(ph, 0.4) * 0.1, hf: 1, cam: 0.12, er: 0.5, el: 0.5, lid: 0.1, pu: 0.85 }, q);
 }
 // 追自己的尾巴：身體彎成一個 C，頭往後找尾巴，前腳往一邊踩、後腳往另一邊踩，整隻在原地轉
@@ -227,7 +230,7 @@ class CatRig {
     this.psi = o.psi === undefined ? 0.4 : o.psi; this.vpsi = 0; this.t = Math.random() * 9; this.ph = 0; this.clip = null; this.ci = 0; this.ct = 0; this.blink = 1.5; this.blinkT = 0; this.flickT = 0; this.earT = 2; this.long = !!o.long; this.goal = CAT_REST; this.gk = 1; this.idle = 0; this.lift = {};
   }
   // 直接擺好（第一格、特寫開場）
-  snap(goal, psi) { this.ft = null; this.hk = undefined; this.tilt = 0; this.held = null; this.tU = null; for (const k of CAT_KEYS) { this.q[k] = goal[k] === undefined ? CAT_REST[k] : goal[k]; this.v[k] = 0; } if (psi !== undefined) { this.psi = psi; this.vpsi = 0; } return this; }
+  snap(goal, psi) { this.ft = this.stride = null; this.tdir = this.turnRate = 0; this.hk = undefined; this.tilt = 0; this.held = null; this.tU = null; for (const k of CAT_KEYS) { this.q[k] = goal[k] === undefined ? CAT_REST[k] : goal[k]; this.v[k] = 0; } if (psi !== undefined) { this.psi = psi; this.vpsi = 0; } return this; }
   play(name) { this.clip = CCLIP[name]; this.clipName = name; this.ci = 0; this.ct = 0; return this; }
   // 演到哪一步 → 目標姿勢
   acting(dt, next) {
@@ -300,6 +303,21 @@ class CatRig {
   // 腳踩在地上就不會滑：要換位置，就一隻一隻抬起來踩過去（轉身、坐下、站起來都是）
   plant(dt, G, o) {
     const q = this.q, cs = Math.cos(this.psi), sn = Math.sin(this.psi), W = (x, z) => [cs * x - sn * z, sn * x + cs * z], In = (X, Z) => [cs * X + sn * Z, cs * Z - sn * X];
+    // 支撐期把腳印留在地圖上。步幅變化或小轉彎時，抵銷身體實際移動的距離。
+    // 後跟抬起、急轉或已經超出腳能伸到的距離，就鬆開腳印，交回擺腿動作。
+    if (o.stride && Math.abs(this.turnRate || 0) < 4) {
+      const feet = this.stride || (this.stride = {});
+      for (const [n, x, y, z, w] of CFEET) {
+        if (G[y] > 0.06 || q[y] > 0.55 || G[w] > 0.42) { feet[n] = null; continue; }
+        const p = feet[n];
+        q[y] = 0;
+        if (p) {
+          const [u, v] = In(p[0] - o.stride[0], p[1] - o.stride[1]);
+          if (Math.abs(u - G[x]) < 2.4 && Math.abs(v - G[z]) < 1.0) { q[x] = u; q[z] = v; }
+        }
+        feet[n] = W(q[x], q[z]);
+      }
+    } else this.stride = null;
     if (o.moving || o.noPlant) { this.ft = null; return; }
     if (!this.ft) { this.ft = {}; for (const [n, x, y, z] of CFEET) { const p = W(q[x], q[z]); this.ft[n] = { X: p[0], Z: p[1], y: q[y], s: null }; } }
     const F = this.ft, K = o.k || 1, turning = Math.abs(this.turnRate || 0) > 2.5; let busy = 0; for (const n in F) if (F[n].s) busy++; const want = [];
@@ -309,7 +327,7 @@ class CatRig {
       if (f.free) { f.free = 0; f.s = { t: 0, T: clamp(0.13 + f.y * 0.012, 0.13, 0.26) / Math.max(0.8, K), x: f.X, z: f.Z, y: f.y, h: 0.3 }; }
       if (f.s) {
         const s = f.s; s.t += dt; const u = Math.min(1, s.t / s.T), e = u * u * (3 - 2 * u), dx = t[0] - s.x, dz = t[1] - s.z, l = Math.hypot(dx, dz), c = Math.min(1, 10.6 / Math.max(0.01, l)), front = n === 'a' || n === 'b'; f.X = s.x + dx * c * e; f.Z = s.z + dz * c * e; f.y = s.y * (1 - e) + s.h * Math.sin(Math.PI * Math.pow(u, 0.8)); f.w = Math.min(1, s.h / 1.6) * keyW(front ? [[0, 0.3], [0.25, 1.2], [0.6, 0.6], [0.85, -0.1], [1, 0]] : [[0, 0.3], [0.25, 0.8], [0.65, 0.3], [1, 0]], u); if (u >= 1) { f.s = null; f.y = 0; f.w = 0; }
-      } else { const err = Math.hypot(t[0] - f.X, t[1] - f.Z), need = f.y > 0.3 ? 20 : err; if ((n === 'd' || n === 'e') && this.lagT === LAG_UP && this.stT < 0.5 && G.py > 11.2 && q.py < 11.2) continue; if (need > 0.95) want.push([need + (n === 'd' || n === 'e' ? this.stT < 0.8 && this.lagT === LAG_DN ? 6 : 0 : this.stT < 0.8 && this.lagT === LAG_UP ? 6 : 0), n, mate, err]); }
+      } else { const err = Math.hypot(t[0] - f.X, t[1] - f.Z), need = f.y > 0.3 ? 20 : err; if (f.y <= 0.3) f.y = 0; if ((n === 'd' || n === 'e') && this.lagT === LAG_UP && this.stT < 0.5 && G.py > 11.2 && q.py < 11.2) continue; if (need > 0.95) want.push([need + (n === 'd' || n === 'e' ? this.stT < 0.8 && this.lagT === LAG_DN ? 6 : 0 : this.stT < 0.8 && this.lagT === LAG_UP ? 6 : 0), n, mate, err]); }
     }
     want.sort((a, b) => b[0] - a[0]); for (const [need, n, mate, err] of want) { if (busy >= (turning || err > 5 || need >= 20 ? 2 : 1)) break; if (F[mate].s) continue; const f = F[n]; f.s = { t: 0, T: clamp(0.12 + err * 0.011, 0.13, 0.25) / Math.max(0.8, K) * (turning ? 0.75 : 1), x: f.X, z: f.Z, y: f.y, h: clamp(0.7 + err * 0.17, 0.9, 2.3) }; busy++; }
     for (const [n, x, y, z, w] of CFEET) { const f = F[n]; if (f.free) continue; const p = In(f.X, f.Z); q[x] = p[0]; q[z] = p[1]; q[y] = f.y; q[w] = f.w || 0; this.v[x] = this.v[y] = this.v[z] = this.v[w] = 0; }

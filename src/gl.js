@@ -63,7 +63,7 @@ uniform vec4 uSL[NS]; uniform vec4 uSLd[NS]; uniform vec3 uSLc[NS];
 uniform vec3 uFogCol; uniform vec2 uFog; uniform vec3 uCam;
 uniform float uAlphaTest; uniform float uUnlit; uniform vec4 uTint; uniform vec3 uMinLight; uniform float uAlpha; uniform float uToon;
 varying vec3 vPos; varying vec3 vNor; varying vec2 vUV; varying vec3 vSh;
-uniform sampler2D uShadow; uniform float uShOn; uniform float uShPx; uniform float uTime; uniform float uCloud; uniform float uWet; uniform vec4 uMist; uniform float uAO; uniform vec4 uRim; uniform vec2 uRimPx;
+uniform sampler2D uShadow; uniform float uShOn; uniform float uShPx; uniform float uTime; uniform float uCloud; uniform float uWindow; uniform float uWet; uniform vec4 uMist; uniform float uAO; uniform vec4 uRim; uniform vec2 uRimPx;
 float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 1.7); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
 float dep(vec2 u) { return dot(texture2D(uShadow, u), vec4(1.0, 1.0 / 255.0, 1.0 / 65025.0, 1.0 / 16581375.0)); }
@@ -111,6 +111,16 @@ void main() {
   light = max(light + pts, uMinLight);
   vec3 col = mix(tex.rgb * light, tex.rgb, uUnlit);
   if (wetN > 0.0) col = col * (1.0 - 0.3 * wetN) + (spec * 1.6 + uSunCol * 0.16 * sh) * wetN;
+  // 店門窗格在地板上的投影。斜照方向和光色隨早晚移動，桌椅和人物仍能遮光。
+  if (uWindow != 0.0 && n.y > 0.94 && abs(vPos.y) < 0.04) {
+    float d = 16.2 - vPos.z;
+    float x = vPos.x + d * uWindow;
+    float pane = min(abs(x - 2.6), abs(x - 10.4));
+    float k = (1.0 - smoothstep(1.32, 1.62, pane)) * smoothstep(0.25, 1.3, d) * (1.0 - smoothstep(4.8, 6.9, d));
+    k *= smoothstep(0.015, 0.112, pane) * smoothstep(0.025, 0.14, abs(d - 3.05));
+    vec3 sun = uWindow > 0.0 ? vec3(1.0, 0.75, 0.40) : vec3(1.0, 0.45, 0.16);
+    col += (tex.rgb * 0.28 + 0.055) * sun * k * (0.17 + 0.83 * sh);
+  }
   // 月光勾邊：朝月亮那一側的輪廓亮起來
   if (uRim.a > 0.0) { float e = tex.a - texture2D(uTex, vUV + uRimPx).a * uTint.a * uAlpha; col += uRim.rgb * clamp(e, 0.0, 1.0) * (0.25 + 0.75 * sh) * (1.0 - uUnlit); }
   // 貼著地面的薄霧
@@ -148,13 +158,42 @@ void main() {
 }`;
 const COMP_FS = GLSL_HEAD + `
 uniform sampler2D uScene; uniform sampler2D uBloom; uniform sampler2D uBlur;
-uniform float uBloomK; uniform vec2 uTilt; uniform float uVig; uniform vec3 uGrade; uniform float uSat; uniform vec2 uAspect; uniform float uFilm; uniform float uExp; uniform vec4 uPulse;
 varying vec2 vUV;
+uniform highp sampler2D uDepth;
+uniform vec4 uLens; // 投影矩陣的 z 係數、對焦距離、鏡頭目標距離
+uniform vec2 uRadius;
+uniform vec3 uAir;
+float viewDepth(vec2 uv) {
+  return uLens.y / (texture2D(uDepth, uv).r * 2.0 - 1.0 + uLens.x);
+}
+// 一對相反的視線一起估算遮蔽。同一個斜面上的斜率會抵銷，遠離接觸點的深度跳變也不留黑框。
+float cavity(float z, vec2 offset, float radius) {
+  vec2 delta = z - vec2(viewDepth(vUV+offset), viewDepth(vUV-offset));
+  vec2 slope = delta * inversesqrt(delta * delta + radius * radius);
+  float reach = 1.0 - smoothstep(0.22, 0.78, max(abs(delta.x), abs(delta.y)));
+  return max(0.0, slope.x + slope.y - 0.09) * reach;
+}
+uniform float uBloomK; uniform vec2 uTilt; uniform float uVig; uniform vec3 uGrade; uniform float uSat; uniform vec2 uAspect; uniform float uFilm; uniform float uExp; uniform vec4 uPulse;
 void main() {
   vec3 s = texture2D(uScene, vUV).rgb;
   vec3 bl = texture2D(uBlur, vUV).rgb;
   float y = vUV.y;
-  float m = smoothstep(uTilt.x, uTilt.x - 0.22, y) + smoothstep(uTilt.y, uTilt.y + 0.18, y);
+  float m = 1.0 - smoothstep(uTilt.x - 0.22, uTilt.x, y) + smoothstep(uTilt.y, uTilt.y + 0.18, y);
+  if (uLens.z > 0.0) {
+    float z = viewDepth(vUV);
+    vec2 span = uRadius / max(z, 1.0);
+    float occ = cavity(z, span * vec2(0.055, 0.0), 0.055) + cavity(z, span * vec2(0.0, 0.055), 0.055)
+              + cavity(z, span * vec2(0.104, 0.104), 0.147) + cavity(z, span * vec2(0.104, -0.104), 0.147);
+    s *= 1.0 - vec3(0.96, 0.90, 0.76) * min(0.42, 0.153 * occ);
+    // 依照世界距離對焦，保留主角附近的花和移動路線。高處遠景泛出一點空氣色。
+    float d = z - uLens.z;
+    float farBlur = smoothstep(1.55, 6.2, d);
+    float nearBlur = smoothstep(1.6, 4.5, -d);
+    m = 0.33 * farBlur + 0.48 * nearBlur;
+    float haze = smoothstep(0.45, 7.0, z - uLens.w);
+    s = mix(s, uAir, haze * 0.34);
+    bl = mix(bl, uAir, haze * 0.34);
+  }
   vec3 c = mix(s, bl, clamp(m, 0.0, 1.0));
   c += texture2D(uBloom, vUV).rgb * uBloomK;
   float l = dot(c, vec3(0.299, 0.587, 0.114));
@@ -253,7 +292,7 @@ const GL3 = {
     this.cv.width = Math.round(cssW * this.pr); this.cv.height = Math.round(cssH * this.pr);
     this.cv.style.width = cssW + 'px'; this.cv.style.height = cssH + 'px';
     this.aspect = cssW / cssH;
-    this.fbos = null;
+    this.releasePost();
   },
   // 相機：看著 target，從南邊上方往下看
   camera(tx, ty, tz, dist, pitch, fov, near) {
@@ -270,9 +309,11 @@ const GL3 = {
     return [(cx / cw * 0.5 + 0.5) * this.cssW, (1 - (cy / cw * 0.5 + 0.5)) * this.cssH, cw];
   },
   // 一個 frame。env = {clear, amb, sky, sunDir, sunCol, fogCol, fog, toon, points:[{x,y,z,r,c}], spots:[{x,y,z,r,dx,dy,dz,cos,c}]}
-  begin(env) {
+  begin(env, post) {
     const gl = this.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.useDepth = !!(this.gl2 && this.q && this.post && post && this.ensurePost() && this.fbos.depth);
+    const fb = this.fbos;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.useDepth ? (fb.ms || fb).f : null);
     gl.viewport(0, 0, this.cv.width, this.cv.height);
     const c = env.clear; gl.clearColor(c[0], c[1], c[2], 1);
     gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -293,6 +334,7 @@ const GL3 = {
     gl.uniform1i(L.u.uTex, 0);
     gl.uniform1i(L.u.uShadow, 3); gl.uniform1f(L.u.uShOn, this.shOn ? 1 : 0); gl.uniform1f(L.u.uTime, env.time || 0);
     gl.uniform1f(L.u.uShPx, this.shF ? 1 / this.shF.n : 1); gl.uniformMatrix4fv(L.u.uSVP, false, this.SVP || this.VP);
+    gl.uniform1f(L.u.uWindow, this.q ? env.windowLight || 0 : 0);
     gl.uniform1f(L.u.uCloud, env.cloud || 0); gl.uniform1f(L.u.uWet, this.q === 0 ? 0 : env.wet || 0); gl.uniform4fv(L.u.uMist, env.mist || [0, 0, 0, 0]); gl.uniform1f(L.u.uAO, env.ao || 0);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.shOn ? this.shF.t : this.tex(this.white)); gl.activeTexture(gl.TEXTURE0);
     this.env = env;
@@ -361,7 +403,7 @@ const GL3 = {
     const data = new Float32Array(list.length * 48);
     list.forEach((s, i) => data.set(s.v, i * 48));
     gl.bindBuffer(gl.ARRAY_BUFFER, this.dynBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-    const a2c = this.aa && o.a2c !== false && !o.blend;
+    const a2c = this.aa && (!this.useDepth || this.fbos.ms) && o.a2c !== false && !o.blend;
     this.useLit({ alphaTest: o.alphaTest === undefined ? (a2c ? 0.1 : 0.5) : o.alphaTest, sprite: true });
     let lastSw = 0; const rs = this.env.sunDir ? Math.sign(this.env.sunDir[0]) || 1 : 1;
     if (o.blend) this.blend(o.blend);
@@ -479,16 +521,73 @@ const GL3 = {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     return ok ? { f, t, w, h } : null;
   },
+  // WebGL 2 高畫質使用真正的場景深度。舊裝置、低畫質或附件建立失敗時沿用原本的畫面複製。
+  depthTarget(F) {
+    const gl = this.gl, { W, H } = F;
+    const depth = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, depth);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, W, H, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, F.scene, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) {
+      F.f = f; F.depth = depth;
+      // 高像素密度螢幕省下多重取樣的記憶體。
+      if (this.aa && W * H <= 1100000 && this.pr < 1.6) {
+        const counts = fmt => gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES);
+        const ds = counts(gl.DEPTH_COMPONENT24), n = counts(gl.RGBA8).find(v => v > 1 && v <= 4 && ds.includes(v));
+        if (n) {
+          const ms = { f: gl.createFramebuffer(), n };
+          gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f);
+          const attach = (format, slot) => {
+            const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+            gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, format, W, H);
+            gl.framebufferRenderbuffer(gl.FRAMEBUFFER, slot, gl.RENDERBUFFER, r);
+            return r;
+          };
+          ms.c = attach(gl.RGBA8, gl.COLOR_ATTACHMENT0); ms.d = attach(gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT);
+          gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) F.ms = ms;
+          else this.releaseMS(ms);
+        }
+      }
+    } else { gl.deleteTexture(depth); gl.deleteFramebuffer(f); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  },
+  releaseMS(ms) {
+    const gl = this.gl;
+    gl.deleteRenderbuffer(ms.c); gl.deleteRenderbuffer(ms.d); gl.deleteFramebuffer(ms.f);
+  },
+  releasePost() {
+    const gl = this.gl, F = this.fbos;
+    if (!F) return;
+    if (F.ms) this.releaseMS(F.ms);
+    if (F.depth) { gl.deleteTexture(F.depth); gl.deleteFramebuffer(F.f); }
+    for (const t of [F.a, F.b, F.c, F.d]) if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); }
+    gl.deleteTexture(F.scene); this.fbos = null;
+  },
   ensurePost() {
-    if (this.fbos && this.fbos.gen === this.gen) return !!this.fbos.ok;
+    if (this.fbos && this.fbos.gen === this.gen) {
+      if (this.fbos.q === this.q) return !!this.fbos.ok;
+      this.releasePost();
+    }
     const gl = this.gl, W = this.cv.width, H = this.cv.height;
     const q = Math.max(1, Math.round(W / 4)), r = Math.max(1, Math.round(H / 4));
     const sc = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, sc);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, W, H, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+    if (this.gl2 && this.q) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const fb = { gen: this.gen, scene: sc, W, H, a: this.makeFbo(q, r), b: this.makeFbo(q, r), c: this.makeFbo(q, r), d: this.makeFbo(q, r) };
+    const fb = { gen: this.gen, q: this.q, scene: sc, W, H, a: this.makeFbo(q, r), b: this.makeFbo(q, r), c: this.makeFbo(q, r), d: this.makeFbo(q, r) };
     fb.ok = !!(fb.a && fb.b && fb.c && fb.d);
+    if (fb.ok && this.gl2 && this.q) this.depthTarget(fb);
+    if (!fb.depth) {
+      // 預設畫布為 alpha:false。複製時沿用 RGB，否則 WebGL 2 會因缺少來源 alpha 拒絕複製。
+      gl.bindTexture(gl.TEXTURE_2D, sc);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, W, H, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+    }
     this.fbos = fb;
     return fb.ok;
   },
@@ -503,13 +602,22 @@ const GL3 = {
     gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   },
-  postFx(o) {
+  postFx(o, focus) {
     if (!this.post || !o || !this.ensurePost()) return;
     const gl = this.gl, F = this.fbos;
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, F.scene);
-    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, F.W, F.H);
+    if (this.useDepth) {
+      if (F.ms) {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, F.ms.f);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.f);
+        gl.blitFramebuffer(0, 0, F.W, F.H, 0, 0, F.W, F.H, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    } else {
+      gl.bindTexture(gl.TEXTURE_2D, F.scene);
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, F.W, F.H);
+    }
     const px = [1 / F.W, 1 / F.H];
     const down = (src, dst, th) => this.pass(this.ppDown, dst, u => { gl.bindTexture(gl.TEXTURE_2D, src); gl.uniform1i(u.uTex, 0); gl.uniform2fv(u.uPx, px); gl.uniform1f(u.uThresh, th); gl.uniform1f(u.uKnee, 0.12); });
     const blur = (src, dst, dx, dy) => this.pass(this.ppBlur, dst, u => { gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(u.uTex, 0); gl.uniform2fv(u.uDir, [dx / src.w, dy / src.h]); });
@@ -523,6 +631,10 @@ const GL3 = {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, F.scene); gl.uniform1i(u.uScene, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, F.a.t); gl.uniform1i(u.uBloom, 1);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, F.c.t); gl.uniform1i(u.uBlur, 2);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.useDepth ? F.depth : F.scene); gl.uniform1i(u.uDepth, 3);
+      gl.uniform4f(u.uLens, this.P[10], this.P[14], this.useDepth ? focus || this.dist : 0, this.dist);
+      gl.uniform2f(u.uRadius, this.P[0] * 0.5, this.P[5] * 0.5);
+      gl.uniform3fv(u.uAir, o.air || [0.28, 0.34, 0.5]);
       gl.uniform1f(u.uBloomK, o.bloom === undefined ? 0.8 : o.bloom);
       gl.uniform2fv(u.uTilt, o.tilt || [0.22, 0.86]);
       gl.uniform1f(u.uVig, o.vig === undefined ? 0.35 : o.vig);

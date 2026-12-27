@@ -240,7 +240,7 @@ function updateStray(sc, E, dt, realDt) {
     const dx = c.x - d.x, dy = c.y - d.y, dd = Math.hypot(dx, dy) || 1;
     if (!c.top && !c.hidden) { const st = 44 * realDt; const nx = d.x + dx / dd * st, ny = d.y + dy / dd * st; if (!sc.npcSolid(nx, ny)) { d.x = nx; d.y = ny; } d.moving = true; d.dir = dx < 0 ? 'left' : 'right'; }
     d.barkLoop = (d.barkLoop || 0) - realDt;
-    if (d.barkLoop <= 0) { d.barkLoop = 0.9; d.barkT = 0.6; sc.sfxNear(d.x, d.y, 'bark'); sc.noise(d.x, d.y, 5 * TS, 'obj'); }
+    if (d.barkLoop <= 0) { d.barkLoop = 0.9; d.barkT = 0.6; sc.sfxNear(d.x, d.y, 'bark', d); sc.noise(d.x, d.y, 5 * TS, 'obj'); }
     if (Math.hypot(dx / 10.6, dy / 6) < 1 && c.inv <= 0 && sc.mode === 'play') {
       // 被撲到：嚇一跳，嘴裡的花掉一點花瓣
       c.inv = 1.4; sc.fx.text(c.x, c.y - 16, '嚇！', '#ff9a7a'); SFX.play('nope');

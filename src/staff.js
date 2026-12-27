@@ -112,7 +112,7 @@ class StaffJob {
   // 橫著拿手機：字放左邊，舞台往右讓，鏡頭退後一點，頭才不會被切掉
   shot() { const T = this.T, asp = GL3.cssW / GL3.cssH, L = asp > 1.15, e = this.ls || 0, vh = Math.max(T.w / asp, (T.h || 0) * (L ? 1.16 + 0.16 * e : 1)); return Object.assign({}, T, { vh }, L ? { x: T.x - vh * asp * 0.19 * e } : null); }
   camera() {
-    const e = smooth(this.ck); if (!this.T || e < 0.001) return; const T = this.shot(), G0 = [GL3.target[0], GL3.target[1], GL3.target[2]], d0 = GL3.dist, p0 = GL3.pitch, fv = R3.fov, p = lerp(p0, T.p, e), d1 = T.vh / 2 / Math.tan(fv / 2), d = Math.exp(lerp(Math.log(d0), Math.log(d1), e)), y1 = T.y / Math.cos(T.p), sh = this.shake > 0 ? Math.sin(this.t * 60) * this.shake * 0.08 : 0;
+    const e = smooth(this.ck); if (!this.T || e < 0.001) return; const T = this.shot(), G0 = [GL3.target[0], GL3.target[1], GL3.target[2]], d0 = GL3.dist, p0 = GL3.pitch, fv = lerp(GL3.fov, R3.fov, e), p = lerp(p0, T.p, e), d1 = T.vh / 2 / Math.tan(fv / 2), d = Math.exp(lerp(Math.log(d0), Math.log(d1), e)), y1 = T.y / Math.cos(T.p), sh = this.shake > 0 ? Math.sin(this.t * 60) * this.shake * 0.08 : 0;
     R3.pitch = p; GL3.camera(lerp(G0[0], T.x, e) + sh, lerp(G0[1], y1, e), lerp(G0[2], T.z, e), d, p, fv); const nz = T.near === undefined ? 0.9 : T.near, near = Math.max(0.5, lerp(d * 0.2, Math.max(0.5, d - nz - 0.95), e)); GL3.P = M4.persp(fv, GL3.aspect, T.glass ? near : Math.max(0.5, d * 0.2), d * 3 + 60); GL3.VP = M4.mul(GL3.P, GL3.V); R3.ppu = GL3.cssH / (2 * Math.tan(fv / 2) * d); const px = R3.ppu * GL3.pr / TU * 1.05; if (e > 0.3) { const cp = px * CZ; CAT_PX = cp > 5.5 ? 8 : cp > 3.6 ? 5.5 : 3.6; MAN_PX = px > 5.5 ? 8 : px > 3.6 ? 5.5 : 3.6; }
   }
   draw(F) { if (this.D.draw) this.D.draw(this, F); }

@@ -65,7 +65,7 @@ function boot(data) {
   Input.onSkill = i => Flow.skill(i);
   Input.onPause = () => UI.pause();
   window.addEventListener('resize', () => View.resize());
-  document.addEventListener('visibilitychange', () => { if (document.hidden && G.scene && G.scene.kind === 'night' && G.scene.mode === 'play') UI.pause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) SFX.tickSpace(); if (document.hidden && G.scene && G.scene.kind === 'night' && G.scene.mode === 'play') UI.pause(); });
 
   // 換版時保留進度（只在 claude 檢視器裡有用）
   try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({ run: G.run, kind: G.scene && G.scene.kind, n: G.scene && G.scene.n })); } catch (e) { }
@@ -75,14 +75,14 @@ function boot(data) {
     else setScene(new DayScene(data.n || 1));
   } else {
     setScene(new TitleScene(), 'none');
-    const sv = loadSave();
-    const showTitle = s => UI.title(() => { SFX.init(); SFX.resume(); setTimeout(() => SFX.play('trill'), 420); Flow.start(); }, s, () => { SFX.init(); SFX.resume(); setTimeout(() => SFX.play('trill'), 420); Flow.resume(s); });
+    const sv = loadSave(true);
+    const showTitle = s => UI.title(() => { SFX.init(); SFX.resume(); setTimeout(() => SFX.play('trill'), 420); Flow.start(s); }, s, () => { SFX.init(); SFX.resume(); setTimeout(() => SFX.play('trill'), 420); Flow.resume(s); });
     showTitle(sv);
     // 雲端存檔比較新（或這台裝置沒有存檔）：標題畫面換成雲端的進度
     Cloud.load().then(cd => {
       const c = normSave(cd);
       if (!c || (sv && sv.t >= c.t)) return;
-      if (G.scene && G.scene.kind === 'title' && UI.modalOpen) showTitle(c);
+      if (G.scene && G.scene.kind === 'title' && UI.modalOpen && UI.cardEl.classList.contains('title')) showTitle(c);
     });
   }
   let last = performance.now();
@@ -96,6 +96,7 @@ function boot(data) {
         else { G.scene.render(View.ctx); View.present(); }
       }
     } catch (err) { reportErr(err, 'r'); }
+    try { SFX.tickSpace(); } catch (err) { reportErr(err, 'audio'); }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

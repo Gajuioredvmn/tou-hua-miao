@@ -74,7 +74,7 @@ function rivalUpdate(sc, dt) {
   // 碰到花喵：沒叼花就哈氣走開
   const d = dist(c.x, c.y, rv.x, rv.y);
   if (d < 1.6 * TS && !c.top && rv.state !== 'flee') {
-    if (!rv.met) { rv.met = true; rivalOf(sc.run).met = 1; sc.fx.text(rv.x, rv.y - 18, '嘶——！', '#ffd25a'); SFX.play('hiss'); }
+    if (!rv.met) { rv.met = true; rivalOf(sc.run).met = 1; sc.fx.text(rv.x, rv.y - 18, '嘶——！', '#ffd25a'); SFX.at('hiss', rv); }
     if (!rv.carry.length && rv.hiss <= 0 && !rv.final) { rv.hiss = 3; sc.fx.text(rv.x, rv.y - 18, '哼。', '#c8b8ff'); }
   }
 }

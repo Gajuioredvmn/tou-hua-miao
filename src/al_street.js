@@ -114,7 +114,7 @@ StreetScene.prototype.render = function (ctx) { ctx.fillStyle = '#4a7450'; ctx.f
 // ---------- 接到傍晚 ----------
 function alStreet(run, n, town, at) { MDL.only('street').then(() => setScene(new StreetScene(run, n, { town, at }), 'none')); }
 {
-  const d0 = Flow.dayDone; Flow.dayDone = function (n) { const run = G.run; if (townOpen(run) || !alAny(run) || !R3.on) return d0.call(this, n); UI.shop(run, () => UI.fade(() => alStreet(run, n, null))); };
+  const d0 = Flow.dayDone; Flow.dayDone = function (n) { const run = G.run; if (townOpen(run) || !alAny(run) || !R3.on) return d0.call(this, n); UI.shop(run, () => UI.fade(() => alStreet(run, n, null)), n); };
   // 小鎮上的「花街」按鈕、合作的店分的錢
   const u0 = townUI.draw; townUI.draw = function (S, hide) { u0.call(this, S, hide); const el = this.el, run = S.run; if (!el || el.hidden || !R3.on || !alAny(run)) return; const nw = MS_IDS.some(k => AL[k] && alOk(run, k) && !alDone(run, k)), b = document.createElement('button'); b.type = 'button'; b.className = 'tw-globe tw-street' + (nw ? ' nw' : ''); b.innerHTML = `花街<small>${alN(run)}/10</small>`; b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', () => { if (S.leaving) return; SFX.play('ui'); townUI.hide(); UI.fade(() => alStreet(run, S.n, S)); }); el.appendChild(b); };
   const t0 = TownScene.prototype.update; TownScene.prototype.update = function (dt) { const was = this.phase; t0.call(this, dt); if (was === 'in' && this.phase === 'pay') { const run = this.run, A = alOf(run), dk = (run.month || 1) + '-' + this.n, v = alIncome(run); if (v && A.paid !== dk) { A.paid = dk; A.earn += v; this.queue.push([{ id: 'al', pos: [11.4, 24.2] }, v]); } } };

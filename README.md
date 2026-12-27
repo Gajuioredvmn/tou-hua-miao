@@ -6,6 +6,31 @@
 
 直接用瀏覽器打開 `index.html`（或打開本專案的 GitHub Pages 網址）就能玩，不用安裝。
 
+## 本次更新
+
+- 花喵轉身會先轉頭，步幅依地圖位移調整。跳躍落地時前後腳依次著地。
+- 暫停選單有「耳機定位試聽」。開啟音效後，點八個方向就能試聽門鈴。遊戲以花喵為聆聽中心，依畫面方向、距離、高低和牆壁調整音效。優先用 Web Audio 的 HRTF 雙耳定位，舊裝置可退回一般左右聲道或原混音。
+- 在暫停選單把「畫質」切到「精緻」可看完整光影。WebGL 2 支援場景深度、接觸陰影和距離對焦。「流暢」減少渲染負擔，「自動」會依效能調整。
+- 鍵盤 E 或空白鍵互動，M 發動月下花開。Esc 或 P 暫停與繼續。
+- 增加傍晚商店存檔，讀取跨月舊檔時會修正錯誤的繳租日。修正重開成就、指定花束、重複指定同種花的訂單和打烊排隊結帳。
+- V80 沿用原本的 `thm-save-v1` 存檔。初次載入有效舊檔且瀏覽器空間足夠時，會在本機的 `thm-save-before-v80` 保留原始備份。原本第 2 到 4 天傍晚扭蛋的存檔也會回到傍晚。存檔跟著瀏覽器與網址。私人預覽、下載的檔案與 GitHub Pages 各自使用不同的儲存空間。
+
+## 建置和驗證
+
+在專案根目錄執行 `python3 build.py --index` 可同步產生 `dist/` 測試檔和網頁入口 `index.html`。省略 `--index` 只會寫入 `dist/`。回歸測試用到 Node.js、Python Playwright 與可從 PATH 找到的 Chromium。
+
+```sh
+python3 build.py --index
+node --check dist/game.js
+node tools/test_cat_motion.cjs
+python3 tools/test_controls_save.py
+python3 tools/test_flower_shop.py
+python3 tools/test_spatial_audio.py
+python3 tools/test_scene_depth.py
+```
+
+如有保留 V79 的遊戲頁面，可以執行 `python3 tools/test_legacy_save.py /path/to/v79.html`。這項測試用獨立的瀏覽器生成舊版存檔，再從同一個網址載入新版並按「繼續」。
+
 ## 玩法一覽
 
 - **晚上偷花**：躲視線、爬屋頂、過屋頂走廊、鑽貓道、偷聽窗邊的秘密、跑酷連跳；被發現就賣萌。

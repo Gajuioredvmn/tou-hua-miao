@@ -23,6 +23,85 @@ const SFX = {
     } catch (e) { this.ctx = null; }
   },
   resume() { try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { } },
+  // 一次事件的合成音和錄音共用同一個聲源。按鈕、旁白和配樂仍走原來的輸出。
+  emitters: new Set(), emitting: null,
+  route(node, end) {
+    const e = this.emitting;
+    node.connect(e ? e.gain : this.master);
+    if (e) e.end = Math.max(e.end, end + 0.08);
+  },
+  at(name, source, height = 0.5, preview = false) {
+    const ctx = this.ctx, scene = G.scene;
+    if (!ctx || this.muted || document.hidden) return;
+    const play = () => typeof name === 'function' ? name() : this.play(name);
+    if (!scene || (!preview && !scene.cat) || !source || !Number.isFinite(source.x + source.y)) return play();
+    const e = { source, scene, zone: scene.zone, height, preview, end: ctx.currentTime };
+    try {
+      e.gain = ctx.createGain();
+      e.filter = ctx.createBiquadFilter(); e.filter.type = 'lowpass'; e.filter.Q.value = -3;
+      // 每個音效只開一個 HRTF 節點，繁忙時以等功率左右聲道分擔。
+      if (ctx.createPanner && this.emitters.size < 8) {
+        try {
+          const p = ctx.createPanner();
+          p.panningModel = 'HRTF'; p.rolloffFactor = 0;
+          if (p.panningModel === 'HRTF' && p.positionX && p.positionY && p.positionZ) e.pan = p;
+        } catch (_) { /* 舊裝置可能只有 stereo */ }
+      }
+      if (!e.pan && ctx.createStereoPanner) e.pan = ctx.createStereoPanner();
+      this.place(e, true);
+      e.gain.connect(e.filter);
+      if (e.pan) e.filter.connect(e.pan);
+      (e.pan || e.filter).connect(this.master);
+    } catch (_) { return play(); }
+    this.emitters.add(e);
+    const previous = this.emitting;
+    this.emitting = e;
+    try { return play(); } finally { this.emitting = previous; }
+  },
+  place(e, initial) {
+    const { scene, zone, source, height, pan, preview } = e, cat = scene.cat;
+    // 巷子、花店、屋內的座標是像素，公園等小地圖直接用格子。
+    const grid = zone && !zone.isHome && Number.isFinite(zone.cx + zone.cy);
+    const dx = preview ? source.x : grid ? source.x - zone.cx : (source.x - cat.x) / TS;
+    const dz = preview ? source.y : grid ? source.y - zone.cy : (source.y - cat.y) / TS;
+    const dy = preview ? 0 : height + (source.h || 0) - (cat.h || 0) - 0.38;
+    const d = Math.hypot(dx, dy, dz);
+    if (!Number.isFinite(d)) return;
+    // 耳朵跟著貓，左右跟著鏡頭。轉成 Web Audio 的相對座標，面前是負 Z。
+    const view = !preview && R3.on && GL3.V, norm = view && Math.hypot(view[0], view[8]);
+    const rx = norm ? view[0] / norm : 1, rz = norm ? view[8] / norm : 0;
+    const x = dx * rx + dz * rz, z = dz * rx - dx * rz;
+    const now = this.ctx.currentTime;
+    const smooth = (param, v) => {
+      if (initial) param.value = v;
+      else param.setTargetAtTime(v, now, 0.028);
+    };
+    if (pan && pan.positionX) {
+      smooth(pan.positionX, x); smooth(pan.positionY, dy); smooth(pan.positionZ, z);
+    } else if (pan) smooth(pan.pan, clamp(x / Math.max(1, d), -0.92, 0.92));
+    // 隔牆的動靜較悶，仍保留腳步與警示。沒有 HRTF 時也聽得出遠近和前後。
+    let blocked = false;
+    if (!preview && zone && zone.isHome && zone.vis) {
+      blocked = zone.vis.some(q => segHit3(cat.x / TS, (cat.h || 0) + 0.38, cat.y / TS,
+        source.x / TS, height + (source.h || 0), source.y / TS, q));
+    } else if (!preview && !zone && !cat.top && scene.map && scene.map.opaquePx && d < 20) {
+      blocked = !lineOfSight(scene.map, cat.x, cat.y, source.x, source.y);
+    }
+    const back = Math.max(0, z / Math.max(1, d));
+    smooth(e.gain.gain, (blocked ? 0.7 : 1) / (1 + 0.24 * Math.max(0, d - 1.5)));
+    smooth(e.filter.frequency, (blocked ? 3000 : 17500) / (1 + 0.12 * d + 1.35 * back));
+    e.updated = now;
+  },
+  tickSpace() {
+    if (!this.emitters.size) return;
+    const now = this.ctx.currentTime;
+    for (const e of this.emitters) {
+      if (this.muted || document.hidden || now >= e.end || G.scene !== e.scene || e.zone !== e.scene.zone) {
+        (e.pan || e.filter).disconnect();
+        this.emitters.delete(e);
+      } else if (now - e.updated >= 1 / 40) this.place(e, false);
+    }
+  },
   tone(freq, dur, o = {}) {
     if (!this.ctx || this.muted || !Number.isFinite(freq)) return;
     const t = this.ctx.currentTime + (o.delay || 0);
@@ -34,7 +113,7 @@ const SFX = {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(v, t + (o.attack || 0.008));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g); g.connect(this.master);
+    osc.connect(g); this.route(g, t + dur + 0.02);
     osc.start(t); osc.stop(t + dur + 0.02);
     if (o.vib) { const l = this.ctx.createOscillator(), lg = this.ctx.createGain(); l.frequency.value = o.vib; lg.gain.value = freq * 0.04; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + dur); }
   },
@@ -48,7 +127,7 @@ const SFX = {
     const src = this.ctx.createBufferSource(); src.buffer = buf;
     const f = this.ctx.createBiquadFilter(); f.type = o.ftype || 'lowpass'; f.frequency.value = o.freq || 1500;
     const g = this.ctx.createGain(); g.gain.value = o.vol === undefined ? 0.3 : o.vol;
-    src.connect(f); f.connect(g); g.connect(this.master);
+    src.connect(f); f.connect(g); this.route(g, t + dur);
     src.start(t);
   },
   play(name) {
@@ -83,7 +162,7 @@ const SFX = {
 
 // ---------- 輸入：浮動搖桿 + 鍵盤 ----------
 const Input = {
-  stick: null, keys: new Set(), onAction: null, onWait: null, onPause: null, onKey: null, onSkill: null, game: null,
+  stick: null, keys: new Set(), gameKeys: new Map(), onAction: null, onWait: null, onPause: null, onKey: null, onSkill: null, game: null,
   knobEl: null, baseEl: null, R: 46,
   init(zone, baseEl, knobEl) {
     this.baseEl = baseEl; this.knobEl = knobEl;
@@ -121,19 +200,43 @@ const Input = {
     zone.addEventListener('pointermove', move);
     zone.addEventListener('pointerup', up);
     zone.addEventListener('pointercancel', up);
+    zone.addEventListener('lostpointercapture', e => {
+      if (this.stick && this.stick.id === e.pointerId) { this.stick = null; this.showStick(false); }
+    });
     window.addEventListener('keydown', e => {
       const k = e.key.toLowerCase();
-      if (this.game) { if (!e.repeat && this.game('key', k)) e.preventDefault(); else if (e.repeat) e.preventDefault(); return; }
-      if (this.onKey && this.onKey(k, e)) { e.preventDefault(); return; }
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      // 對話框優先，避免操作穿透到背後的小遊戲，長按也只能選一次。
+      if (UI.modalOpen) {
+        if (e.repeat && ['enter', ' ', 'escape', 'p', '1', '2', '3'].includes(k)) e.preventDefault();
+        else if (!e.repeat && this.onKey && this.onKey(k, e)) e.preventDefault();
+        return;
+      }
+      if (this.game) {
+        if (!e.repeat) this.gameKeys.set(k, this.game);
+        if (e.repeat || this.game('key', k)) e.preventDefault();
+        return;
+      }
+      if (this.onKey && !e.repeat && this.onKey(k, e)) { e.preventDefault(); return; }
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'shift', 'w', 'a', 's', 'd', 'e', 'q', 'enter', 'escape', 'p'].includes(k)) e.preventDefault();
       if (k === ' ' || k === 'e' || k === 'enter') { if (!e.repeat && this.onAction) this.onAction(); return; }
+      if (k === 'm') { e.preventDefault(); if (!e.repeat && G.scene && G.scene.mn) moonRush(G.scene); return; }
       if (k === 'q') { if (!e.repeat && this.onWait) this.onWait(); return; }
       if (k === 'f' || k === 'r' || k === 't') { e.preventDefault(); if (!e.repeat && this.onSkill) this.onSkill('frt'.indexOf(k)); return; }
       if (k === 'escape' || k === 'p') { if (!e.repeat && this.onPause) this.onPause(); return; }
       this.keys.add(k);
     });
-    window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); this.keys.delete(k); if (this.game) this.game('keyup', k); });
-    window.addEventListener('blur', () => { this.keys.clear(); this.stick = null; this.showStick(false); });
+    // 只把放開按鍵送回收到按下事件的遊戲，避免關閉對話框也觸發動作。
+    const release = k => {
+      const handler = this.gameKeys.get(k);
+      this.gameKeys.delete(k); this.keys.delete(k);
+      if (handler && handler === this.game) this.game('keyup', k);
+    };
+    window.addEventListener('keyup', e => release(e.key.toLowerCase()));
+    window.addEventListener('blur', () => {
+      for (const k of this.gameKeys.keys()) release(k);
+      this.keys.clear(); this.stick = null; this.showStick(false);
+    });
   },
   showStick(on) {
     if (!this.baseEl) return;

@@ -52,7 +52,11 @@ const UI = {
     if (this.last.ord === key) return;
     this.last.ord = key; this.ordersEl.innerHTML = html; this.ordersEl.hidden = !html;
   },
-  closeModal() { this.modalEl.hidden = true; this.modalOpen = false; G.paused = false; Input.onKey = null; },
+  closeModal() {
+    if (!this.modalOpen) return;
+    this.modalEl.hidden = true; this.modalOpen = false; G.paused = false;
+    Input.onKey = this.keyBeforeModal || null; this.keyBeforeModal = null;
+  },
   setText(el, key, v) { if (this.last[key] !== v) { this.last[key] = v; el.textContent = v; } },
   setHTML(el, key, v) { if (this.last[key] !== v) { this.last[key] = v; el.innerHTML = v; } },
   nightHud(sc) {
@@ -63,9 +67,8 @@ const UI = {
     const v = sc.deposited.reduce((s, f) => s + flowerValue(run, f.t, f.fresh), 0);
     this.setHTML(this.moneyEl, 'money', `<span class="lbl">今晚</span><b class="px">${Math.round(v).toLocaleString('en-US')}</b>`);
     this.setHTML(this.cansEl, 'cans', `<img src="${G.icons.can}" alt=""><b class="px">${run.cans}</b>`);
-    const ords = sc.orders || [];
-    const got = o => sc.deposited.filter(f => f.t === o.t).length;
-    this.setOrders(ords.map(o => o.t + got(o)).join('|'), ords.map(o => this.orderChip(o, got(o))).join(''));
+    const ords = orderProgress(sc.orders || [], sc.deposited);
+    this.setOrders(ords.map(r => r.o.t + r.got).join('|'), ords.map(r => this.orderChip(r.o, r.got)).join(''));
     const cap = sc.capacity();
     const key = sc.cat.carry.map(f => f.t + Math.round(f.fresh * 10)).join('|') + '/' + cap + '/' + (sc.orange && sc.orange.carry[0] ? sc.orange.carry[0].t : '');
     if (this.last.carry !== key) {
@@ -148,6 +151,7 @@ const UI = {
   },
   // ---------- 視窗 ----------
   modal(html, buttons = [], o = {}) {
+    if (!this.modalOpen) this.keyBeforeModal = Input.onKey;
     this.modalOpen = true; G.paused = !!o.pause;
     Input.release();
     this.cardEl.className = 'card' + (o.cls ? ' ' + o.cls : '');
@@ -155,7 +159,7 @@ const UI = {
     this.cardEl.innerHTML = html + (buttons.length ? `<div class="btns">${buttons.map((b, i) => `<button type="button" class="btn ${b.primary ? 'primary' : ''}" data-i="${i}">${b.label}</button>`).join('')}</div>` : '');
     this.modalEl.hidden = false;
     this.cardEl.scrollTop = 0;
-    const close = () => { this.modalEl.hidden = true; this.modalOpen = false; G.paused = false; Input.onKey = null; };
+    const close = () => this.closeModal();
     this.cardEl.querySelectorAll('.btns .btn').forEach(el => el.addEventListener('click', () => {
       SFX.init(); SFX.resume(); SFX.play('ui');
       const b = buttons[+el.dataset.i];
@@ -163,23 +167,39 @@ const UI = {
       close(); b.onClick && b.onClick();
     }));
     const primary = buttons.findIndex(b => b.primary);
-    Input.onKey = (k) => {
-      if ((k === 'enter' || k === ' ') && primary >= 0) { this.cardEl.querySelector(`.btns .btn[data-i="${primary}"]`).click(); return true; }
-      return false;
+    const button = i => this.cardEl.querySelector(`.btns .btn[data-i="${i}"]`);
+    const initial = o.cancel === undefined ? primary : o.cancel;
+    Input.onKey = (k, e) => {
+      if ((k === 'escape' || (o.resume && k === 'p')) && (o.resume || o.cancel !== undefined)) {
+        button(o.resume ? primary : o.cancel).click(); return true;
+      }
+      if (k !== 'enter' && k !== ' ') return false;
+      // 尊重 Tab 選到的按鈕。例如確認重開時，取消不能變成同意。
+      const target = e && e.target;
+      if (target && target.matches && this.cardEl.contains(target) && target.matches('button, summary, input, select, textarea, a')) return false;
+      if (initial < 0) return false;
+      button(initial).click(); return true;
     };
-    setTimeout(() => { const f = this.cardEl.querySelector('.btn.primary') || this.cardEl.querySelector('.btn'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { } }, 30);
+    const first = button(initial) || this.cardEl.querySelector('.btn');
+    if (first) first.focus({ preventScroll: true });
     return close;
   },
   confirm(title, text, okLabel, cancelLabel, cb) {
     this.modal(`<h2>${esc(title)}</h2><p class="lead">${esc(text)}</p>`, [
       { label: cancelLabel, onClick: () => cb(false) },
       { label: okLabel, primary: true, onClick: () => cb(true) },
-    ], { pause: true, cls: 'small' });
+    ], { pause: true, cls: 'small', cancel: 0 });
   },
   pause() {
     if (this.modalOpen || !G.scene || G.scene.kind === 'title') return;
     if (G.scene.cute || G.scene.duel || G.scene.jhDuel) return;
     const html = `<h2>暫停</h2>
+      <details class="old listen"><summary>耳機定位試聽</summary>
+        <p>${SFX.muted ? '先打開音效，再選方向。' : '戴上耳機，點選方向聽花店的門鈴。'}</p>
+        <div class="listen-pad">${['左前','正前','右前','左側','','右側','左後','正後','右後'].map((label, i) => label
+          ? `<button type="button" data-listen="${i}" ${SFX.muted ? 'disabled' : ''}>${label}</button>`
+          : '<span>花喵</span>').join('')}</div>
+      </details>
       <div class="howto">
         <div><b>移動</b>按住畫面任何地方拖曳。輕推潛行，推到底奔跑（有腳步聲、會掉花瓣）</div>
         <div><b>互動</b>右下角按鈕：叼花、撥倒東西、跳、爬、收工</div>
@@ -188,7 +208,8 @@ const UI = {
         <div><b>能力</b>第二晚起學會爬屋頂、第三晚紙箱、第四晚帶橘貓出門（右下角按鈕）</div>
         <div><b>熟門熟路</b>同一家偷熟了（帶回 6 朵），第二個月起在花店貓門按「熟門」，花喵自己去帶回來</div>
         <div><b>警戒</b>偷太多、被抓到，那一家就會起疑：一顆星上門盤問、兩顆星裝防貓設施、三顆星里長約談。送花賠罪、幾晚不去就會降</div>
-        <div><b>鍵盤</b>方向鍵移動、Shift 奔跑、空白鍵互動、Q 母雞蹲、F 紙箱、R 橘貓</div>
+        <div><b>聽聲辨位</b>戴上耳機，能從腳步、狗叫和橘貓的聲音判斷方位。畫面上方是前方，下方是身後。</div>
+        <div><b>鍵盤</b>方向鍵或 WASD 移動、Shift 奔跑、空白鍵或 E 互動、Q 母雞蹲、F／R／T 使用畫面上的技能、M 月下花開、Esc 或 P 暫停與繼續</div>
       </div>
       <details class="old"><summary>貓叫聲都是真貓的錄音</summary><p style="margin:4px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-dim)">謝謝 Luke100000、steffcaffrey、peridactyloptrix、nathan-osman、megrez7274、sokworks、Countrygirls13、Lukey1028、Zabuhailo、Joseph Sardin 和他們的貓（公眾領域 CC0）</p></details>${(() => { let L = []; try { L = JSON.parse(localStorage.getItem('thm-err') || '[]'); } catch (e) { } return L.length ? `<details class="old errlog" open><summary>最近的錯誤紀錄（截圖給我）</summary><pre style="white-space:pre-wrap;font-size:11px;line-height:1.4;margin:6px 0 0;user-select:text">${esc(L.map(e => `[${e.t}] ${e.w} ${e.c}\n${e.m}\n${(e.f || []).join('\n')}`).join('\n\n'))}</pre></details>` : ''; })()}`;
     this.modal(html, [
@@ -200,7 +221,12 @@ const UI = {
       { label: MUSIC.on ? '關掉音樂' : '打開音樂', onClick: () => { MUSIC.on = !MUSIC.on; try { localStorage.setItem('thm-music', MUSIC.on ? '1' : '0'); } catch (e) { } this.pause(); } },
       { label: '重新開始', onClick: () => this.confirm('重新開始？', '這一輪的進度會清掉。', '重新開始', '取消', ok => { if (ok) Flow.restart(); }) },
       { label: '繼續', primary: true },
-    ], { pause: true });
+    ], { pause: true, resume: true });
+    for (const b of this.cardEl.querySelectorAll('[data-listen]')) b.onclick = () => {
+      const i = Number(b.dataset.listen), x = i % 3 - 1, y = Math.floor(i / 3) - 1, k = 2 / Math.hypot(x, y);
+      SFX.init(); SFX.resume();
+      SFX.at('chime', { x: x * k, y: y * k }, 0, true);
+    };
   },
   cuteChoice(name, opts, known, immune, cb, combo = 0, assist = false) {
     const hearts = p => p >= 0.7 ? '♥♥♥' : p >= 0.45 ? '♥♥' : '♥';
@@ -325,14 +351,16 @@ const UI = {
     };
     setTimeout(() => requestAnimationFrame(step), 250);
   },
-  shop(run, done) {
+  shop(run, done, n) {
+    // 月初從上一個月的第 5 天進入這裡，存的是即將出門的那一晚。
+    const checkpoint = () => saveGame('shop', n);
     const st = storeOf(run);
     let tab = 'store', pickIdx = -1, BD = {};
-    const render = () => {
+    const render = (save = true) => {
       const pips = (lv, max) => Array.from({ length: max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
       let body;
       if (tab === 'store') {
-        const nightsLeft = Math.max(0, 4 - (run.night || 1));
+        const nightsLeft = 5 - n;
         const rows = STORE_UPGRADES.map(u => {
           const lv = st[u.id] || 0, maxed = lv >= u.max, cost = maxed ? 0 : u.cost[lv];
           const monNeed = !maxed && u.mon ? u.mon[lv] : 1, early = (run.month || 1) < monNeed;
@@ -372,7 +400,7 @@ const UI = {
           <div class="cat-looks"><figure class="look-tab"><canvas class="cat-look" data-who="tab"></canvas><figcaption></figcaption></figure>${run.upg.orange ? '<figure><canvas class="cat-look" data-who="orange"></canvas><figcaption>橘貓夥伴</figcaption></figure>' : ''}</div>
           <ul class="ups">${rows}</ul>${skillTreeHTML(run)}${gangShopHTML(run)}${expedHTML(run)}`;
       }
-      checkAchievements(run);
+      checkAchievements(run); if (save) checkpoint();
       const html = `<p class="eyebrow">傍晚</p><h2>${tab === 'store' ? '美玲的花店' : tab === 'garden' ? '頂樓花園' : tab === 'nm' ? '夜市花攤' : '巷口・老貓的攤子'}</h2>
         <div class="tabs" role="tablist">${(() => { BD = shopBadges(run); return ''; })()}
           <button type="button" class="tab ${tab === 'store' ? 'on' : ''} ${BD.store ? 'dot' : ''}" data-tab="store" role="tab" aria-selected="${tab === 'store'}">花店升級<small>現金 ${Math.round(run.money).toLocaleString('en-US')}</small></button>
@@ -381,13 +409,13 @@ const UI = {
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
         </div>${body}`;
       this.modal(html, [{ label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
-      this.cardEl.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { SFX.play('ui'); tab = b.dataset.tab; pickIdx = -1; render(); }));
+      this.cardEl.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { SFX.play('ui'); tab = b.dataset.tab; pickIdx = -1; render(false); }));
       // 頂樓花園
       const keep = () => { const sc = this.cardEl.scrollTop; render(); this.cardEl.scrollTop = sc; };
       this.cardEl.querySelectorAll('canvas.garden-art').forEach(cv => drawGardenArt(cv, run));
       drawGangFaces(this.cardEl);
       this.cardEl.querySelectorAll('[data-gacha]').forEach(b => b.addEventListener('click', () => {
-        const res = pullGacha(run, b.dataset.gacha === '10'); if (!res) return; checkAchievements(run); if (G.scene && (G.scene.kind === 'day' || G.scene.kind === 'night')) saveGame(G.scene.kind, G.scene.n);
+        const res = pullGacha(run, b.dataset.gacha === '10'); if (!res) return; checkAchievements(run); checkpoint();
         SFX.play('buy'); setTimeout(() => SFX.play(res.some(x => x.it.r === 'SSR') ? 'heart' : 'chime'), 300);
         const wdOpen = true;
         this.modal(gachaResultHTML(res), [{ label: '好', primary: true, onClick: () => { render(); const d = this.cardEl.querySelector('details.wd'); if (d && wdOpen) d.open = true; } }], { cls: 'small' });
@@ -440,7 +468,7 @@ const UI = {
         if (tab === 'store') {
           const u = STORE_UPGRADES.find(x => x.id === b.dataset.id), lv = st[u.id] || 0;
           if (lv >= u.max || run.money < u.cost[lv] || (u.mon && (run.month || 1) < u.mon[lv])) return;
-          run.money -= u.cost[lv]; st[u.id] = lv + 1;
+          run.money -= u.cost[lv]; st[u.id] = lv + 1; checkpoint();
           SFX.play('buy');
           if (G.scene && G.scene.reveal) {
             this.closeModal();
@@ -516,7 +544,7 @@ const UI = {
     if (save) {
       const html2 = html + `<p class="save-note">上次玩到：<b>${esc(saveLabel(save))}</b>　現金 ${money(save.run.money || 0)}</p>`;
       this.modal(html2, [
-        { label: '重新開始', onClick: () => this.confirm('重新開始？', '上次的進度會被蓋掉，從第一個月重來。', '重新開始', '算了', ok => { if (ok) { clearSave(); onStart(); } else this.title(onStart, save, onContinue); }) },
+        { label: '重新開始', onClick: () => this.confirm('重新開始？', '上次的進度會被蓋掉，從第一個月重來。', '重新開始', '算了', ok => { if (ok) onStart(); else this.title(onStart, save, onContinue); }) },
         { label: '繼續', primary: true, onClick: onContinue },
       ], { cls: 'title' });
       return;
@@ -572,6 +600,7 @@ function newRun() {
 }
 // ---------- 存檔：每次天亮、天黑出門時自動存在這台裝置的瀏覽器 ----------
 const SAVE_KEY = 'thm-save-v1';
+const PRE_V80_KEY = 'thm-save-before-v80';
 // 在 Claude 裡打開時，同時存到這個遊戲自己的雲端資料庫（每個人私有的那一格），
 // 換裝置、重新打開都讀得到；GitHub 版沒有雲端，就只用瀏覽器的存檔。
 const Cloud = {
@@ -611,12 +640,28 @@ const Cloud = {
 };
 function saveGame(kind, n) {
   if (!G.run) return;
-  const p = { v: 1, kind, n, t: Date.now(), run: G.run };
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(p)); } catch (e) { }
-  try { Cloud.save(JSON.parse(JSON.stringify(p))); } catch (e) { }
+  const p = { v: 1, release: 80, kind, n, t: Date.now(), run: G.run };
+  let snapshot;
+  try {
+    snapshot = JSON.stringify(p);
+    localStorage.setItem(SAVE_KEY, snapshot);
+  } catch (e) {
+    if (!window.claude?.use) UI.toast('無法儲存進度，請確認瀏覽器允許網站儲存資料並有足夠空間。', 5200);
+  }
+  if (snapshot && window.claude && window.claude.use) Cloud.save(JSON.parse(snapshot));
 }
 function normSave(d) {
-  if (!d || d.v !== 1 || !d.run || (d.kind !== 'day' && d.kind !== 'night')) return null;
+  if (!d || d.v !== 1 || !d.run || !['day', 'shop', 'night'].includes(d.kind)) return null;
+  if (d.n == null) d.n = 1;
+  if (!Number.isInteger(d.n) || d.n < 1 || d.n > (d.kind === 'day' ? 5 : 4)) return null;
+  // V79 在傍晚扭蛋時仍以 day 存檔。早晨的存檔已由 dayScript 清空當晚的訂單，
+  // 有當晚新訂單、且尚未出門的舊檔應直接回到商店，避免清掉訂單和重複結帳。
+  if (d.kind === 'day' && !d.release && d.n >= 2 && d.n <= 4 && d.run.night === d.n - 1 &&
+      Array.isArray(d.run.orders?.[d.n]) && d.run.orders[d.n].length) d.kind = 'shop';
+  // 跨月時則記為月底，這時 night 已歸零。
+  if (d.kind === 'day' && d.n === 5 && d.run.month > 1 && d.run.night === 0) {
+    d.kind = 'shop'; d.n = 1;
+  }
   try {
     const base = newRun(), r = Object.assign(base, d.run);
     for (const k of ['upg', 'store', 'stats']) r[k] = Object.assign(newRun()[k], d.run[k] || {});
@@ -624,26 +669,30 @@ function normSave(d) {
     return d;
   } catch (e) { return null; }
 }
-function loadSave() {
+function loadSave(backupLegacy = false) {
   try {
-    const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-    if (!d || d.v !== 1 || !d.run || (d.kind !== 'day' && d.kind !== 'night')) return null;
-    // 舊存檔少了新欄位時，用新遊戲的預設值補上
-    const base = newRun(), r = Object.assign(base, d.run);
-    for (const k of ['upg', 'store', 'stats']) r[k] = Object.assign(newRun()[k], d.run[k] || {});
-    d.run = r;
-    return d;
+    const raw = localStorage.getItem(SAVE_KEY);
+    const save = normSave(JSON.parse(raw || 'null'));
+    // 只在第一次啟動新版時保留舊檔原文。配額不足時仍應載入進度，
+    // 也不要自動還原已經選擇重開或正常結局清除的進度。
+    if (backupLegacy && save && !save.release) {
+      try {
+        if (localStorage.getItem(PRE_V80_KEY) === null) localStorage.setItem(PRE_V80_KEY, raw);
+      } catch (e) { /* 備份失敗不影響讀檔 */ }
+    }
+    return save;
   } catch (e) { return null; }
 }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
 function saveLabel(d) {
   const m = d.run.month || 1, n = d.n || 1;
+  if (d.kind === 'shop') return `第${cn(m)}個月・第${NUM[n]}天傍晚`;
   if (d.kind === 'night') return `第${cn(m)}個月・第${NUM[n]}晚出門前`;
   if (n >= 5) return `第${cn(m)}個月・月底繳房租`;
   return `第${cn(m)}個月・第${NUM[n]}天早上`;
 }
 function setScene(sc, hudMode) {
-  if (sc.kind === 'day' || sc.kind === 'night') saveGame(sc.kind, sc.n);
+  if ((sc.kind === 'day' && !sc.evening) || sc.kind === 'night') saveGame(sc.kind, sc.n);
   G.scene = sc; R3.cam.ready = false; R3.cam.zoom = R3.cam.tzoom = 1;
   // 換場景時把賣萌小遊戲的輸入、選招面板一起收掉（例如小遊戲中按暫停→重新開始）
   Input.game = null;
@@ -652,7 +701,7 @@ function setScene(sc, hudMode) {
   UI.hud(hudMode || (sc.kind === 'title' ? 'none' : sc.kind));
 }
 const Flow = {
-  start() { const keep = (G.run && G.run.ach) || (loadSave() || {}).run && loadSave().run.ach; G.run = newRun(); if (keep) G.run.ach = keep; UI.fade(() => setScene(new DayScene(1))); },
+  start(previous) { const save = previous || loadSave(), keep = (G.run && G.run.ach) || (save && save.run.ach); G.run = newRun(); if (keep) G.run.ach = keep; UI.fade(() => setScene(new DayScene(1))); },
   restart() { UI.fade(() => { const keep = G.run && G.run.ach; G.run = newRun(); if (keep) G.run.ach = keep; setScene(new DayScene(1)); }); },
   action() { if (G.scene && G.scene.onAction && !UI.modalOpen) G.scene.onAction(); },
   skill(i) { if (G.scene && G.scene.onSkill && !UI.modalOpen && UI.skIds[i]) G.scene.onSkill(UI.skIds[i]); },
@@ -660,7 +709,7 @@ const Flow = {
   dayDone(n) {
     const run = G.run;
     if (n === 1 && (run.month || 1) <= 1) { UI.brief(1, run, () => this.startNight(1)); return; }
-    UI.shop(run, () => UI.brief(n, run, () => this.startNight(n)));
+    UI.shop(run, () => UI.brief(n, run, () => this.startNight(n)), n);
   },
   startNight(n) {
     const run = G.run;
@@ -686,12 +735,10 @@ const Flow = {
     // 訂單：湊齊（或每朵）就有獎勵；交給客人的花照價付錢
     const orders = (run.orders && run.orders[n]) || [];
     const used = {};
-    const oRes = orders.map(o => {
-      const have = dep.filter(f => f.t === o.t).length - (used[o.t] || 0);
-      const k = o.mode === 'each' ? Math.min(o.n, have) : (have >= o.n ? o.n : 0);
+    const oRes = orderProgress(orders, dep).map(({ o, k, got }) => {
       used[o.t] = (used[o.t] || 0) + k;
       const bonus = (o.mode === 'each' ? k * o.reward : (k ? o.reward : 0)) * (st.scooter ? 2 : 1);
-      return { o, k, got: Math.max(0, have), ok: o.mode === 'each' ? k > 0 : k >= o.n, bonus };
+      return { o, k, got, ok: o.mode === 'each' ? k > 0 : k >= o.n, bonus };
     });
     const left = Object.assign({}, used), stock = [], orderSold = [];
     for (const f of dep) { if (left[f.t] > 0) { left[f.t]--; orderSold.push(f); } else stock.push({ t: f.t, fresh: f.fresh, owner: f.owner }); }
@@ -732,7 +779,10 @@ const Flow = {
   },
   resume(d) {
     G.run = d.run;
-    UI.fade(() => setScene(d.kind === 'night' ? new NightScene(d.n) : new DayScene(d.n || 1)));
+    UI.fade(() => {
+      setScene(d.kind === 'night' ? new NightScene(d.n) : new DayScene(d.n, d.kind === 'shop'));
+      if (d.kind === 'shop') this.dayDone(d.n);
+    });
   },
   ending(ok) {
     if (!ok) clearSave();

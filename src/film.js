@@ -91,7 +91,7 @@ const Film = {
   frontZ() { let z = -99; for (const h of this.cast.keys()) z = Math.max(z, h.y / TS); const L = this.L || this.last; if (this.zf !== undefined && this.zf !== null) z = Math.max(z, this.zf); if (this.sc.kind === 'day' && L && ((L.who && this.upOf(L.who)) || (L.ls && this.upOf(L.ls)))) z = Math.max(z, 8.0); if ((this.shot === 'cat' || this.shot === 'catface' || this.shot === 'withcat') && this.sc.cat) z = Math.max(z, this.sc.cat.y / TS + 0.4); return z; },
   // 蓋過遊戲鏡頭：從俯視慢慢降下來
   camera() {
-    const e = smooth(clamp(this.k, 0, 1)), T = this.tgt; if (!T || e <= 0.0005) return; const G0 = GL3.target, d0 = GL3.dist, p0 = GL3.pitch, fv = lerp(R3.fov, T.fv || R3.fov, e), p = lerp(p0, T.p, e), d1 = (T.vh / 2) / Math.tan(fv / 2), d = Math.exp(lerp(Math.log(d0), Math.log(d1), e)), y1 = T.y / Math.cos(T.p);
+    const e = smooth(clamp(this.k, 0, 1)), T = this.tgt; if (!T || e <= 0.0005) return; const G0 = GL3.target, d0 = GL3.dist, p0 = GL3.pitch, fv = lerp(GL3.fov, T.fv || R3.fov, e), p = lerp(p0, T.p, e), d1 = (T.vh / 2) / Math.tan(fv / 2), d = Math.exp(lerp(Math.log(d0), Math.log(d1), e)), y1 = T.y / Math.cos(T.p);
     R3.pitch = p; GL3.camera(lerp(G0[0], T.x, e), lerp(G0[1], y1, e), lerp(G0[2], T.z, e), d, p, fv);
     // 擋在鏡頭前面的東西（玻璃櫥窗、門口的盆栽）用近平面切掉；切到的地板剛好在字幕底下
     const h = lerp(G0[1], y1, e) + Math.sin(p) * d, tn = Math.tan(fv / 2) * (1 - this.bar * 2) , fl = h / (Math.sin(p) + Math.cos(p) * tn), fz = this.frontZ() - T.z, near = Math.max(0.5, lerp(d * 0.2, Math.min(fl * 0.985, d - Math.max(0, fz) - 0.95), e)); GL3.P = M4.persp(fv, GL3.aspect, near, d * 3 + 60); GL3.VP = M4.mul(GL3.P, GL3.V); R3.ppu = GL3.cssH / (2 * Math.tan(fv / 2) * d);

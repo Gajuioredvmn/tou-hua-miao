@@ -34,7 +34,7 @@ const CATV = {
     g.gain.setValueAtTime(v, t); let out = g;
     if (o.pan && x.createStereoPanner) { const p = x.createStereoPanner(); p.pan.value = clamp(o.pan, -1, 1); g.connect(p); out = p; }
     if (o.far) { const f = x.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.far; out.connect(f); out = f; }
-    s.connect(g); out.connect(SFX.master); s.start(t); if (o.dur) { g.gain.setValueAtTime(v, t + o.dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + o.dur); s.stop(t + o.dur + 0.02); }
+    s.connect(g); SFX.route(out, t + (o.dur || b.duration / (o.rate || 1))); s.start(t); if (o.dur) { g.gain.setValueAtTime(v, t + o.dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + o.dur); s.stop(t + o.dur + 0.02); }
     return { s, g, t, end: t + b.duration / (o.rate || 1) };
   },
   // who：哪一隻貓、哪一種叫法；同一隻貓一次只會有一聲，新的一聲會把舊的收掉
@@ -57,7 +57,7 @@ const CATV = {
     this.lpG.gain.setTargetAtTime(Math.max(0.0001, v * 1.05), x.currentTime, on ? 0.09 : 0.16); this.offN = on ? 0 : (this.offN || 0) + 1; if (this.offN > 8) { try { this.lp.stop(); } catch (e) { } this.lp = this.lpG = null; this.offN = 0; }
   },
   // 呼嚕一小段（單次）
-  purrOnce(vol = 0.8, dur = 1.7) { const x = SFX.ctx, b = this.buf.pu; if (!x || !b || SFX.muted) return false; const s = x.createBufferSource(), g = x.createGain(), t = x.currentTime; s.buffer = b; s.loop = true; s.loopStart = 0.12; s.loopEnd = 0.12 + CAT_SOUND.loop; s.connect(g); g.connect(SFX.master); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.22); g.gain.setValueAtTime(vol, t + dur - 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur); s.start(t, 0.12 + Math.random()); s.stop(t + dur + 0.03); return true; },
+  purrOnce(vol = 0.8, dur = 1.7) { const x = SFX.ctx, b = this.buf.pu; if (!x || !b || SFX.muted) return false; const s = x.createBufferSource(), g = x.createGain(), t = x.currentTime; s.buffer = b; s.loop = true; s.loopStart = 0.12; s.loopEnd = 0.12 + CAT_SOUND.loop; s.connect(g); SFX.route(g, t + dur + 0.03); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.22); g.gain.setValueAtTime(vol, t + dur - 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur); s.start(t, 0.12 + Math.random()); s.stop(t + dur + 0.03); return true; },
   // SFX.play 的名字 → 哪一種聲音
   NAME: { meow: () => CATV.say('hua'), mew: () => CATV.say('mew'), meowL: () => CATV.say('long'), trill: () => CATV.say('trill'), purr: () => CATV.purrOnce(), meowO: () => CATV.say('orange'), mewO: () => CATV.say('orangeS'), meowR: () => CATV.say('rival'), meowG: () => CATV.say('gang'), sad: () => CATV.say('sad'), hiss: () => CATV.say('hiss'), growl: () => CATV.say('growl'), yowl: () => CATV.say('yowl') },
   // 錄音還沒解開（或手機不給解）的時候

@@ -947,7 +947,7 @@ const ZONE_UPD = {
         d.dir = z.cx < d.x ? 'left' : 'right';
         if (dd < d.r * (d.state === 'sleep' ? 0.45 : 1) && d.barkT <= 0) {
           d.state = 'stand'; d.barkT = 2.2; d.ct = 6;
-          SFX.play('bark'); z.noise(d.x, d.y, 9); z.pop(d.x, d.y - 1.2, '汪汪汪！', '#ffd25a');
+          SFX.at('bark', d, 0.55); z.noise(d.x, d.y, 9); z.pop(d.x, d.y - 1.2, '汪汪汪！', '#ffd25a');
           for (const w of z.wins) if (w.key === 'lin') w.wake = true;
           if (!z.sc.tips.nbdog) { z.sc.tips.nbdog = 1; UI.toast('柴犬阿福醒著的時候靠近牠就會大叫。帶一條魚來（清晨市場偷得到），牠就會變朋友', 4200); }
         }

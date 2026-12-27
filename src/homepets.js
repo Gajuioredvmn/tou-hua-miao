@@ -30,11 +30,11 @@ class HomeDog extends Dog {
    
     if (c.inv > 0 || hm.held || hm.nap || d > R) this.nose = Math.max(0, this.nose - dt * 0.35); else this.nose += dt * (0.3 + 0.75 * (1 - d / R)) * (0.45 + 0.55 * hm.pawsMult()); return this.nose >= 1;
   }
-  bark(hm) { this.barkT = 1.1; this.emote = 'ex'; this.emoteT = 1.1; this.cool = 4; SFX.play('bark'); vibrate([30, 40, 30]); hm.noise(this.x, this.y, 10 * TS, 'dog'); if (!hm.tips.hdog) { hm.tips.hdog = 1; UI.toast('小柴在叫！林先生要過來看了。跑遠一點，牠就聞不到了', 3400); } }
+  bark(hm) { this.barkT = 1.1; this.emote = 'ex'; this.emoteT = 1.1; this.cool = 4; SFX.at('bark', this, 0.55); vibrate([30, 40, 30]); hm.noise(this.x, this.y, 10 * TS, 'dog'); if (!hm.tips.hdog) { hm.tips.hdog = 1; UI.toast('小柴在叫！林先生要過來看了。跑遠一點，牠就聞不到了', 3400); } }
   *life(hm) {
     for (;;) { if (Math.hypot(this.x / TS - this.bed.x, this.y / TS - this.bed.z) > 0.25) { this.state = 'awake'; yield* this.go(this.bed.x, this.bed.z, 26); this.dir = 'right'; yield* this.wait(0.7); } this.state = 'sleep'; this.dir = 'right'; this.mode = 'nap'; for (;;) { const dt = yield; if (this.smell(dt)) break; } yield* this.wakeUp(hm); }
   }
-  *wakeUp(hm) { this.state = 'awake'; this.nose = 0; this.emote = 'q'; this.emoteT = 1.2; SFX.play('q'); this.face(hm.cat.x, hm.cat.y); yield* this.wait(0.75); if (this.friend) yield* this.greet(hm); else yield* this.track(hm); }
+  *wakeUp(hm) { this.state = 'awake'; this.nose = 0; this.emote = 'q'; this.emoteT = 1.2; SFX.at('q', this); this.face(hm.cat.x, hm.cat.y); yield* this.wait(0.75); if (this.friend) yield* this.greet(hm); else yield* this.track(hm); }
   // 一路嗅過去
   *track(hm) {
     this.mode = 'track'; let t = 0, lost = 0, re = 0, sn = 0, up = 0; const c = hm.cat; for (;;) {

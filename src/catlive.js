@@ -33,17 +33,30 @@ const ACT_CLIP = { sleep: ['sleep', { breathe: 1 }], curl: ['curl', { breathe: 1
 const GAIT_FEET = ['ax', 'ay', 'bx', 'by', 'dx', 'dy', 'ex', 'ey', 'az', 'bz', 'dz', 'ez', 'wa', 'wb', 'wd', 'we'], GAIT_BODY = ['py', 'cy', 'px', 'cx', 'arch', 'pz', 'cz', 'rp', 'rc', 'yp', 'yc', 'kp', 'kc', 'np', 'ny'];
 const HEAD_LOW = [[0, 6.2, 0], [5.4, 11.6, -1.4], [-5.4, 11.6, -1.4], [0, -5, 3], [0, -2, 7.6], [6, 0, 0], [-6, 0, 0]];   // 頭低低的（躺著、趴著）的時候，頭頂、耳朵尖、下巴、鼻子也要算進最低點，不然會被地板切掉
 const UPX = CF.sc / TU * TS;   // 骨架的一個單位在地圖上是幾個像素
+const PAW_PX = UPX * BODY_K;   // catSolve 會把腳掌和身體一起放大
 const LAY_RATE = {}; for (const k of ['px', 'py', 'pz', 'cx', 'cy', 'cz', 'arch', 'rp', 'rc', 'yp', 'yc', 'np', 'ny', 'nl', 'hy', 'hp', 'hr', 'ax', 'ay', 'az', 'bx', 'by', 'bz', 'dx', 'dy', 'dz', 'ex', 'ey', 'ez']) LAY_RATE[k] = 24;   // 打滾、伸懶腰：緊緊跟著時間走
 const RISE = cposeQ('loaf', { cx: 5.4, cy: 7.6, py: 5.4, np: 0.85, ax: 9.2, bx: 8.6, az: 2.4, bz: -2.4, tb: 0.1, ty: 0.5 }), RISE_KEYS = ['px', 'py', 'pz', 'cx', 'cy', 'cz', 'arch', 'fat', 'belly', 'rp', 'rc', 'yp', 'yc', 'kp', 'kc', 'np', 'nl', 'hr', 'hp', 'ax', 'ay', 'az', 'bx', 'by', 'bz', 'dx', 'dy', 'dz', 'ex', 'ey', 'ez', 'pf', 'ph', 'hf', 'tb', 'ty', 'tk'];
 CatRig.prototype.drive = function (c) {
   const now = performance.now() / 1000; let dt = c.live ? Math.min(0.1, now - (this.wall === undefined ? now : this.wall)) : c.t - (this.lastCT === undefined ? c.t : this.lastCT);
   const fresh = this.lastCT === undefined || Math.abs(dt) > 1.2 || (this.owner && c.keep && this.owner !== c.keep); this.wall = now; this.lastCT = c.t; if (dt < 0 || dt > 1.2) dt = 0; dt = Math.min(dt, 0.12);
   const D = DIR_ANG[c.dir] === undefined ? Math.PI / 2 : DIR_ANG[c.dir];
-  // 速度、方向：看牠真的往哪裡移動
-  let vx = 0, vy = 0; const pos = c.x || c.y; if (pos && this.lx !== undefined && dt > 0.001) { vx = (c.x - this.lx) / dt; vy = (c.y - this.ly) / dt; if (Math.hypot(vx, vy) > 260) vx = vy = 0; }
-  if (dt > 0.001 || this.lx === undefined) { this.lx = c.x; this.ly = c.y; }
-  const sp0 = Math.hypot(vx, vy), nominal = c.running ? 62 : 30, sp = c.moving ? (sp0 > 6 ? sp0 : nominal * 0.8) : 0; this.sp = (this.sp || 0) + (sp - (this.sp || 0)) * Math.min(1, dt * 10);
-  let head = c.moving && sp0 > 6 ? Math.atan2(vy, vx) : D;
+  // 走路按實際位移計步。電影裡只有動作、沒有地圖位置的貓才用預設速度。
+  if (fresh) {
+    this.sp = this.mv = this.runK = this.sneak = this.trot = this.idleT = 0;
+    this.air = false; this.landT = 0; this.heading = undefined; this.stride = null;
+  }
+  const pos = Number.isFinite(c.x) && Number.isFinite(c.y) && !!(c.x || c.y);
+  const measured = pos && !fresh && dt > 0.001 && Number.isFinite(this.lx) && Number.isFinite(this.ly);
+  const dx = measured ? c.x - this.lx : 0, dy = measured ? c.y - this.ly : 0;
+  if (fresh || dt > 0.001) { this.lx = c.x; this.ly = c.y; }
+  const speed = measured ? Math.hypot(dx, dy) / dt : 0, tracked = measured && speed <= 260;
+  const landing = this.air && !c.jump && !c.play && !c.climb && c.spin === undefined;
+  const blocked = c.moving && tracked && speed < 0.25 && !landing;
+  const walking = c.moving && !blocked && !landing && !c.jump && !c.climb && !c.play && c.spin === undefined && c.pose !== 'belly' && c.pose !== 'meow' && c.pose !== 'rub';
+  const sp = walking ? (tracked ? speed : (c.running ? 62 : 30) * 0.8) : 0;
+  const accel = clamp((sp - this.sp) / 45, -1, 1);
+  this.sp = lerp(this.sp, sp, 1 - Math.exp(-dt * 13));
+  let head = walking && tracked ? Math.atan2(dy, dx) : D;
   if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; else if (!this.side) this.side = 1;
   const S = this.side; let goal, opt = { k: 1 }, psi, lie;
   const show = a => a + 0.3 * Math.cos(a) - (Math.abs(Math.cos(a)) < 0.35 ? 0.2 * S * Math.sign(Math.sin(a)) : 0);   // 稍微轉過來一點，看得到臉和身體
@@ -54,7 +67,12 @@ CatRig.prototype.drive = function (c) {
     psi = p.psi !== undefined ? p.psi : lie !== undefined ? lie : rest; if (p.turn) opt.turn = p.turn; this.idleN = 0;
   } else if (c.jump) {
     const j = c.jump, k = j.dur ? clamp(j.t / j.dur, 0, 1) : 0.35; if (j.x1 !== undefined && j.y1 !== undefined && Math.hypot(j.x1 - j.x0, j.y1 - j.y0) > 2) { head = Math.atan2(j.y1 - j.y0, j.x1 - j.x0); if (Math.abs(Math.cos(head)) > 0.35) this.side = Math.cos(head) > 0 ? 1 : -1; }
-    goal = gaitJump(k, {}, j.x1 !== undefined ? Math.hypot(j.x1 - j.x0, (j.y1 || 0) - (j.y0 || 0)) / UPX : 0, (typeof c.hop === 'number' ? c.hop : (c.hopZ || 0) * TS) / UPX * (j.big ? 1.5 : 1)); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; if (k < 0.2) for (const f of ['dx', 'dy', 'ex', 'ey', 'wd', 'we']) opt.direct[f] = 70; else if (k > 0.55) for (const f of ['ax', 'ay', 'bx', 'by', 'wa', 'wb']) opt.direct[f] = 60; psi = show(head); this.clip = null; this.idleN = 0; this.down = 0;
+    goal = gaitJump(k, {}, j.x1 !== undefined ? Math.hypot(j.x1 - j.x0, (j.y1 || 0) - (j.y0 || 0)) / PAW_PX : 0, (typeof c.hop === 'number' ? c.hop : (c.hopZ || 0) * TS) / PAW_PX * (j.big ? 1.5 : 1)); opt = { k: 1.6, moving: true, turn: 20 }; opt.direct = {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 26; if (k < 0.2) for (const f of ['dx', 'dy', 'ex', 'ey', 'wd', 'we']) opt.direct[f] = 70; else if (k > 0.55) for (const f of ['ax', 'ay', 'bx', 'by', 'wa', 'wb']) opt.direct[f] = 60; psi = this.heading = head; this.clip = null; this.idleN = this.idleT = this.down = 0;
+  } else if (landing) {
+    // 最後一格跳躍仍然標為移動，先讓前掌接地，不要在這一格誤踩一步。
+    goal = gaitJump(1, { ay: 0, by: 0, wa: 0, wb: 0, dy: 1.3, ey: 1.7 });
+    psi = this.heading === undefined ? head : this.heading; opt = { k: 1.5, moving: true, direct: { ay: 240, by: 240, wa: 120, wb: 120 } };
+    this.idleT = this.runK = 0;
   } else if (c.climb) {
     // 掛在窗簾上：背對鏡頭往上爬；停下來的時候偶爾回頭看一眼
     const K = c.climb, a = this.clA = (this.clA || 0) + ((K.go ? 1 : 0.1) - (this.clA || 0)) * Math.min(1, dt * 7); this.clT = K.go ? 0 : (this.clT || 0) + dt; const lk = K.go ? 0 : smooth(clamp((Math.sin(this.clT * 0.9 - 1.2) - 0.35) * 3, 0, 1)) * (this.clS = this.clS || (Math.random() < 0.5 ? 1 : -1)), sw = Math.sin(this.t * 2.1) * 0.06;
@@ -67,27 +85,68 @@ CatRig.prototype.drive = function (c) {
   } else if (c.pose === 'rub') {
     // 蹭：臉頰先貼上去往前推，肩膀、身體跟著扭過去，尾巴翹高還會抖
     const w = Math.sin(this.t * 3.6), w2 = Math.sin(this.t * 3.6 - 0.9); goal = cposeQ('rub', { cx: 7.6 + w * 1.9, px: -8.8 + w2 * 1.3, cz: w * 1.1, pz: w2 * 0.9, yc: w * 0.3, yp: -w * 0.18, rc: w * 0.12, rp: w2 * 0.1, hr: 0.4 + w * 0.3, ny: w * 0.4, hp: -0.06 + w * 0.18, py: 14.5 + Math.abs(w2) * 0.4, tb: 1.42 + Math.sin(this.t * 31) * 0.035 }); psi = S > 0 ? 0.25 : Math.PI - 0.25; this.clip = null;
-  } else if (c.moving) {
-    const run = c.running ? 1 : 0; this.runK = (this.runK || 0) + (run - (this.runK || 0)) * Math.min(1, dt * 9); const R = this.runK, v = this.sp;
+  } else if (walking) {
+    const run = c.running ? 1 : 0;
+    this.runK = lerp(this.runK, run, 1 - Math.exp(-dt * 13));
+    const R = this.runK, v = Math.max(this.sp, sp * 0.72);
     // 走多遠就踩幾步：腳不會在地上打滑。走得慢步子小、走得快變小跑
-    const vu = v / UPX, sn = this.sneak = (this.sneak || 0) + ((this.danger && !run ? 1 : 0) - (this.sneak || 0)) * Math.min(1, dt * 4), tr = this.trot = (this.trot || 0) + ((vu > 86 && !run ? 1 : 0) - (this.trot || 0)) * Math.min(1, dt * 6), Lw = lerp(clamp(15 + vu * 0.24, 12, 33), clamp(20 + vu * 0.2, 30, 46), tr) * (1 - sn * 0.14), Lr = clamp(RUN_L * (0.72 + 0.28 * vu / 138), 40, 78), L = lerp(Lw, Lr, R);
-    this.ph += dt * clamp(vu / L, 0.25, 4.2);
+    const vu = v / PAW_PX;
+    const sn = this.sneak = lerp(this.sneak, this.danger && !run ? 1 : 0, 1 - Math.exp(-dt * 4));
+    const tr = this.trot = lerp(this.trot, vu > 86 && !run ? 1 : 0, 1 - Math.exp(-dt * 6));
+    const Lw = lerp(clamp(15 + vu * 0.24, 12, 33), clamp(20 + vu * 0.2, 30, 46), tr) * (1 - sn * 0.14), Lr = clamp(RUN_L * (0.72 + 0.28 * vu / 138), 40, 78), L = lerp(Lw, Lr, R);
+    this.ph += dt * Math.min(sp / (PAW_PX * L), 4.5);
     const W = gaitWalk(this.ph, 1, {}, { L: Lw, tr, sn }), Q = R > 0.02 ? gaitRun(this.ph, Lr / RUN_L) : null; goal = {}; for (const k of CAT_KEYS) { const a = W[k] === undefined ? CAT_REST[k] : W[k]; goal[k] = Q ? lerp(a, Q[k] === undefined ? CAT_REST[k] : Q[k], R) : a; }
     // 附近有人：身體壓低、肩胛骨聳起來、頭放低往前伸、尾巴放下，躡手躡腳
     if (sn > 0.01) { goal.py -= 3.0 * sn; goal.cy -= 3.6 * sn; goal.sl = sn; goal.np -= 0.42 * sn; goal.nl += 0.7 * sn; goal.tb -= 1.0 * sn; goal.tk -= 0.5 * sn; goal.lid = lerp(goal.lid || 0.2, 0.1, sn); goal.pu = lerp(goal.pu, 0.95, sn); goal.arch += 0.3 * sn; goal.er = goal.el = -0.1 * sn; }
     if (c.carry && c.carry.length) { goal.np += 0.12; goal.hp += 0.06; }
-    this.mv = (this.mv || 0) + (1 - (this.mv || 0)) * Math.min(1, dt * 9); const rate = lerp(16, 70, this.mv); opt.moving = true; opt.direct = {}; for (const f of GAIT_FEET) opt.direct[f] = rate; for (const f of GAIT_BODY) opt.direct[f] = lerp(14, 40, this.mv);
-    psi = show(head); opt.turn = 13 + 10 * clamp((Math.abs(wrapA(psi - this.psi)) - 0.8) / 0.8, 0, 1); this.clip = null; this.idleN = 0; this.down = 0; this.idleT = 0;   // 掉頭的時候轉快一點，不會倒著走
+    // 先望向拐彎方向，再移重心，起步時後腳蹬地、肩膀稍微壓低。
+    const turn = clamp(turnWay(this, head), -1, 1), spring = Math.max(0, accel);
+    goal.hy += turn * 0.47; goal.gx += turn * 0.58; goal.hr -= turn * 0.12;
+    goal.rc += turn * 0.10; goal.rp += turn * 0.05;
+    goal.cy -= spring * 0.85; goal.cx += spring * 0.55; goal.tb -= spring * 0.19;
+    // 背對鏡頭時，不因為方向在正上方左右偏了一點就把頭左右甩。
+    goal.cam *= (1 - Math.abs(turn)) * smooth(clamp((1 + Math.sin(head)) * 4, 0, 1));
+    this.mv = lerp(this.mv, 1, 1 - Math.exp(-dt * 12));
+    const rate = lerp(18, 96, this.mv); opt.moving = true; opt.direct = {};
+    for (const f of GAIT_FEET) opt.direct[f] = rate;
+    for (const f of GAIT_BODY) opt.direct[f] = lerp(14, 44, this.mv);
+    if (tracked && this.mv > 0.56) opt.stride = [dx / PAW_PX, dy / PAW_PX];
+    psi = this.heading = head;
+    opt.turn = 15 + 9 * clamp((Math.abs(wrapA(psi - this.psi)) - 0.8) / 0.8, 0, 1);
+    this.clip = null; this.idleN = this.down = this.idleT = 0;
   } else {
+    if (blocked) { this.idleT = 0; this.clip = null; this.heading = D; }
     this.idleT = (this.idleT || 0) + dt; const act = c.act && ACT_CLIP[c.act === 'sleep' && (this.curler === undefined ? this.curler = Math.random() < 0.6 : this.curler) ? 'curl' : c.act];
     if (act && (c.act !== 'meow' || c.pose === 'loaf') && (this.main !== true)) { goal = cposeQ(act[0], act[1]); this.clip = null; psi = act[0] === 'curl' ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; }
-    else if (this.idleT < 0.45 && c.pose !== 'loaf') { goal = c.und ? cposeQ('crouch') : cposeQ('stand', { np: 0.9 }); psi = c.dir === 'up' ? show(D) : show(head); }
+    else if (this.idleT < 0.45 && c.pose !== 'loaf') {
+      goal = c.und ? cposeQ('crouch') : cposeQ('stand', { np: 0.9 });
+      psi = this.heading === undefined ? show(head) : this.heading;
+      if (!c.und && !this.landT) {
+        const brake = Math.max(0, -accel);
+        goal.cy -= brake * 1.2; goal.cx += brake * 0.65; goal.tb += brake * 0.32;
+        if (brake > 0.08) opt.k = 1.35;
+      }
+    }
     else { const a = this.acting(dt, r => catIdleNext(r, c)); goal = cposeQ(a.name, a.over); opt.k = a.k; psi = c.dir === 'up' && this.idleT < 1.6 ? show(D) : LIE.has(a.name) ? (S > 0 ? 0.32 : Math.PI - 0.32) : rest; if (a.name === 'lay') opt.direct = LAY_RATE; }
     this.runK = 0;
   }
   // 落地：前腳先頂住、胸口往下沉一下再彈回來
-  if (c.jump) this.air = 1; else if (this.air) { this.air = 0; this.landT = 0.3; } if (this.landT > 0) { const u = 1 - this.landT / 0.3, k = Math.sin(Math.min(1, u * 1.6 + 0.12) * Math.PI) * (1 - u * 0.4); this.landT -= dt; if (k > 0) { goal.cy = (goal.cy === undefined ? 14 : goal.cy) - 3.4 * k; goal.py = (goal.py === undefined ? 14 : goal.py) - 1.4 * Math.max(0, k - 0.2); goal.arch = (goal.arch || 0.75) + 1.5 * k; goal.np = (goal.np === undefined ? 0.8 : goal.np) + 0.16 * k; } }
-  if (!c.moving) this.mv = Math.max(0, (this.mv || 0) - dt * 6);
+  this.air = !!c.jump && !c.play;
+  if (landing) this.landT = 0.28;
+  if (c.jump || c.play || c.climb || c.pose || c.spin !== undefined) this.landT = 0;
+  if (this.landT > 0) {
+    const t = 0.28 - this.landT;
+    const fore = keyW([[0, 0.84], [0.05, 1], [0.16, 0.14], [0.22, -0.09], [0.28, 0]], t);
+    const rear = keyW([[0, 0], [0.09, 1], [0.21, 0], [0.28, 0]], t);
+    if (!landing) {
+      goal.cy -= 3.25 * fore; goal.py -= 1.85 * rear;
+      goal.arch += 1.35 * fore; goal.np += 0.18 * fore; goal.tb += 0.23 * rear;
+    }
+    opt.direct = opt.direct || {};
+    for (const f of ['cy', 'py', 'np', 'arch']) opt.direct[f] = 36;
+    this.landT = Math.max(0, this.landT - dt);
+  }
+  if (!walking) this.mv = Math.max(0, this.mv - dt * 6);
   if (c.spin !== undefined) { psi = undefined; opt.psi = undefined; this.psi = wrapA(c.spin); this.vpsi = 0; this.turnRate = 0; this.sph = (this.sph || 0) + dt * 3.4; goal = gaitSpin(this.sph); opt.moving = true; opt.direct = opt.direct || {}; for (const f of GAIT_FEET.concat(GAIT_BODY)) opt.direct[f] = 40; }
   // 從躺著爬起來：先翻成趴著、兩手撐住地板，胸口起來、屁股再起來（不會一下子彈起來）
   if (c.tight && psi !== undefined && lie === undefined && Math.abs(Math.cos(psi)) > 0.5) psi += 0.4 * Math.sign(Math.cos(psi));   // 窄路塞不下整隻：身體斜一點站
@@ -98,7 +157,7 @@ CatRig.prototype.drive = function (c) {
     if (this.rise > 0) { this.rise -= dt; const u = smooth(clamp((0.32 - this.rise) / 0.32, 0, 1)); for (const k of RISE_KEYS) goal[k] = lerp(RISE[k] === undefined ? CAT_REST[k] : RISE[k], goal[k] === undefined ? CAT_REST[k] : goal[k], u); opt.k = Math.max(opt.k || 1, 1.2); }
   }
   // 往左躺的時候整個身體要反過來翻（肚子一直朝著鏡頭）
-  if (psi !== undefined && Math.cos(psi) < 0) for (const k of ['rp', 'rc', 'hr', 'ny', 'hy', 'ty', 'yp', 'yc', 'pz', 'cz']) if (goal[k]) goal[k] = -goal[k];
+  if (!walking && psi !== undefined && Math.cos(psi) < 0) for (const k of ['rp', 'rc', 'hr', 'ny', 'hy', 'ty', 'yp', 'yc', 'pz', 'cz']) if (goal[k]) goal[k] = -goal[k];
   if (psi !== undefined && Math.cos(psi) < 0 && (goal.th || 0.35) > 0.45) mirrorLegs(goal);
   if ((goal.th || 0) > 0.45 && R3.on && GL3.pitch) goal.th = clamp(GL3.pitch + 0.1, 0.26, 0.62);   // 躺著的時候，看下去的角度要跟場景的鏡頭一樣，身體才貼得住地板
   if (this.thO !== undefined && (goal.th === undefined ? 0.35 : goal.th) < 0.45) goal.th = this.thO;   // 鏡頭降到地上的時候，貓也要用平平的角度畫

@@ -172,7 +172,7 @@ class OrangeCat {
     this.behT = { groom: 1.9, yawn: 1.2, sit: 2.4, rub: 2.2, bug: 2.4, roll: 1.8, sniff: 2.2, sleep: 99 }[b] || 2;
     if (b === 'groom') this.say(scene, pick(['舔舔～', '（舔毛）', '理毛中']), 0.35);
     else if (b === 'yawn') this.say(scene, '哈～啊……', 0.45);
-    else if (b === 'rub') { this.setEmote('heart', 1.2); SFX.play('purr'); }
+    else if (b === 'rub') { this.setEmote('heart', 1.2); SFX.at('purr', this); }
     else if (b === 'sniff') { this.setEmote('note', 1.4); this.say(scene, pick(['香香～', '聞聞……', '這盆好香']), 0.45); }
     else if (b === 'roll') this.say(scene, '翻～', 0.3);
     else if (b === 'sleep') { this.setEmote('z', 1); }
@@ -187,7 +187,7 @@ class OrangeCat {
     }
   }
   endBeh(scene, woke) {
-    if (this.beh === 'sleep' && woke) { this.setEmote('ex', 0.7); this.hop(0.3); SFX.play('mewO'); this.say(scene, '喵！？', 0.8); }
+    if (this.beh === 'sleep' && woke) { this.setEmote('ex', 0.7); this.hop(0.3); SFX.at('mewO', this); this.say(scene, '喵！？', 0.8); }
     this.beh = null; this.pose = null; this.act = null; this.bug = null; this.jump = null;
   }
   bugUpdate(dt, scene) {
@@ -369,7 +369,7 @@ NightScene.prototype.orangeDo = function (o) {
   oc.endBeh(this, false); oc.ws = null; oc.warn = null;
   this.oranges--;
   oc.path = (o.path || []).slice(); oc.repath = 0.6; oc.seenT = 0;
-  SFX.play('meowO');
+  SFX.at('meowO', oc);
   if (o.id === 'charm') { oc.state = 'go'; oc.target = o.tgt.v; oc.say(this, pick(['喵～交給我！', '看我的！', '撒嬌我最會！'])); }
   else if (o.id === 'fetch') {
     oc.state = 'fetch'; oc.pot = o.tgt.p; oc.say(this, pick(['我去叼！', '那盆交給我！', '分頭行動！']));
@@ -383,14 +383,14 @@ NightScene.prototype.orangeGrab = function (oc, p) {
   if (!p.avail) { oc.state = 'back'; oc.path = []; this.oranges++; return; }
   p.avail = false;
   oc.carry = [{ t: p.t, fresh: 1, pot: p }];
-  SFX.play('pick');
+  SFX.at('pick', oc);
   this.fx.text(p.x, p.y - 16, FLOWERS[p.t].name, '#ffcf8a', 1.4);
   this.noise(p.x, p.y - 4, 1.4 * TS, 'cat');
   oc.state = 'bring'; oc.path = []; oc.repath = 0; oc.setEmote('note', 1);
 };
 // 搗蛋：匡啷一聲，附近的人都會過去看
 NightScene.prototype.prankBoom = function (x, y) {
-  SFX.play('knock');
+  SFX.at('knock', { x, y });
   this.noise(x, y - 4, 6.5 * TS, 'obj');
   this.fx.text(x, y - 16, pick(['匡啷！', '鏗鏘！', '碰！']), '#ffd25a');
   this.prankFx = { x, y, t: 0, dx: Math.random() < 0.5 ? -1 : 1 };
@@ -449,7 +449,7 @@ NightScene.prototype.orangeLookout = function (dt) {
     oc.warn = { v, t: 1.8 };
     oc.setEmote('ex', 1.1); oc.hop(0.25);
     oc.dir = Math.abs(ex - oc.x) > Math.abs(ey - oc.y) ? (ex < oc.x ? 'left' : 'right') : (ey < oc.y ? 'up' : 'down');
-    SFX.play('mewO');
+    SFX.at('mewO', oc);
     oc.say(this, '喵！', 1);
     if (!this.tips.lookout) { this.tips.lookout = 1; UI.toast('橘貓豎起耳朵：有人要往這邊看了！', 2800); }
     break;

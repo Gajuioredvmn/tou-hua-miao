@@ -69,7 +69,9 @@ function bouquetScheme(stems) {
   if (sp <= 75) return 'analog';
   const gs = hueGroups(hs);
   if (gs.length === 2) {
-    const m = gs.map(g => g.reduce((s, h) => s + h, 0) / g.length), d = Math.min(Math.abs(m[0] - m[1]), 360 - Math.abs(m[0] - m[1]));
+    // 同組的紅色可能跨過 0°，先把色相移到第一朵附近再取平均。
+    const m = gs.map(g => (g[0] + g.reduce((s, h) => s + (h - g[0] + 540) % 360 - 180, 0) / g.length + 360) % 360);
+    const d = Math.min(Math.abs(m[0] - m[1]), 360 - Math.abs(m[0] - m[1]));
     if (Math.abs(d - 180) <= 45) return 'comp';
   }
   if (gs.length >= 3 && sp >= 150) return 'rainbow';

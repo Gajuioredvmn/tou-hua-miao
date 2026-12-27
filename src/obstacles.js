@@ -89,7 +89,7 @@ function obAlarm(sc, owner, x, y, msg, key) {
   sc.noise(x, y, 7.5 * TS, 'obj');
   for (const v of sc.viewers) if (v && dist(v.eye()[0], v.eye()[1], x, y) < 9 * TS) v.susp = Math.max(v.susp || 0, 0.45);
   if (owner === 'wang' && sc.wang && sc.wang.wake) sc.wang.wake();
-  sc.fx.text(x, y - 16, msg, '#ff8a7a', 1.5); SFX.play('alarm'); vibrate([40, 30, 40]);
+  sc.fx.text(x, y - 16, msg, '#ff8a7a', 1.5); SFX.at('alarm', { x, y }, 1.2); vibrate([40, 30, 40]);
   sc.stats.alarms = (sc.stats.alarms || 0) + 1;
 }
 function obInit(sc) {
@@ -137,7 +137,7 @@ function obUpdate(sc, dt) {
       const dx = c.x - D.x, dy = c.y - D.y, d = Math.hypot(dx, dy) || 1;
       const sp = 50 * dt;
       D.x = clamp(D.x + dx / d * sp, x0 * TS, x1 * TS); D.y = clamp(D.y + dy / d * sp, y0 * TS, y1 * TS); D.moving = true; D.dir = dx > 0 ? 'right' : 'left';
-      if (D.barkT <= 0) { D.barkT = 1.2; SFX.play('bark'); sc.noise(D.x, D.y, 6 * TS, 'obj'); sc.fx.text(D.x, D.y - 18, '汪！汪！', '#ffd25a'); }
+      if (D.barkT <= 0) { D.barkT = 1.2; SFX.at('bark', D, 0.6); sc.noise(D.x, D.y, 6 * TS, 'obj'); sc.fx.text(D.x, D.y - 18, '汪！汪！', '#ffd25a'); }
       if (d < 0.75 * TS) {
         const lost = c.carry.length ? c.carry.splice(Math.floor(Math.random() * c.carry.length), 1)[0] : null;
         c.x = 6.5 * TS; c.y = 34 * TS; c.inv = 1.5; sc.snapCam = true; Input.release();
@@ -412,13 +412,6 @@ function typhoonDay(S) { return (S.run.month || 1) >= 6 && S.n === 3; }
     }
     return _sell.call(this, v, pot, wrap);
   };
-  const _cs = P.closeShop;
-  P.closeShop = function* () {
-    // 傍晚出清：只算最後一次清貨
-    const self = this, sell = this.sell;
-    this.sell = function (v, pot, wrap) { if (!self.shopOn && !self.shoppers.length) { self.closingSale = true; try { return sell.call(self, v, pot, wrap); } finally { self.closingSale = false; } } return sell.call(self, v, pot, wrap); };
-    try { yield* _cs.call(this); } finally { delete this.sell; }
-  };
   const _us = P.updateShoppers;
   P.updateShoppers = function (dt) {
     const run = this.run, m = run.month || 1;
@@ -477,7 +470,7 @@ function* equipDayScript(S, n) {
     const c = S.customer('shopB'); yield S.walkIn(c);
     if (eqHas(run, 'wedding')) {
       yield* S.talk(c, '婚顧公司', [['美玲小姐，這週末的婚禮佈置就麻煩妳了！']]);
-      const use = Math.min(4, S.stock.length); S.stock.splice(0, use);
+      const use = pkTakeUpTo(S, 4).length;
       const pay = 25000 + (m - 8) * 6000 + use * 2000; run.money += pay; S.daySales += pay; SFX.play('coin');
       UI.toast(`婚禮佈置完成！用了店裡 ${use} 朵花，佈置費 ${money(pay)}`, 3600);
     } else {

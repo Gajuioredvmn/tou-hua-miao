@@ -75,7 +75,7 @@ function venueState(run, v) {
   const _dd = Flow.dayDone;
   Flow.dayDone = function (n) {
     const run = G.run; if (!townOpen(run)) return _dd.call(this, n);
-    UI.shop(run, () => UI.fade(() => setScene(new TownScene(run, n), 'none')));
+    UI.shop(run, () => UI.fade(() => setScene(new TownScene(run, n), 'none')), n);
   };
 })();
 

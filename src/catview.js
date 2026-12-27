@@ -12,7 +12,12 @@ function catView(sc, dt) {
   V.x += (gx - V.x) * a; V.y += (gy - V.y) * a; V.zoom += ((c.top ? 1.22 : run ? 1.12 : 1) - V.zoom) * (1 - Math.exp(-dt * 1.4)); V.sh *= Math.exp(-dt * 9);
   if (sc.mode === 'play' && !sc.zone) for (const n of nightFolk(sc)) {
     if (n.extra || n.robbed) continue; const s = n.stepQ || (n.stepQ = { x: n.x, y: n.y, d: 0, n: 0, t: -9 }), m = Math.hypot(n.x - s.x, n.y - s.y); s.x = n.x; s.y = n.y; if (!n.moving || m > 12) continue; s.d += m; if (s.d < 8.5) continue;
-    s.d = 0; s.n++; s.t = V.t; const d = Math.hypot(n.x - c.x, n.y - c.y) / TS; if (d < 5) SFX.tone(74 - (s.n % 2) * 6, 0.08, { type: 'sine', vol: 0.11 * Math.pow(1 - d / 5, 1.4), to: 44 }); if (d < 2.6 && !Film.on) V.sh = Math.max(V.sh, 0.04 * (1 - d / 2.6));
+    s.d = 0; s.n++; s.t = V.t; const d = Math.hypot(n.x - c.x, n.y - c.y) / TS; if (d < 6.6 && !G.paused) SFX.at(() => {
+      // 低頻落地聲搭配鞋底摩擦，手機喇叭也能聽見巡邏者從哪邊接近。
+      const v = Math.min(1, (6.6 - d) / 2);
+      SFX.tone(74 - (s.n % 2) * 6, 0.09, { type: 'sine', vol: 0.11 * v, to: 44 });
+      SFX.noise(0.075, { freq: 1450, vol: 0.065 * v });
+    }, n, 0.04); if (d < 2.6 && !Film.on) V.sh = Math.max(V.sh, 0.04 * (1 - d / 2.6));
   }
   return V;
 }

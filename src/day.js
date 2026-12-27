@@ -38,7 +38,7 @@ const SMALL_POT_PRICE = 100;
 const BQ_BROWSE = [10.7, 8.75];   // 想買花束的客人站在櫃台前面
 
 class DayScene {
-  constructor(n) {
+  constructor(n, evening = false) {
     this.kind = 'day'; this.n = n; this.run = G.run;
     this.map = G.maps.shop; this.bg = G.bg.shop;
     this.fx = new FX(); this.mode = 'play'; this.skip = false; this.tint = 'morning';
@@ -48,9 +48,11 @@ class DayScene {
     this.blocked = new Set();
     this.displays = [];
     // 昨晚帶回來的花＝今天店裡的庫存（跟 run.stock 是同一份）
-    if (n > 1) { this.stock = this.run.stock || (this.run.stock = []); }
+    this.evening = evening;
+    if (evening || n > 1) { this.stock = this.run.stock || (this.run.stock = []); }
     else { this.stock = []; this.run.stock = this.stock; }
-    if (n === 5) this.run.roseDone = true; if (n > 1) tdDay(this.run, this.stock);
+    if (evening) { this.tint = 'evening'; this.monthStart = n === 1; }
+    else { if (n === 5) this.run.roseDone = true; if (n > 1) tdDay(this.run, this.stock); }
     for (const k of STAND_TILES) this.blocked.add(k);
     // 花桶：每一種花一桶（貴的放前面）；賣完的桶子會空掉
     this.dispTypes = n === 1 ? ['wilt', 'wilt'] : [...new Set(this.stock.map(f => f.t))].sort((a, b) => FLOWERS[b].price - FLOWERS[a].price);
@@ -127,7 +129,7 @@ class DayScene {
       h.shop.disp = d;
       h.goTo(pts, this.rush ? 60 : 40);
     } else h.goTo([SHOP_DOOR_IN, [7.9 * TS, 11.6 * TS]], 40);
-    SFX.play('chime');
+    SFX.at('chime', { x: SHOP_DOOR_IN[0], y: SHOP_DOOR_IN[1] }, 1.9);
     this.people.push(h); this.shoppers.push(h);
     return true;
   }
@@ -163,32 +165,36 @@ class DayScene {
       } else if (S.st === 'browse' && S.t > (this.rush ? 0.4 : 1.1) && S.want === 'bouquet') {
         const bq = this.bouquets.shift();
         if (!bq) { S.st = 'out'; h.goTo([SHOP_DOOR_IN, SHOP_DOOR_OUT], 46); h.setEmote('q', 1); continue; }
-        S.carryB = bq; SFX.play('pick');
+        S.carryB = bq; SFX.at('pick', h, 1);
         S.st = 'queue'; S.via = null; this.queue.push(h); this.advanceQueue();
       } else if (S.st === 'browse' && S.t > (this.rush ? 0.4 : 1.1)) {
         const take = [];
         for (let i = this.stock.length - 1; i >= 0 && take.length < S.wantN; i--) if (this.stock[i].t === S.want && this.canSell(this.stock[i])) take.push(this.stock.splice(i, 1)[0]);
         if (!take.length && !st.neon) { S.st = 'out'; h.goTo([SHOP_DOOR_IN, SHOP_DOOR_OUT], 46); h.setEmote('q', 1); continue; }
-        S.carry = take.length ? take : null; if (take.length) SFX.play('pick');
+        S.carry = take.length ? take : null; if (take.length) SFX.at('pick', h, 1);
         S.st = 'queue'; this.queueUp(h);
       } else if (S.st === 'queue') {
         if (!h.path.length && this.queue[0] === h) { S.st = 'pay'; S.t = 0; h.face(REGISTER[0] * TS, REGISTER[1] * TS - 10); }
       } else if (S.st === 'pay' && S.t > (this.rush ? 0.35 : 0.75)) {
-        let v = S.carry ? S.carry.reduce((a, f) => a + flowerValue(this.run, f.t, f.fresh), 0) : 0;
-        if (S.carryB) v += S.carryB.value;
-        const pot = st.neon ? SMALL_POT_PRICE : 0, wrap = (S.carry || S.carryB) && (st.decor || 0) >= 3 ? WRAP_FEE : 0;
-        const coffee = (st.expand || 0) >= 1 ? COFFEE_PRICE : 0;
-        this.sell(v + pot + wrap + coffee, pot, wrap);
-        if (coffee) this.fx.text(REGISTER[0] * TS - 16, REGISTER[1] * TS - 4, '咖啡', '#e8c49a', 1.2, 1.1);
-        if (S.carryB) this.fx.text(REGISTER[0] * TS - 6, REGISTER[1] * TS - 10, S.carryB.name, '#ffb3c8', 1.4, 1.2);
-        S.carry = null; S.st = 'out'; S.outB = S.carryB; S.carryB = null; this.queue.shift(); this.advanceQueue();
-        h.goTo([SHOP_DOOR_IN, SHOP_DOOR_OUT], this.rush ? 64 : 46);
+        this.checkoutFirst(); this.advanceQueue();
       } else if (S.st === 'out' && !h.path.length) S.st = 'gone';
     }
     if (this.shoppers.some(h => h.shop.st === 'gone')) {
       this.people = this.people.filter(p => !p.shop || p.shop.st !== 'gone');
       this.shoppers = this.shoppers.filter(h => h.shop.st !== 'gone');
     }
+  }
+  checkoutFirst() {
+    const h = this.queue.shift(), S = h.shop, st = storeOf(this.run);
+    let v = S.carry ? S.carry.reduce((a, f) => a + flowerValue(this.run, f.t, f.fresh), 0) : 0;
+    if (S.carryB) v += S.carryB.value;
+    const pot = st.neon ? SMALL_POT_PRICE : 0, wrap = (S.carry || S.carryB) && (st.decor || 0) >= 3 ? WRAP_FEE : 0;
+    const coffee = (st.expand || 0) >= 1 ? COFFEE_PRICE : 0;
+    this.sell(v + pot + wrap + coffee, pot, wrap);
+    if (coffee) this.fx.text(REGISTER[0] * TS - 16, REGISTER[1] * TS - 4, '咖啡', '#e8c49a', 1.2, 1.1);
+    if (S.carryB) this.fx.text(REGISTER[0] * TS - 6, REGISTER[1] * TS - 10, S.carryB.name, '#ffb3c8', 1.4, 1.2);
+    S.carry = null; S.st = 'out'; S.outB = S.carryB; S.carryB = null;
+    h.goTo([SHOP_DOOR_IN, SHOP_DOOR_OUT], this.rush ? 64 : 46);
   }
   sell(v, pot, wrap) {
     if (v <= 0) return;
@@ -204,13 +210,20 @@ class DayScene {
     this.shopOn = false;
     let w = 0;
     yield { update: dt => { w += dt; return w > 7 || !this.shoppers.length; } };
+    // 等候逾時也要先結清排隊中的花，否則會漏算在今天的營收和口碑之外。
+    while (this.queue.length) this.checkoutFirst();
+    for (const h of this.shoppers) if (h.shop.st === 'in' || h.shop.st === 'browse') {
+      h.shop.st = 'out'; h.goTo([SHOP_DOOR_IN, SHOP_DOOR_OUT], 46);
+    }
     const rest = this.stock.filter(f => this.canSell(f)), bqs = this.bouquets.splice(0);
     if (rest.length || bqs.length) {
       const v = rest.reduce((a, f) => a + flowerValue(this.run, f.t, f.fresh), 0) + bqs.reduce((a, b) => a + b.value, 0);
       const keep = this.stock.filter(f => !this.canSell(f));
       this.stock.length = 0; this.stock.push(...keep);
-      this.sell(v, 0);
-      UI.toast(`剩下的${rest.length ? ` ${rest.length} 束花` : ''}${bqs.length ? `${rest.length ? '和' : ''} ${bqs.length} 個花束` : ''}，傍晚也全部賣掉了（+${money(v)}）`, 2800);
+      const before = this.daySales;
+      this.closingSale = true;
+      try { this.sell(v, 0); } finally { this.closingSale = false; }
+      UI.toast(`剩下的${rest.length ? ` ${rest.length} 枝花` : ''}${bqs.length ? `${rest.length ? '和' : ''} ${bqs.length} 束花` : ''}，傍晚也全部賣掉了（+${money(this.daySales - before)}）`, 2800);
       yield wait(1.3);
     }
   }
@@ -298,7 +311,7 @@ class DayScene {
   // ---- 劇本小動作 ----
   walk(h, pts, speed = 34) { h.goTo(pts, speed); return { update: () => h.path.length === 0 }; }
   walkIn(h, spot = COUNTER_SPOT) {
-    SFX.play('chime');
+    SFX.at('chime', { x: SHOP_DOOR_IN[0], y: SHOP_DOOR_IN[1] }, 1.9);
     return this.walk(h, [SHOP_DOOR_IN, spot], 46);
   }
   walkOut(h) {
@@ -433,7 +446,7 @@ class DayScene {
         } else this.popBubble(b, 'cat', pouncing);
       }
       else if (this.dog && !b.practice && tp !== 'gold' && !this.bubbles.some(o => o.held) && dist(b.x, b.y, this.dog.x, this.dog.y - 6) < 9) {
-        b.held = true; b.heldT = 0; SFX.play('bark');
+        b.held = true; b.heldT = 0; SFX.at('bark', this.dog, 0.55);
         this.fx.text(this.dog.x, this.dog.y - 18, '汪！', '#ffd25a');
         if (!this.tips.dogGrab) { this.tips.dogGrab = 1; UI.toast('小柴叼走泡泡了！追上去搶回來', 2600); }
       }
@@ -465,7 +478,7 @@ class DayScene {
     } else {
       if (!b.practice && b.type !== 'gold') { if ((this.bubbleCombo || 0) >= 2) this.fx.text(b.x, b.y - 18, '連抓中斷', '#b8b3d8'); this.bubbleCombo = 0; }
       if (by === 'eaten') {
-        SFX.play('bark'); this.fx.text(b.x, b.y - 8, '被吃掉了…', '#ff9a7a');
+        SFX.at('bark', this.dog, 0.55); this.fx.text(b.x, b.y - 8, '被吃掉了…', '#ff9a7a');
         this.fx.ring(b.x, b.y, 10, 'rgba(255,140,110,0.8)', 0.4);
         if (!this.tips.dogAte) { this.tips.dogAte = 1; UI.toast('太慢了，小柴把情報吃掉了', 2400); }
       } else this.fx.text(b.x, b.y - 6, b.type === 'gold' ? '金泡泡飛走了…' : '飛走了…', '#b8b3d8');
@@ -662,7 +675,7 @@ class DayScene {
     d.moving = dd > 1.5; if (dd > 0.5) { const k = Math.min(1, dt * 5); d.x += dx * k; d.y += dy * k; }
     if (Math.abs(dx) > 0.4) d.dir = dx < 0 ? 'left' : 'right';
     if (dist(d.x, d.y, this.cat.x, this.cat.y) < 2 * TS && d.cool <= 0) {
-      d.cool = 3; d.barkT = 1; d.emote = 'ex'; d.emoteT = 1; SFX.play('bark');
+      d.cool = 3; d.barkT = 1; d.emote = 'ex'; d.emoteT = 1; SFX.at('bark', this.dog, 0.55);
       d.dir = this.cat.x < d.x ? 'left' : 'right';
       this.fx.text(d.x, d.y - 12, '汪！', '#ffd25a');
     }
@@ -684,7 +697,7 @@ class DayScene {
     const tg = this.target; if (!tg) return;
     if (tg.kind === 'pounce') { if (!tg.ref.dead) this.pounce(tg.ref); return; }
     if (tg.kind === 'knock') {
-      const k = tg.ref; k.used = true; SFX.play('knock'); vibrate(30);
+      const k = tg.ref; k.used = true; SFX.at('knock', k); vibrate(30);
       this.fx.text(k.x, k.y - 14, '鏗！', '#ffd25a'); this.fx.ring(k.x, k.y - 4, 5 * TS, 'rgba(255,214,90,0.8)', 0.8);
       if (this.hide && !this.hide.done) {
         const H = this.hide, w = H.who;
@@ -774,9 +787,12 @@ class DayScene {
 
 // ================= 劇本 =================
 function* dayScript(S, n) {
+  if (S.evening) return;   // 從升級店續玩，不能重置訂單或再做一次早上的結算
   const run = S.run, M = S.meiling, mo = run.month || 1;
   if (n < 5) run.orders[n] = [];
   if (n > 1 && n < 5) {
+    // 口碑和市佔率看開店時的品種，包花、熟客買走、論劍都不該讓今天變成空店。
+    S.dayStart = S.stock.map(f => f.t);
     S.pickRequest();
     yield S.modal(done => UI.tally(run, done, S));
     S.startShop();
@@ -962,7 +978,7 @@ function* roseScript(S) {
   UI.hideDialog();
   M.goTo([[7.5 * TS, 4.4 * TS], [7.5 * TS, 3.2 * TS]], 40);
   yield until(() => !M.path.length);
-  M.hidden = true; SFX.play('door');
+  M.hidden = true; SFX.at('door', M, 1);
   S.startHide();
   yield until(() => S.hide && S.hide.done);
   const res = S.hide.result;
@@ -1075,7 +1091,6 @@ function* monthDayScript(S, n) {
   yield* lostFoundScript(S);
   yield* homeGiftScript(S);
   yield* staffScript(S, n);
-  S.dayStart = S.stock.map(f => f.t);
   yield* chainMorningScript(S, n);
   yield* equipDayScript(S, n);
   if (!(yield* gangRescueScript(S)) && !(yield* gangIntroScript(S)) && !(yield* zoneStoryScript(S)) && !(yield* breedStoryScript(S)) && !(yield* obstStoryScript(S)) && !(yield* repStoryScript(S)) && !(yield* heistStoryScript(S)) && !(yield* seasonStartScript(S)) && !(yield* newYearScript(S, n)) && !(yield* chainStoryScript(S)) && !(yield* rivalStoryScript(S)) && !(yield* gardenStoryScript(S)) && !(yield* storeStoryScript(S)) && !(yield* nmStoryScript(S)) && !(yield* neighborStoryScript(S))) yield* dayEventScript(S);

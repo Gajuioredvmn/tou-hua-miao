@@ -65,13 +65,14 @@ NightScene.prototype.render3D = function () {
   const st = R3.stage('night'); if (!st) { R3.blank(); R3.ovBegin(); return; }
   const F = R3.newFrame(), c = this.cat, vt = c.t;
   const ev = this.event, rain = ev === 'rain', outage = ev === 'outage', bbq = ev === 'bbq';
-  R3.pitch = 0.53;   // 貓的視角：鏡頭壓低，人和房子才會高高大大
+  R3.pitch = 0.465;   // 貓的視角：鏡頭壓低，人和房子才會高高大大
   const ch = c.h || 0, V = catView(this, R3.dt);
   let fx = c.x + V.x * TS, fz = c.y + (0.95 + V.y) * TS - ch * TS / Math.tan(R3.pitch);
   if (this.cute) { const a = this.cute.actor; fx = (c.x + a.x) / 2; fz = (c.y + a.y) / 2 + 0.25 * TS; R3.cam.tzoom = 0.7; } else R3.cam.tzoom = V.zoom;
-  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 4.45, zmin: 5.5, zmax: 46 }, this.map); catShake(this);
+  R3.follow(fx / TS, fz / TS, R3.dt, !!this.snapCam, { w: 4.45, fov: 0.755, zmin: 5.5, zmax: 46 }, this.map); catShake(this);
   this.snapCam = false;
   R3.updateFades(st, c.x / TS, c.y / TS, ch + 0.3, c.top); lowCam(this);   // 躲在車底、桌下：鏡頭降到貓的眼睛高度
+  if (!Film.k && !this.cute) F.focus = GL3.project(c.x / TS, ch + 0.24, c.y / TS)[2];
   const cp = Math.cos(R3.pitch), roofH = p => this.topH(p.x, p.y - 2);
   // ---- 光 ----
   const L = [], S = [];
@@ -130,8 +131,8 @@ NightScene.prototype.render3D = function () {
   for (const p of this.pots) {
     if (p.gone) continue;
     const ph = p.top ? roofH(p) : 0;
-    pushSprite(F.sprites, ART.pot(p, this), p.x, p.y + 0.5, { lift: ph * cp });
-    shadowAt(F, p.x, p.y + 0.4, 0.7, 0.28, 1, ph); fairyPot(this, F, p, ph);
+    Greenery.planter(F, p, this, ph);
+    fairyPot(this, F, p, ph);
   }
   for (const o of this.objs) {
     if (o.k === 'crates' || o.k === 'doghouse') continue;
@@ -252,6 +253,39 @@ NightScene.prototype.render3D = function () {
     while (this.splashT <= 0) { this.splashT += 0.03; this.splash.push({ x: R3.cam.x + rnd(-5, 5), z: R3.cam.z + rnd(-7, 4), t: 0 }); }
     for (const sp of this.splash) { sp.t += R3.dt; const k = sp.t / 0.35; ringVerts(F.decalAdd, sp.x, sp.z, 0.04 + k * 0.16, 0.03, [0.7, 0.8, 1, 0.5 * (1 - k)]); }
     this.splash = this.splash.filter(sp => sp.t < 0.35);
+  }
+  // 從窗戶延伸的暖光，雨天在路面留下被水紋切開的倒影。
+  if (GL3.q) {
+    const spill = (x, z, gain, blue) => {
+      if (!R3.visible(x * TS, z * TS, 540)) return;
+      const rgb = blue ? [0.34, 0.62, 1] : [1, 0.58, 0.25];
+      groundQuad(F.decalGlow, x, z + 1.1, 2.2, 4.3, 0, [...rgb, 0.18 * gain], 0.014);
+      if (!rain) return;
+      const drift = (GL3.camPos[0] - x) * 0.1;
+      for (let i = 0; i < 29; i++) {
+        const d = 0.22 + i * 0.12, ripple = Math.sin(19 * i + vt * 4 + x);
+        const px = x + drift * d + 0.08 * ripple;
+        const glint = (1 - d / 3.9) * (0.24 + 0.13 * ripple);
+        groundQuad(F.decalGlow, px, z + d, 0.54 + 0.32 * Math.cos(i * 4 + vt * 3), 0.23, 0, [...rgb, gain * glint], 0.018);
+      }
+    };
+    const gain = outage ? 0.42 * candle : 1;
+    if (this.time < 1470) spill(10.5, 12.05, gain, false);
+    spill(11.5, 32.05, gain, false);
+    for (const tx of [2,4]) {
+      const on = this.wang.lit(tx);
+      if (on) spill(tx + 0.5, 22.05, gain, on === 'tv' && !outage);
+    }
+    for (const l of st.lamps) if (lampOn(l) && R3.visible(l.x*TS, l.z*TS, 350)) {
+      const x = l.x, z = l.z, y = l.y - 0.08;
+      groundQuad(F.decalGlow, x, z, 3.1, 3.1, 0, [1,0.65,0.31,0.2], 0.018);
+      // 多層漸淡的光束，沿稜線被前景建物遮擋。
+      const a = rain ? 0.064 : 0.033, beam = F.beams || (F.beams = []);
+      for (const w of [0.52, 0.84, 1.15]) {
+        const bulb = [x,y,z,1,0.77,0.46,a,0,0], left = [x-w,0.02,z+0.15,1,0.56,0.27,0,0,1];
+        beam.push(...bulb, ...left, x+w,0.02,z+0.15,1,0.56,0.27,0,1,1);
+      }
+    }
   }
   // 停電夜：手電筒在地上照出的光圈
   if (outage) for (const n of npcs) {
@@ -403,12 +437,13 @@ function hexRGBA(hex, a = 1) { const n = parseInt(hex.slice(1), 16); return [(n 
 DayScene.prototype.render3D = function () {
   const st = R3.stage('shop'); if (!st) { R3.blank(); R3.ovBegin(); return; }
   const F = R3.newFrame(), c = this.cat, t = c.t;
-  R3.pitch = 0.66;   // 貓的視角：以前是從天花板往下看，現在低一點，人和櫃台看起來比較高
+  R3.pitch = 0.575;   // 貓的視角：以前是從天花板往下看，現在低一點，人和櫃台看起來比較高
   const fo = this.focus;
   if (fo) { R3.cam.tzoom = 0.8; R3.follow(fo.x, fo.z + 0.6, R3.dt, false, { w: 9.8, zmin: 4.2, zmax: 17.2 }, this.map); }
   else if (this.close) { R3.cam.tzoom = 0.52; R3.follow(this.close.x, this.close.z, R3.dt, false, { w: 5.9, zmin: 4.2, zmax: 17.2 }, this.map); }
-  else { R3.cam.tzoom = 1; R3.follow(c.x / TS, 9.3 + (c.y / TS - 9.3) * 0.45, R3.dt, false, { w: 5.9, zmin: 7.0, zmax: 14.0, xmax: 12.0 }, this.map); }
+  else { R3.cam.tzoom = 1; R3.follow(c.x / TS, 9.3 + (c.y / TS - 9.3) * 0.45, R3.dt, false, { w: 5.9, fov: 0.73, zmin: 7.0, zmax: 14.0, xmax: 12.0 }, this.map); }
   R3.updateFades(st, c.x / TS, c.y / TS, 0.3);
+  if (!Film.k && !fo && !this.close) F.focus = GL3.project(c.x / TS, 0.28, c.y / TS)[2];
   const eve = this.tint === 'evening';
   // 畫面上的店：剛買的那一項，揭曉前 0.55 秒先畫舊的樣子
   const real = storeOf(this.run), store = Object.assign({}, real);
@@ -424,15 +459,14 @@ DayScene.prototype.render3D = function () {
   lit(decor >= 1 ? st.up.floorNew : st.up.floorOld, { alphaTest: 0 });
   // 花桶：塑膠桶 → 鐵桶；花越多越滿，空位放綠葉
   const style = decor >= 1 ? 'zinc' : 'plastic';
-  const lampK = q => { if (!store.lights) return undefined; const n = Math.min(...[[5.8, 9.3], [1.5, 7.9], [11.6, 7.4]].map(([a, b]) => Math.hypot(q.x / TS - a, q.y / TS - b))), k = smooth(clamp((n - 1) / 2.2, 0, 1)); return [lerp(0.46, 0.82, k), lerp(0.52, 0.84, k), lerp(0.68, 0.92, k)]; };   // 投射燈很亮：花先調暗一點再打光，才不會整片變成白的
+  const lampK = q => { if (!store.lights) return undefined; const n = Math.min(...[[5.8, 9.3], [1.5, 7.9], [11.6, 7.4]].map(([a, b]) => Math.hypot(q.x / TS - a, q.y / TS - b))), k = smooth(clamp((n - 1) / 2.2, 0, 1)); return [lerp(0.46, 0.82, k), lerp(0.52, 0.84, k), lerp(0.68, 0.92, k), 1]; };   // 投射燈很亮：花先調暗一點再打光，才不會整片變成白的
   // 一鍵全包之後：櫃台放不下的花束，就插在空的花桶裡
   const BQS = (storeOf(this.run).expand || 0) >= 1 ? [9.35] : [9.35, 9.9, 10.45], BQF = typeof Film !== 'undefined' && Film.on ? 0 : BQS.length, BQX = (this.bouquets || []).slice(BQF); let bqi = 0;   // 演戲的時候櫃台上不放，才不會擋到臉
   for (const dsp of this.displaysFor(decor)) {
     if (bqi < BQX.length && !dsp.filler && dsp !== this.roseDisplay && this.displayArt(dsp) === 'empty') pushSprite(F.sprites, ART.bouquet(BQX[bqi++].spec, 0.42), dsp.x, dsp.y + 0.3, { lift: ((dsp.h || 0) + 0.32) * cpd, minLight: [0.62, 0.58, 0.55] });
-    pushSprite(F.sprites, ART.bucket(this.displayArt(dsp), style, this.fullness(dsp)), dsp.x, dsp.y + 0.5, { lift: (dsp.h || 0) * cpd, minLight: [0.6, 0.56, 0.52], tint: lampK(dsp) });
-    shadowAt(F, dsp.x, dsp.y + 0.4, 0.7, 0.26, 1, dsp.h || 0);
+    Greenery.bucket(F, dsp, this.displayArt(dsp), style, this.fullness(dsp), lampK(dsp));
   }
-  if (this.roseDisplay) { const dsp = this.roseDisplay; pushSprite(F.sprites, ART.bucket('rose', style, 2), dsp.x, dsp.y + 0.5, { tint: lampK(dsp) }); shadowAt(F, dsp.x, dsp.y + 0.4, 0.7, 0.26); }
+  if (this.roseDisplay) { const dsp = this.roseDisplay; Greenery.bucket(F, dsp, 'rose', style, 2, lampK(dsp)); }
   // 包好的花束：擺在櫃台上等客人
   (this.bouquets || []).slice(0, BQF).forEach((bq, i) => pushSprite(F.sprites, ART.bouquet(bq.spec, 0.42), BQS[i] * TS, 7.42 * TS, { lift: 0.95 * cpd, minLight: [0.62, 0.58, 0.55] }));
   lit(decor >= 1 ? st.up.stand2 : st.stand);
@@ -538,8 +572,10 @@ DayScene.prototype.render3D = function () {
     ? { clear: [0.2, 0.13, 0.14], amb: [0.36 * warm, 0.29, 0.29], sky: [0.1, 0.08, 0.1], sunDir: [-0.62, 0.5, 0.6], sunCol: [0.7, 0.38, 0.16], toon: 0.2, shadow: 12, ao: 0.5, rim: [1, 0.6, 0.3, 0.7], points: pts, spots }
     : lv === 0 ? { clear: [0.42, 0.42, 0.44], amb: [0.4, 0.4, 0.42], sky: [0.12, 0.12, 0.13], sunDir: [0.35, 0.8, 0.5], sunCol: [0.2, 0.19, 0.17], toon: 0, points: pts, spots }
     : { clear: [0.4, 0.36, 0.32], amb: [0.38 * warm, 0.35, 0.32], sky: [0.1, 0.09, 0.09], sunDir: [0.5, 0.62, 0.6], sunCol: [0.42, 0.36, 0.25], toon: 0, shadow: 12, ao: 0.5, rim: [1, 0.86, 0.62, 0.6], points: pts, spots };
+  env.windowLight = eve ? -0.46 : 0.42;
+  if (!lv && !eve) Object.assign(env, { shadow: 12, ao: 0.55, sunCol: [0.31, 0.28, 0.21], amb: [0.34, 0.35, 0.4] });
   const grade = eve ? [1.05, 0.96, 0.9] : lv === 0 ? [0.97, 0.98, 1.0] : [1.03, 0.99, 0.93];
-  R3.render(st, F, env, { bloom: lv === 2 ? 0.3 : 0.22, thresh: 0.9, tilt: [0.12, 0.93], vig: 0.42, grade, film: lv === 0 ? 0 : 1, exp: 0.86, sat: lv === 0 ? 0.88 : 1.08 });
+  R3.render(st, F, env, { air: eve ? [0.56, 0.36, 0.32] : [0.54, 0.51, 0.5], bloom: lv === 2 ? 0.3 : 0.22, thresh: 0.9, tilt: [0.12, 0.93], vig: 0.42, grade, film: lv === 0 ? 0.52 : 1, exp: 0.86, sat: lv === 0 ? 0.98 : 1.08 });
   const g = R3.ovBegin(); if (!g) return;
   const sc = (R3.ppu || 40) / 44;
   for (const p of this.people) {
