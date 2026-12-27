@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     c.on('page',lambda p:p.on('pageerror',lambda e:errors.append(e.stack[:300])))
     c.add_init_script("""const raf=window.requestAnimationFrame;
         window.requestAnimationFrame=f=>f.name==='loop'?0:raf(f);
-        localStorage.setItem('thm-mute','1');""")
+        if(['http:','https:'].includes(location.protocol))localStorage.setItem('thm-mute','1');""")
     p=c.new_page()
     p.route(site,lambda r:r.fulfill(body=legacy,content_type='text/html; charset=utf-8'))
     p.goto(site,wait_until='domcontentloaded',timeout=90000)
