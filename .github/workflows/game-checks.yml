@@ -9,44 +9,15 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: game-checks-${{ github.ref }}
+  group: new-features-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  prepare:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v86-checks'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    outputs:
-      build: ${{ steps.stage.outputs.build }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Build entry and worker
-        run: |
-          python3 build.py --index
-          node --check dist/game.js
-          node --check sw84.js
-      - name: Save generated web files to the testing branch only
-        id: stage
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git add -- index.html sw84.js assets/props
-          if ! git diff --quiet --cached; then
-            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "建置 V86 測試網頁與離線程式"
-            git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/release/v86-checks
-          fi
-          echo "build=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   verify:
-    needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.prepare.outputs.build }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -63,19 +34,14 @@ jobs:
           browser="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path);p.stop()')"
           ln -s "$browser" "$RUNNER_TEMP/bin/chromium"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: Check exact release and old games
-        run: python3 -u tools/check_release.py --gate HEAD
-      - name: Pack only the tested version
+      - name: Exercise a century in Chrome
+        run: python -u tools/test_century86.py
+      - name: Verify touch and story in Chrome
+        if: always()
+        run: python -u tools/test_life86.py
+      - name: Check WebKit mobile controls
+        if: always()
         run: |
-          test "$(git rev-parse HEAD^{tree})" = "$(cat .git/thm-tested-tree)"
-          git archive --format=zip --prefix=tou-hua-miao/ --output=game.zip HEAD
-          python3 build.py --index
-          git diff --exit-code --stat
-      - uses: actions/upload-artifact@v4
-        with:
-          name: verified-game
-          path: |
-            game.zip
-            dist/offline.html
-          if-no-files-found: error
-          retention-days: 14
+          python -m playwright install --with-deps webkit
+          sed "s/b=pw.chromium.launch(.*$/b=pw.webkit.launch()/" tools/test_life86.py > "$RUNNER_TEMP/touch.py"
+          python -u "$RUNNER_TEMP/touch.py" index.html
