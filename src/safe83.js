@@ -97,7 +97,7 @@ const Safe83={
     return `<div class="slots83"><div class="nav81">${[1,2,3].map(i=>{
       let raw=null;try{raw=localStorage.getItem(this.key(i));}catch(_){}
       const d=this.inspect(raw);
-      return `<button type="button" data-file83="${i}" aria-pressed="${i===this.slot}">${i===this.slot?'● ':''}欄位 ${i}<small>${d?'第 '+d.run.month+' 月<br>'+money(d.run.money)+'<br>擴建 Lv.'+(Number(d.run.store?.expand)||0):raw?'需修復':'空白'}</small></button>`;
+      return `<button type="button" data-file83="${i}" aria-pressed="${i===this.slot}">${i===this.slot?'● ':''}欄位 ${i}<small>${d?d.run.month+' 月・第'+d.n+(d.kind==='night'?'晚':'天')+'<br>'+esc(Archive85.location(d))+'<br>'+money(d.run.money)+'<br>'+Math.floor(d.run.cans)+' 罐 · Lv.'+(Number(d.run.store?.expand)||0):raw?'需修復':'空白'}</small></button>`;
     }).join('')}</div><p>${cur?'最後儲存　'+this.date(cur):'每個欄位都有自己的進度和備份。'}</p>
       ${this.conflict?'<p class="warn">其他分頁已更新進度。這個分頁已停止寫入。</p><button class="btn" data-reload83>讀取最新進度</button>':''}
       ${this.damaged?'<p class="warn">主檔校驗失敗，'+(cur?'已找到可用備份。':'請匯入先前的檔案。')+'</p>':''}
@@ -105,8 +105,7 @@ const Safe83={
   },
   bind(card,back,choose){
     const reload=n=>{
-      try{localStorage.setItem('thm-current83',String(n));}
-      catch(_){return Vault81.open(back,'無法切換，請檢查網站儲存權限。');}
+      if(!Tab871.select(n))return Vault81.open(back,'無法固定欄位，請檢查網站儲存權限。');
       Journey82.replacing=true;location.reload();
     };
     for(const b of card.querySelectorAll('[data-file83]'))b.onclick=()=>{
@@ -119,7 +118,7 @@ const Safe83={
     const prev=this.backup();
     if(prev){
       const box=document.createElement('section');box.className='slot81';
-      box.innerHTML=`<div><h3>更新前備份</h3>${esc(saveLabel(prev))}<small>${this.date(prev)}</small></div><button data-old83>還原</button>`;
+      box.innerHTML=`<div><h3>更新前備份</h3>${esc(saveLabel(prev))}<small>${this.date(prev)}<br>${Archive85.summary(prev)}</small></div><button data-old83>還原</button>`;
       box.querySelector('button').onclick=()=>choose(prev,'還原');
       card.insertBefore(box,card.querySelector('.btns'));
     }

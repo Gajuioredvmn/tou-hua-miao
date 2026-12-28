@@ -85,7 +85,7 @@ const Save87={
       if(this.pending!==task||!d)return;
       try{Vault81.write(snapshot);}
       catch(_){warn();if(!get('retry').disabled)note.textContent='仍無法寫入。請先下載救援檔，再檢查可用空間和網站權限。';return;}
-      this.pending=null;Vault81.rescue84=null;
+      this.pending=null;
       Object.assign(run,changes);
       Cloud.save(JSON.parse(snapshot));
       el.close();
@@ -94,7 +94,10 @@ const Save87={
     };
     get('back').onclick=()=>{el.querySelector('div').hidden=false;get('cancel').focus();};
     get('cancel').onclick=()=>{el.querySelector('div').hidden=true;get('back').focus();};
-    get('reload').onclick=()=>{Journey82.replacing=true;location.reload();};
+    get('reload').onclick=()=>{
+      if(!Tab871.pin(ACTIVE83)){note.textContent='無法固定目前欄位，請先匯出檔案，檢查網站儲存權限。';return;}
+      Journey82.replacing=true;location.reload();
+    };
   }
 };
 

@@ -1,4 +1,4 @@
-"""Run with a V79–V86.2 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
+"""Run with a V79–V87 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -79,7 +79,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
       return result;
     }""")
     server.version_html = new
-    protected87=samples[-1]["raw"]
+    # A V87 player can already have a separate pre-upgrade original. Keep it byte for byte.
+    migrated = bool(json.loads(samples[-1]['raw']).get('revision87'))
+    protected87 = samples[0 if migrated else -1]['raw']
+    if migrated:
+        p.evaluate("v=>localStorage.setItem('thm-save-before-v87',v)", protected87)
     for sample in reversed(samples):
         raw = sample['raw']
         before = json.loads(raw)
@@ -121,14 +125,18 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
             key='thm-save-v1-slot'+str(i)
             original=samples[i-1]['raw']
             copy=None if before['release']==86 else original
-            p.evaluate("""([i,k,v])=>{
-              __TH.Journey82.replacing=true;
-              localStorage.setItem('thm-current83',String(i));
-              localStorage.setItem(k,v);
-            }""",[i,key,original])
-            load()
+            p.evaluate("([k,v])=>localStorage.setItem(k,v)",[key,original])
+            # Select from the real menu. Other tabs' defaults must not retarget this tab.
+            p.evaluate("""n=>{
+              document.querySelector('[data-title-files85]').click();
+              document.querySelector('[data-file83="'+n+'"]').click();
+            }""", i)
+            with p.expect_navigation():
+                p.evaluate("document.querySelector('.card.small .primary').click()")
+            p.wait_for_function("window.__TH && __TH.UI.modalOpen", polling=25)
+            assert p.evaluate("__TH.Safe83.slot")==i
             assert p.evaluate("k=>localStorage.getItem(k)",key)==original
-            assert p.evaluate("k=>localStorage.getItem(k+'-before-v87')",key)==original
+            assert p.evaluate("k=>localStorage.getItem(k+'-before-v87')",key)==(None if migrated else original)
             assert p.evaluate("k=>localStorage.getItem(k+'-before-v86')",key)==copy
             p.keyboard.press('Enter')
             p.wait_for_function("__TH.G.scene.kind==='night'",polling=25)

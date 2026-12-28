@@ -104,11 +104,11 @@ function drawLogo(cv, t) {
   });
 }
 { const _m = UI.modal; UI.modal = function (...a) { this.modalEl.classList.remove('op'); return _m.apply(this, a); }; }
-UI.title = function (onStart, save, onContinue) {
-  if (!R3.on) return UI_title0.call(this, onStart, save, onContinue);
+UI.title = function (onStart, save, onContinue, back) {
+  if (!R3.on) return UI_title0.call(this, onStart, save, onContinue, back);
   const html = `<div class="op-top"><canvas class="op-logo" aria-hidden="true"></canvas><h1 class="sr">偷花喵</h1><p>白天招財貓，晚上偷花喵</p></div>
-    <div class="op-foot">${save ? `<p class="op-note">上次玩到 <b>${esc(saveLabel(save))}</b>　現金 ${money(save.run.money || 0)}</p>` : `<p class="op-note">美玲的花店撐不過這個月了。四個晚上，叼鄰居家的花回來賣，湊出月底房租 NT$ 20,000。</p>`}</div>`;
-  const btns = save ? [{ label: '重新開始', onClick: () => this.confirm('重新開始？', '上次的進度會被蓋掉，從第一個月重來。', '重新開始', '算了', ok => { if (ok) onStart(); else this.title(onStart, save, onContinue); }) }, { label: '繼續', primary: true, onClick: onContinue }] : [{ label: '開始', primary: true, onClick: onStart }];
+    <div class="op-foot">${save ? `<p class="op-note"><b>欄位 ${ACTIVE83}　${esc(saveLabel(save))}</b><br>${Archive85.summary(save)}</p>` : `<p class="op-note">美玲的花店撐不過這個月了。四個晚上，叼鄰居家的花回來賣，湊出月底房租 NT$ 20,000。</p>`}</div>`;
+  const btns = save ? [{ label: '重新開始', onClick: () => this.confirm('重新開始？', '上次的進度會被蓋掉，從第一個月重來。', '重新開始', '算了', ok => { if (ok) onStart(); else back(); }) }, { label: '繼續', primary: true, onClick: onContinue }] : [{ label: '開始', primary: true, onClick: onStart }];
   this.modal(html, btns, { cls: 'title' }); this.cardEl.classList.add('opening'); this.modalEl.classList.add('op'); this.cardEl.querySelector('.op-foot').appendChild(this.cardEl.querySelector('.btns'));
 };
 {

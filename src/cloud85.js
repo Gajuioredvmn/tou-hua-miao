@@ -9,7 +9,14 @@ const Cloud85={
     }
     Vault81.export(d);
   },
-  async connect(url,user,secret,signal){
+  checkLocal(expected){
+    if(Save87.pending||Vault81.rescue84||Vault81.incomplete871)
+      throw Error('還有進度未寫入，請先儲存或匯出救援檔。');
+    if(!expected||Safe83.conflict||Safe83.future||Safe83.damaged||G.explore86||
+        Safe83.known!==expected||Archive85.get(SAVE_KEY)!==expected)
+      throw Error('本機進度已變更，未上傳。請重新讀取最新存檔再比較。');
+  },
+  async connect(url,user,secret,signal,expected=Archive85.get(SAVE_KEY)){
     const u=new URL(url);
     if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||!user||user.includes(':')||!secret)
       throw Error('請填入 HTTPS 資料夾、帳號和應用程式密碼。');
@@ -32,6 +39,8 @@ const Cloud85={
       const raw=Safe83.pack(d);
       Vault81.parse(raw,true);
       const headers=remote?{'If-Match':remote.tag}:{'If-None-Match':'*'};
+      // 確認視窗打開後，其他分頁仍可能寫入。送出前直接讀取原欄位再核對。
+      Cloud85.checkLocal(expected);
       const res=await send('PUT',{...headers,'Content-Type':'application/json'},raw);
       if(res.status===412)throw Error('另一台裝置已變更檔案，請重新比較。');
       if(!res.ok)throw Error('上傳未完成，請檢查雲端權限（'+res.status+'）。');
@@ -39,7 +48,7 @@ const Cloud85={
     }};
   },
   open(back,choose){
-    const current=loadSave(),ctrl=new AbortController();
+    const expected=Archive85.get(SAVE_KEY),current=Safe83.inspect(expected),ctrl=new AbortController();
     const exit=()=>{ctrl.abort();back();};
     const row=(label,d)=>`<section class="ep83"><small>${label}</small><h3>${d?esc(saveLabel(d)):'尚無進度'}</h3>
       ${d?`<p>${Safe83.date(d)}<br>${Archive85.summary(d)}</p>`:''}</section>`;
@@ -57,13 +66,16 @@ const Cloud85={
       <div data-result85 aria-live="polite"></div></details>`,
       [{label:'返回存檔',primary:true,onClick:exit}],{pause:true,cls:'journal83 dav85',cancel:0});
     const root=UI.cardEl,q=k=>root.querySelector('[data-'+k+'85]'),btn=q('connect'),box=q('result');
-    if(current)q('share').onclick=()=>this.share(current);
+    if(current)q('share').onclick=()=>{
+      try{this.checkLocal(expected);this.share(current);}
+      catch(e){ctrl.abort();back(e.message);}
+    };
     const fail=err=>{if(box.isConnected)box.textContent=err instanceof TypeError?'連線失敗，請檢查網址、網路和跨來源權限。':err.message;};
     btn.onclick=async()=>{
       btn.disabled=true;box.textContent='正在檢查雲端存檔…';
       const secret=q('secret').value;q('secret').value='';
       try{
-        const link=await this.connect(q('dav').value.trim(),q('user').value.trim(),secret,ctrl.signal);
+        const link=await this.connect(q('dav').value.trim(),q('user').value.trim(),secret,ctrl.signal,expected);
         if(!box.isConnected)return;
         const remote=link.remote?.d;
         box.innerHTML=row('雲端 · '+esc(link.host),remote)+
@@ -71,6 +83,7 @@ const Cloud85={
           (current?'<button class="entry83" data-push85>備份到雲端</button>':'');
         if(remote)q('pull').onclick=()=>{ctrl.abort();choose(remote,'還原');};
         if(current)q('push').onclick=()=>{
+          try{this.checkLocal(expected);}catch(e){return fail(e);}
           UI.confirm('上傳欄位 '+ACTIVE83+'？',link.host+'　'+(remote?'將取代雲端的「'+saveLabel(remote)+'」。':'將建立一份新備份。')+
             (remote?.t>current.t?'雲端進度比較新，請仔細核對。':''),'確定上傳','取消',async ok=>{
             if(!ok)return exit();

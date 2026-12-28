@@ -35,15 +35,16 @@ const Progress86={
     if(Safe83.conflict)return '其他分頁已更新，請從存檔重新載入。';
     if(Vault81.rescue84)return '最近寫入失敗，請先匯出救援檔。';
     if(Day84.note?.classList.contains('fail84'))return '儲存失敗，請檢查空間與網站權限。';
-    return this.last?'最後成功儲存　'+this.stamp(this.last):'等待安全存檔點';
+    return this.last?(this.partial?'已儲存本次變更　':'最後成功儲存　')+this.stamp(this.last):'等待安全存檔點';
   },
   stamp(t){return new Date(t).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});},
   indicator(el){
     el.classList.remove('fail84');
-    el.textContent=G.explore86?'自由探索 · 不存檔':this.last?'✓ 已儲存 '+this.stamp(this.last):'等待存檔點';
+    el.textContent=G.explore86?'自由探索 · 不存檔':this.last?(this.partial?'✓ 已儲存本次變更 ':'✓ 已儲存 ')+this.stamp(this.last):'等待存檔點';
     this.place();
   },
-  saved(d){
+  saved(d,partial=false){
+    this.partial=partial;
     this.last=d.t||Date.now();
     if(typeof document!=='undefined'&&UI.toastEl)Day84.status(true);
   },
@@ -72,7 +73,7 @@ const Progress86={
       <small>珍藏以最後一次成功寫入為準。清除網站資料也會清除珍藏，請另存重要進度。</small>`;
     const get=k=>area.querySelector('[data-'+k+'86]');
     get('keep').onclick=()=>UI.confirm(fav?'取代此欄的珍藏？':'將這份進度放進珍藏？',
-      saveLabel(d)+' · '+money(d.run.money)+' · '+Safe83.date(d)+(fav?'。這會取代原來的珍藏。':''),'確定珍藏','取消',
+      saveLabel(d)+' · '+Archive85.summary(d)+' · '+Safe83.date(d)+(fav?'。這會取代原來的珍藏。':''),'確定珍藏','取消',
       ok=>Vault81.open(back,!ok?'':this.keep(raw,old)?'已珍藏，不會被自動存檔覆蓋。':'珍藏未更新，請檢查空間或其他分頁。'));
     if(fav){
       get('take').onclick=()=>choose(fav,'還原');

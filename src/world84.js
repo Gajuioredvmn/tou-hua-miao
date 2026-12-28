@@ -120,7 +120,7 @@ const World84={
     link('page',b=>show(+b.dataset.page84));
     link('letter',b=>UI.confirm('把訂單'+b.textContent+'？','這次選擇會決定故事的尾聲。','確定','再想想',ok=>ok?finish((t,v)=>{if(t.reply||t.seen!==3)return false;t.reply=+b.dataset.letter84;v.stamps+=3;return true;},'找回了第一張訂單！花章 +3'):show(0)));
     link('room',()=>UI.confirm('擴建'+ext[o.extension]+'？','使用 '+cost+' 枚花章，家具保留在原位。','施工','取消',ok=>ok?finish((t,v)=>{if(v.stamps<cost||t.extension!==o.extension)return false;t.extension++;v.stamps-=cost;return true;},'新空間已開放。'):show(1)));
-    link('arrange',()=>Layout81.open(r,()=>show(1),sc.finished84||sc.evening?()=>saveGame('shop',n):undefined));
+    link('arrange',()=>Layout81.open(r,()=>show(1),sc.finished84||sc.evening?()=>saveGame('shop',n,undefined,undefined,{rollback:true}):undefined));
     link('endless',()=>finish(t=>{if(billing()||!this.unlocked(r))return false;t.free=!t.free;return true;},o.free?'進度已保留。':'開始自由經營。'));
     const cv=root.querySelector('canvas');
     if(cv)this.sky(cv);

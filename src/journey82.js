@@ -28,7 +28,7 @@ const Journey82 = {
     if(sent&&z instanceof Home&&z.D?.alley?.out&&!s.cat.carry.length)return 'home';
     return false;
   },
-  save(s,sent=false) {
+  save(s,sent=false,options) {
     const inside=this.inside85(s,sent);
     if(!inside&&!this.ready(s)) return;
     try {
@@ -40,8 +40,8 @@ const Journey82 = {
         // 主街出口另存，舊版仍可在入口接續。室內與街道使用不同的座標單位。
         if(inside==='lane')mid.lane87=Neighborhood85.capture87(z);
       }else if(inside==='expo')mid.expo85=z.checkpoint85();
-      if(!this.valid(mid)) return;
-      const ok=saveGame('night',s.n,mid);
+      if(!this.valid(mid)){if(!options?.rollback)Vault81.incomplete871=true;Day84.status(false);return false;}
+      const ok=saveGame('night',s.n,mid,undefined,options);
       if (ok) { s.savedAt82=s.time; s.savedCount82=s.deposited.length; }
       s.since82=0;
       return ok;

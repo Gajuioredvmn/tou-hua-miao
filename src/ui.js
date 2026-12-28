@@ -377,7 +377,7 @@ const UI = {
   shop(run, done, n) {
     // 月初從上一個月的第 5 天進入這裡，存的是即將出門的那一晚。
     if(G.scene?.kind==='day')G.scene.finished84=true;
-    const checkpoint = () => saveGame('shop', n, undefined, undefined, ()=>render(false));
+    const checkpoint = () => saveGame('shop', n, undefined, undefined, {retry:()=>render(false)});
     const st = storeOf(run);
     let tab = 'store', pickIdx = -1, BD = {};
     const render = (save = true) => {
@@ -432,7 +432,7 @@ const UI = {
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
         </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button><button class="entry83" data-hub85>巷弄日記</button><button class="entry83" data-life86>第二人生</button><button class="entry83" data-yard85>花喵庭院</button></div>':''}${body}`;
-      this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), () => saveGame('shop',n)) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), () => saveGame('shop',n,undefined,undefined,{rollback:true})) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
       const life=this.cardEl.querySelector("[data-life86]");
       if(life)life.onclick=()=>Life86.open(run,()=>render(false));
       const open85=this.cardEl.querySelector('[data-hub85]'),yard85=this.cardEl.querySelector('[data-yard85]');
@@ -567,15 +567,15 @@ const UI = {
     this.modal(html, [{ label: '出門 0 元購', primary: true, onClick: done }], { cls: 'brief' });
     this.cardEl.querySelectorAll('[data-gangt]').forEach(b => b.addEventListener('click', () => { SFX.play('ui'); cycleGangTarget(run, b.dataset.gangt); const sc = this.cardEl.scrollTop; this.brief(n, run, done); this.cardEl.scrollTop = sc; }));
   },
-  title(onStart, save, onContinue) {
+  title(onStart, save, onContinue, back) {
     const html = `<div class="title-logo">${R3.on ? '<canvas class="title-cat" width="336" height="224" aria-hidden="true"></canvas>' : `<img src="${G.icons.catBig}" alt="">`}<h1>偷花喵</h1></div>
       <p class="tag">白天招財貓，晚上偷花喵</p>
       <p class="lead">美玲的花店撐不過這個月了。四個晚上，叼鄰居家的花回來賣，湊出月底房租 NT$ 20,000。</p>
       <ul class="howto-mini"><li>拖曳畫面移動，推到底奔跑</li><li>白天靠近客人偷聽情報</li><li>被發現就賣萌</li></ul>`;
     if (save) {
-      const html2 = html + `<p class="save-note"><b>${esc(saveLabel(save))}</b><br>${Archive85.summary(save)}</p>`;
+      const html2 = html + `<p class="save-note"><b>欄位 ${ACTIVE83}　${esc(saveLabel(save))}</b><br>${Archive85.summary(save)}</p>`;
       this.modal(html2, [
-        { label: '重新開始', onClick: () => this.confirm('重新開始？', '正式進度會重新開始。珍藏存檔仍會保留。', '重新開始', '算了', ok => { if (ok) onStart(); else this.title(onStart, save, onContinue); }) },
+        { label: '重新開始', onClick: () => this.confirm('重新開始？', '正式進度會重新開始。珍藏存檔仍會保留。', '重新開始', '算了', ok => { if (ok) onStart(); else back(); }) },
         { label: '繼續', primary: true, onClick: onContinue },
       ], { cls: 'title' });
       return;
@@ -630,7 +630,39 @@ function newRun() {
   };
 }
 // ---------- 存檔：每次天亮、天黑出門時自動存在這台裝置的瀏覽器 ----------
-const ACTIVE83 = (()=>{try{const x=+localStorage.getItem('thm-current83');return x===2||x===3?x:1;}catch(_){return 1;}})();
+// 共用的欄號只供新分頁選預設值。重新整理、救援和還原都留在原分頁的欄位。
+const Tab871={
+  key:'thm-tab871',
+  pin(n){
+    try{
+      sessionStorage.setItem(this.key,String(n));
+      if(+sessionStorage.getItem(this.key)===n&&!history.state?.thmSlot871)return true;
+    }catch(_){}
+    // 部分隱私模式不提供 sessionStorage，保留在此頁的瀏覽紀錄。
+    try{
+      history.replaceState({...history.state,thmSlot871:n},'');
+      return history.state.thmSlot871===n;
+    }catch(_){return false;}
+  },
+  read(){
+    let n;
+    try{n=history.state?.thmSlot871||Number(sessionStorage.getItem(this.key));}catch(_){}
+    if(![1,2,3].includes(n)){
+      try{n=Number(localStorage.getItem('thm-current83'));}catch(_){}
+      if(n!==2&&n!==3)n=1;
+    }
+    this.pin(n);
+    return n;
+  },
+  select(n){
+    if(!this.pin(n))return false;
+    if(n!==ACTIVE83){
+      try{localStorage.setItem('thm-current83',String(n));}catch(_){}
+    }
+    return true;
+  }
+};
+const ACTIVE83=Tab871.read();
 const SAVE_KEY = 'thm-save-v1'+(ACTIVE83===1?'':'-slot'+ACTIVE83);
 const PRE_V80_KEY = 'thm-save-before-v80';
 // 在 Claude 裡打開時，同時存到這個遊戲自己的雲端資料庫（每個人私有的那一格），
@@ -672,7 +704,7 @@ const Cloud = {
     } catch (e) { return null; }
   },
 };
-function saveGame(kind, n, mid82, day84, retry) {
+function saveGame(kind, n, mid82, day84, {retry,rollback}={}) {
   if (!G.run||Save87.pending||G.explore86) return false;
   if(Safe83.conflict){if(retry)Save87.hold(null,retry);return false;}
   Season83.make(G.run);
@@ -681,11 +713,15 @@ function saveGame(kind, n, mid82, day84, retry) {
   let snapshot;
   try {
     snapshot = JSON.stringify(p);
-    Vault81.write(snapshot); stored = true; Vault81.rescue84=null;
+    Vault81.write(snapshot); stored = true;
   } catch (e) {
     // 配額不足或瀏覽器禁止寫入時，仍可在這個分頁匯出最近的完整快照。
     if(retry){Save87.hold(snapshot,retry);return false;}
-    if(!Safe83.conflict&&snapshot)Save87.rescue(snapshot);
+    // 可以撤回的操作由呼叫端復原。不要把未成立的交易存成救援檔。
+    if(!rollback&&!Safe83.conflict){
+      Vault81.incomplete871=true;
+      if(snapshot)Save87.rescue(snapshot);
+    }
     if (!Safe83.conflict && !window.claude?.use) UI.toast(Vault81.rescue84?
       '寫入失敗。離開前請到「存檔」匯出救援檔。':'無法儲存，請檢查裝置空間與網站權限。',5200);
   }
@@ -732,9 +768,12 @@ function loadSave(backupLegacy = false) {
 }
 function clearSave() { if(Save87.pending)return; try { Safe83.guard();Archive85.pin();localStorage.removeItem(SAVE_KEY); Safe83.written(null); } catch (e) { return; } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
 function saveLabel(d) {
+  return saveTime871(d)+'・'+Archive85.location(d);
+}
+function saveTime871(d) {
   const m = d.run.month || 1, n = d.n || 1;
   if (d.kind === 'shop') return `第${cn(m)}個月・第${NUM[n]}天傍晚`;
-  if (d.kind === 'night' && d.mid82) return `第${cn(m)}個月・第${NUM[n]}晚 ${fmtTime(d.mid82.time)}`+(Neighborhood85.name87(d.mid82.lane87)?'・'+Neighborhood85.name87(d.mid82.lane87):'');
+  if (d.kind === 'night' && d.mid82) return `第${cn(m)}個月・第${NUM[n]}晚 ${fmtTime(d.mid82.time)}`;
   if (d.kind === 'night') return `第${cn(m)}個月・第${NUM[n]}晚出門前`;
   if (d.day84?.step===86) return '第'+cn(m)+'個月・租金已結算';
   if (d.day84) return '第'+cn(m)+'個月・第'+NUM[n]+'天'+(d.day84.step>=81?'收店':'營業中');

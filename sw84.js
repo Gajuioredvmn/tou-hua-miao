@@ -14,10 +14,10 @@ const Integrity87={
 // 只管理同目錄遊戲頁與有版本檔名的道具。存檔、其他遊戲及外部來源不在此範圍內。
 const root84=self.registration.scope;
 const prefix84='thm-page-'+root84;
-const page84=prefix84+'17740602f2827af4';
+const page84=prefix84+'91ffbe41b2640aef';
 const packs84='thm-models-'+root84;
 const entry84=root84+'index.html';
-const pageOK87=res=>Integrity87.matches(res,'23VDeWJ1q9mI5oxKhDK0k5vYeMdsZA8WMYf5GHZZVK4=','text/html');
+const pageOK87=res=>Integrity87.matches(res,'TXHeFHf4cYocsWTbKPqsqM/ZMmW21ZWKGkLp1WOFgGg=','text/html');
 
 async function repairPage87(){
   const cache=await caches.open(page84);
@@ -44,7 +44,7 @@ async function navigate87(req){
       if(await pageOK87(res))return res;
       // 允許取得更新版本，切換離線版前由新工作程式核對新頁面。
       const html=await res.clone().text(),id=/const THM_BUILD85="([a-f0-9]{16})";const PROP_PACKS83=/.exec(html)?.[1];
-      if(id&&id!=='17740602f2827af4'&&html.trimEnd().endsWith('</html>'))return res;
+      if(id&&id!=='91ffbe41b2640aef'&&html.trimEnd().endsWith('</html>'))return res;
     }
   }catch(_){}
   const prev=await caches.match(entry84,{cacheName:page84}).catch(()=>null);
@@ -78,6 +78,6 @@ self.addEventListener('fetch',e=>{
 
 self.addEventListener('message',e=>{
   if(!e.ports[0])return;
-  if(e.data==='thm-build85')e.ports[0].postMessage('17740602f2827af4');
-  if(e.data==='thm-check87-17740602f2827af4')e.waitUntil(repairPage87().catch(()=>false).then(ok=>e.ports[0].postMessage(ok)));
+  if(e.data==='thm-build85')e.ports[0].postMessage('91ffbe41b2640aef');
+  if(e.data==='thm-check87-91ffbe41b2640aef')e.waitUntil(repairPage87().catch(()=>false).then(ok=>e.ports[0].postMessage(ok)));
 });

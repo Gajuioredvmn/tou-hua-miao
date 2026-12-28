@@ -14,3 +14,44 @@
 .hold87 button:focus-visible { outline:3px solid var(--petal);outline-offset:2px }
 .hold87 [data-reload87] { color:#ffabaa }
 @media(max-height:420px) { .hold87 { max-height:96vh;padding:12px 16px }.hold87 h2 { font-size:18px }.hold87 p { font-size:14px } }
+.card.title .recover871 {
+  display:block;width:100%;margin:10px auto 0;padding:9px 6px;
+  font:15px/1.5 var(--font-ui);border:1px solid #ffcd8399;border-radius:12px;
+  color:#ffda94;background:#402e38;cursor:pointer;
+}
+.card.title .recover871 small {display:block;color:#ffeacf;font-size:13px}
+.card.title .recover871:focus-visible {outline:2px solid var(--lamp)}
+.card.title .save-note,.folio81 .slots83 small {line-height:1.6;font-variant-numeric:tabular-nums}
+.folio81 .slots83 small {margin-top:4px;font-size:clamp(12px,3.3vw,14px);font-weight:400}
+.card.title.opening .recover871 {margin:0 auto 10px;background:#36263af5}
+#modal .card.title.recovery871 .btns {position:static}
+#modal .card.title.recovery871:not(.opening) .btns {margin-bottom:0;padding-bottom:5px}
+.card.title.recovery871 .op-note {background:#12162ab5;border-radius:10px;padding:5px}
+@media(max-width:359px) {
+  .card.title .save-note {font-size:12.5px;padding-inline:6px;text-wrap:balance}
+  .card.title .recover871 small {font-size:12px}
+}
+@media(max-height:620px) {
+  .card.title.recovery871:not(.opening) .title-logo img {width:50px}
+  .card.title.recovery871:not(.opening) .title-logo h1 {font-size:36px}
+}
+@media(max-height:710px) {
+  .card.title.recovery871 .howto-mini,.card.title.recovery871 .lead {display:none}
+}
+@media(max-height:460px) {
+  #modal .card.title.recovery871 {max-height:100dvh;padding-block:8px}
+  .card.title.recovery871 .title-logo {flex-direction:row;justify-content:center}
+  .card.title.recovery871 .title-logo img {width:46px}
+  .card.title.recovery871 .title-logo h1 {font-size:30px}
+  .card.title.recovery871 .tag,.card.title.recovery871 .op-top p {display:none}
+  .card.title.recovery871 .op-logo {width:min(42vh,60vw)}
+  .card.title.recovery871 .recover871 {padding:5px}
+  .card.title.recovery871 .op-note {font-size:13px;line-height:1.45;margin-bottom:6px}
+}
+@media(max-width:420px) {
+  .folio81 .slot81 {flex-wrap:wrap}
+  .folio81 .slot81>div {flex:1 1 100%}
+  .folio81 .slot81 button {width:100%;min-height:40px}
+  .folio81 .slots83 .nav81 {gap:4px}
+  .folio81 .slots83 small {letter-spacing:0}
+}

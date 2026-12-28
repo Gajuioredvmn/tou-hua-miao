@@ -43,12 +43,12 @@ const Day84={
       a.seat=SF_SEATS[a.C.seat];a.put(a.seat[0],a.seat[1],0,'down');a.kiss=!!m.kiss;
     }
   },
-  save(s){
+  save(s,options){
     if(s!==G.scene||s.kind!=='day'||s.evening||s.finished84||s.monthStart||s.settling84||
         s.run!==G.run||Journey82.replacing||Safe83.conflict||s.hold84)return;
     const m=this.capture(s);
-    if(!this.valid(m)){this.status(false);return false;}
-    const ok=saveGame('day',s.n,undefined,m);
+    if(!this.valid(m)){if(!options?.rollback)Vault81.incomplete871=true;this.status(false);return false;}
+    const ok=saveGame('day',s.n,undefined,m,options);
     if(ok){s.clock84=0;s.dirty84=false;}
     return ok;
   },
@@ -98,11 +98,11 @@ const Day84={
     }
     yield* s.closeShop();s.step84=80;
   },
-  flush(){
+  flush(options){
     const s=G.scene;
     if(!s||G.explore86||Journey82.replacing)return;
-    if(s.kind==='day')return this.save(s);
-    if(s.kind==='night')return Journey82.save(s);
+    if(s.kind==='day')return this.save(s,options);
+    if(s.kind==='night')return Journey82.save(s,false,options);
   },
   status(ok){
     if(typeof document==='undefined'||!UI.toastEl||G.explore86)return;

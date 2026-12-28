@@ -1,4 +1,4 @@
-"""Check the built site and three slots each from V85, V86.1 and V86.2 in a fresh browser. Never access a real profile."""
+"""Check the built site and three slots each from V85, V86.1, V86.2 and V87 in a fresh browser. Never access a real profile."""
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -83,7 +83,8 @@ def upgrade(b,label,previous=None):
             r.money=49580+i;
             if(!J.save(s))throw Error('cannot create fixture');
             const value=localStorage.getItem(Z.key(1));
-            if(JSON.parse(value).release!==version)throw Error('wrong fixture version');
+            const record=JSON.parse(value);
+            if(record.release!==Math.min(version,86)||(version===87&&!record.revision87))throw Error('wrong fixture version');
             localStorage.setItem(Z.key(i),value);records.unshift(value);
         }
         J.replacing=true;return records;
@@ -94,12 +95,14 @@ def upgrade(b,label,previous=None):
           for (let i=1;i<=3;i++) {
             const key=__TH.Safe83.key(i);
             localStorage.setItem(i===1?'thm-save-before-v86':key+'-before-v86',previous[i-1]);
+            if(JSON.parse(raw[i-1]).revision87)
+              localStorage.setItem(i===1?'thm-save-before-v87':key+'-before-v87',previous[i-1]);
             localStorage.setItem(key+'-favorite86',raw[i%3]);
           }
         }""",[raw,previous])
     p.close()
     def archives(n):
-        assert p.evaluate('localStorage.getItem(__TH.Archive85.key87())')==raw[n-1]
+        assert p.evaluate('localStorage.getItem(__TH.Archive85.key87())')==(previous if version==87 else raw)[n-1]
         assert p.evaluate('localStorage.getItem(__TH.Archive85.key())')==(previous or raw)[n-1]
         if previous:
             assert p.evaluate('localStorage.getItem(__TH.Progress86.key)')==raw[n%3]
@@ -146,5 +149,6 @@ with sync_playwright() as pw:
     old=upgrade(b,'V85')
     upgrade(b,'V86.1',old)
     upgrade(b,'V86.2',old)
+    upgrade(b,'V87',old)
     b.close()
 if not opt.live:server.shutdown()

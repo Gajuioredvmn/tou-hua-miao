@@ -4,9 +4,20 @@ const Archive85={
   key(){return ACTIVE83===1?'thm-save-before-v86':SAVE_KEY+'-before-v86';},
   key87(){return ACTIVE83===1?'thm-save-before-v87':SAVE_KEY+'-before-v87';},
   get(k){try{return localStorage.getItem(k);}catch(_){this.blocked=true;return null;}},
+  location(d){
+    if(d.kind!=='night')return '美玲花店';
+    const m=d.mid82;
+    if(!m)return '花店門口';
+    if(m.expo85)return '花博夜館';
+    const lane=Neighborhood85.name87(m.lane87);
+    if(lane)return lane;
+    const x=m.cat.x/TS,y=m.cat.y/TS;
+    const near=Neighborhood85.places.find(p=>Math.hypot(x-p.gate[0],y-p.gate[1])<=2);
+    return near?near.alley+'入口':'主街'+(y<15?'北段':y<28?'中段':'南段');
+  },
   summary(d){
     const r=d.run,st=r.store||{};
-    return `${money(r.money)}　·　花店擴建 Lv.${Number(st.expand)||0}　·　${Math.floor(r.cans)} 罐`;
+    return `${money(r.money)} · ${Math.floor(r.cans)} 罐 · 花店擴建 Lv.${Number(st.expand)||0}`;
   },
   open(){
     if(this.openTask)return this.openTask;
@@ -56,17 +67,25 @@ const Archive85={
         };
       }
       tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
-    })).then(()=>{
-      if(G.scene?.kind!=='title'||!UI.cardEl?.classList.contains('title'))return;
-      const raw=this.get(SAVE_KEY),latest=this.best(),saved=Safe83.inspect(raw);
-      if(latest&&(!saved||latest.t>saved.t)){
-        const btn=UI.cardEl.querySelector('[data-title-files85]');
-        if(btn)btn.textContent='存檔・可救回進度';
-        const p=document.createElement('p');
-        p.className='warn';p.textContent='找到可復原的備份，請先到「存檔」核對。';
-        btn?.parentNode.before(p);
-      }
-    });
+    }));
+  },
+  newer(saved){
+    if(Safe83.future||Safe83.conflict)return null;
+    const latest=this.copies(saved)[0];
+    return latest&&(!saved||latest.d.t>(saved.t||0))?latest:null;
+  },
+  // 每次回到標題都重新核對。非同步讀取結束時不打擾已經進入其他畫面的玩家。
+  async notice(btn,files){
+    await this.pending;
+    if(!btn.isConnected||G.scene?.kind!=='title')return;
+    const saved=Safe83.inspect(this.get(SAVE_KEY)),latest=this.newer(saved);
+    if(!latest)return;
+    const b=document.createElement('button');
+    b.type='button';b.className='recover871';b.dataset.recover871='';
+    b.textContent=(saved?'發現較新的':'找到可救回的')+(latest.rescue?'救援檔':'備份')+' · 欄位 '+ACTIVE83;
+    const detail=document.createElement('small');
+    detail.textContent=money(latest.d.run.money)+' · '+Safe83.date(latest.d)+'　查看 ›';
+    b.append(detail);b.onclick=files;btn.closest('.title')?.classList.add('recovery871');btn.parentNode.before(b);
   },
   backup(raw,d){
     // 不搬移、不改寫任何舊欄位。保留首次開啟 V87 時的原文，資料庫副本也只建立一次。
@@ -98,15 +117,16 @@ const Archive85={
     try{localStorage.setItem(SAVE_KEY+'-prior85',raw);}catch(_){}
     this.mirror(raw,'prior');
   },
-  copies(){
-    const list=[],seen=new Set();
-    const add=(label,d)=>{
+  copies(exclude){
+    const id=d=>JSON.stringify([d.kind,d.n,d.run,d.day84,d.mid82]);
+    const list=[],seen=new Set(exclude?[id(exclude)]:[]);
+    const add=(label,d,rescue=false)=>{
       if(!d)return;
-      const key=JSON.stringify([d.kind,d.n,d.run,d.day84,d.mid82]);
+      const key=id(d);
       if(seen.has(key))return;
-      seen.add(key);list.push({label,d});
+      seen.add(key);list.push({label,d,rescue});
     };
-    add('寫入失敗時的救援檔',Safe83.inspect(this.items.rescue));
+    add('寫入失敗時的救援檔',Safe83.inspect(this.items.rescue),true);
     add('本機獨立副本',Safe83.inspect(this.items.last));
     add('主檔異常前',Safe83.inspect(this.items.protected));
     add('重開或還原前',Safe83.inspect(this.get(SAVE_KEY+'-prior85'))||Safe83.inspect(this.items.prior));
@@ -133,10 +153,8 @@ const Archive85={
     await this.pending;
     const target=card.querySelector('[data-diagnosis85]');
     if(!target||!target.isConnected)return;
-    const raw=this.get(SAVE_KEY),saved=Safe83.inspect(raw),copies=this.copies();
-    const other=copies.filter(({d})=>!saved||JSON.stringify([saved.run,saved.day84,saved.mid82,saved.kind,saved.n])!==
-      JSON.stringify([d.run,d.day84,d.mid82,d.kind,d.n]));
-    const newest=other[0],suggest=!!newest&&(!saved||newest.d.t>saved.t);
+    const saved=Safe83.inspect(this.get(SAVE_KEY)),other=this.copies(saved);
+    const newest=other[0],suggest=!!newest&&(!saved||newest.d.t>(saved.t||0));
     const state=this.unavailable?'獨立備份不可用':this.items.last&&Safe83.inspect(this.items.last)?'本機副本可讀':'尚無獨立副本';
     target.innerHTML=`<div class="stamp83"><b>存檔健檢</b><small>${state}</small></div>
       <p>${this.report()}</p>

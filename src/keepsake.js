@@ -7,7 +7,7 @@ const Vault81 = {
       return Array.isArray(a) ? a.map(x=>Safe83.inspect(JSON.stringify(x))).filter(Boolean).slice(0,3) : [];
     } catch (_) { return []; }
   },
-  write(raw) {
+  write(raw,partial=false) {
     if(Save87.pending&&Save87.pending.snapshot!==raw)throw Error('請先處理尚未寫入的進度。');
     Safe83.guard();
     const input=Safe83.unpack(JSON.parse(raw));
@@ -22,7 +22,8 @@ const Vault81 = {
       Safe83.changed();throw Error('寫入後核對失敗。');
     }
     Safe83.written(raw);
-    Progress86.saved(current);
+    if(!partial){this.rescue84=null;this.incomplete871=false;}
+    Progress86.saved(current,partial);
     if (!old && !previous.length) return;
     const id = d => JSON.stringify([d.kind,d.n,d.run,d.mid82,d.day84]);
     // 同晚的定時存檔只留上一個時間點，給出門前、傍晚等進度保留空間。
@@ -46,6 +47,21 @@ const Vault81 = {
   patch(run, keys, retry) {
     const d=loadSave()||(retry&&Archive85.blocked?Safe83.inspect(Safe83.known):null);
     if (Save87.pending||G.explore86)return false;
+    // 之前有完整進度尚未寫入時，不可只把新欄位併到過期的主檔。
+    // 請場景重新擷取營收、庫存、人物位置等同一時刻的完整狀態。
+    if((this.incomplete871||this.rescue84)&&!Safe83.conflict){
+      const s=G.scene;
+      if(run===G.run&&s?.run===run&&!Journey82.replacing){
+        if(s.kind==='town'||s.kind==='day'&&(s.finished84||s.evening)){
+          const day=s.n===5&&run.night===0?1:s.n;
+          return saveGame('shop',day,undefined,undefined,{retry,rollback:!retry});
+        }
+        if(!retry&&Day84.flush({rollback:true})===true)return true;
+      }
+      if(retry)Save87.hold(null,retry);
+      else Day84.status(false);
+      return false;
+    }
     if (!d||Safe83.conflict) {
       if(retry)Save87.hold(null,retry);
       return false;
@@ -53,7 +69,7 @@ const Vault81 = {
     for (const key of keys) d.run[key]=run[key];
     d.t=Date.now(); d.release=86;
     let snapshot;
-    try { snapshot=JSON.stringify(d); this.write(snapshot); }
+    try { snapshot=JSON.stringify(d); this.write(snapshot,true); }
     catch (_) {
       if(retry)Save87.hold(snapshot,retry);
       else {Day84.status(false);UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500);}
@@ -180,7 +196,7 @@ const Vault81 = {
       <article class="check85" data-diagnosis85>正在核對進度與備份…</article>
       <article data-vault86 class="vault86"></article>
       <nav class="nav81"><button data-cloud85>換裝置・雲端備份</button></nav>
-      ${rescue?`<section class="slot81"><div><h3>這次尚未寫入</h3>${esc(saveLabel(rescue))}<small>${Safe83.date(rescue)}　${money(rescue.run.money)}</small></div>
+      ${rescue?`<section class="slot81"><div><h3>這次尚未寫入</h3>${esc(saveLabel(rescue))}<small>${Safe83.date(rescue)}<br>${Archive85.summary(rescue)}</small></div>
       <button data-rescue84>匯出救援檔</button></section><p class="warn">關頁後這份暫存會消失。請先匯出，再於有儲存空間時匯入。</p>`:''}
       ${Offline84.supported?'<nav class="nav81"><button data-offline84></button></nav>':''}
       <p>匯出目前存檔，就可以到新裝置匯入。白天成交、晚上送花及暫停時自動存檔。追逐、小遊戲與劇情轉場會等到安全時再存。</p>
@@ -200,14 +216,14 @@ const Vault81 = {
       this.open(back,result===true?(G.scene.kind==='day'?'已儲存花店營收、庫存和目前進度。':'已記錄 '+fmtTime(G.scene.time)+(G.scene.zone?.def?.lane85?' '+G.scene.zone.def.name:'')+' 的位置和花朵。'):result===false?'無法寫入，請檢查儲存空間。':G.scene.kind==='day'?'劇情或帳款結算中。完成後會自動存檔，中途離開會從上個存檔點續玩。':'請先回到巷子，等花喵站穩、脫離追逐再儲存。');
     };
     const choose = (s, verb) => {
-      UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
+      UI.confirm(verb+'這份進度？',saveLabel(s)+'，'+Archive85.summary(s)+'。將取代欄位 '+ACTIVE83+' 的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{
         if (!ok) return this.open(back);
+        if(!Tab871.pin(ACTIVE83))return this.open(back,'無法固定目前欄位，請檢查網站儲存權限。');
         Archive85.pin();s.t = Date.now(); s.release = 86;
         try { this.write(JSON.stringify(s)); }
         catch (_) { return this.open(back,'儲存失敗，原有進度仍在。請檢查瀏覽器儲存空間。'); }
         // reload 會觸發 pagehide。不可把還原前仍在執行的夜晚重新覆寫回去。
         Journey82.replacing=true;
-        try{localStorage.setItem('thm-current83',String(ACTIVE83));}catch(_){}
         Cloud.save(s);
         location.reload();
       });
@@ -241,7 +257,17 @@ const Vault81 = {
   const title = UI.title;
   UI.title = function (...args) {
     const files=()=>Vault81.open(()=>this.title(...args));
-    const show=()=>Safe83.damaged?files():args[2]?.();
+    const show=async()=>{
+      if(Safe83.damaged)return files();
+      await Archive85.pending;
+      if(Safe83.conflict)return files();
+      const latest=Archive85.newer(args[1]);
+      if(!latest?.rescue)return args[2]?.();
+      UI.modal(`<h2>發現較新的救援檔</h2><p>欄位 ${ACTIVE83} 的原存檔還在。請核對上次未寫入的進度。</p>
+        <p>原存檔　${money(args[1].run.money)}<br>救援檔　${money(latest.d.run.money)}</p>`,
+        [{label:'返回',onClick:()=>this.title(...args)},{label:'繼續原存檔',onClick:args[2]},
+         {label:'檢查救援檔',primary:true,onClick:files}],{cls:'small',cancel:0});
+    };
     const start=async()=>{
       if(!args[1]){
         await Archive85.pending;
@@ -254,7 +280,7 @@ const Vault81 = {
       }
       args[0]();
     };
-    title.call(this,start,args[1],show);
+    title.call(this,start,args[1],show,()=>this.title(...args));
     if(Safe83.damaged&&args[1])this.cardEl.querySelector('.primary').textContent='檢查備份';
     const b = document.createElement('button');
     b.className='btn'; b.dataset.titleFiles85='';b.textContent='存檔'; b.type='button';
@@ -262,6 +288,7 @@ const Vault81 = {
     Progress86.title(this.cardEl,()=>this.title(...args));
     this.cardEl.querySelector('.btns').appendChild(b);
     if (ACTIVE83!==1) b.textContent='存檔・'+ACTIVE83;
+    Archive85.notice(b,files);
     if(Safe83.future){
       const note=document.createElement('p');note.className='warn';note.textContent=Archive85.report();
       b.parentNode.before(note);this.cardEl.querySelector('.primary').disabled=true;
