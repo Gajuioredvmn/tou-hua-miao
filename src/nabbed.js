@@ -110,7 +110,7 @@ function nab(sc, o, cb) {
 }
 {
   const P = NightScene.prototype, up = P.update, r3 = P.render3D; P.update = function (dt) { const n = this.nab; if (n) { n.update(dt); if (n.done) { this.nab = null; n.cb(); } return; } return up.call(this, dt); };
-  P.render3D = function () { const n = this.nab, on = !!n; if (on !== !!this.nabOn) { this.nabOn = on; document.body.classList.toggle('cuteon', on); document.body.classList.toggle('cuteplay', on); if (!on) CT_FL.clear(); } if (on) { R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(); n.render3D(g, R3.W, R3.H); } return; } return r3.call(this); };
+  P.render3D = function () { const n = this.nab, on = !!n; if (on !== !!this.nabOn) { this.nabOn = on; document.body.classList.toggle('cuteon', on); document.body.classList.toggle('cuteplay', on); if (!on) CT_FL.clear(); } if (on) { R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(true); n.render3D(g, R3.W, R3.H); } return; } return r3.call(this); };
   const lostOf = (c, z) => c.carry.filter(f => f.pot && f.pot.zone === z).map(f => f.t);
   // 公園、隔壁巷
   const z0 = zoneCaughtDefault; zoneCaughtDefault = function (z, n) { const sc = z.sc, l = lostOf(sc.cat, z.id); nab(sc, { who: PEOPLE[n.key] ? n.key : 'patrol', place: z.id === 'park' ? 'park' : 'nb', end: 'sewer', lost: l, note: l.length ? '被丟回下水道，花也被沒收了' : '被丟回下水道了' }, () => z0(z, n)); };

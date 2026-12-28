@@ -141,7 +141,7 @@ CuteGame.prototype.render3D = function (g, W, H) {
   if (S.say) { S.sayT += dt; if (S.sayT > S.sayD) S.say = null; else { const k = Math.min(1, S.sayT / 0.16, (S.sayD - S.sayT) / 0.12), top = S.manTop || L.fy - L.K * 54, mX = S.hX || (S.manX || L.mx) - L.K, mY = S.hY || top + L.K * 18; CT.bubble(g, S.say, mX - L.K * 24, Math.max(L.top + 122, mY - L.K * 4), clamp(L.K * 2.5, 12, 17), mX - L.K * 8, mY + L.K * 6, { k: smooth(clamp(k, 0, 1)), W: L.x1, right: mX - L.K * 11, rot: -0.02, spike: S.mood === 'fail' }); } }
   if (inPlay && pt < 0.5) CT.word(g, '開始！', L.P.x + L.P.w / 2, L.P.y + L.P.h * 0.4, clamp(W * 0.13, 40, 66), { t: pt * 2, a: Math.min(1, (0.5 - pt) * 5), rot: -0.05, col: ['#fffbd0', '#ffd23a'] });
   if (ph === 'result' || ph === 'outro' || ph === 'assist') { const ok = ph !== 'assist' && this.ok, sz = clamp((L.x1 - L.x0) / Math.max(5, [...this.word].length + 0.6), 22, 54); CT.word(g, this.word, (L.x0 + L.x1) / 2, L.top + sz * 0.98, sz, { t: pt, wob: ok, rot: ok ? -0.03 : 0.02, col: ok ? undefined : ['#f0f2ff', '#a8b0d8'], out: ok ? undefined : '#3c3a70' }); }
-  if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash * 2})`; g.fillRect(0, 0, W, H); }
+  if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${Prefs81.flashAlpha(this.flash / 0.3)})`; g.fillRect(0, 0, W, H); }
   if (S.head) S.head0 = S.head; g.restore();
 };
 // 收場的時候接著結果的動作演下去（以前時間會歸零，人會突然換姿勢、字又跳一次）

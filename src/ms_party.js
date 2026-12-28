@@ -109,7 +109,7 @@ function ptSnap(hm) {
 }
 { const d0 = duoSnap; duoSnap = function (hm) { if (hm.snapReq && hm.snapReq.pt) { ptSnap(hm); return; } d0(hm); }; }
 function partyOver(hm, g, W, H) {
-  for (const P of hm.pals) P.over(g, W, H); const S = hm.tr; if (S && S.cnt > 0 && !hm.card) { const k = 1 - (S.cnt % 1); CM.text(g, W / 2, H * 0.2, String(Math.ceil(S.cnt)), '#fff6dc', 60 - k * 14, 1 - k * 0.6); } if (hm.flash > 0) { g.save(); g.fillStyle = `rgba(255,255,255,${clamp(hm.flash / 0.4, 0, 1) * 0.94})`; g.fillRect(0, 0, W, H); g.restore(); }
+  for (const P of hm.pals) P.over(g, W, H); const S = hm.tr; if (S && S.cnt > 0 && !hm.card) { const k = 1 - (S.cnt % 1); CM.text(g, W / 2, H * 0.2, String(Math.ceil(S.cnt)), '#fff6dc', 60 - k * 14, 1 - k * 0.6); } if (hm.flash > 0) { g.save(); g.fillStyle = `rgba(255,255,255,${Prefs81.flashAlpha(hm.flash / 0.4)})`; g.fillRect(0, 0, W, H); g.restore(); }
 }
 const PT_LAMP = [[-1.36, 0.62, 0.32], [-0.92, 1.42, 0.2], [0.86, 0.98, 0.3], [1.62, 0.92, 0.36], [1.2, 1.62, 0.12], [-0.3, 1.86, 0.1]];
 function partyDraw(hm, F, L, vis) {

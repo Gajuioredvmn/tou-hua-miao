@@ -491,7 +491,7 @@ function buildShopStage(map) {
   }
   // 門口的立牌（佈置 1 級）、九重葛大盆栽（佈置 2 級）
   if (MDL.has('sign')) { const g1 = new MeshBuilder(); addStandSign(g1, 6.4, 17.3, 1.15); st.up.stand1 = g1.build(); const g2 = new MeshBuilder(); MDL.into(g2, 'potted', 1.9, 0, 17.2, 1.35, 0.3); MDL.into(g2, 'potted', 13.1, 0, 17.2, 1.35, 2.1); st.up.pot2 = g2.build(); }
-  // 一閃一閃的舊燈管、玻璃上的「頂讓」
+  // 冷白色的舊燈管、玻璃上的「頂讓」
   {
     const t = new MeshBuilder(), W2 = { img: paintFlat('#f4f8f2', { seed: 3 }) }, D = { img: TEX.lampHead };
     t.box(9.1, 2.3, 3.0, 11.1, 2.36, 3.1, { top: D, front: D, left: D, right: D });
@@ -775,11 +775,12 @@ const AlleyLife = {
     return m.build();
   },
   shop(sc,F,st,eve) {
-    if (!GL3.q || R3.cam.z<7) return;
+    if (!GL3.sceneLight86 || R3.cam.z<7) return;
     if (!st.reflections) st.reflections=this.streetReflection();
-    const a = clamp((R3.cam.z-7)/6,0,1);
+    const a = (F.paneAlpha86??1)*clamp((R3.cam.z-7)/6,0,1);
     const o = {unlit:1,pane84:2,glassShift:clamp((GL3.camPos[0]-7.5)*0.015,-0.10,0.10),
-      alpha:a*(GL3.camPos[2]<16.3?0.08:sc.cat.y/TS>13?0.21:0.31),
+      alpha:a*lerp(.08,lerp(.31,.21,smooth(clamp(sc.cat.y/TS-12.5,0,1))),
+        smooth(clamp(GL3.camPos[2]-15.8,0,1))),
       tint:eve?[1,0.74,0.63,1]:[0.91,0.97,1,1]};
     for (const part of st.reflections) F.blend.push({...part,o});
     const t=sc.cat.t;

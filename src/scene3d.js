@@ -12,7 +12,7 @@ function pushSprite(list, a, xpx, ypx, o = {}) {
 function catSprites(F, c, o = {}) {
   const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1);
   const w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0;
-  const alpha = catInvPulse(c) && !c.calm ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1;
+  const alpha = c.shadow && c.moonMul !== 1.55 ? 0.62 : catProtectionAlpha(c);
   const hw = (c.h || 0), lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0);
   const a = c.box ? ART.catBox(c) : ART.cat(c);
   const b = pushSprite(F.sprites, a, c.x + w, c.y + 0.6, { lift: hop + lift0, minLight: c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.4, 0.37, 0.44], alpha: alpha < 1 ? alpha : undefined });
@@ -85,7 +85,7 @@ NightScene.prototype.render3D = function () {
   const L = [], S = [];
   const lampOn = l => !outage || l.ty >= 42;
   for (const l of st.lamps) if (lampOn(l)) L.push({ x: l.x, y: l.y - 0.1, z: l.z + 0.25, r: 5.4, c: WARM_HI, pri: 1 });
-  const flick = 0.75 + 0.25 * Math.sin(vt * 23) * Math.sin(vt * 7.3);
+  const flick = 0.78 + (Prefs81.dimFlashes ? 0 : 0.07 * Math.sin(vt * 3.5) * Math.sin(vt * 1.4));
   const candle = 0.8 + 0.2 * Math.sin(vt * 13) * Math.sin(vt * 5.1);
   const CANDLE = [1.0 * candle, 0.55 * candle, 0.24 * candle];
   for (const tx of [2, 4]) { const s = this.wang.lit(tx); if (s) L.push({ x: tx + 0.5, y: 1.0, z: 22.75, r: outage ? 2.3 : 2.9, c: outage ? CANDLE : s === 'tv' ? [0.35 * flick, 0.5 * flick, 1.1 * flick] : WARM }); }
@@ -282,7 +282,7 @@ NightScene.prototype.render3D = function () {
     this.splash = this.splash.filter(sp => sp.t < 0.35);
   }
   // 從窗戶延伸的暖光，雨天在路面留下被水紋切開的倒影。
-  if (GL3.q) {
+  if (GL3.sceneLight86) {
     const spill = (x, z, gain, blue) => {
       if (!R3.visible(x * TS, z * TS, 540)) return;
       const rgb = blue ? [0.34, 0.62, 1] : [1, 0.58, 0.25];
@@ -502,7 +502,9 @@ DayScene.prototype.render3D = function () {
   const room = typeof shopMaterials82 === 'function' ? shopMaterials82(this, st, store, {floor,wall,sides}) : {};
   lit(room.floor || floor, {alphaTest:0});
   lit(room.sides || sides);
-  lit(st.up.front, {front:true});
+  // 特寫推進前先淡出窗框與同一片玻璃上的倒影，避免近平面一次截斷整條橫樑。
+  F.paneAlpha86 = 1 - smooth(clamp(Film.k/.34,0,1));
+  if (F.paneAlpha86 > 0) lit(st.up.front, {front:true,alpha:F.paneAlpha86});
   // 花桶：塑膠桶 → 鐵桶；花越多越滿，空位放綠葉
   const style = decor >= 1 ? 'zinc' : 'plastic';
   const lampK = q => { if (!store.lights) return undefined; const n = Math.min(...[[5.8, 9.3], [1.5, 7.9], [11.6, 7.4]].map(([a, b]) => Math.hypot(q.x / TS - a, q.y / TS - b))), k = smooth(clamp((n - 1) / 2.2, 0, 1)); return [lerp(0.46, 0.82, k), lerp(0.52, 0.84, k), lerp(0.68, 0.92, k), 1]; };   // 投射燈很亮：花先調暗一點再打光，才不會整片變成白的
@@ -521,11 +523,13 @@ DayScene.prototype.render3D = function () {
   lit(room.wall || wall);
   lit(decor >= 2 ? st.up.shelfChic : (store.lights || 0) >= 1 ? st.up.shelfNew : st.up.shelfOld);
   shopDecor3D(this, F, st, store);
-  const tubeOn = (store.lights || 0) === 0 ? (Math.sin(t * 31) * Math.sin(t * 7.7) < -0.6 || Math.floor(t * 3) % 11 === 4 ? 0 : 1) : -1;
-  if (tubeOn >= 0) {
-    lit(st.up.tube, { minLight: tubeOn ? [0.95, 1, 0.95] : undefined });
+  // 舊花店用冷白光，燈管和照在櫃檯的光都保持穩定。
+  const lv = store.lights || 0;
+  if (!lv) {
+    lit(st.up.tube, { minLight: [0.95, 1, 0.95] });
     const ta = st.up.tubeAt;
-    if (tubeOn) { glowQuad(F.glow, ta.x, ta.y, ta.z, 0.75, [0.8, 0.95, 1, 0.28]); glowQuad(F.glow, ta.x, ta.y, ta.z + 0.01, 0.22, [0.9, 1, 1, 0.7]); }
+    glowQuad(F.glow, ta.x, ta.y, ta.z, 0.75, [0.8, 0.95, 1, 0.28]);
+    glowQuad(F.glow, ta.x, ta.y, ta.z + 0.01, 0.22, [0.9, 1, 1, 0.7]);
   }
   if (level === 0) {
     lit(st.up.notice, { alphaTest: 0.3 });
@@ -559,8 +563,8 @@ DayScene.prototype.render3D = function () {
     glowQuad(F.glow, 5.5, 2.2, 3.1, 1.2, [1, 0.4, 0.75, 0.25 * fa]);
   }
   // 揭曉：閃一下 + 亮晶晶
-  if (fo && fo.t > 0.45 && fo.t < 1.1) { const k = 1 - Math.abs(fo.t - 0.6) / 0.5; glowQuad(F.glow, fo.x, { lights: 1.8, fridge: 1.1, neon: 2.2, scooter: 0.7 }[fo.id] || 1, fo.z - 0.6, 2.2, [1, 0.95, 0.8, 0.55 * Math.max(0, k)]); }
-  for (const sp of this.sparks) { if (sp.t < 0) continue; const k = sp.t / sp.life, tw = 0.6 + 0.4 * Math.sin(sp.t * 30 + sp.x * 9); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.07 + 0.05 * (1 - k), [1, 0.92, 0.55, (1 - k) * tw]); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.22, [1, 0.8, 0.4, 0.25 * (1 - k)]); }
+  if (!Prefs81.dimFlashes && fo && fo.t > 0.45 && fo.t < 1.1) { const k = 1 - Math.abs(fo.t - 0.6) / 0.5; glowQuad(F.glow, fo.x, { lights: 1.8, fridge: 1.1, neon: 2.2, scooter: 0.7 }[fo.id] || 1, fo.z - 0.6, 2.2, [1, 0.95, 0.8, 0.55 * Math.max(0, k)]); }
+  for (const sp of this.sparks) { if (sp.t < 0) continue; const k = sp.t / sp.life, tw = Prefs81.dimFlashes ? .6 : 0.6 + 0.4 * Math.sin(sp.t * 30 + sp.x * 9); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.07 + 0.05 * (1 - k), [1, 0.92, 0.55, (1 - k) * tw]); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.22, [1, 0.8, 0.4, 0.25 * (1 - k)]); }
   // 收銀機：叮！
   if (this.regPop > 0) glowQuad(F.glow, 12.45, 1.45, 7.6, 0.5 + (0.3 - this.regPop), [1, 0.85, 0.35, this.regPop * 2]);
   Greenery.planter(F, { t:'bougain', avail:true, x:5.6*TS, y:17.55*TS }, null, 0);
@@ -572,7 +576,8 @@ DayScene.prototype.render3D = function () {
     if (hb) { const side = p.dir === 'left' ? -1 : 1; pushSprite(F.sprites, ART.bouquet(hb.spec, 0.3), p.x + side * 5, p.y + 1.4, { lift: 0.5, minLight: [0.62, 0.58, 0.55] }); }
   }
   if (this.dog) { const d = this.dog, jump = d.barkT > 0 ? Math.abs(Math.sin(d.t * 18)) * 0.12 : 0; pushSprite(F.sprites, ART.dog(d), d.x, d.y + 0.5, { lift: jump }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28); }
-  F.player = catSprites(F, c, Film.k > 0.3 ? { minLight: [0.8, 0.77, 0.74], unlit: 0.55 } : { minLight: [0.62, 0.58, 0.55] });
+  const closeLight = smooth(clamp(Film.k / .6, 0, 1));
+  F.player = catSprites(F, c, { minLight: [0.62+0.18*closeLight, 0.58+0.19*closeLight, 0.55+0.19*closeLight], unlit: 0.55*closeLight });
   // 情報泡泡：浮在空中，地上有影子告訴你去哪抓
   for (const b of this.bubbles) { if (b.type === 'gold' && Film.on) continue;
     const left = b.life - b.t;
@@ -606,8 +611,7 @@ DayScene.prototype.render3D = function () {
   }
   // 店裡的光：底光壓低，亮的地方交給燈（投射燈打在花上、吊燈照著櫃台），才有層次、不會整片白
   // 還沒裝燈 → 灰灰暗暗只有窗外的光；補光燈 1 → 三盞投射燈；2 → 再加吊燈、串燈，整體暖一點
-  const lv = store.lights || 0;
-  if (tubeOn === 1) upPts.push({ x: st.up.tubeAt.x, y: 2.1, z: 4.2, r: 4.5, c: [0.26, 0.32, 0.34] });
+  if (!lv) upPts.push({ x: st.up.tubeAt.x, y: 2.1, z: 4.2, r: 4.5, c: [0.26, 0.32, 0.34] });
   const winC = eve ? [0.42, 0.24, 0.12] : [0.2, 0.2, 0.18];
   const pts = [{ x: 3, y: 1.6, z: 15.4, r: 6, c: winC }, { x: 11.5, y: 1.6, z: 15.4, r: 6, c: winC }].concat(upPts).slice(0, NPL);
   const spotC = eve ? [1.15, 0.8, 0.48] : [1.15, 0.92, 0.6];

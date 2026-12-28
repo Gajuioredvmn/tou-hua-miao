@@ -134,7 +134,7 @@ MUSIC.M.mskui = { bpm: 128, ch: [[53, 57, 60, 64], [55, 59, 62, 67], [52, 55, 59
     env: hm => ({ clear: [0.06, 0.03, 0.05], amb: [0.24, 0.17, 0.2], sky: [0.05, 0.035, 0.05], sunCol: [0.26, 0.2, 0.24], mist: [0.36, 0.2, 0.28, 0.05] }),
     light(hm, st, F, L) {
       const t = hm.t, on = hm.unlit ? 0 : hm.tilt ? 0.35 : 1, G2 = hm.gift > 0 ? 1 : 0, pc = [[1, 0.5, 0.7], [0.5, 0.8, 1], [1, 0.9, 0.5]][Math.floor(t * 5) % 3]; if (!hm.chasing) { L.push({ x: KU_CAM.x, y: 2.1, z: 3.9, r: 4.8, c: [0.42 * on, 0.37 * on, 0.35 * on], pri: 6 }); groundQuad(F.decalGlow, 4.0, 3.2, 4.4, 3.2, 0, [1, 0.94, 0.88, 0.07 * on], 0.018); } L.push({ x: 1.4, y: 1.9, z: 0.9, r: 3.0, c: [0.9, 0.34, 0.5], pri: 3 }, { x: 6.7, y: 1.5, z: 8.3, r: 3.0, c: [0.4, 0.62, 0.95], pri: 3 }, { x: 2.6, y: 2.2, z: 10.2, r: 4.2, c: [0.66, 0.48, 0.42], pri: 2 }, { x: 6.8, y: 2.2, z: 2.2, r: 3.0, c: [0.6, 0.42, 0.4], pri: 2 });
-      if (G2) L.push({ x: 4.0, y: 1.6, z: 3.0, r: 4.2, c: pc.map(v => v * 0.8), pri: 7 }); if (hm.flashT > 0) { hm.flashT -= R3.dt; L.push({ x: hm.pal.X, y: 1.2, z: hm.pal.Z + 0.8, r: 3, c: [2, 2, 2.1], pri: 9 }); }
+      if (G2) L.push({ x: 4.0, y: 1.6, z: 3.0, r: 4.2, c: pc.map(v => v * 0.8), pri: 7 }); if (hm.flashT > 0) { hm.flashT -= R3.dt; if (!Prefs81.dimFlashes) L.push({ x: hm.pal.X, y: 1.2, z: hm.pal.Z + 0.8, r: 3, c: [2, 2, 2.1], pri: 9 }); }
       for (let i = 0; i < 16; i++) { const x = 0.3 + i * 0.51; glowQuad(F.glow, x, 2.92 + Math.sin(i * 1.3) * 0.06, 0.2, 0.13, [1, 0.8, 0.5, 0.5 + 0.35 * Math.sin(t * 2.4 + i * 1.7)]); }
     },
     draw(hm, st, F, L, vis) {

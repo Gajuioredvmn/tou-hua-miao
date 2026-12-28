@@ -59,8 +59,6 @@ class Cloth {
   }
   draw(hm, F, dy = 0) { if (dy > 2) return; if (this.still < 3 || !this.made || Math.floor(this.t * 20) !== this.lt) { this.lt = Math.floor(this.t * 20); this.shape(hm.event === 'rain' ? 2.4 : 1); this.made = 1; } F.lit.push({ mesh: this.mesh, img: this.art(), sh: true, o: { off: [0, -dy, 0], alphaTest: 0.45, fat: 0.006 } }); }
 }
-// 網子的點動過了：把新的位置送上顯示卡
-function meshDirty(m) { const g = GL3.gl; if (g && m.buf && m.gen === GL3.gen) { g.bindBuffer(g.ARRAY_BUFFER, m.buf); g.bufferSubData(g.ARRAY_BUFFER, 0, m.data); } }
 // ---------- 抽屜 ----------
 // 抽屜裡面裝的東西（從上面看下去）
 const DRAWER_ART = {

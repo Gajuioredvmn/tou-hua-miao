@@ -161,8 +161,8 @@ function weatherLight81(sc,F,env) {
   } else if (w.id==='full') {
     env.amb=[.135,.17,.26]; env.sunCol=[.41,.48,.68];
     env.mist=[.16,.2,.36,.16];
-  } else if (w.flash>0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const k=w.flash*w.flash;
+  } else if (w.flash>0 && !Prefs81.dimFlashes) {
+    const k=w.flash*w.flash*smooth(clamp((1-w.flash)*6,0,1));
     env.sunCol=env.sunCol.map(v=>v+k*.34);
     env.amb=env.amb.map(v=>v+k*.12);
   }

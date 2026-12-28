@@ -117,7 +117,7 @@ class StaffJob {
   }
   draw(F) { if (this.D.draw) this.D.draw(this, F); }
   over(g, W, H) {
-    const s = clamp((R3.ppu || 60) / 100, 0.8, 1.7); if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash})`; g.fillRect(0, 0, W, H); }
+    const s = clamp((R3.ppu || 60) / 100, 0.8, 1.7); if (this.flash > 0 && !Prefs81.dimFlashes) { g.fillStyle = `rgba(255,255,255,${this.flash * 0.3})`; g.fillRect(0, 0, W, H); }
     if (this.D.over && this.ph !== 'in') this.D.over(this, g, W, H, s);
     for (const p of this.pops) { const [x, y] = R3.at(p.x * TS, p.z * TS, p.h * Math.cos(R3.pitch)), k = Math.min(1, p.t / 0.14), hw = Math.min(W / 2, [...p.s].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1 : 0.58), 0) * p.size * 0.5 + 10); CM.text(g, clamp(x, hw, W - hw), Math.max(y - p.t * 26, sfTop(W, H) + 62), p.s, p.col, p.size * (1.5 - 0.5 * k), clamp((p.life - p.t) * 4, 0, 1)); }
     if (this.ph === 'in') sfTitle(this, g, W, H); else if (this.ph === 'go') sfHud(this, g, W, H); else sfResult(this, g, W, H);

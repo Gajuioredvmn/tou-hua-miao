@@ -1,6 +1,17 @@
 // 偏好跟著裝置，不隨遊戲進度匯入或回溯。
 const Prefs81 = {
-  distance: 1, haptic: 1,
+  distance: 1, haptic: 1, reduceFlashes: false,
+  motion86: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),
+  get dimFlashes() { return this.reduceFlashes || !!this.motion86?.matches; },
+  // 一次性快門和技能特效也避免把整個螢幕洗成白色。
+  flashAlpha(remaining) {
+    return this.dimFlashes ? 0 : .3*Math.sin(Math.PI*clamp(remaining,0,1));
+  },
+  write() {
+    const {distance,haptic,reduceFlashes}=this;
+    try { localStorage.setItem('thm-prefs',JSON.stringify({distance,haptic,reduceFlashes})); }
+    catch (_) { UI.toast('裝置空間不足或禁止儲存，這次的設定只在本頁生效。'); }
+  },
   modes: { auto: '自動', ultra: '極致', balanced: '均衡', eco: '省電' },
   tips: {
     auto: '依裝置的幀率調整細節。',
@@ -11,6 +22,7 @@ const Prefs81 = {
   read() {
     try {
       const p = JSON.parse(localStorage.getItem('thm-prefs'));
+      this.reduceFlashes = p?.reduceFlashes === true;
       if (Number.isFinite(p?.distance)) this.distance = clamp(p.distance, .85, 1.25);
       if (Number.isFinite(p?.haptic)) this.haptic = clamp(p.haptic, 0, 1);
     } catch (_) {}
@@ -32,9 +44,13 @@ const Prefs81 = {
     const samples = {
       '左前方': [-1.6, -1.2, 0], '右後方': [1.6, 1.2, 0], '頭頂': [0, -0.1, 2]
     };
-    UI.modal(`<p class="eyebrow">這台裝置</p><h2>遊戲設定</h2>
+    UI.modal(`<p class="eyebrow">這台裝置　·　V86.2</p><h2>遊戲設定</h2>
       ${R3.on ? `<section><h3>畫質</h3><nav class="nav81">${choices}</nav><p id="tip81">${this.tips[mode]}</p>
         ${range('distance','鏡頭距離',this.distance,85,125)}</section>` : ''}
+      <section><h3>閃光效果</h3>
+        <nav class="nav81" aria-label="閃光效果">
+          <button data-flash="auto">跟隨系統</button><button data-flash="reduce">減少閃光</button>
+        </nav><p>減少雷電、拍照和技能的全畫面亮光，保留危險提示。開啟系統的減少動態效果時會自動套用。</p></section>
       <section><h3>慣用手</h3>
         <nav class="nav81 padChoices83" aria-label="按鈕位置">
           <button data-hand="left">左手</button><button data-hand="right">右手</button>
@@ -80,6 +96,14 @@ const Prefs81 = {
       <section>${range('haptic','震動強度',this.haptic)}<p>以震動長短調整手感，0% 關閉。${navigator.vibrate?'':'此瀏覽器不支援震動。'}</p></section>`,
       [{ label: '完成', primary: true, onClick: () => { Soundscape.stopPreview(); back(); } }], { cls: 'folio81', pause:true, cancel:0 });
     const card = UI.cardEl;
+    const flashes=card.querySelectorAll('[data-flash]');
+    const flashState=()=>flashes.forEach(b=>b.setAttribute('aria-pressed',this.reduceFlashes===(b.dataset.flash==='reduce')));
+    flashState();
+    for (const b of flashes) b.onclick=()=>{
+      this.reduceFlashes=b.dataset.flash==='reduce';
+      flashState();
+      this.write();
+    };
     const hands = card.querySelectorAll('[data-hand]');
     const handState = () => {
       const left = Access83.prefs.hand === 'left';
@@ -159,7 +183,7 @@ const Prefs81 = {
     };
     const tabs = card.querySelectorAll('[data-mode]');
     for (const b of tabs) b.onclick = () => {
-      R3.setQ(b.dataset.mode);
+      R3.setQ(b.dataset.mode,true);
       tabs.forEach(el => el.setAttribute('aria-pressed',el===b));
       card.querySelector('#tip81').textContent = this.tips[b.dataset.mode];
     };
@@ -171,7 +195,7 @@ const Prefs81 = {
         if (k in Soundscape.levels) Soundscape.setLevel(k,v);
         else {
           this[k] = v;
-          try { localStorage.setItem('thm-prefs',JSON.stringify({ distance:this.distance,haptic:this.haptic })); } catch (_) {}
+          this.write();
         }
       };
       if (k === 'haptic') i.onchange = () => vibrate(70);

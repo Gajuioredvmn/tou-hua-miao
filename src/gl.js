@@ -404,8 +404,20 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }`;
 
+// 動態網格沿用同一個緩衝。失去 WebGL 後舊的控制代碼已失效，留給 upload 重建。
+function meshDirty(m) {
+  m.bounds82 = m.sight86 = null;
+  m.dynamic86 = true;
+  if (!GL3.ok || !m.buf || m.gen !== GL3.gen) return;
+  const gl = GL3.gl;
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.data);
+}
+
 const GL3 = {
   q: 1, qPr: 1, ok: false, gl: null, cv: null, gen: 1, aa: false, maxTex: 2048, cssW: 1, cssH: 1, pr: 1, pitch: 0.9,
+  // 自動降級仍保留主光源、雨水與遠景色。手動省電、舊版低畫質沿用最小配置。
+  get sceneLight86() { return !!this.q || R3.qMode==='auto'; },
   get frugal83() { return this.q===0 || R3.qMode==='balanced' || R3.qMode==='auto' && R3.qLow>0; },
   init(canvas) {
     try {
@@ -413,8 +425,16 @@ const GL3 = {
       const gl = g2 || canvas.getContext('webgl', at) || canvas.getContext('experimental-webgl', { antialias: true, alpha: false });
       if (!gl) return false; this.gl2 = !!g2;   // 新版的 WebGL：立體角色可以直接畫在同一張顯示卡裡
       this.gl = gl; this.cv = canvas;
-      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; }, false);
-      canvas.addEventListener('webglcontextrestored', () => { this.setup(); }, false);
+      canvas.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        this.ok = false;
+        if (R3.on) R3.lost86();
+      });
+      canvas.addEventListener('webglcontextrestored', () => {
+        if (!R3.on) return;
+        try { this.setup(); } catch (error) { console.error(error); this.ok=false; }
+        R3.restore86(this.ok);
+      });
       return this.setup();
     } catch (e) { console.error(e); return false; }
   },
@@ -513,7 +533,7 @@ const GL3 = {
   // 一個 frame。env = {clear, amb, sky, sunDir, sunCol, fogCol, fog, toon, points:[{x,y,z,r,c}], spots:[{x,y,z,r,dx,dy,dz,cos,c}]}
   begin(env, post) {
     const gl = this.gl;
-    this.useDepth = !!(this.gl2 && this.q && this.post && post && this.ensurePost() && this.fbos.depth);
+    this.useDepth = !!(this.gl2 && this.sceneLight86 && this.post && post && this.ensurePost() && this.fbos.depth);
     const fb = this.fbos;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.useDepth ? (fb.ms || fb).f : null);
     gl.viewport(0, 0, this.cv.width, this.cv.height);
@@ -544,11 +564,11 @@ const GL3 = {
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,torch?this.torchF.t:this.tex(this.white));
     gl.uniform3fv(L.u.uBrush, env.brush || ZERO3);
     gl.uniform4fv(L.u.uWind85,env.wind85 || [0,0,0,0]);
-    gl.uniform4fv(L.u.uWindow85,this.q && env.window85 || [0,1,0,0]);
+    gl.uniform4fv(L.u.uWindow85,this.sceneLight86 && env.window85 || [0,1,0,0]);
     gl.uniform4fv(L.u.uBody84,env.body84 || [0,0,0,0]);
     gl.uniform4fv(L.u.uTrail84,env.trail84 || [0,0,0,0]);
-    gl.uniform1f(L.u.uWindow, this.q ? env.windowLight || 0 : 0);
-    gl.uniform1f(L.u.uCloud, env.cloud || 0); gl.uniform1f(L.u.uWet, this.q === 0 ? 0 : env.wet || 0); gl.uniform4fv(L.u.uMist, env.mist || [0, 0, 0, 0]); gl.uniform1f(L.u.uAO, env.ao || 0);
+    gl.uniform1f(L.u.uWindow, this.sceneLight86 ? env.windowLight || 0 : 0);
+    gl.uniform1f(L.u.uCloud, env.cloud || 0); gl.uniform1f(L.u.uWet, !this.sceneLight86 ? 0 : env.wet || 0); gl.uniform4fv(L.u.uMist, env.mist || [0, 0, 0, 0]); gl.uniform1f(L.u.uAO, env.ao || 0);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.shOn ? this.shF.t : this.tex(this.white)); gl.activeTexture(gl.TEXTURE0);
     this.env = env;
   },
@@ -598,7 +618,7 @@ const GL3 = {
   upload(m) {
     const gl = this.gl;
     if (m.gen === this.gen && m.buf) return;
-    m.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.buf); gl.bufferData(gl.ARRAY_BUFFER, m.data, gl.STATIC_DRAW); m.gen = this.gen;
+    m.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.buf); gl.bufferData(gl.ARRAY_BUFFER, m.data, m.dynamic86 ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); m.gen = this.gen;
   },
   drawMesh(m, canvas, o = {}) {
     if (!m || !m.n || (!o.reveal && this.env?.late82?.has(m))) return;
@@ -734,7 +754,7 @@ const GL3 = {
   // meshes = [{mesh,img}]、sprites = 立牌（轉成面向月亮，影子才是完整的輪廓）
   shadowPass(env, meshes, sprites, fixedStage=null) {
     this.torchOn = this.shOn = false;
-    const T = env.shadow ? this.shadowTarget(false,!!fixedStage) : null;
+    const T = env.shadow ? this.shadowTarget(false,!this.q) : null;
     if (!T) return;
     // 快取跟著投影貼圖釋放。換場景、換畫質或還原 WebGL 後都會重建。
     if (fixedStage && T.fixedStage===fixedStage) {
@@ -753,6 +773,7 @@ const GL3 = {
     T.fixedStage=fixedStage;
     T.fixedVP=fixedStage?this.SVP:null;
     this.shOn = true;
+    if (!this.q) return;
     const s=env.spots?.[0];
     if (!s?.torch || Math.hypot(s.x-this.target[0],s.z-this.target[2])>s.r+6) return;
     const tile=this.shadowTarget(true);
@@ -880,12 +901,12 @@ const GL3 = {
     const gl = this.gl, W = this.cv.width, H = this.cv.height;
     const q = Math.max(1, Math.round(W / 4)), r = Math.max(1, Math.round(H / 4));
     const sc = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, sc);
-    if (this.gl2 && this.q) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    if (this.gl2 && this.sceneLight86) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const fb = { gen: this.gen, q: this.q, scene: sc, W, H, a: this.makeFbo(q, r), b: this.makeFbo(q, r), c: this.makeFbo(q, r), d: this.q ? this.makeFbo(q, r) : null };
     fb.ok = !!(fb.a && fb.b && fb.c && (fb.d || !this.q));
-    if (fb.ok && this.gl2 && this.q) this.depthTarget(fb);
+    if (fb.ok && this.gl2 && this.sceneLight86) this.depthTarget(fb);
     if (!fb.depth) {
       // 預設畫布為 alpha:false。複製時沿用 RGB，否則 WebGL 2 會因缺少來源 alpha 拒絕複製。
       gl.bindTexture(gl.TEXTURE_2D, sc);

@@ -86,7 +86,7 @@ class GiftCut {
   // 畫面被小劇場整個蓋住的時候，後面的 3D 巷子就不用算了
   // 真的跑不動（一秒不到 25 張，連續 40 張）才把解析度降一點
   let slow = 0; const calm = () => { slow = R3.dt > 0.04 && R3.dt < 0.099 ? slow + 1 : Math.max(0, slow - 1); if (slow > 40 && (R3.ovMax || 3) > 2) { slow = 0; R3.ovMax = (R3.ovMax || 3) - 0.5; R3.resize(R3.W, R3.H, window.devicePixelRatio || 1); } };
-  P.render3D = function () { const c = this.cutin; if (c && c.covers && c.covers() && R3.fontsOk !== false) { calm(); R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(); c.render3D(g, R3.W, R3.H); } return; } return r30.call(this); };
+  P.render3D = function () { const c = this.cutin; if (c && c.covers && c.covers() && R3.fontsOk !== false) { calm(); R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(true); c.render3D(g, R3.W, R3.H); } return; } return r30.call(this); };
   const say0 = UI.say; UI.say = function (name, text, o) { const s = G.scene, g = s && s.cutin, cu = s && s.cute; if (R3.on && cu) { if (g instanceof CuteGame && g.S) { g.sayLine(text, (o && o.auto) || 1.8); return; } if (cu.gift) { cu.line = text; if (g instanceof GiftCut) { g.say = lineWrap(text); g.sayAt = 0; } return; } } return say0.call(this, name, text, o); };
 }
 // ---------- 生活裡的貓聲：嘴巴張開的時候才叫，遠遠的巷子偶爾有別的貓 ----------

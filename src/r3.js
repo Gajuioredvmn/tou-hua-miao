@@ -13,6 +13,7 @@ const R3 = {
       PPU = GL3.maxTex >= 4096 && this.device83.level<2 ? 64 : 40;
       // 長時間離開分頁時釋放最大的畫面緩衝。回來的第一格才依當時解析度重建。
       document.addEventListener('visibilitychange',()=>{
+        this.last=0; this.skipSample82=true; this.redraw86=true;
         clearTimeout(this.idle83);
         if(document.hidden)this.idle83=setTimeout(()=>{
           if(document.hidden && GL3.ok){GL3.releasePost();GL3.releaseShadow83();}
@@ -24,8 +25,35 @@ const R3 = {
     }
     return this.on;
   },
+  lost86() {
+    // 保留原有的暫停選單。只阻斷輸入和主迴圈，恢復後同一個場景繼續。
+    if (this.cover86) return;
+    Input.release(); Input.gameKeys.clear(); Input.stick=null; Input.showStick(false);
+    const el=this.cover86=document.createElement('div');
+    SFX.tickSpace();
+    this.inert86=$('app').inert;
+    $('app').inert=true;
+    el.className='recover86';el.setAttribute('role','status');
+    el.textContent='正在恢復畫面，遊戲已暫停…';
+    document.body.append(el);
+    this.wait86=setTimeout(()=>this.restore86(false),15000);
+  },
+  restore86(ok) {
+    clearTimeout(this.wait86);
+    if (!ok) {
+      if (this.cover86) this.cover86.textContent='畫面尚未恢復，遊戲已暫停。若持續無法顯示，請重新整理並從最近的存檔繼續。';
+      return;
+    }
+    this.last=0; this.skipSample82=true; this.redraw86=true;
+    this.qN=this.qA=this.qRaf86=0;
+    if (this.cover86) {
+      $('app').inert=!!this.inert86;
+      this.cover86.remove();this.cover86=null;
+    }
+  },
   resize(W, H, dpr) {
     if (!this.on) return;
+    this.redraw86=true;
     GL3.resize(W, H, dpr);
     this.dpr = Math.min(dpr || 1, this.qMode === 'eco' ? 1.25 : this.qMode === 'low' ? 2 : this.ovMax || 3);   // 疊在上面的 2D 圖層跟手機螢幕一樣細（以前最多 2.5 倍，貓會糊）
     if(this.qMode==='auto' && this.qLow>=2)this.dpr=Math.min(this.dpr,1.5);
@@ -85,11 +113,14 @@ const R3 = {
     return list.map(l => ({ l, d: Math.hypot(l.x - cx, (l.z - cz) * 0.8) - (l.pri || 0) })).sort((a, b) => a.d - b.d).slice(0, n).map(e => e.l);
   },
   // ---- 一個 frame ----
-  newFrame() {
+  newFrame(overlay=false) {
     PREWARM.run();
     const now = performance.now();
     Air84.frame(now);
-    this.dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0.016; this.last = now;
+    this.dt = this.last ? clamp((now - this.last) / 1000,0,.1) : .016;
+    this.last = now;
+    // 在建立本幀的物件與光源前決定畫質，避免半格使用舊設定，或重設剛畫好的 2D 畫布。
+    if (!overlay && !G.scene?.zone?.shot) this.autoQ();
     return { sprites: [], bushes: [], over: [], decal: [], flat: [], decalAdd: [], decalCone: [], decalGlow: [], glow: [], soft: [], sil: [], lit: [], blend: [] };
   },
   // 哪些房子擋住主角：變半透明（自己腳下踩著的那棟不要變透明，不然會像走在空中）
@@ -105,17 +136,24 @@ const R3 = {
     }
   },
   render(st, F, env, post) {
-    const gl = GL3; this.autoQ();
+    const gl = GL3;
     Atmosphere86.frame(G.scene,st,F,env);
     if (gl.q && st.kind === 'night' && st.bushes && st.bushes.length) {
       if (!st.hedge) st.hedge = Greenery.hedge(st);
       F.lit.push(...st.hedge);
     }
-    env.time = env.time85 ?? (performance.now() / 1000) % 1000;
+    // 跟著遊戲時間走，暫停或切回分頁不會把雲影和霧突然搬到別處。
+    env.time = env.time85 ?? G.scene?.zone?.t ?? G.scene?.t ?? G.scene?.cat?.t ?? 0;
     if (!gl.q && env.shadow && st.shadowCenter86) {
-      // 降畫質時保留屋簷與樹影。移動角色只保留腳下的接觸陰影。
+      // 小地圖的固定建物只投影一次。可移動鏡頭的街道與室內沿用當前視角。
       gl.shadowPass(env,st.statics,[],st);
-    } else if (gl.q && env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => (m.sh || (!gl.frugal83 && m.o?.hedge)) && !(m.o?.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.torchOn = gl.shOn = false;
+    } else if (gl.sceneLight86 && env.shadow) {
+      const ms = [];
+      for (const b of st.blocks) ms.push(...b.meshes);
+      ms.push(...st.statics,...F.lit.filter(m=>(m.sh || (!gl.frugal83 && m.o?.hedge)) && !(m.o?.alpha < .5)));
+      const actors=gl.q ? F.sprites.concat(F.bushes).filter(s=>!s.noShadow && !s.unlit && !(s.alpha < .5)) : [];
+      gl.shadowPass(env,ms,actors);
+    } else gl.torchOn = gl.shOn = false;
     gl.begin(env, post);
     if (st.sky) for (const p of st.sky) gl.drawMesh(p.mesh, p.img, { unlit: 1, alphaTest: 0 });
     for (const p of st.ground) if (p.al === undefined) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 }); else if (p.al > 0.01) gl.drawMesh(p.mesh, p.img, { alphaTest: 0, blend: 'alpha', alpha: p.al });   // al：慢慢變出來的地面（四季）
@@ -135,7 +173,7 @@ const R3 = {
     if (F.soft.length) gl.drawColor(F.soft, TEX.glow, 'alpha');
     gl.drawSprites(F.over);
     // 半透明：溫室玻璃、被擋住而變淡的房子（遠的先畫）
-    if (st.glassMeshes) for (const p of st.glassMeshes) gl.drawMesh(p.mesh, p.img, { pane84:gl.q && st.kind==='shop'?1:0, blend: 'alpha', alphaTest: 0 });
+    if (st.glassMeshes && F.paneAlpha86!==0) for (const p of st.glassMeshes) gl.drawMesh(p.mesh, p.img, { alpha:F.paneAlpha86, pane84:gl.sceneLight86 && st.kind==='shop'?1:0, blend: 'alpha', alphaTest: 0 });
     const faded = st.blocks.filter(b => b.fade <= 0.97).sort((a, b) => a.box[2] - b.box[2]);
     for (const b of faded) for (const p of b.meshes) gl.drawMesh(p.mesh, p.img, { blend: 'alpha', alphaTest: 0.02, alpha: b.fade });
     if (F.blend.length) for (const m of F.blend) { if (m.pre) { gl.depthOnly(m.mesh, m.img, m.o); if (m.rim) gl.rimOnly(m.mesh, m.img, m.o, m.rim); } gl.drawMesh(m.mesh, m.img, Object.assign({ blend: 'alpha', alphaTest: 0 }, m.o || {})); }
@@ -145,7 +183,7 @@ const R3 = {
     gl.postFx(post, F.focus);
   },
   // 自動畫質先評估載入成本，再依實際幀時間分階段調整。手動設定不受取樣影響。
-  qMode:'auto', qA:0, qN:0, qLow:0, stable83:0,
+  qMode:'auto', qA:0, qN:0, qLow:0, stable83:0, qRaf86:0,
   profile83(memory,threads,webgl2,maxTexture) {
     // 瀏覽器可能省略或取整裝置規格，未知的數值不視為弱機。
     const tight=memory>0 && memory<=2, few=threads>0 && threads<=2;
@@ -153,21 +191,22 @@ const R3 = {
       !webgl2 || few || memory>0 && memory<=4 && threads>0 && threads<=4 ? 1 : 0;
     return {level,webgl2,maxTexture};
   },
-  tune83(level) {
+  tune83(level,deferSize=false) {
     const m=this.qMode;
-    this.qLow=level;this.qN=this.qA=this.stable83=0;
+    this.qLow=level;this.qN=this.qA=this.qRaf86=this.stable83=0;
     GL3.q=m==='eco'||m==='low'||level>=2 ? 0 : 1;
     GL3.qPr=m==='eco'?0.63:m==='low'?0.7:m==='balanced'?0.83:[1,0.86,0.77,0.62][level];
     if(GL3.ok) {
       GL3.releaseShadow83();
       GL3.releasePost();
     }
-    if(this.W)this.resize(this.W,this.H,window.devicePixelRatio||1);
+    if (this.W && deferSize) this.resizePending86=true;
+    else if(this.W)this.resize(this.W,this.H,window.devicePixelRatio||1);
   },
-  setQ(m) {
+  setQ(m,deferSize=false) {
     this.qMode=m;
     Air84.syncPressure?.();
-    this.tune83(m==='auto'?this.device83?.level||0:0);
+    this.tune83(m==='auto'?this.device83?.level||0:0,deferSize);
     try {localStorage.setItem('thm-q',m);} catch(e) {}
   },
   autoQ() {
@@ -177,13 +216,16 @@ const R3 = {
     if(this.qMode!=='auto'||!(this.dt>0))return;
     const guard=Air84.guard84();
     if(guard>this.qLow){this.tune83(guard);return;}
-    this.qA+=Math.min(this.dt,0.10);this.qN++;
+    // 手機自動限在 30 FPS 時，正常的 33 毫秒並不代表卡頓。
+    // 以實際收到的畫面更新次數判定是否有餘裕回升，繪圖真的落後才繼續降級。
+    const capped=this.cap86===30;
+    this.qA+=Math.min(this.dt,.10);this.qN++;
+    this.qRaf86+=capped ? Math.max(1,this.rafCount86||1) : 1;
     if(this.qA<2.4 || this.qN<30)return;
-    const mean=this.qA/this.qN;
-    this.qA=this.qN=0;
-    // 慢約兩秒降一級，連續五段都夠快才回升，避免畫質在臨界值反覆切換。
-    if(mean>0.032 && this.qLow<3){this.tune83(this.qLow+1);return;}
-    this.stable83=mean<0.019?this.stable83+1:0;
+    const mean=this.qA/this.qN, cadence=this.qA/this.qRaf86;
+    this.qA=this.qN=this.qRaf86=0;
+    if(mean>(capped ? .041 : .032) && this.qLow<3){this.tune83(this.qLow+1);return;}
+    this.stable83=cadence<.019 && mean<.036 ? this.stable83+1 : 0;
     const floor=Math.max(guard,this.device83?.level===2?1:0);
     if(this.stable83>=5 && this.qLow>floor)this.tune83(this.qLow-1);
   },

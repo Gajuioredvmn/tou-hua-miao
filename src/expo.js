@@ -176,11 +176,11 @@ Expo.prototype.render3D = function () {
   const L = [], B = F.beams || (F.beams = []);
   // 轉盤（地板貼圖跟著轉）
   { const m = new MeshBuilder(), [x, z] = EXH.tc, r = EXH.tr, a = this.ring; if (!st.tab) { m.quad(st.tabTex, [-r, 0, -r], [r, 0, -r], [r, 0, r], [-r, 0, r], [0, 1, 0]); st.tab = m.build()[0].mesh; st.tabSrc = st.tab.data.slice(); }
-    const q = st.tab; for (let i = 0; i < q.data.length; i += 8) { const px = st.tabSrc[i], pz = st.tabSrc[i + 2]; q.data[i] = x + px * Math.cos(a) - pz * Math.sin(a); q.data[i + 1] = 0.02; q.data[i + 2] = z + px * Math.sin(a) + pz * Math.cos(a); } if (q.buf) GL3.gl.deleteBuffer(q.buf); q.gen = 0; F.lit.push({ mesh: q, img: st.tabTex, o: { alphaTest: 0.5 } }); }
+    const q = st.tab; for (let i = 0; i < q.data.length; i += 8) { const px = st.tabSrc[i], pz = st.tabSrc[i + 2]; q.data[i] = x + px * Math.cos(a) - pz * Math.sin(a); q.data[i + 1] = 0.02; q.data[i + 2] = z + px * Math.sin(a) + pz * Math.cos(a); } meshDirty(q); F.lit.push({ mesh: q, img: st.tabTex, o: { alphaTest: 0.5 } }); }
   // 展台：共用網格，每格重新組一次位置
   const near = this.ex.filter(e => Math.abs(e.y - this.cy) < 13); const cp = Math.cos(R3.pitch);
   if (!st.pedD) { st.pedD = st.pedM.map(p => ({ img: p.img, src: p.mesh.data, mesh: GL3.mesh(new Array(p.mesh.data.length * 14).fill(0)) })); }
-  for (const p of st.pedD) { let n = 0; for (const e of near.slice(0, 14)) { for (let i = 0; i < p.src.length; i += 8) { const o = n + i; for (let k = 0; k < 8; k++) p.mesh.data[o + k] = p.src[i + k]; p.mesh.data[o] += e.x; p.mesh.data[o + 2] += e.y; } n += p.src.length; } p.mesh.n = n / 8; if (p.mesh.buf) GL3.gl.deleteBuffer(p.mesh.buf); p.mesh.buf = null; p.mesh.gen = 0; }
+  for (const p of st.pedD) { let n = 0; for (const e of near.slice(0, 14)) { for (let i = 0; i < p.src.length; i += 8) { const o = n + i; for (let k = 0; k < 8; k++) p.mesh.data[o + k] = p.src[i + k]; p.mesh.data[o] += e.x; p.mesh.data[o + 2] += e.y; } n += p.src.length; } p.mesh.n = n / 8; meshDirty(p.mesh); }
   st.blocks = st.blocks.filter(b => b.id !== 'ped').concat([{ id: 'ped', meshes: st.pedD, box: [0, 0, 0, 0, 0, 0], fade: 1, noFade: true }]);
   for (const e of near) {
     if (e.full) { const crown = e.t === 'crown'; pushSprite(F.sprites, ART.pot({ t: crown ? 'ghostorchid' : e.t, avail: true }, { tanhuaState: () => 'tanhua' }), e.x * TS, e.y * TS + 1.5, { lift: 0.5 * cp, minLight: [0.5, 0.46, 0.5] }); if (crown) { glowQuad(F.glow, e.x, 1.2, e.y, 1.0, [1, 0.85, 0.35, 0.6]); for (let i = 0; i < 5; i++) { const a = t * 1.4 + i * 1.257; glowQuad(F.glow, e.x + Math.cos(a) * 0.6, 1.1 + Math.sin(a * 2) * 0.2, e.y + Math.sin(a) * 0.4, 0.1, [1, 0.95, 0.6, 0.9]); } } }

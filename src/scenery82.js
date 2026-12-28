@@ -2,8 +2,32 @@
 const Scenery82 = {
   // 射線先測共用網格的局部包圍盒。確實擋住貓的物件才移去透明批次，
   // 著色器再依相機射線與貓的距離，保留前景周圍的輪廓。
-  clearSight(sc,st,F,env) {
-    const c = sc.cat;
+  // 同材質的圍牆、花架常合併成橫跨整條街的網格。先用局部包圍盒排除空隙，
+  // 比對時涵蓋著色器的最外圈淡化半徑，避免換批次時出現突然消失的物件。
+  nearSight86(m,o,d,r) {
+    if (m.n<180) return true;
+    if (!m.sight86) {
+      const groups=new Map(), v=m.data;
+      for (let i=0;i<v.length;i+=24) {
+        // 每個三角形依中心分到 1.5 格的區塊，包圍盒包含完整三角形。
+        const x=Math.floor((v[i]+v[i+8]+v[i+16])/4.5);
+        const z=Math.floor((v[i+2]+v[i+10]+v[i+18])/4.5);
+        const key=x+','+z;
+        let b=groups.get(key);
+        if (!b) {
+          b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+          groups.set(key,b);
+        }
+        for(let j=i;j<i+24;j+=8) for(let a=0;a<3;a++) {
+          b[a]=Math.min(b[a],v[j+a]);b[a+3]=Math.max(b[a+3],v[j+a]);
+        }
+      }
+      m.sight86=Array.from(groups.values());
+    }
+    const pad=r*1.9+.01;
+    return m.sight86.some(b=>rayHitsBox(o,d,[b[0]-pad,b[1]-pad,b[2]-pad,b[3]+pad,b[4]+pad,b[5]+pad]));
+  },
+  clearSight(sc,st,F,env,c=sc.cat) {
     if (!F.player || c.und || sc.mode === 'raid' || Film.k > 0.4) return;
     const o = [c.x/TS, (c.h || 0)+0.32+(c.hop || 0)/TS, c.y/TS+0.045];
     const d = GL3.camPos.map((v,i) => v-o[i]);
@@ -27,6 +51,7 @@ const Scenery82 = {
     for(const part of st.statics) {
       const b=GL3.bounds82(part.mesh);
       if(b[4]<o[1]-0.35 || !rayHitsBox(o,d,[b[0]-0.3,b[1]-0.35,b[2]-0.2,b[3]+0.3,b[4]+0.35,b[5]+0.2]))continue;
+      if (!this.nearSight86(part.mesh,o,d,sc.reveal86)) continue;
       (env.late82 ||= new Set()).add(part.mesh);
       faded.push({...part,pre:true,o:{reveal:true,alphaTest:0.02}});
     }
@@ -54,8 +79,7 @@ const Scenery82 = {
     env.amb=env.amb.map((v,i)=>v+[0.065,0.008,-0.038][i]*k);
     env.sunDir=[0.45-k*1.12,0.77-k*0.44,0.56];
     env.windowLight=0.42-1.03*k;
-    if (!GL3.q) return;
-    this.street(sc,F,st,k);
+    if (GL3.sceneLight86) this.street(sc,F,st,k);
   },
   night(sc,st,F,env) {
     Air83.prepare(sc,st,F,env);
@@ -97,7 +121,7 @@ const Scenery82 = {
   },
   rain(sc,F,st) {
     const c=sc.cat,x=c.x/TS,z=c.y/TS,t=c.t;
-    if (GL3.q) {
+    if (GL3.sceneLight86) {
     if (!st.pools82) st.pools82=PUDDLES.map(([x,z,r])=>{
       const m=new MeshBuilder(), h=0.016, d=r*0.76;
       m.quad(GL3.white,[x-r,h,z-d],[x+r,h,z-d],[x+r,h,z+d],[x-r,h,z+d],[0,1,0]);
@@ -168,12 +192,12 @@ const Scenery82 = {
       groundQuad(F.decalGlow,x+2.2,z,2.4,1.12,0,[1,0.83,0.57,0.52*k],0.032);
     }
     // 從屋內看向街上時看見真車，從街上看才有這層玻璃反光。
-    if (GL3.camPos[2] < 16.31) return;
+    if (F.paneAlpha86===0 || GL3.camPos[2] < 16.31) return;
     for(const a of [1,8]) {
       const inside=Math.min(x-a,a+6-x)-0.85;
       if (inside<=0) continue;
       F.blend.push({...this.van,o:{off:[x,0.56,16.32],scl:[0.85,0.85,1],
-        unlit:1,alpha:smooth(clamp(inside,0,1))*0.35,tint}});
+        unlit:1,alpha:(F.paneAlpha86??1)*smooth(clamp(inside,0,1))*0.35,tint}});
     }
   },
   neighbors(sc,F,st,dawn) {

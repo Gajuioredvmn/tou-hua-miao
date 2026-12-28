@@ -1245,7 +1245,7 @@ CuteGame.prototype.render3D = function (g, W, H) {
     const pop = Math.min(1, this.pt / 0.18), okNow = ph0 === 'assist' ? false : this.ok;
     CM.text(g, 0, T + ph * 0.2, this.word, okNow ? '#ffe27a' : '#dfe4ff', Math.round(pw * 0.1 * (0.6 + 0.4 * smooth(pop))), 1, { stroke: okNow ? '#c43a6a' : '#3a3a6a', rot: -0.05 });
   }
-  if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash * 2})`; g.fillRect(L, T, pw, ph); }
+  if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${Prefs81.flashAlpha(this.flash / 0.3)})`; g.fillRect(L, T, pw, ph); }
   g.restore();
   g.restore();   // 主格的位移、旋轉到這裡結束
   // ---- 操作說明與介面（在主格下面）----

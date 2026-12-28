@@ -321,7 +321,7 @@ function jhRenderOne(sc, F, n) {
   } else {
     pushSprite(F.sprites, ART.human({ key: n.j.key, dir: n.dir, moving: n.moving, t: n.t }), n.x, n.y + 0.5, { minLight: [0.32, 0.3, 0.36] });
     shadowAt(F, n.x, n.y + 0.5, 0.7, 0.28);
-    if (n.flash > 0) glowQuad(F.glow, n.x / TS, 1.4, n.y / TS, 3.6, [1, 1, 0.95, n.flash * 1.6]);
+    if (n.flash > 0 && !Prefs81.dimFlashes) glowQuad(F.glow, n.x / TS, 1.4, n.y / TS, 3.6, [1, 1, 0.95, n.flash * 1.6]);
     if (n.ready) glowQuad(F.glow, n.x / TS, 1.5, n.y / TS, 0.25, [1, 0.3, 0.3, 0.6]);
     n.carry.forEach((t, i) => pushSprite(F.sprites, ART.icon(t), n.x + 6, n.y + 1, { lift: 0.9 + i * 0.12, minLight: [0.45, 0.42, 0.48] }));
   }

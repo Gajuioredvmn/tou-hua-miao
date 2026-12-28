@@ -120,7 +120,7 @@ const Air84 = {
     const night=st.kind==='night';
     const body=this.body(sc);
     this.distance(sc,env,night);
-    if(!night && GL3.q)this.windows(sc,st,F);
+    if(!night && GL3.sceneLight86)this.windows(sc,st,F);
     if(night && GL3.q) {
       if(!st.meadow84)st.meadow84=this.meadow(st);
       F.lit.push(...st.meadow84);
@@ -151,9 +151,9 @@ const Air84 = {
     return m.build()[0];
   },
   windows(sc,st,F) {
-    if(!st.glassMeshes?.length || !GL3.photo82 && R3.cam.z<7)return;
+    if(F.paneAlpha86===0 || !st.glassMeshes?.length || !GL3.photo82 && R3.cam.z<7)return;
     if(!st.etch84)st.etch84=this.etching();
-    F.blend.push({...st.etch84,o:{unlit:1,alpha:0.72}});
+    F.blend.push({...st.etch84,o:{unlit:1,alpha:0.72*(F.paneAlpha86??1)}});
     // 鏡頭在店內時，虛像朝鏡頭，位置由玻璃平面反射取得。共用當幀角色圖，
     // 不需額外渲染整家店。只畫和鏡頭在櫥窗同一側的角色。
     const eye=GL3.camPos;
@@ -174,7 +174,7 @@ const Air84 = {
       if(d<0.04 || d>5.2 || !h || !w)continue;
       F.blend.push({mesh:st.glassMeshes[0].mesh,img:p.img,
         o:{keepSolid:true,mirror84:[x,z,v[6]>v[22]?w:-w,-h],basis:[0,0,v[9]],
-          alpha:(p===F.player?0.67:0.31)*smooth(clamp((5.2-d)/2,0,1))}});
+          alpha:(F.paneAlpha86??1)*(p===F.player?0.67:0.31)*smooth(clamp((5.2-d)/2,0,1))}});
     }
   },
   canopy(sc,F,env) {

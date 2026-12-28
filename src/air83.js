@@ -149,11 +149,11 @@ const Air83 = {
       const trunk=near<2.6?{alpha:smooth((near-1.7)/0.9),blend:'alpha',alphaTest:0.08}:{};
       F.lit.push({...wood.trunk,o:{...trunk,off,minLight:shade},sh:true});
       const gain=smooth(clamp((near-2.77)/1.51,0,1));
-      if(gain>0.04 && GL3.q) {
+      if(gain>0.04 && GL3.sceneLight86) {
         const o={off,minLight:night?[0.64,0.61,0.79]:[0.78,0.79,0.81],flex83,a2c:true};
         if(gain<0.999)Object.assign(o,{alpha:gain,blend:'alpha',alphaTest:0.09});
         F.lit.push({mesh:wood.crowns[i===3?1:0],img:art.canopy,tree83:true,o,sh:true});
-      } else if(!GL3.q && gain>0.5) {
+      } else if(!GL3.sceneLight86 && gain>0.5) {
         const leaf=billboard(art.canopy,x,z,2.6,1.85,{lift:1.14*Math.cos(R3.pitch),unlit:0.55});
         leaf.noShadow=true;F.sprites.push(leaf);
       }

@@ -36,3 +36,8 @@ body:has(#modal:not([hidden])) .save84{visibility:hidden}
  #modal .card.title .btns{position:sticky;bottom:0;background:#151936e6;padding-block:4px}
  .card .pause82{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+.recover86 {
+  position:fixed;inset:0;z-index:2000;display:grid;place-items:center;
+  background:#151831ed;color:#ffe7ab;text-align:center;line-height:1.7;
+  padding:8vw;touch-action:none;
+}

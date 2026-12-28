@@ -1,4 +1,4 @@
-"""Check the built site and three V85 players in a fresh browser. Never access a real profile."""
+"""Check the built site and three slots each from V85 and V86.1 in a fresh browser. Never access a real profile."""
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -54,11 +54,13 @@ with ThreadPoolExecutor(max_workers=5) as jobs:
     count=sum(jobs.map(pack,files))
 assert count and count==len(files)
 print(site,'entry, worker and',count,'scene files match the tested build',flush=True)
-origin=subprocess.check_output(['git','log','-1','--format=%H','--grep=^V85 '],cwd=root).decode().strip()
-assert origin
-legacy=subprocess.check_output(['git','show',origin+':index.html'],cwd=root)
-with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path=which('chromium'),args=['--disable-webgl'])
+
+def upgrade(b,label,previous=None):
+    version=int(label[1:].split('.')[0])
+    pattern='^'+label.replace('.',r'\.')+' '
+    origin=subprocess.check_output(['git','log','-1','--format=%H','--grep='+pattern],cwd=root).decode().strip()
+    assert origin
+    legacy=subprocess.check_output(['git','show',origin+':index.html'],cwd=root)
     c=b.new_context(viewport={'width':375,'height':730},has_touch=True,is_mobile=True)
     errors=[]
     c.on('page',lambda p:p.on('pageerror',lambda e:errors.append(e.stack[:300])))
@@ -69,7 +71,7 @@ with sync_playwright() as pw:
     p.route(site,lambda r:r.fulfill(body=legacy,content_type='text/html; charset=utf-8'))
     p.goto(site,wait_until='domcontentloaded',timeout=90000)
     p.wait_for_function('window.__TH && __TH.UI.modalOpen')
-    raw=p.evaluate("""()=>{
+    raw=p.evaluate("""version=>{
         const {G,UI,newRun,NightScene,Journey82:J,setScene,Safe83:Z}=__TH;
         UI.closeModal();const r=G.run=newRun();
         Object.assign(r,{month:3,night:2,nightIdx:10,cans:147,nightEvents:{'3-2':null}});
@@ -79,14 +81,29 @@ with sync_playwright() as pw:
         const records=[];
         for(let i=3;i>=1;i--){
             r.money=49580+i;
-            if(!J.save(s))throw Error('cannot create V85 fixture');
+            if(!J.save(s))throw Error('cannot create fixture');
             const value=localStorage.getItem(Z.key(1));
-            if(JSON.parse(value).release!==85)throw Error('expected V85');
+            if(JSON.parse(value).release!==version)throw Error('wrong fixture version');
             localStorage.setItem(Z.key(i),value);records.unshift(value);
         }
         J.replacing=true;return records;
-    }""")
+    }""",version)
+    # A returning player can already have three different archives and favorites.
+    if previous:
+        p.evaluate("""([raw,previous])=>{
+          for (let i=1;i<=3;i++) {
+            const key=__TH.Safe83.key(i);
+            localStorage.setItem(i===1?'thm-save-before-v86':key+'-before-v86',previous[i-1]);
+            localStorage.setItem(key+'-favorite86',raw[i%3]);
+          }
+        }""",[raw,previous])
     p.close()
+    def archives(n):
+        assert p.evaluate('localStorage.getItem(__TH.Archive85.key())')==(previous or raw)[n-1]
+        if previous:
+            assert p.evaluate('localStorage.getItem(__TH.Progress86.key)')==raw[n%3]
+            assert p.evaluate('__TH.Progress86.favorite().run.money')==49580+(n%3)+1
+
     def check(n):
         assert p.evaluate("""i=>{
             const {G,Day84,loadSave}=__TH,s=G.scene;
@@ -99,14 +116,14 @@ with sync_playwright() as pw:
         assert response.ok
         p.wait_for_selector('[data-roam86]')
         assert p.evaluate('__TH.Safe83.slot')==i
-        assert p.evaluate('localStorage.getItem(__TH.Archive85.key())')==raw[i-1]
+        archives(i)
         assert p.evaluate('localStorage.getItem(__TH.Safe83.key(__TH.Safe83.slot))')==raw[i-1]
         assert p.locator('.title .primary').inner_text()=='繼續'
         p.locator('.title .primary').tap()
         p.wait_for_function("__TH.G.scene.kind==='night'")
         check(i)
-        assert p.evaluate('localStorage.getItem(__TH.Archive85.key())')==raw[i-1]
-        print('V85 to V86 slot',i,'unchanged source and exact night progress OK',flush=True)
+        archives(i)
+        print(label,'to current slot',i,'unchanged source and exact night progress OK',flush=True)
         if i<3:
             p.evaluate('n=>localStorage.setItem("thm-current83",String(n))',i+1)
             p.close()
@@ -117,7 +134,15 @@ with sync_playwright() as pw:
     p.locator('.title .primary').tap()
     p.wait_for_function("__TH.G.scene.kind==='night'")
     check(3)
+    archives(3)
     assert not errors,errors
-    print('Offline reload and saved flower OK')
+    print(label,'offline reload and saved flower OK',flush=True)
+    c.close()
+    return raw
+
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=which('chromium'),args=['--disable-webgl'])
+    old=upgrade(b,'V85')
+    upgrade(b,'V86.1',old)
     b.close()
 if not opt.live:server.shutdown()

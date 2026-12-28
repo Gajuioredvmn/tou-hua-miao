@@ -158,7 +158,7 @@ button { font-family: var(--font-ui); -webkit-tap-highlight-color: transparent; 
 .fpaper.receipt { width: 272px; padding: 26px 18px 30px; background: #fdfdf8; clip-path: polygon(0 0, 100% 0, 100% 97%, 95% 100%, 90% 97%, 85% 100%, 80% 97%, 75% 100%, 70% 97%, 65% 100%, 60% 97%, 55% 100%, 50% 97%, 45% 100%, 40% 97%, 35% 100%, 30% 97%, 25% 100%, 20% 97%, 15% 100%, 10% 97%, 5% 100%, 0 97%); } .fpaper.receipt::before { display: none; } .fpaper.receipt small { display: block; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed #b8b0a0; color: #8a8276; font-size: 13px; } .fpaper.receipt p { color: #2a3a7a; }
 .fpaper.photo { padding: 11px 11px 34px; background: #fff; } .fpaper.photo img { display: block; width: min(236px, 62vw); height: auto; } .fpaper.photo.big img { width: min(282px, 72vw); } .fpaper.photo p { margin-top: 8px; font-size: 14px; line-height: 1.4; }
 .fpaper.want { padding: 20px 22px; } .fpaper.want img { width: 78px; height: 78px; object-fit: contain; } .fpaper.want p { font-size: 18px; line-height: 1.5; } .fpaper.want small { display: block; margin-top: 8px; color: #8a7462; font-size: 13.5px; line-height: 1.6; }
-.fflash { position: absolute; inset: 0; background: #fff; animation: fflash 0.42s ease-out both; } @keyframes fflash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+.fflash { position: absolute; inset: 0; background: #fff; animation: fflash 0.42s ease-out both; } @keyframes fflash { 0%,100% { opacity: 0; } 22% { opacity: 0.3; } }
 .filming #hud, .filming #hud-orders, .filming #controls, .filming #skills, .filming #meter, .filming #stick { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.3s; } .filming #controls *, .filming #skills *, .filming #hud * { pointer-events: none !important; }
 .filming #toast { opacity: 0 !important; transition: opacity 0.3s; } .filming #banner { z-index: 7; } .filming #banner { top: 8.4% !important; bottom: auto !important; } .filming #banner, .filming #banner * { font-size: 19px !important; }
 @media (max-height: 520px) { #film .fbar.t { height: 5%; } .fcap p { font-size: 17px; } }
@@ -1198,6 +1198,11 @@ body:has(#modal:not([hidden])) .save84{visibility:hidden}
  #modal .card.title .howto-mini,#modal .card.title .lead{display:none}
  #modal .card.title .btns{position:sticky;bottom:0;background:#151936e6;padding-block:4px}
  .card .pause82{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.recover86 {
+  position:fixed;inset:0;z-index:2000;display:grid;place-items:center;
+  background:#151831ed;color:#ffe7ab;text-align:center;line-height:1.7;
+  padding:8vw;touch-action:none;
 }
 
 </style>
@@ -2352,7 +2357,7 @@ const SFX = {
   },
   at(name, source, height = 0.5, preview = false, channel = name === 'ex' || name === 'q' ? 'people' : 'ambient') {
     const ctx = this.ctx, scene = G.scene;
-    if (!ctx || this.muted || document.hidden || (G.paused && !preview)) return;
+    if (!ctx || this.muted || document.hidden || R3.cover86 || (G.paused && !preview)) return;
     if (preview) Soundscape.stopPreview();
     const play = () => typeof name === 'function' ? name() : this.play(name);
     if (!scene || (!preview && !scene.cat) || !source || !Number.isFinite(source.x + source.y)) return play();
@@ -2440,7 +2445,7 @@ const SFX = {
     if (!this.emitters.size) return;
     const now = this.ctx.currentTime;
     for (const e of this.emitters) {
-      if (this.muted || document.hidden || (G.paused && !e.preview) || now >= e.end || e.speaker !== (Soundscape.output === 'speaker') || G.scene !== e.scene || e.zone !== e.scene.zone) {
+      if (this.muted || document.hidden || R3.cover86 || (G.paused && !e.preview) || now >= e.end || e.speaker !== (Soundscape.output === 'speaker') || G.scene !== e.scene || e.zone !== e.scene.zone) {
         (e.pan || e.filter).disconnect();
         this.emitters.delete(e);
       } else if (now - e.updated >= 1 / 40) this.place(e, false);
@@ -2549,6 +2554,7 @@ const Input = {
       if (this.stick && this.stick.id === e.pointerId) { this.stick = null; this.showStick(false); }
     });
     window.addEventListener('keydown', e => {
+      if (R3.cover86) return;
       const k = e.key.toLowerCase();
       if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
       // 對話框優先，避免操作穿透到背後的小遊戲，長按也只能選一次。
@@ -5101,8 +5107,20 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }`;
 
+// 動態網格沿用同一個緩衝。失去 WebGL 後舊的控制代碼已失效，留給 upload 重建。
+function meshDirty(m) {
+  m.bounds82 = m.sight86 = null;
+  m.dynamic86 = true;
+  if (!GL3.ok || !m.buf || m.gen !== GL3.gen) return;
+  const gl = GL3.gl;
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.data);
+}
+
 const GL3 = {
   q: 1, qPr: 1, ok: false, gl: null, cv: null, gen: 1, aa: false, maxTex: 2048, cssW: 1, cssH: 1, pr: 1, pitch: 0.9,
+  // 自動降級仍保留主光源、雨水與遠景色。手動省電、舊版低畫質沿用最小配置。
+  get sceneLight86() { return !!this.q || R3.qMode==='auto'; },
   get frugal83() { return this.q===0 || R3.qMode==='balanced' || R3.qMode==='auto' && R3.qLow>0; },
   init(canvas) {
     try {
@@ -5110,8 +5128,16 @@ const GL3 = {
       const gl = g2 || canvas.getContext('webgl', at) || canvas.getContext('experimental-webgl', { antialias: true, alpha: false });
       if (!gl) return false; this.gl2 = !!g2;   // 新版的 WebGL：立體角色可以直接畫在同一張顯示卡裡
       this.gl = gl; this.cv = canvas;
-      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ok = false; }, false);
-      canvas.addEventListener('webglcontextrestored', () => { this.setup(); }, false);
+      canvas.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        this.ok = false;
+        if (R3.on) R3.lost86();
+      });
+      canvas.addEventListener('webglcontextrestored', () => {
+        if (!R3.on) return;
+        try { this.setup(); } catch (error) { console.error(error); this.ok=false; }
+        R3.restore86(this.ok);
+      });
       return this.setup();
     } catch (e) { console.error(e); return false; }
   },
@@ -5210,7 +5236,7 @@ const GL3 = {
   // 一個 frame。env = {clear, amb, sky, sunDir, sunCol, fogCol, fog, toon, points:[{x,y,z,r,c}], spots:[{x,y,z,r,dx,dy,dz,cos,c}]}
   begin(env, post) {
     const gl = this.gl;
-    this.useDepth = !!(this.gl2 && this.q && this.post && post && this.ensurePost() && this.fbos.depth);
+    this.useDepth = !!(this.gl2 && this.sceneLight86 && this.post && post && this.ensurePost() && this.fbos.depth);
     const fb = this.fbos;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.useDepth ? (fb.ms || fb).f : null);
     gl.viewport(0, 0, this.cv.width, this.cv.height);
@@ -5241,11 +5267,11 @@ const GL3 = {
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,torch?this.torchF.t:this.tex(this.white));
     gl.uniform3fv(L.u.uBrush, env.brush || ZERO3);
     gl.uniform4fv(L.u.uWind85,env.wind85 || [0,0,0,0]);
-    gl.uniform4fv(L.u.uWindow85,this.q && env.window85 || [0,1,0,0]);
+    gl.uniform4fv(L.u.uWindow85,this.sceneLight86 && env.window85 || [0,1,0,0]);
     gl.uniform4fv(L.u.uBody84,env.body84 || [0,0,0,0]);
     gl.uniform4fv(L.u.uTrail84,env.trail84 || [0,0,0,0]);
-    gl.uniform1f(L.u.uWindow, this.q ? env.windowLight || 0 : 0);
-    gl.uniform1f(L.u.uCloud, env.cloud || 0); gl.uniform1f(L.u.uWet, this.q === 0 ? 0 : env.wet || 0); gl.uniform4fv(L.u.uMist, env.mist || [0, 0, 0, 0]); gl.uniform1f(L.u.uAO, env.ao || 0);
+    gl.uniform1f(L.u.uWindow, this.sceneLight86 ? env.windowLight || 0 : 0);
+    gl.uniform1f(L.u.uCloud, env.cloud || 0); gl.uniform1f(L.u.uWet, !this.sceneLight86 ? 0 : env.wet || 0); gl.uniform4fv(L.u.uMist, env.mist || [0, 0, 0, 0]); gl.uniform1f(L.u.uAO, env.ao || 0);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.shOn ? this.shF.t : this.tex(this.white)); gl.activeTexture(gl.TEXTURE0);
     this.env = env;
   },
@@ -5295,7 +5321,7 @@ const GL3 = {
   upload(m) {
     const gl = this.gl;
     if (m.gen === this.gen && m.buf) return;
-    m.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.buf); gl.bufferData(gl.ARRAY_BUFFER, m.data, gl.STATIC_DRAW); m.gen = this.gen;
+    m.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.buf); gl.bufferData(gl.ARRAY_BUFFER, m.data, m.dynamic86 ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); m.gen = this.gen;
   },
   drawMesh(m, canvas, o = {}) {
     if (!m || !m.n || (!o.reveal && this.env?.late82?.has(m))) return;
@@ -5431,7 +5457,7 @@ const GL3 = {
   // meshes = [{mesh,img}]、sprites = 立牌（轉成面向月亮，影子才是完整的輪廓）
   shadowPass(env, meshes, sprites, fixedStage=null) {
     this.torchOn = this.shOn = false;
-    const T = env.shadow ? this.shadowTarget(false,!!fixedStage) : null;
+    const T = env.shadow ? this.shadowTarget(false,!this.q) : null;
     if (!T) return;
     // 快取跟著投影貼圖釋放。換場景、換畫質或還原 WebGL 後都會重建。
     if (fixedStage && T.fixedStage===fixedStage) {
@@ -5450,6 +5476,7 @@ const GL3 = {
     T.fixedStage=fixedStage;
     T.fixedVP=fixedStage?this.SVP:null;
     this.shOn = true;
+    if (!this.q) return;
     const s=env.spots?.[0];
     if (!s?.torch || Math.hypot(s.x-this.target[0],s.z-this.target[2])>s.r+6) return;
     const tile=this.shadowTarget(true);
@@ -5577,12 +5604,12 @@ const GL3 = {
     const gl = this.gl, W = this.cv.width, H = this.cv.height;
     const q = Math.max(1, Math.round(W / 4)), r = Math.max(1, Math.round(H / 4));
     const sc = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, sc);
-    if (this.gl2 && this.q) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    if (this.gl2 && this.sceneLight86) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const fb = { gen: this.gen, q: this.q, scene: sc, W, H, a: this.makeFbo(q, r), b: this.makeFbo(q, r), c: this.makeFbo(q, r), d: this.q ? this.makeFbo(q, r) : null };
     fb.ok = !!(fb.a && fb.b && fb.c && (fb.d || !this.q));
-    if (fb.ok && this.gl2 && this.q) this.depthTarget(fb);
+    if (fb.ok && this.gl2 && this.sceneLight86) this.depthTarget(fb);
     if (!fb.depth) {
       // 預設畫布為 alpha:false。複製時沿用 RGB，否則 WebGL 2 會因缺少來源 alpha 拒絕複製。
       gl.bindTexture(gl.TEXTURE_2D, sc);
@@ -6637,7 +6664,7 @@ Object.assign(MODEL_DATA,{"truck": {"s": 1.8534287214279175, "nv": 7453, "nf": 2
 const PROP_S = {"truck": 1.8534, "truckw": 1.21, "teatable": 1.0035, "stool": 0.445, "hatch": 0.6813, "sofa": 1.505, "ctable": 0.93, "tvcab": 1.275, "tv": 1.0, "flamp": 1.886, "shoecab": 1.02, "plant": 1.7213, "dtable": 1.2093, "bowls": 0.8361, "stobox": 0.41, "dchair": 1.3484, "counter": 1.55, "fridge": 2.25, "cupboard": 1.505, "bed": 1.8143, "quilt": 1.52, "quiltb": 1.52, "nstand": 1.26, "dresser": 2.1146, "vstool": 0.555, "wardrobe": 2.62, "toybench": 0.94, "bear": 0.4887, "bunny": 0.6782, "desk": 1.3, "monitor2": 1.055, "gchair": 1.2872, "lbed": 1.6584, "lquilt": 1.51, "lquiltb": 1.51, "lsofa": 1.27, "lctable": 0.8, "island": 1.2706, "bstool": 0.6991, "lcounter": 1.3466, "lfridge": 2.13, "sideb": 1.42, "robot": 0.2765, "rdock": 0.44, "dogbed": 0.5278, "monstera": 1.5219, "bookcase": 2.288, "triplamp": 1.6576, "foodbin": 0.502, "carton": 0.6316, "rattan": 1.1877, "altar": 1.7273, "basen": 0.82, "orchidst": 1.146, "orchidpt": 0.2882, "radiocab": 1.5282, "efan": 1.0868, "gauze": 2.0982, "tansu": 1.069, "trunk": 0.468, "bobed": 1.605, "chabu": 0.76, "sidet": 0.5381, "bbench": 0.9, "domeped": 0.9184, "plinth": 0.86, "console": 1.0, "jar": 0.62, "dumbw": 3.1, "ydesk": 0.95, "scope": 1.5755, "ybed": 1.6705, "yquilt": 1.51, "yquiltb": 1.51, "ynight": 0.608, "toyb": 0.52, "tent": 1.8468, "tallbook": 2.42, "pdesk": 1.3, "mchair": 1.4804, "globe": 0.806, "globeb": 0.3401, "firepl": 1.315, "mside": 0.9, "ltable": 2.482, "hbchair": 1.2918, "gstair": 3.2, "gclock": 2.5512, "chand": 0.6922, "piano": 0.996, "pbench": 0.5, "settee": 1.3447, "throwb": 0.8462, "armour": 1.9417, "mondesk": 1.55, "mstool": 0.5089, "kcount": 1.3, "stove": 1.22, "icebox": 1.8468, "wtable": 1.4, "sstair": 3.204, "winch": 3.1588, "basket": 0.5311, "chutep": 3.2724, "wrack": 1.706, "barrel": 0.85, "wcrate": 0.56, "jtable": 1.6, "jpole": 2.4288, "jroof": 2.488, "jfish": 0.7983, "jboard": 1.736, "jcrate": 0.96, "jreel": 0.6688, "jcool": 0.4602, "rcage": 2.1268, "rbase": 0.9, "rbuck": 0.9419, "rgram": 2.0243, "rthorn": 1.12, "rrack": 1.9148, "kring": 2.2617, "ktable": 0.94, "karch": 2.6292, "krack": 1.7439, "ktree": 1.4921, "qbench": 1.43, "qrack": 1.8081, "qbasin": 0.6, "qstep": 0.4452, "qjar": 1.0778, "gsieve": 1.44, "gheap": 0.9036, "gtree": 2.4925, "gsteam": 1.7497, "gjars": 1.8, "vconv": 1.0, "vgate": 1.6881, "vkiosk": 1.6298, "vlabel": 1.2795, "vagv": 0.4592, "vshelf": 1.92, "vcase": 0.807, "wped": 0.78, "wsand": 0.86, "wsofa": 1.1949, "wtrol": 1.7293, "wshelf": 1.8, "orock": 2.5356, "ostep": 0.6899, "oturt": 0.9074, "opad": 0.458, "olotus": 0.9778, "olant": 1.5031, "obench": 1.4499, "obell": 1.6087, "opipe": 0.9273, "ohang": 1.985, "obask": 1.1934, "ojar": 1.5737, "pvan": 2.24, "pmir": 1.9378, "pmirc": 1.82, "pped": 0.9399, "ppouf": 0.5172, "pscr": 1.74, "pvase": 1.9946, "pbox": 0.806, "pform": 1.9931, "stree": 2.7145, "sstump": 0.4613, "shut": 2.0998, "sfeast": 1.1, "aji": 2.0027, "arose": 2.45, "akui": 2.7, "aliu": 2.8543, "agui": 2.6991, "akevin": 2.33, "abai": 2.2878, "alin": 2.8493, "apeony": 2.6489, "asaint": 2.5165, "asign": 2.3098, "ttaxi": 1.6, "tmaneki": 0.6874, "tstall": 2.03, "tkasa": 2.0305, "tvend": 1.9, "tsig": 2.4, "nmill": 3.3172, "nclog": 1.401, "nbike": 1.19, "bneko": 4.0292, "bpaw": 1.6482, "btorii": 3.994, "bsaku": 3.8767, "bbrid": 1.3893, "phorse": 3.4413, "pstat": 3.2411, "nlib": 4.3989, "dcam": 2.7338, "dcleg": 1.2627, "dpalm": 3.2743, "rgull": 0.79, "rgoose": 1.1961, "rwing": 1.1558, "rwhale": 3.6013};   // 原尺寸（1＝一格）
 const PROP_HOME = {"wang": ["sofa", "ctable", "tvcab", "tv", "flamp", "shoecab", "plant", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "nstand", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"], "lin": ["desk", "monitor2", "gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin", "carton", "shoecab", "nstand"], "bo": ["rattan", "altar", "basen", "orchidst", "orchidpt", "radiocab", "efan", "gauze", "tansu", "trunk", "bobed", "chabu", "sidet", "bbench", "shoecab"], "mansion": ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "mchair", "globe", "globeb", "firepl", "mside", "ltable", "hbchair", "gstair", "gclock", "chand", "piano", "pbench", "settee", "throwb", "armour", "mondesk", "mstool", "kcount", "stove", "icebox", "wtable", "sstair", "winch", "basket", "chutep", "wrack", "barrel", "wcrate", "plant"], "s_ji": ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel", "jcool"], "s_rose": ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack", "mchair", "mside", "wtable"], "s_kui": ["kring", "ktable", "karch", "krack", "ktree", "desk", "monitor2", "carton"], "s_liu": ["qbench", "qrack", "qbasin", "qstep", "qjar", "gclock", "tansu", "mstool", "bbench", "wcrate"], "s_gui": ["gsieve", "gheap", "gtree", "gsteam", "gjars", "efan", "rattan", "basket", "wtable", "wcrate"], "s_kevin": ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase", "monitor2", "desk", "jcool"], "s_bai": ["wped", "wsand", "wsofa", "wtrol", "wshelf", "mstool"], "s_lin": ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar", "mstool", "sidet"], "s_peony": ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform", "mstool", "settee", "mside"], "s_saint": ["stree", "sstump", "shut", "sfeast", "carton"], "street": ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"], "s_tokyo": ["ttaxi", "tmaneki", "tstall", "tkasa", "tvend", "tsig"], "s_ams": ["nmill", "nclog", "nbike"], "s_b_tokyo": ["bneko", "bpaw", "btorii", "bsaku", "bbrid", "tmaneki", "rwing"], "s_b_paris": ["phorse", "pstat", "rwing"], "s_b_ams": ["nmill", "nclog", "rwing"], "s_b_ny": ["nlib", "piano", "ttaxi", "rwing"], "s_dubai": ["dcam", "dcleg", "dpalm"], "s_b_dubai": ["dcam", "dcleg", "dpalm", "rwing"], "s_sky": ["rgull", "rgoose", "rwing", "rwhale"], "s_ga_ams": ["bneko", "rwhale", "nlib"], "s_ga_paris": [], "s_ga_ny": ["nlib"], "s_bx": [], "s_bz": ["bneko", "bpaw", "rwing", "rgull"]};   // 每一家要用的家具
 
-const THM_BUILD85="59e59090eb07e6f7";const PROP_PACKS83={"wang": [["assets/props/ed69726a796de4b2.js", ["sofa", "ctable", "tvcab", "tv", "flamp", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"]], ["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]]], "lin": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]], ["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/b3081d08780389a1.js", ["gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin"]], ["assets/props/58e3550425948ec1.js", ["carton"]]], "bo": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/ad24a93d4e1eb6e4.js", ["altar", "basen", "orchidst", "orchidpt", "radiocab", "gauze", "trunk", "bobed", "chabu"]], ["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/59053f1b64489514.js", ["sidet"]]], "mansion": [["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/4fa33f23d3d7e3d3.js", ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "globe", "globeb", "firepl", "ltable", "hbchair", "gstair", "chand", "pbench", "throwb", "armour", "mondesk", "kcount", "stove", "icebox", "sstair", "winch", "chutep", "wrack", "barrel"]], ["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]]], "s_ji": [["assets/props/dc62e8bbdc4ba0fb.js", ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]]], "s_rose": [["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/bdee67182b02c4e9.js", ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack"]]], "s_kui": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/f25a9c9add05a97c.js", ["kring", "ktable", "karch", "krack", "ktree"]]], "s_liu": [["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/c6909f04e0e5a504.js", ["qbench", "qrack", "qbasin", "qstep", "qjar"]]], "s_gui": [["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/fe6d77fdea6ff0f2.js", ["gsieve", "gheap", "gtree", "gsteam", "gjars"]]], "s_kevin": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]], ["assets/props/b899a433305a1c86.js", ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase"]]], "s_bai": [["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/8bf626863d33c5e7.js", ["wped", "wsand", "wsofa", "wtrol", "wshelf"]]], "s_lin": [["assets/props/59053f1b64489514.js", ["sidet"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/dec442e98853aff8.js", ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar"]]], "s_peony": [["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/7667aeeb6092a8c6.js", ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform"]]], "s_saint": [["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/28eeecfff0d20520.js", ["stree", "sstump", "shut", "sfeast"]]], "street": [["assets/props/9c99f3b7ccff4da8.js", ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"]]], "s_tokyo": [["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/405ab31e8918932b.js", ["tstall", "tkasa", "tvend", "tsig"]]], "s_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/40312f7a14ef7b8d.js", ["nbike"]]], "s_b_tokyo": [["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/3eb311febf7c25be.js", ["btorii", "bsaku", "bbrid"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_paris": [["assets/props/af7420e4804031b7.js", ["phorse", "pstat"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ny": [["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]]], "s_b_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_sky": [["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/19e35d16d7430e3d.js", ["rgoose"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_ams": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_paris": [], "s_ga_ny": [["assets/props/b14b619047b97f55.js", ["nlib"]]], "s_bx": [], "s_bz": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]]};
+const THM_BUILD85="6c569916389cbd67";const PROP_PACKS83={"wang": [["assets/props/ed69726a796de4b2.js", ["sofa", "ctable", "tvcab", "tv", "flamp", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"]], ["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]]], "lin": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]], ["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/b3081d08780389a1.js", ["gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin"]], ["assets/props/58e3550425948ec1.js", ["carton"]]], "bo": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/ad24a93d4e1eb6e4.js", ["altar", "basen", "orchidst", "orchidpt", "radiocab", "gauze", "trunk", "bobed", "chabu"]], ["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/59053f1b64489514.js", ["sidet"]]], "mansion": [["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/4fa33f23d3d7e3d3.js", ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "globe", "globeb", "firepl", "ltable", "hbchair", "gstair", "chand", "pbench", "throwb", "armour", "mondesk", "kcount", "stove", "icebox", "sstair", "winch", "chutep", "wrack", "barrel"]], ["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]]], "s_ji": [["assets/props/dc62e8bbdc4ba0fb.js", ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]]], "s_rose": [["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/bdee67182b02c4e9.js", ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack"]]], "s_kui": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/f25a9c9add05a97c.js", ["kring", "ktable", "karch", "krack", "ktree"]]], "s_liu": [["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/c6909f04e0e5a504.js", ["qbench", "qrack", "qbasin", "qstep", "qjar"]]], "s_gui": [["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/fe6d77fdea6ff0f2.js", ["gsieve", "gheap", "gtree", "gsteam", "gjars"]]], "s_kevin": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]], ["assets/props/b899a433305a1c86.js", ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase"]]], "s_bai": [["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/8bf626863d33c5e7.js", ["wped", "wsand", "wsofa", "wtrol", "wshelf"]]], "s_lin": [["assets/props/59053f1b64489514.js", ["sidet"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/dec442e98853aff8.js", ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar"]]], "s_peony": [["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/7667aeeb6092a8c6.js", ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform"]]], "s_saint": [["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/28eeecfff0d20520.js", ["stree", "sstump", "shut", "sfeast"]]], "street": [["assets/props/9c99f3b7ccff4da8.js", ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"]]], "s_tokyo": [["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/405ab31e8918932b.js", ["tstall", "tkasa", "tvend", "tsig"]]], "s_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/40312f7a14ef7b8d.js", ["nbike"]]], "s_b_tokyo": [["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/3eb311febf7c25be.js", ["btorii", "bsaku", "bbrid"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_paris": [["assets/props/af7420e4804031b7.js", ["phorse", "pstat"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ny": [["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]]], "s_b_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_sky": [["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/19e35d16d7430e3d.js", ["rgoose"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_ams": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_paris": [], "s_ga_ny": [["assets/props/b14b619047b97f55.js", ["nlib"]]], "s_bx": [], "s_bz": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]]};
 // 道具分包只影響網站版。單檔版沿用原先的 MODEL_DATA。
 const Bundles83 = {
   inflight:new Map(),
@@ -7381,7 +7408,7 @@ function buildShopStage(map) {
   }
   // 門口的立牌（佈置 1 級）、九重葛大盆栽（佈置 2 級）
   if (MDL.has('sign')) { const g1 = new MeshBuilder(); addStandSign(g1, 6.4, 17.3, 1.15); st.up.stand1 = g1.build(); const g2 = new MeshBuilder(); MDL.into(g2, 'potted', 1.9, 0, 17.2, 1.35, 0.3); MDL.into(g2, 'potted', 13.1, 0, 17.2, 1.35, 2.1); st.up.pot2 = g2.build(); }
-  // 一閃一閃的舊燈管、玻璃上的「頂讓」
+  // 冷白色的舊燈管、玻璃上的「頂讓」
   {
     const t = new MeshBuilder(), W2 = { img: paintFlat('#f4f8f2', { seed: 3 }) }, D = { img: TEX.lampHead };
     t.box(9.1, 2.3, 3.0, 11.1, 2.36, 3.1, { top: D, front: D, left: D, right: D });
@@ -7665,11 +7692,12 @@ const AlleyLife = {
     return m.build();
   },
   shop(sc,F,st,eve) {
-    if (!GL3.q || R3.cam.z<7) return;
+    if (!GL3.sceneLight86 || R3.cam.z<7) return;
     if (!st.reflections) st.reflections=this.streetReflection();
-    const a = clamp((R3.cam.z-7)/6,0,1);
+    const a = (F.paneAlpha86??1)*clamp((R3.cam.z-7)/6,0,1);
     const o = {unlit:1,pane84:2,glassShift:clamp((GL3.camPos[0]-7.5)*0.015,-0.10,0.10),
-      alpha:a*(GL3.camPos[2]<16.3?0.08:sc.cat.y/TS>13?0.21:0.31),
+      alpha:a*lerp(.08,lerp(.31,.21,smooth(clamp(sc.cat.y/TS-12.5,0,1))),
+        smooth(clamp(GL3.camPos[2]-15.8,0,1))),
       tint:eve?[1,0.74,0.63,1]:[0.91,0.97,1,1]};
     for (const part of st.reflections) F.blend.push({...part,o});
     const t=sc.cat.t;
@@ -7706,6 +7734,7 @@ const R3 = {
       PPU = GL3.maxTex >= 4096 && this.device83.level<2 ? 64 : 40;
       // 長時間離開分頁時釋放最大的畫面緩衝。回來的第一格才依當時解析度重建。
       document.addEventListener('visibilitychange',()=>{
+        this.last=0; this.skipSample82=true; this.redraw86=true;
         clearTimeout(this.idle83);
         if(document.hidden)this.idle83=setTimeout(()=>{
           if(document.hidden && GL3.ok){GL3.releasePost();GL3.releaseShadow83();}
@@ -7717,8 +7746,35 @@ const R3 = {
     }
     return this.on;
   },
+  lost86() {
+    // 保留原有的暫停選單。只阻斷輸入和主迴圈，恢復後同一個場景繼續。
+    if (this.cover86) return;
+    Input.release(); Input.gameKeys.clear(); Input.stick=null; Input.showStick(false);
+    const el=this.cover86=document.createElement('div');
+    SFX.tickSpace();
+    this.inert86=$('app').inert;
+    $('app').inert=true;
+    el.className='recover86';el.setAttribute('role','status');
+    el.textContent='正在恢復畫面，遊戲已暫停…';
+    document.body.append(el);
+    this.wait86=setTimeout(()=>this.restore86(false),15000);
+  },
+  restore86(ok) {
+    clearTimeout(this.wait86);
+    if (!ok) {
+      if (this.cover86) this.cover86.textContent='畫面尚未恢復，遊戲已暫停。若持續無法顯示，請重新整理並從最近的存檔繼續。';
+      return;
+    }
+    this.last=0; this.skipSample82=true; this.redraw86=true;
+    this.qN=this.qA=this.qRaf86=0;
+    if (this.cover86) {
+      $('app').inert=!!this.inert86;
+      this.cover86.remove();this.cover86=null;
+    }
+  },
   resize(W, H, dpr) {
     if (!this.on) return;
+    this.redraw86=true;
     GL3.resize(W, H, dpr);
     this.dpr = Math.min(dpr || 1, this.qMode === 'eco' ? 1.25 : this.qMode === 'low' ? 2 : this.ovMax || 3);   // 疊在上面的 2D 圖層跟手機螢幕一樣細（以前最多 2.5 倍，貓會糊）
     if(this.qMode==='auto' && this.qLow>=2)this.dpr=Math.min(this.dpr,1.5);
@@ -7778,11 +7834,14 @@ const R3 = {
     return list.map(l => ({ l, d: Math.hypot(l.x - cx, (l.z - cz) * 0.8) - (l.pri || 0) })).sort((a, b) => a.d - b.d).slice(0, n).map(e => e.l);
   },
   // ---- 一個 frame ----
-  newFrame() {
+  newFrame(overlay=false) {
     PREWARM.run();
     const now = performance.now();
     Air84.frame(now);
-    this.dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0.016; this.last = now;
+    this.dt = this.last ? clamp((now - this.last) / 1000,0,.1) : .016;
+    this.last = now;
+    // 在建立本幀的物件與光源前決定畫質，避免半格使用舊設定，或重設剛畫好的 2D 畫布。
+    if (!overlay && !G.scene?.zone?.shot) this.autoQ();
     return { sprites: [], bushes: [], over: [], decal: [], flat: [], decalAdd: [], decalCone: [], decalGlow: [], glow: [], soft: [], sil: [], lit: [], blend: [] };
   },
   // 哪些房子擋住主角：變半透明（自己腳下踩著的那棟不要變透明，不然會像走在空中）
@@ -7798,17 +7857,24 @@ const R3 = {
     }
   },
   render(st, F, env, post) {
-    const gl = GL3; this.autoQ();
+    const gl = GL3;
     Atmosphere86.frame(G.scene,st,F,env);
     if (gl.q && st.kind === 'night' && st.bushes && st.bushes.length) {
       if (!st.hedge) st.hedge = Greenery.hedge(st);
       F.lit.push(...st.hedge);
     }
-    env.time = env.time85 ?? (performance.now() / 1000) % 1000;
+    // 跟著遊戲時間走，暫停或切回分頁不會把雲影和霧突然搬到別處。
+    env.time = env.time85 ?? G.scene?.zone?.t ?? G.scene?.t ?? G.scene?.cat?.t ?? 0;
     if (!gl.q && env.shadow && st.shadowCenter86) {
-      // 降畫質時保留屋簷與樹影。移動角色只保留腳下的接觸陰影。
+      // 小地圖的固定建物只投影一次。可移動鏡頭的街道與室內沿用當前視角。
       gl.shadowPass(env,st.statics,[],st);
-    } else if (gl.q && env.shadow) { const ms = []; for (const b of st.blocks) ms.push(...b.meshes); ms.push(...st.statics, ...F.lit.filter(m => (m.sh || (!gl.frugal83 && m.o?.hedge)) && !(m.o?.alpha < 0.5))); gl.shadowPass(env, ms, F.sprites.concat(F.bushes).filter(s => !s.noShadow && !s.unlit && !(s.alpha < 0.5))); } else gl.torchOn = gl.shOn = false;
+    } else if (gl.sceneLight86 && env.shadow) {
+      const ms = [];
+      for (const b of st.blocks) ms.push(...b.meshes);
+      ms.push(...st.statics,...F.lit.filter(m=>(m.sh || (!gl.frugal83 && m.o?.hedge)) && !(m.o?.alpha < .5)));
+      const actors=gl.q ? F.sprites.concat(F.bushes).filter(s=>!s.noShadow && !s.unlit && !(s.alpha < .5)) : [];
+      gl.shadowPass(env,ms,actors);
+    } else gl.torchOn = gl.shOn = false;
     gl.begin(env, post);
     if (st.sky) for (const p of st.sky) gl.drawMesh(p.mesh, p.img, { unlit: 1, alphaTest: 0 });
     for (const p of st.ground) if (p.al === undefined) gl.drawMesh(p.mesh, p.img, { alphaTest: 0 }); else if (p.al > 0.01) gl.drawMesh(p.mesh, p.img, { alphaTest: 0, blend: 'alpha', alpha: p.al });   // al：慢慢變出來的地面（四季）
@@ -7828,7 +7894,7 @@ const R3 = {
     if (F.soft.length) gl.drawColor(F.soft, TEX.glow, 'alpha');
     gl.drawSprites(F.over);
     // 半透明：溫室玻璃、被擋住而變淡的房子（遠的先畫）
-    if (st.glassMeshes) for (const p of st.glassMeshes) gl.drawMesh(p.mesh, p.img, { pane84:gl.q && st.kind==='shop'?1:0, blend: 'alpha', alphaTest: 0 });
+    if (st.glassMeshes && F.paneAlpha86!==0) for (const p of st.glassMeshes) gl.drawMesh(p.mesh, p.img, { alpha:F.paneAlpha86, pane84:gl.sceneLight86 && st.kind==='shop'?1:0, blend: 'alpha', alphaTest: 0 });
     const faded = st.blocks.filter(b => b.fade <= 0.97).sort((a, b) => a.box[2] - b.box[2]);
     for (const b of faded) for (const p of b.meshes) gl.drawMesh(p.mesh, p.img, { blend: 'alpha', alphaTest: 0.02, alpha: b.fade });
     if (F.blend.length) for (const m of F.blend) { if (m.pre) { gl.depthOnly(m.mesh, m.img, m.o); if (m.rim) gl.rimOnly(m.mesh, m.img, m.o, m.rim); } gl.drawMesh(m.mesh, m.img, Object.assign({ blend: 'alpha', alphaTest: 0 }, m.o || {})); }
@@ -7838,7 +7904,7 @@ const R3 = {
     gl.postFx(post, F.focus);
   },
   // 自動畫質先評估載入成本，再依實際幀時間分階段調整。手動設定不受取樣影響。
-  qMode:'auto', qA:0, qN:0, qLow:0, stable83:0,
+  qMode:'auto', qA:0, qN:0, qLow:0, stable83:0, qRaf86:0,
   profile83(memory,threads,webgl2,maxTexture) {
     // 瀏覽器可能省略或取整裝置規格，未知的數值不視為弱機。
     const tight=memory>0 && memory<=2, few=threads>0 && threads<=2;
@@ -7846,21 +7912,22 @@ const R3 = {
       !webgl2 || few || memory>0 && memory<=4 && threads>0 && threads<=4 ? 1 : 0;
     return {level,webgl2,maxTexture};
   },
-  tune83(level) {
+  tune83(level,deferSize=false) {
     const m=this.qMode;
-    this.qLow=level;this.qN=this.qA=this.stable83=0;
+    this.qLow=level;this.qN=this.qA=this.qRaf86=this.stable83=0;
     GL3.q=m==='eco'||m==='low'||level>=2 ? 0 : 1;
     GL3.qPr=m==='eco'?0.63:m==='low'?0.7:m==='balanced'?0.83:[1,0.86,0.77,0.62][level];
     if(GL3.ok) {
       GL3.releaseShadow83();
       GL3.releasePost();
     }
-    if(this.W)this.resize(this.W,this.H,window.devicePixelRatio||1);
+    if (this.W && deferSize) this.resizePending86=true;
+    else if(this.W)this.resize(this.W,this.H,window.devicePixelRatio||1);
   },
-  setQ(m) {
+  setQ(m,deferSize=false) {
     this.qMode=m;
     Air84.syncPressure?.();
-    this.tune83(m==='auto'?this.device83?.level||0:0);
+    this.tune83(m==='auto'?this.device83?.level||0:0,deferSize);
     try {localStorage.setItem('thm-q',m);} catch(e) {}
   },
   autoQ() {
@@ -7870,13 +7937,16 @@ const R3 = {
     if(this.qMode!=='auto'||!(this.dt>0))return;
     const guard=Air84.guard84();
     if(guard>this.qLow){this.tune83(guard);return;}
-    this.qA+=Math.min(this.dt,0.10);this.qN++;
+    // 手機自動限在 30 FPS 時，正常的 33 毫秒並不代表卡頓。
+    // 以實際收到的畫面更新次數判定是否有餘裕回升，繪圖真的落後才繼續降級。
+    const capped=this.cap86===30;
+    this.qA+=Math.min(this.dt,.10);this.qN++;
+    this.qRaf86+=capped ? Math.max(1,this.rafCount86||1) : 1;
     if(this.qA<2.4 || this.qN<30)return;
-    const mean=this.qA/this.qN;
-    this.qA=this.qN=0;
-    // 慢約兩秒降一級，連續五段都夠快才回升，避免畫質在臨界值反覆切換。
-    if(mean>0.032 && this.qLow<3){this.tune83(this.qLow+1);return;}
-    this.stable83=mean<0.019?this.stable83+1:0;
+    const mean=this.qA/this.qN, cadence=this.qA/this.qRaf86;
+    this.qA=this.qN=this.qRaf86=0;
+    if(mean>(capped ? .041 : .032) && this.qLow<3){this.tune83(this.qLow+1);return;}
+    this.stable83=cadence<.019 && mean<.036 ? this.stable83+1 : 0;
     const floor=Math.max(guard,this.device83?.level===2?1:0);
     if(this.stable83>=5 && this.qLow>floor)this.tune83(this.qLow-1);
   },
@@ -9140,10 +9210,11 @@ function drawManHead(g, J, q, S, o) {
       if (L.length > 1) { curvePath(g, L.concat(T.reverse()), true); g.strokeStyle = ink; g.lineWidth = I * 2; g.stroke(); g.fillStyle = hair; g.fill(); g.strokeStyle = hexA(shade(hair, -0.28), 0.6); g.lineWidth = 0.7; for (const a of G2) { const p = [[4, 10.3], [-8, 10.5], [-19, 10.2]].map(([e, r], i) => { const d = headDir((a + i * 3) * D2R, e * D2R); return J.hj(d[0] * r, d[1] * r, d[2] * r); }); curvePath(g, p); g.stroke(); } } }
     for (const s of [-1, 1]) if (J.hn(s, 0, 0) > 0.3) ear(s); }
   else if (st === 'cap') {
+    const cap = S.cap || S.pal?.cap || '#444444';
     fillHair('capHair', R + 0.35, hair); for (const s of [-1, 1]) if (J.hn(s, 0, 0) > 0.3) ear(s);
     // 帽簷在前面的時候要先畫（背對時被帽子擋住）
-    const visor = () => { const L = [], T = []; for (let a = -58; a <= 58; a += 11.6) { const d = headDir(a * D2R, 13 * D2R), k = 1.0 + 0.5 * Math.cos(a * D2R * 1.35); L.push(J.hj(d[0] * 10.6, d[1] * 10.6 + 1.6, d[2] * 10.6)); T.push(J.hj(d[0] * 10.4 * k, d[1] * 10.4 + 0.7, d[2] * 10.4 * k)); } curvePath(g, L.concat(T.reverse()), true); g.strokeStyle = ink; g.lineWidth = I * 2; g.stroke(); g.fillStyle = shade(S.cap, -0.2); g.fill(); };
-    if (front <= 0.05) visor(); const P = fillHair('cap', R + 1.5, S.cap); if (P) { g.save(); g.clip(P); const a = J.hj(-3, 9, 5), gr = g.createRadialGradient(a[0], a[1], 0.5, a[0], a[1], 9); gr.addColorStop(0, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fill(P); g.restore(); } if (front > 0.05) visor();
+    const visor = () => { const L = [], T = []; for (let a = -58; a <= 58; a += 11.6) { const d = headDir(a * D2R, 13 * D2R), k = 1.0 + 0.5 * Math.cos(a * D2R * 1.35); L.push(J.hj(d[0] * 10.6, d[1] * 10.6 + 1.6, d[2] * 10.6)); T.push(J.hj(d[0] * 10.4 * k, d[1] * 10.4 + 0.7, d[2] * 10.4 * k)); } curvePath(g, L.concat(T.reverse()), true); g.strokeStyle = ink; g.lineWidth = I * 2; g.stroke(); g.fillStyle = shade(cap, -0.2); g.fill(); };
+    if (front <= 0.05) visor(); const P = fillHair('cap', R + 1.5, cap); if (P) { g.save(); g.clip(P); const a = J.hj(-3, 9, 5), gr = g.createRadialGradient(a[0], a[1], 0.5, a[0], a[1], 9); gr.addColorStop(0, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fill(P); g.restore(); } if (front > 0.05) visor();
     if (J.hn(0, 0.55, 1) > 0.15) { const p = J.hj(0, 7.4, 8.4), w = Math.max(0.3, J.hn(0, 0.4, 1)); _ell(g, p[0], p[1], 2.4 * w + 0.5, 2.3, ink); _ell(g, p[0], p[1], 2.4 * w, 1.8, '#ffd84d'); } const b = J.hj(0, 11, 0); _ell(g, b[0], b[1], 1.3, 0.9, ink);
   }
   if (S.towel) { // 毛巾捲起來綁在額頭上，旁邊打一個結
@@ -11293,12 +11364,14 @@ function angTurn(a, b, st) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2
 const DIR_ANG = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 const tileC = (tx, ty) => [(tx + 0.5) * TS, (ty + 0.5) * TS];
 
-// 暗巷不扣主街的保護時間，探索模式則永久保護。兩種情況都不應一直閃爍。
-function catInvPulse(c) {
-  if (!(c.inv > 0)) return false;
-  if (G.scene?.cat !== c) return true;
-  const area = G.scene.zone?.def;
-  return !G.explore86 && !area?.lane85 && !area?.secret82;
+// 保護期間維持穩定輪廓，最後 0.4 秒平順恢復。劇情和探索會鎖住計時，保留原貌。
+function catProtectionAlpha(c) {
+  if (!(c.inv > 0) || c.calm) return 1;
+  if (G.scene?.cat === c) {
+    const area = G.scene.zone?.def;
+    if (G.explore86 || area?.lane85 || area?.secret82 || G.scene.zone?.cine) return 1;
+  }
+  return 1 - .22 * smooth(Math.min(1, c.inv / .4));
 }
 
 class Cat {
@@ -11459,7 +11532,7 @@ class Cat {
     const behind = this.dir === 'up' && !loaf;
     if (behind) this.drawCarry(ctx);
     const w = this.wiggle ? Math.round(Math.sin(this.t * 40) * 1.5) : 0;
-    ctx.globalAlpha = catInvPulse(this) ? 0.55 + 0.3 * Math.sin(this.t * 20) : 1;
+    ctx.globalAlpha = catProtectionAlpha(this);
     drawSpr(ctx, this.sprite(), this.x + w, this.y + 1 - hop + this.bob());
     ctx.globalAlpha = 1;
     if (!behind) this.drawCarry(ctx);
@@ -19997,7 +20070,7 @@ CuteGame.prototype.render3D = function (g, W, H) {
     const pop = Math.min(1, this.pt / 0.18), okNow = ph0 === 'assist' ? false : this.ok;
     CM.text(g, 0, T + ph * 0.2, this.word, okNow ? '#ffe27a' : '#dfe4ff', Math.round(pw * 0.1 * (0.6 + 0.4 * smooth(pop))), 1, { stroke: okNow ? '#c43a6a' : '#3a3a6a', rot: -0.05 });
   }
-  if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash * 2})`; g.fillRect(L, T, pw, ph); }
+  if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${Prefs81.flashAlpha(this.flash / 0.3)})`; g.fillRect(L, T, pw, ph); }
   g.restore();
   g.restore();   // 主格的位移、旋轉到這裡結束
   // ---- 操作說明與介面（在主格下面）----
@@ -20476,7 +20549,7 @@ const Greenery = {
   },
   bucket(F, dsp, t, style, n, tint) {
     const h = dsp.h || 0, y = dsp.y + 0.5, lift = h * Math.cos(R3.pitch);
-    if (!GL3.q || (t !== 'empty' && t !== 'wilt' && !BUNCH[t] && !FLOWERS[t])) {
+    if (!GL3.sceneLight86 || (t !== 'empty' && t !== 'wilt' && !BUNCH[t] && !FLOWERS[t])) {
       pushSprite(F.sprites, ART.bucket(t, style, n), dsp.x, y, { lift, minLight: [0.6, 0.56, 0.52], tint });
       shadowAt(F, dsp.x, y, 0.7, 0.32, 1, h); return;
     }
@@ -20656,7 +20729,7 @@ function pushSprite(list, a, xpx, ypx, o = {}) {
 function catSprites(F, c, o = {}) {
   const hop = (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1);
   const w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0;
-  const alpha = catInvPulse(c) && !c.calm ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1;
+  const alpha = c.shadow && c.moonMul !== 1.55 ? 0.62 : catProtectionAlpha(c);
   const hw = (c.h || 0), lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0);
   const a = c.box ? ART.catBox(c) : ART.cat(c);
   const b = pushSprite(F.sprites, a, c.x + w, c.y + 0.6, { lift: hop + lift0, minLight: c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.4, 0.37, 0.44], alpha: alpha < 1 ? alpha : undefined });
@@ -20729,7 +20802,7 @@ NightScene.prototype.render3D = function () {
   const L = [], S = [];
   const lampOn = l => !outage || l.ty >= 42;
   for (const l of st.lamps) if (lampOn(l)) L.push({ x: l.x, y: l.y - 0.1, z: l.z + 0.25, r: 5.4, c: WARM_HI, pri: 1 });
-  const flick = 0.75 + 0.25 * Math.sin(vt * 23) * Math.sin(vt * 7.3);
+  const flick = 0.78 + (Prefs81.dimFlashes ? 0 : 0.07 * Math.sin(vt * 3.5) * Math.sin(vt * 1.4));
   const candle = 0.8 + 0.2 * Math.sin(vt * 13) * Math.sin(vt * 5.1);
   const CANDLE = [1.0 * candle, 0.55 * candle, 0.24 * candle];
   for (const tx of [2, 4]) { const s = this.wang.lit(tx); if (s) L.push({ x: tx + 0.5, y: 1.0, z: 22.75, r: outage ? 2.3 : 2.9, c: outage ? CANDLE : s === 'tv' ? [0.35 * flick, 0.5 * flick, 1.1 * flick] : WARM }); }
@@ -20926,7 +20999,7 @@ NightScene.prototype.render3D = function () {
     this.splash = this.splash.filter(sp => sp.t < 0.35);
   }
   // 從窗戶延伸的暖光，雨天在路面留下被水紋切開的倒影。
-  if (GL3.q) {
+  if (GL3.sceneLight86) {
     const spill = (x, z, gain, blue) => {
       if (!R3.visible(x * TS, z * TS, 540)) return;
       const rgb = blue ? [0.34, 0.62, 1] : [1, 0.58, 0.25];
@@ -21146,7 +21219,9 @@ DayScene.prototype.render3D = function () {
   const room = typeof shopMaterials82 === 'function' ? shopMaterials82(this, st, store, {floor,wall,sides}) : {};
   lit(room.floor || floor, {alphaTest:0});
   lit(room.sides || sides);
-  lit(st.up.front, {front:true});
+  // 特寫推進前先淡出窗框與同一片玻璃上的倒影，避免近平面一次截斷整條橫樑。
+  F.paneAlpha86 = 1 - smooth(clamp(Film.k/.34,0,1));
+  if (F.paneAlpha86 > 0) lit(st.up.front, {front:true,alpha:F.paneAlpha86});
   // 花桶：塑膠桶 → 鐵桶；花越多越滿，空位放綠葉
   const style = decor >= 1 ? 'zinc' : 'plastic';
   const lampK = q => { if (!store.lights) return undefined; const n = Math.min(...[[5.8, 9.3], [1.5, 7.9], [11.6, 7.4]].map(([a, b]) => Math.hypot(q.x / TS - a, q.y / TS - b))), k = smooth(clamp((n - 1) / 2.2, 0, 1)); return [lerp(0.46, 0.82, k), lerp(0.52, 0.84, k), lerp(0.68, 0.92, k), 1]; };   // 投射燈很亮：花先調暗一點再打光，才不會整片變成白的
@@ -21165,11 +21240,13 @@ DayScene.prototype.render3D = function () {
   lit(room.wall || wall);
   lit(decor >= 2 ? st.up.shelfChic : (store.lights || 0) >= 1 ? st.up.shelfNew : st.up.shelfOld);
   shopDecor3D(this, F, st, store);
-  const tubeOn = (store.lights || 0) === 0 ? (Math.sin(t * 31) * Math.sin(t * 7.7) < -0.6 || Math.floor(t * 3) % 11 === 4 ? 0 : 1) : -1;
-  if (tubeOn >= 0) {
-    lit(st.up.tube, { minLight: tubeOn ? [0.95, 1, 0.95] : undefined });
+  // 舊花店用冷白光，燈管和照在櫃檯的光都保持穩定。
+  const lv = store.lights || 0;
+  if (!lv) {
+    lit(st.up.tube, { minLight: [0.95, 1, 0.95] });
     const ta = st.up.tubeAt;
-    if (tubeOn) { glowQuad(F.glow, ta.x, ta.y, ta.z, 0.75, [0.8, 0.95, 1, 0.28]); glowQuad(F.glow, ta.x, ta.y, ta.z + 0.01, 0.22, [0.9, 1, 1, 0.7]); }
+    glowQuad(F.glow, ta.x, ta.y, ta.z, 0.75, [0.8, 0.95, 1, 0.28]);
+    glowQuad(F.glow, ta.x, ta.y, ta.z + 0.01, 0.22, [0.9, 1, 1, 0.7]);
   }
   if (level === 0) {
     lit(st.up.notice, { alphaTest: 0.3 });
@@ -21203,8 +21280,8 @@ DayScene.prototype.render3D = function () {
     glowQuad(F.glow, 5.5, 2.2, 3.1, 1.2, [1, 0.4, 0.75, 0.25 * fa]);
   }
   // 揭曉：閃一下 + 亮晶晶
-  if (fo && fo.t > 0.45 && fo.t < 1.1) { const k = 1 - Math.abs(fo.t - 0.6) / 0.5; glowQuad(F.glow, fo.x, { lights: 1.8, fridge: 1.1, neon: 2.2, scooter: 0.7 }[fo.id] || 1, fo.z - 0.6, 2.2, [1, 0.95, 0.8, 0.55 * Math.max(0, k)]); }
-  for (const sp of this.sparks) { if (sp.t < 0) continue; const k = sp.t / sp.life, tw = 0.6 + 0.4 * Math.sin(sp.t * 30 + sp.x * 9); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.07 + 0.05 * (1 - k), [1, 0.92, 0.55, (1 - k) * tw]); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.22, [1, 0.8, 0.4, 0.25 * (1 - k)]); }
+  if (!Prefs81.dimFlashes && fo && fo.t > 0.45 && fo.t < 1.1) { const k = 1 - Math.abs(fo.t - 0.6) / 0.5; glowQuad(F.glow, fo.x, { lights: 1.8, fridge: 1.1, neon: 2.2, scooter: 0.7 }[fo.id] || 1, fo.z - 0.6, 2.2, [1, 0.95, 0.8, 0.55 * Math.max(0, k)]); }
+  for (const sp of this.sparks) { if (sp.t < 0) continue; const k = sp.t / sp.life, tw = Prefs81.dimFlashes ? .6 : 0.6 + 0.4 * Math.sin(sp.t * 30 + sp.x * 9); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.07 + 0.05 * (1 - k), [1, 0.92, 0.55, (1 - k) * tw]); glowQuad(F.glow, sp.x, sp.y, sp.z, 0.22, [1, 0.8, 0.4, 0.25 * (1 - k)]); }
   // 收銀機：叮！
   if (this.regPop > 0) glowQuad(F.glow, 12.45, 1.45, 7.6, 0.5 + (0.3 - this.regPop), [1, 0.85, 0.35, this.regPop * 2]);
   Greenery.planter(F, { t:'bougain', avail:true, x:5.6*TS, y:17.55*TS }, null, 0);
@@ -21216,7 +21293,8 @@ DayScene.prototype.render3D = function () {
     if (hb) { const side = p.dir === 'left' ? -1 : 1; pushSprite(F.sprites, ART.bouquet(hb.spec, 0.3), p.x + side * 5, p.y + 1.4, { lift: 0.5, minLight: [0.62, 0.58, 0.55] }); }
   }
   if (this.dog) { const d = this.dog, jump = d.barkT > 0 ? Math.abs(Math.sin(d.t * 18)) * 0.12 : 0; pushSprite(F.sprites, ART.dog(d), d.x, d.y + 0.5, { lift: jump }); shadowAt(F, d.x, d.y + 0.5, 0.75, 0.28); }
-  F.player = catSprites(F, c, Film.k > 0.3 ? { minLight: [0.8, 0.77, 0.74], unlit: 0.55 } : { minLight: [0.62, 0.58, 0.55] });
+  const closeLight = smooth(clamp(Film.k / .6, 0, 1));
+  F.player = catSprites(F, c, { minLight: [0.62+0.18*closeLight, 0.58+0.19*closeLight, 0.55+0.19*closeLight], unlit: 0.55*closeLight });
   // 情報泡泡：浮在空中，地上有影子告訴你去哪抓
   for (const b of this.bubbles) { if (b.type === 'gold' && Film.on) continue;
     const left = b.life - b.t;
@@ -21250,8 +21328,7 @@ DayScene.prototype.render3D = function () {
   }
   // 店裡的光：底光壓低，亮的地方交給燈（投射燈打在花上、吊燈照著櫃台），才有層次、不會整片白
   // 還沒裝燈 → 灰灰暗暗只有窗外的光；補光燈 1 → 三盞投射燈；2 → 再加吊燈、串燈，整體暖一點
-  const lv = store.lights || 0;
-  if (tubeOn === 1) upPts.push({ x: st.up.tubeAt.x, y: 2.1, z: 4.2, r: 4.5, c: [0.26, 0.32, 0.34] });
+  if (!lv) upPts.push({ x: st.up.tubeAt.x, y: 2.1, z: 4.2, r: 4.5, c: [0.26, 0.32, 0.34] });
   const winC = eve ? [0.42, 0.24, 0.12] : [0.2, 0.2, 0.18];
   const pts = [{ x: 3, y: 1.6, z: 15.4, r: 6, c: winC }, { x: 11.5, y: 1.6, z: 15.4, r: 6, c: winC }].concat(upPts).slice(0, NPL);
   const spotC = eve ? [1.15, 0.8, 0.48] : [1.15, 0.92, 0.6];
@@ -26481,7 +26558,7 @@ function jhRenderOne(sc, F, n) {
   } else {
     pushSprite(F.sprites, ART.human({ key: n.j.key, dir: n.dir, moving: n.moving, t: n.t }), n.x, n.y + 0.5, { minLight: [0.32, 0.3, 0.36] });
     shadowAt(F, n.x, n.y + 0.5, 0.7, 0.28);
-    if (n.flash > 0) glowQuad(F.glow, n.x / TS, 1.4, n.y / TS, 3.6, [1, 1, 0.95, n.flash * 1.6]);
+    if (n.flash > 0 && !Prefs81.dimFlashes) glowQuad(F.glow, n.x / TS, 1.4, n.y / TS, 3.6, [1, 1, 0.95, n.flash * 1.6]);
     if (n.ready) glowQuad(F.glow, n.x / TS, 1.5, n.y / TS, 0.25, [1, 0.3, 0.3, 0.6]);
     n.carry.forEach((t, i) => pushSprite(F.sprites, ART.icon(t), n.x + 6, n.y + 1, { lift: 0.9 + i * 0.12, minLight: [0.45, 0.42, 0.48] }));
   }
@@ -26781,7 +26858,7 @@ function moonEnv(sc, env) {
   const M = sc.mn; if (!M || !M.rush) return env; const R = M.rush, a = Math.min(1, R.a / 0.5) * Math.min(1, R.t / 0.6), mx = (p, q) => p.map((v, i) => lerp(v, q[i], a));
   env.sunCol = mx(env.sunCol, [0.46, 0.36, 0.6]); env.amb = mx(env.amb, [0.12, 0.085, 0.2]); env.cloud = 0; env.mist = [0.62, 0.4, 0.66, 0.3 * a + 0.1]; env.rim = [1, 0.85, 1, 1]; return env;
 }
-function moonPost(sc, p) { const M = sc.mn; if (!M || !M.rush) return p; const f = Math.max(0, 1 - M.rush.a / 0.35), a = Math.min(1, M.rush.a / 0.5) * Math.min(1, M.rush.t / 0.6); p.bloom = lerp(p.bloom, 0.62, a); p.thresh = lerp(p.thresh, 0.86, a); p.vig = lerp(p.vig, 0.62, a); p.sat = lerp(p.sat, 1.28, a); p.pulse = [0.35, 0.28, 0.4, 0.75 * f]; return p; }
+function moonPost(sc, p) { const M = sc.mn; if (!M || !M.rush) return p; const f = Prefs81.dimFlashes ? 0 : Math.max(0, 1 - M.rush.a / 0.35) * smooth(clamp(M.rush.a * 10, 0, 1)), a = Math.min(1, M.rush.a / 0.5) * Math.min(1, M.rush.t / 0.6); p.bloom = lerp(p.bloom, 0.62, a); p.thresh = lerp(p.thresh, 0.86, a); p.vig = lerp(p.vig, 0.62, a); p.sat = lerp(p.sat, 1.28, a); p.pulse = [0.35, 0.28, 0.4, 0.75 * f]; return p; }
 function moonOverlay(sc, g) {
   const M = sc.mn; if (!M || sc.mode !== 'play') return; const c = sc.cat, W = R3.W, H = R3.H;
   // 煙火（畫在天空＝畫面上方）
@@ -27112,7 +27189,7 @@ TownScene.prototype.render3D = function () {
   const RT = [[[0, 18.2], [15, 18.2]], [[0, 12.05], [15, 12.05]], [[6.5, 24], [6.5, 6]], [[8.5, 24], [8.5, 6]], [[0, 7.75], [15, 7.75]]];
   const big = 0.62; for (const w of this.walkers) { w.k = (w.k + w.s * R3.dt / 12 + 1) % 1; const [a, b] = RT[w.r], x = lerp(a[0], b[0], w.k), z = lerp(a[1], b[1], w.k) + w.off, dx = (b[0] - a[0]) * w.s, dz = (b[1] - a[1]) * w.s, fa = this.play ? clamp((this.play.z - (w.r === 2 || w.r === 3 ? 2.2 : 0.45) - z) / 0.4, 0, 1) : 1; if (fa <= 0.02) continue; const A = ART.human({ key: w.key, dir: Math.abs(dx) > 1 ? (dx > 0 ? 'right' : 'left') : dz > 0 ? 'down' : 'up', moving: true, t: t + w.off * 9 }); pushSprite(F.sprites, Object.assign({}, A, { w: A.w * big, h: A.h * big, lift: A.lift * big }), x * TS, z * TS, { minLight: [0.5, 0.46, 0.44], alpha: fa < 1 ? fa : undefined }); }
   if (brN(run)) { const k = (t * 0.045) % 1, x = lerp(-1, 16, k), A = ART.delivery(); if (MDL.has('delivery')) MDL.draw(F, 'delivery', x, 0, 13.0, 0.8, 3.14, { minLight: [0.3, 0.28, 0.28] }); else pushSprite(F.sprites, Object.assign({}, A, { w: A.w * 0.8, h: A.h * 0.8, lift: A.lift * 0.8 }), x * TS, 13.0 * TS, { flip: true, minLight: [0.5, 0.46, 0.44] }); }
-  { if (!st.train) { const m = new MeshBuilder(); for (let i = 0; i < 4; i++) twBox(m, i * 2.3, -0.42, i * 2.3 + 2.2, 0.42, 0.85, { wall: i ? '#e8ecf0' : '#4a90c8', roof: '#c8ccd4', seed: 9 + i, gf: 0.2 }); st.train = m.build(); } const k = (this.play ? (this.play.tr === undefined ? 99 : t - this.play.tr) : t % 26) / 9; if (k >= 0 && k < 1) { const x = lerp(17, -12, k); if (!st.trM) st.trM = st.train.map(p => ({ img: p.img, src: p.mesh.data.slice(), mesh: p.mesh })); for (const p of st.trM) { for (let i = 0; i < p.src.length; i += 8) { p.mesh.data[i] = p.src[i] + x; p.mesh.data[i + 2] = p.src[i + 2] + 25.25; } p.mesh.gen = 0; p.mesh.buf && GL3.gl.deleteBuffer(p.mesh.buf); F.lit.push({ mesh: p.mesh, img: p.img, o: { alphaTest: 0.5 } }); } } }
+  { if (!st.train) { const m = new MeshBuilder(); for (let i = 0; i < 4; i++) twBox(m, i * 2.3, -0.42, i * 2.3 + 2.2, 0.42, 0.85, { wall: i ? '#e8ecf0' : '#4a90c8', roof: '#c8ccd4', seed: 9 + i, gf: 0.2 }); st.train = m.build(); } const k = (this.play ? (this.play.tr === undefined ? 99 : t - this.play.tr) : t % 26) / 9; if (k >= 0 && k < 1) { const x = lerp(17, -12, k); if (!st.trM) st.trM = st.train.map(p => ({ img: p.img, src: p.mesh.data.slice(), mesh: p.mesh })); for (const p of st.trM) { for (let i = 0; i < p.src.length; i += 8) { p.mesh.data[i] = p.src[i] + x; p.mesh.data[i + 2] = p.src[i + 2] + 25.25; } meshDirty(p.mesh); F.lit.push({ mesh: p.mesh, img: p.img, o: { alphaTest: 0.5 } }); } } }
   folkRender(this, F);
   // 花博的大花、開幕的花浪
   { const a = ART.icon('sunflower'), s = 3.0 + Math.sin(t) * 0.05; pushSprite(F.sprites, Object.assign({}, a, { w: a.w * s, h: a.h * s, lift: 0 }), 3.2 * TS, 3.62 * TS, { lift: 1.2, minLight: [0.6, 0.55, 0.4] }); }
@@ -27316,11 +27393,11 @@ Expo.prototype.render3D = function () {
   const L = [], B = F.beams || (F.beams = []);
   // 轉盤（地板貼圖跟著轉）
   { const m = new MeshBuilder(), [x, z] = EXH.tc, r = EXH.tr, a = this.ring; if (!st.tab) { m.quad(st.tabTex, [-r, 0, -r], [r, 0, -r], [r, 0, r], [-r, 0, r], [0, 1, 0]); st.tab = m.build()[0].mesh; st.tabSrc = st.tab.data.slice(); }
-    const q = st.tab; for (let i = 0; i < q.data.length; i += 8) { const px = st.tabSrc[i], pz = st.tabSrc[i + 2]; q.data[i] = x + px * Math.cos(a) - pz * Math.sin(a); q.data[i + 1] = 0.02; q.data[i + 2] = z + px * Math.sin(a) + pz * Math.cos(a); } if (q.buf) GL3.gl.deleteBuffer(q.buf); q.gen = 0; F.lit.push({ mesh: q, img: st.tabTex, o: { alphaTest: 0.5 } }); }
+    const q = st.tab; for (let i = 0; i < q.data.length; i += 8) { const px = st.tabSrc[i], pz = st.tabSrc[i + 2]; q.data[i] = x + px * Math.cos(a) - pz * Math.sin(a); q.data[i + 1] = 0.02; q.data[i + 2] = z + px * Math.sin(a) + pz * Math.cos(a); } meshDirty(q); F.lit.push({ mesh: q, img: st.tabTex, o: { alphaTest: 0.5 } }); }
   // 展台：共用網格，每格重新組一次位置
   const near = this.ex.filter(e => Math.abs(e.y - this.cy) < 13); const cp = Math.cos(R3.pitch);
   if (!st.pedD) { st.pedD = st.pedM.map(p => ({ img: p.img, src: p.mesh.data, mesh: GL3.mesh(new Array(p.mesh.data.length * 14).fill(0)) })); }
-  for (const p of st.pedD) { let n = 0; for (const e of near.slice(0, 14)) { for (let i = 0; i < p.src.length; i += 8) { const o = n + i; for (let k = 0; k < 8; k++) p.mesh.data[o + k] = p.src[i + k]; p.mesh.data[o] += e.x; p.mesh.data[o + 2] += e.y; } n += p.src.length; } p.mesh.n = n / 8; if (p.mesh.buf) GL3.gl.deleteBuffer(p.mesh.buf); p.mesh.buf = null; p.mesh.gen = 0; }
+  for (const p of st.pedD) { let n = 0; for (const e of near.slice(0, 14)) { for (let i = 0; i < p.src.length; i += 8) { const o = n + i; for (let k = 0; k < 8; k++) p.mesh.data[o + k] = p.src[i + k]; p.mesh.data[o] += e.x; p.mesh.data[o + 2] += e.y; } n += p.src.length; } p.mesh.n = n / 8; meshDirty(p.mesh); }
   st.blocks = st.blocks.filter(b => b.id !== 'ped').concat([{ id: 'ped', meshes: st.pedD, box: [0, 0, 0, 0, 0, 0], fade: 1, noFade: true }]);
   for (const e of near) {
     if (e.full) { const crown = e.t === 'crown'; pushSprite(F.sprites, ART.pot({ t: crown ? 'ghostorchid' : e.t, avail: true }, { tanhuaState: () => 'tanhua' }), e.x * TS, e.y * TS + 1.5, { lift: 0.5 * cp, minLight: [0.5, 0.46, 0.5] }); if (crown) { glowQuad(F.glow, e.x, 1.2, e.y, 1.0, [1, 0.85, 0.35, 0.6]); for (let i = 0; i < 5; i++) { const a = t * 1.4 + i * 1.257; glowQuad(F.glow, e.x + Math.cos(a) * 0.6, 1.1 + Math.sin(a * 2) * 0.2, e.y + Math.sin(a) * 0.4, 0.1, [1, 0.95, 0.6, 0.9]); } } }
@@ -27420,7 +27497,7 @@ function globeTex(run) {
   return c;
 }
 function sphereMesh(n = 40, m = 24) { const v = [], P = (i, j) => { const a = (i / n) * 2 * Math.PI - Math.PI, b = Math.PI / 2 - j / m * Math.PI; return [Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a), i / n, j / m]; }; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) for (const [p, q] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const [x, y, z, u, w] = P(i + p, j + q); v.push(x, y, z, x, y, z, u, w); } return new Float32Array(v); }
-function spinMesh(o, src, r, lon, lat, cx, cy, cz) { const a = -lon * Math.PI / 180, b = lat * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), d = o.data; for (let i = 0; i < src.length; i += 8) { const x = src[i] * ca + src[i + 2] * sa, z0 = -src[i] * sa + src[i + 2] * ca, y = src[i + 1] * cb - z0 * sb, z = src[i + 1] * sb + z0 * cb; d[i] = cx + x * r; d[i + 1] = cy + y * r; d[i + 2] = cz + z * r; d[i + 3] = x; d[i + 4] = y; d[i + 5] = z; d[i + 6] = src[i + 6]; d[i + 7] = src[i + 7]; } if (o.buf) GL3.gl.deleteBuffer(o.buf); o.buf = null; o.gen = 0; }
+function spinMesh(o, src, r, lon, lat, cx, cy, cz) { const a = -lon * Math.PI / 180, b = lat * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), d = o.data; for (let i = 0; i < src.length; i += 8) { const x = src[i] * ca + src[i + 2] * sa, z0 = -src[i] * sa + src[i + 2] * ca, y = src[i + 1] * cb - z0 * sb, z = src[i + 1] * sb + z0 * cb; d[i] = cx + x * r; d[i + 1] = cy + y * r; d[i + 2] = cz + z * r; d[i + 3] = x; d[i + 4] = y; d[i + 5] = z; d[i + 6] = src[i + 6]; d[i + 7] = src[i + 7]; } meshDirty(o); }
 WorldScene.prototype.render3D = function () {
   if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; }
   makeSharedTextures(); const run = this.run, st = R3.stages.world || (R3.stages.world = { ground: [], blocks: [], statics: [], bushes: [], src: sphereMesh(), dirty: true });
@@ -28038,7 +28115,7 @@ function catDanger(c) {
   if ((s.time || 0) === c.dzT) return c.dz; c.dzT = s.time || 0; let d = false; for (const n of nightFolk(s)) if (n.active && (n.active() || n.state === 'alert') && Math.hypot(n.x - c.x, n.y - c.y) < 6 * TS) { d = true; break; } return c.dz = d;
 }
 catSprites = function (F, c, o = {}) {
-  const hop = (c.life83?.act?.lift||0) + (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = catInvPulse(c) && !c.calm ? 0.6 + 0.3 * Math.sin(c.t * 20) : c.shadow && c.moonMul !== 1.55 ? 0.62 : 1, bd = c.bed && !c.box ? 0.13 : 0, hw = (c.h || 0) + bd, lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0), cy = c.y + 0.6 - bd * 11;   // 在自己的窩裡：墊著毯子、往裡面靠一點
+  const hop = (c.life83?.act?.lift||0) + (c.hop || 0) / TS * (c.jump && c.jump.big ? 1.5 : 1), w = c.wiggle ? Math.sin(c.t * 40) * 1.2 : 0, alpha = c.shadow && c.moonMul !== 1.55 ? 0.62 : catProtectionAlpha(c), bd = c.bed && !c.box ? 0.13 : 0, hw = (c.h || 0) + bd, lift0 = hw * Math.cos(R3.pitch) + (o.lift || 0), cy = c.y + 0.6 - bd * 11;   // 在自己的窩裡：墊著毯子、往裡面靠一點
   if (!c.box) { const r = catRigOf(c, coatNow()); r.danger = catDanger(c); if (c.und && r.clip && !/crouch/.test(r.clipName || '')) { r.clip = null; r.play('crouchLook'); } }   // 鑽到底下：坐著、舔毛的動作馬上停，不然頭會頂到床板
   const tint = catSense81(c, homeLive(), c.rig);
   const a = c.box ? ART.catBox(c) : ART.cat(c), r = c.rig, ml = c.mlO || (c.moonMul === 1.55 ? [1.05, 1, 1.05] : o.minLight || [0.5, 0.46, 0.5]);
@@ -29336,7 +29413,7 @@ CuteGame.prototype.render3D = function (g, W, H) {
   if (S.say) { S.sayT += dt; if (S.sayT > S.sayD) S.say = null; else { const k = Math.min(1, S.sayT / 0.16, (S.sayD - S.sayT) / 0.12), top = S.manTop || L.fy - L.K * 54, mX = S.hX || (S.manX || L.mx) - L.K, mY = S.hY || top + L.K * 18; CT.bubble(g, S.say, mX - L.K * 24, Math.max(L.top + 122, mY - L.K * 4), clamp(L.K * 2.5, 12, 17), mX - L.K * 8, mY + L.K * 6, { k: smooth(clamp(k, 0, 1)), W: L.x1, right: mX - L.K * 11, rot: -0.02, spike: S.mood === 'fail' }); } }
   if (inPlay && pt < 0.5) CT.word(g, '開始！', L.P.x + L.P.w / 2, L.P.y + L.P.h * 0.4, clamp(W * 0.13, 40, 66), { t: pt * 2, a: Math.min(1, (0.5 - pt) * 5), rot: -0.05, col: ['#fffbd0', '#ffd23a'] });
   if (ph === 'result' || ph === 'outro' || ph === 'assist') { const ok = ph !== 'assist' && this.ok, sz = clamp((L.x1 - L.x0) / Math.max(5, [...this.word].length + 0.6), 22, 54); CT.word(g, this.word, (L.x0 + L.x1) / 2, L.top + sz * 0.98, sz, { t: pt, wob: ok, rot: ok ? -0.03 : 0.02, col: ok ? undefined : ['#f0f2ff', '#a8b0d8'], out: ok ? undefined : '#3c3a70' }); }
-  if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash * 2})`; g.fillRect(0, 0, W, H); }
+  if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${Prefs81.flashAlpha(this.flash / 0.3)})`; g.fillRect(0, 0, W, H); }
   if (S.head) S.head0 = S.head; g.restore();
 };
 // 收場的時候接著結果的動作演下去（以前時間會歸零，人會突然換姿勢、字又跳一次）
@@ -30129,7 +30206,7 @@ VP.give = function* (t, mood = 'moved hold') {
 VP.library = function (dx, dz, fresh) { this.prop(PROP.books(), dx, dz - 0.16, 1.05, { y: 0.3, lit: 1 }); const b = this.add('libboy', dx + 0.24, dz - 0.07, { up: 0.2 }); b.film = fresh ? { hold: 1, psi: 2.4, mood: M_('moved mouth'), look: 2.7, cam: 0.2 } : { hold: 1, psi: 1.1, mood: M_('calm phone'), look: 1.1, lookY: -0.8, cam: 0.1 }; this.prop(PROP.winframe(), dx, dz, 1.0); this.prop(ART.pot({ t: 'hydrangea', avail: fresh }), dx - 0.4, dz + 0.03, 0.6, { y: 0.42 }); return b; };
 VP.train = function () { this.tr = this.S.t; [0, 0.5, 1.0].forEach(d => SFX.noise(0.4, { vol: 0.05, freq: 260, delay: d })); };
 VP.whistle = function () { SFX.tone(2350, 1.7, { vol: 0.07, type: 'sine', to: 2420, vib: 26 }); SFX.tone(2800, 1.7, { vol: 0.035, type: 'sine', to: 2850 }); };
-VP.flash = function () { const d = document.createElement('div'); d.className = 'fflash'; Film.ui().appendChild(d); SFX.tone(2600, 0.05, { vol: 0.08, type: 'square' }); setTimeout(() => d.remove(), 420); };
+VP.flash = function () { if (!Prefs81.dimFlashes) { const d = document.createElement('div'); d.className = 'fflash'; Film.ui().appendChild(d); setTimeout(() => d.remove(), 420); } SFX.tone(2600, 0.05, { vol: 0.08, type: 'square' }); };
 // ---------- 畫在紙上、照片裡的東西 ----------
 function sketch(w, h, fn) { const c = makeCanvas(w * 2, h * 2), g = c.getContext('2d'); g.scale(2, 2); fn(g, w, h); return c.toDataURL(); }
 function catOn(g, x, y, s, pose, o, psi = 0.5, flower) { const q = Object.assign({}, CAT_REST, cposeQ(pose, o)), J = catSolve(q, psi, q.th); g.save(); g.translate(x, y); g.scale(s, s); drawCatRig(g, J, q, { coat: coatNow(), det: 2, ink: 0.7 }); if (flower) { const m = J.hj(0, -3.4, 7.6), a = ART.carry(flower, J.hf[0] < 0).img, w = 15, h = w * a.height / a.width; g.save(); if (J.hf[0] < 0) { g.translate(m[0], 0); g.scale(-1, 1); g.translate(-m[0], 0); } g.drawImage(a, m[0] - w * 0.36, m[1] - h * 0.5, w, h); g.restore(); } g.restore(); }
@@ -30321,7 +30398,7 @@ class GiftCut {
   // 畫面被小劇場整個蓋住的時候，後面的 3D 巷子就不用算了
   // 真的跑不動（一秒不到 25 張，連續 40 張）才把解析度降一點
   let slow = 0; const calm = () => { slow = R3.dt > 0.04 && R3.dt < 0.099 ? slow + 1 : Math.max(0, slow - 1); if (slow > 40 && (R3.ovMax || 3) > 2) { slow = 0; R3.ovMax = (R3.ovMax || 3) - 0.5; R3.resize(R3.W, R3.H, window.devicePixelRatio || 1); } };
-  P.render3D = function () { const c = this.cutin; if (c && c.covers && c.covers() && R3.fontsOk !== false) { calm(); R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(); c.render3D(g, R3.W, R3.H); } return; } return r30.call(this); };
+  P.render3D = function () { const c = this.cutin; if (c && c.covers && c.covers() && R3.fontsOk !== false) { calm(); R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(true); c.render3D(g, R3.W, R3.H); } return; } return r30.call(this); };
   const say0 = UI.say; UI.say = function (name, text, o) { const s = G.scene, g = s && s.cutin, cu = s && s.cute; if (R3.on && cu) { if (g instanceof CuteGame && g.S) { g.sayLine(text, (o && o.auto) || 1.8); return; } if (cu.gift) { cu.line = text; if (g instanceof GiftCut) { g.say = lineWrap(text); g.sayAt = 0; } return; } } return say0.call(this, name, text, o); };
 }
 // ---------- 生活裡的貓聲：嘴巴張開的時候才叫，遠遠的巷子偶爾有別的貓 ----------
@@ -30387,7 +30464,7 @@ function duelEye(g, cx, cy, w, h, E) {
   // 壓低的眉骨：凶
   g.fillStyle = CT.lg(g, 0, cy - h * 0.5, 0, cy - h * 0.1, [[0, P.fur], [1, P.furD]]); { const T = h * 0.4 * o, q = (E.frown === undefined ? 0.5 : E.frown) * h * 0.22; g.beginPath(); g.moveTo(cx - w * 0.52, cy - h * 0.52); g.lineTo(cx + w * 0.52, cy - h * 0.52); g.lineTo(cx + w * 0.5, cy - T * 0.8 - 14); g.quadraticCurveTo(cx + w * 0.2, cy - T * 1.24 - 10 + q * 0.4, cx - w * 0.16, cy - T * 1.0 - 8 + q); g.quadraticCurveTo(cx - w * 0.36, cy - T * 0.3 - 8 + q, cx - w * 0.5, cy + h * 0.02 + q * 0.4); g.closePath(); g.fill(); g.strokeStyle = '#120a18'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + w * 0.44, cy - T * 0.86 - 12); g.quadraticCurveTo(cx + w * 0.2, cy - T * 1.24 - 10 + q * 0.4, cx - w * 0.16, cy - T * 1.0 - 8 + q); g.quadraticCurveTo(cx - w * 0.34, cy - T * 0.36 - 8 + q, cx - w * 0.47, cy - h * 0.02 + q * 0.4); g.stroke(); }
   if (E.zone) for (const z of E.zone) { const X = cx + (z - 0.5) * tw; for (const s of [-1, 1]) { const Y = cy + s * h * 0.455, k = E.hot ? 9 : 7.4; CT.poly(g, [[X - k, Y + s * k * 0.9], [X + k, Y + s * k * 0.9], [X, Y - s * k]], E.hot ? '#ffffff' : '#fff3c4', 4.4); } }
-  if (E.flash > 0) { g.globalAlpha = E.flash; g.fillStyle = E.flashCol || '#fff8d8'; g.fillRect(cx - w / 2, cy - h / 2, w, h); g.globalAlpha = 1; } g.restore(); g.restore(); return { x: px, y: my, r };
+  if (E.flash > 0 && !Prefs81.dimFlashes) { g.globalAlpha = E.flash * .4; g.fillStyle = E.flashCol || '#fff8d8'; g.fillRect(cx - w / 2, cy - h / 2, w, h); g.globalAlpha = 1; } g.restore(); g.restore(); return { x: px, y: my, r };
 }
 // 全身的氣勢：往上燒的火
 function duelAura(g, x, y, w, h, c, t, a) { g.save(); g.globalCompositeOperation = 'lighter'; for (const [k, q] of [[1.12, 0.16], [0.9, 0.24], [0.66, 0.3]]) { g.globalAlpha = q * a; g.fillStyle = c; g.beginPath(); g.moveTo(x - w * k, y); const N = 7; for (let i = 0; i <= N; i++) { const u = i / N, X = x + (u * 2 - 1) * w * k, e = Math.sin(u * Math.PI), tip = y - h * k * (0.35 + e * 0.75) * (1 + 0.22 * Math.sin(t * 7.3 + i * 2.1 + k * 5)), X2 = x + ((i + 0.5) / N * 2 - 1) * w * k; g.quadraticCurveTo(X - w * 0.03, tip + h * 0.18, X + Math.sin(t * 5 + i) * w * 0.05, tip); if (i < N) g.quadraticCurveTo(X2 - w * 0.02, tip + h * 0.26, X2, y - h * k * (0.18 + Math.sin((i + 0.5) / N * Math.PI) * 0.5)); } g.lineTo(x + w * k, y); g.closePath(); g.fill(); } g.restore(); }
@@ -30450,7 +30527,7 @@ function duelBolt(g, a, b, c, seed, amp, lw) { const R = rng(seed), n = 7, P = [
   };
   D.halves = function (g, W, H, k, slash) { const c = this.S.cut; if (!c) return; const e = k * k * (3 - 2 * k), d = e * W * 0.85; for (const s of [-1, 1]) { g.save(); g.translate(s * d, -s * d * 0.16); slash(0, s); g.clip(); g.drawImage(c, 0, 0, W, H); g.restore(); } g.save(); g.globalAlpha = 1 - e; g.strokeStyle = '#fff6d8'; g.lineWidth = 9 * (1 - e) + 1; g.beginPath(); g.moveTo(W * 0.62, -9); g.lineTo(W * 0.38, H + 9); g.stroke(); g.restore(); };
   // 接到夜晚裡：蓋滿的時候不用算後面的 3D；上面的時間、暫停先收起來
-  const P = NightScene.prototype, r3 = P.render3D; P.render3D = function () { const d = this.duel || this.jhDuel, on = !!d && R3.on; if (on !== !!this.duelOn) { this.duelOn = on; document.body.classList.toggle('cuteon', on); document.body.classList.toggle('cuteplay', on); if (!on) { ctFree(); CT_FL.clear(); } } if (on && d.covers && d.covers()) { R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(); d.stage(g, R3.W, R3.H); } return; } return r3.call(this); };
+  const P = NightScene.prototype, r3 = P.render3D; P.render3D = function () { const d = this.duel || this.jhDuel, on = !!d && R3.on; if (on !== !!this.duelOn) { this.duelOn = on; document.body.classList.toggle('cuteon', on); document.body.classList.toggle('cuteplay', on); if (!on) { ctFree(); CT_FL.clear(); } } if (on && d.covers && d.covers()) { R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(true); d.stage(g, R3.W, R3.H); } return; } return r3.call(this); };
 }
 
 // ================= 被拎走：一頁會動的漫畫 =================
@@ -30565,7 +30642,7 @@ function nab(sc, o, cb) {
 }
 {
   const P = NightScene.prototype, up = P.update, r3 = P.render3D; P.update = function (dt) { const n = this.nab; if (n) { n.update(dt); if (n.done) { this.nab = null; n.cb(); } return; } return up.call(this, dt); };
-  P.render3D = function () { const n = this.nab, on = !!n; if (on !== !!this.nabOn) { this.nabOn = on; document.body.classList.toggle('cuteon', on); document.body.classList.toggle('cuteplay', on); if (!on) CT_FL.clear(); } if (on) { R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(); n.render3D(g, R3.W, R3.H); } return; } return r3.call(this); };
+  P.render3D = function () { const n = this.nab, on = !!n; if (on !== !!this.nabOn) { this.nabOn = on; document.body.classList.toggle('cuteon', on); document.body.classList.toggle('cuteplay', on); if (!on) CT_FL.clear(); } if (on) { R3.blank(); const g = R3.ovBegin(); if (g) { R3.newFrame(true); n.render3D(g, R3.W, R3.H); } return; } return r3.call(this); };
   const lostOf = (c, z) => c.carry.filter(f => f.pot && f.pot.zone === z).map(f => f.t);
   // 公園、隔壁巷
   const z0 = zoneCaughtDefault; zoneCaughtDefault = function (z, n) { const sc = z.sc, l = lostOf(sc.cat, z.id); nab(sc, { who: PEOPLE[n.key] ? n.key : 'patrol', place: z.id === 'park' ? 'park' : 'nb', end: 'sewer', lost: l, note: l.length ? '被丟回下水道，花也被沒收了' : '被丟回下水道了' }, () => z0(z, n)); };
@@ -31508,7 +31585,18 @@ const use3 = () => USE3 && CG.init();
 const cgw = () => { if (!GL3.gl2 || !GL3.ok) return false; if (CGW.gen !== GL3.gen) { CGW.gen = GL3.gen; try { CGW.setup(GL3.gl); } catch (e) { console.error(e); CGW.ok = false; } } return CGW.ok; };
 // 動作一秒畫幾張：主角每一格都畫、其他貓和人 30 張；手機跟不上就自動降一級（降到底也還是立體的）
 let C3LV = 2, C3A = 0, C3N = 0; const C3FPS = [[24, 14.5, 12], [31, 20, 20], [0, 30, 30]], c3gap = i => { const f = C3FPS[C3LV][i]; return f ? 1 / f - 0.002 : 0; };
-const c3watch = dt => { if (!(dt > 0) || dt >= 0.099 || C3LV === 0) return; C3A += dt; if (++C3N < 90) return; const a = C3A / C3N; C3A = C3N = 0; if (a > 0.029) C3LV--; };
+let c3Fast86=0;
+const c3watch = dt => {
+  // 標題、暫停和相機會刻意降低繪製頻率，不能因此永久降低角色動作更新率。
+  if (!(dt>0) || dt>=.099 || G.paused || GL3.photo82 || G.scene?.kind==='title') return;
+  C3A+=R3.cap86===30 ? Math.max(.016,dt-1/60) : dt;
+  if (++C3N<90) return;
+  const mean=C3A/C3N;
+  C3A=C3N=0;
+  if (mean>.029 && C3LV>0) C3LV--;
+  c3Fast86=mean<.019 && C3LV<2 ? c3Fast86+1 : 0;
+  if (c3Fast86>=5) {C3LV++;c3Fast86=0;}
+};
 // 一張角色圖：要放進 3D 場景就直接畫在顯示卡裡；要畫在疊上去的畫面才轉成畫布
 class Pic3 {
   constructor() { this.width = this.height = 1; this.v = 0; this.cv = null; this.cvV = -1; this.tg = null; this.tgV = -1; this.gen = -1; this.job = null; }
@@ -33363,7 +33451,10 @@ function homeToy(k) { const id = 'ht_' + k; let A = TEX[id]; if (A) return A; co
 
 // ---------- 畫一格 ----------
 Home.prototype.render3D = function () {
-  if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; } const D = this.D, fl = this.shot ? this.fl(this.shot.z0) : this.floor, st = homeStage(D, this.event === 'rain' || this.event === 'outage' ? this.event : 'clear', fl.i), F = R3.newFrame(), sc = this.sc, c = this.cat, vt = this.t, dt = R3.dt, ch = c.h || 0, q = this.shot, V = q ? null : catView(this, dt), W = D.W; R3.pitch = this.tilt2 || 0.56;   // q：拍一張沒有人的房間（當背景用）
+  if (!R3.fontsOk) { R3.blank(); R3.ovBegin(); return; } const D = this.D, fl = this.shot ? this.fl(this.shot.z0) : this.floor, st = homeStage(D, this.event === 'rain' || this.event === 'outage' ? this.event : 'clear', fl.i), F = R3.newFrame(), sc = this.sc, c = this.cat, vt = this.t, dt = R3.dt, ch = c.h || 0, q = this.shot, V = q ? null : catView(this, dt), W = D.W;
+  // 活動場景的環境函式也會設定鏡頭仰角與跟隨高度，第一格就要生效。
+  const E = D.env ? D.env(this) : {};
+  R3.pitch = this.tilt2 || 0.56;   // q：拍一張沒有人的房間（當背景用）
   if (q) { R3.pitch = q.p; GL3.camera(q.x, q.ty, q.z0, q.d, q.p, q.fov, 0.3); } else {
   const lift = Math.max(0, ch - 0.5) * (this.liftK || 0.85), hh = ch - lift; let fx = c.x / TS + V.x, fz = c.y / TS + 0.95 + V.y - hh / Math.tan(R3.pitch) * 0.7; if (sc.cute) { const a = sc.cute.actor; fx = (c.x + a.x) / 2 / TS; fz = (c.y + a.y) / 2 / TS + 0.25; R3.cam.tzoom = 0.72; } else R3.cam.tzoom = 1 + (V.zoom - 1) * 0.6;
   const wd = R3.W > R3.H, yMin = wd ? R3.H * 0.42 : Math.max(R3.H * 0.3, 176), need = c.y / TS + (R3.H / 2 - yMin) / (Math.sin(R3.pitch) * (R3.ppu || 82)) - (hh + 0.45) / Math.tan(R3.pitch), zk = wd ? 1 : smooth(clamp((ch - 0.35) / 0.6, 0, 1)); if (!sc.cute && fz > need) fz += (need - fz) * smooth(clamp((ch - 0.35) / 0.6, 0, 1));   // 爬到高處：鏡頭跟著往上看，貓不會跑到畫面外面或提示底下
@@ -33393,7 +33484,7 @@ Home.prototype.render3D = function () {
   for (const p of this.puff) { if (p.y > 0.02) p.y = Math.max(0.02, p.y - dt * 0.5); groundQuad(F.flat, p.x, p.z, 0.1, 0.07, p.x * 7, hexRGBA(p.col, 0.95), p.y); }
   if (D.draw) D.draw(this, st, F, L, vis); hsDraw(this, st, F, L, vis); if (!q) hmOutside(this, F, L);
   // 大門（有人進出的時候會打開）、門底下的貓門
-  if (!q && fl.gate && !fl.door) { const g = fl.gate, w = 0.62, dk = this.doorK = (this.doorK || 0) + ((this.doorT || 0) - (this.doorK || 0)) * Math.min(1, dt * 7), a = dk * 1.75, ca = Math.cos(a), sa = Math.sin(a), hx = g.x - w, hz = fl.z1, sw = this.flap > 0 ? Math.sin(this.flap * 11) * this.flap * 1.1 : 0, turn = (q, src, f) => { const d = q.mesh.data; for (let i = 0; i < d.length; i += 8) { const [x, y, z, nx, ny, nz] = f(src, i), u = x - hx, v = z - hz; d[i] = hx + u * ca + v * sa; d[i + 1] = y; d[i + 2] = hz - u * sa + v * ca; d[i + 3] = nx * ca + nz * sa; d[i + 4] = ny; d[i + 5] = -nx * sa + nz * ca; } if (q.mesh.buf) GL3.gl.deleteBuffer(q.mesh.buf); q.mesh.buf = null; q.mesh.gen = 0; };
+  if (!q && fl.gate && !fl.door) { const g = fl.gate, w = 0.62, dk = this.doorK = (this.doorK || 0) + ((this.doorT || 0) - (this.doorK || 0)) * Math.min(1, dt * 7), a = dk * 1.75, ca = Math.cos(a), sa = Math.sin(a), hx = g.x - w, hz = fl.z1, sw = this.flap > 0 ? Math.sin(this.flap * 11) * this.flap * 1.1 : 0, turn = (q, src, f) => { const d = q.mesh.data; for (let i = 0; i < d.length; i += 8) { const [x, y, z, nx, ny, nz] = f(src, i), u = x - hx, v = z - hz; d[i] = hx + u * ca + v * sa; d[i + 1] = y; d[i + 2] = hz - u * sa + v * ca; d[i + 3] = nx * ca + nz * sa; d[i + 4] = ny; d[i + 5] = -nx * sa + nz * ca; } meshDirty(q.mesh); };
     if (!st.gateSrc) { st.gateSrc = st.gate.map(p => p.mesh.data.slice()); st.flapSrc = st.flap[0].mesh.data.slice(); st.gateA = -1; }
     if (Math.abs(st.gateA - a) > 0.002) { st.gate.forEach((p, i) => turn(p, st.gateSrc[i], (s, j) => [s[j], s[j + 1], s[j + 2], s[j + 3], s[j + 4], s[j + 5]])); } if (Math.abs(st.gateA - a) > 0.002 || sw || st.flapA) turn(st.flap[0], st.flapSrc, (s, j) => [g.x + s[j], 0.52 + s[j + 1] * Math.cos(sw), fl.z1 + 0.065 + s[j + 1] * Math.sin(sw), 0, 0, 1]); st.gateA = a; st.flapA = sw;
     for (const p of st.gate) F.lit.push({ mesh: p.mesh, img: p.img, sh: true, o: {} }); F.lit.push({ mesh: st.flap[0].mesh, img: st.flap[0].img, o: { alphaTest: 0.4 } }); glowQuad(F.glow, g.x, 0.3, fl.z1 - 0.2, 0.75 + Math.sin(vt * 3) * 0.06, [0.6, 0.85, 1, 0.16]); if (dk > 0.03) { groundQuad(F.decalGlow, g.x, fl.z1 - 0.9, 1.5, 2.6, 0, [1, 0.78, 0.5, 0.3 * dk], 0.02); L.push({ x: g.x, y: 1.4, z: fl.z1 + 0.5, r: 3.0, c: [0.9 * dk, 0.65 * dk, 0.4 * dk], pri: 3 }); } }
@@ -33406,7 +33497,7 @@ Home.prototype.render3D = function () {
   if (q) L.push({ x: q.x, y: 1.9, z: q.z0 - 0.4, r: 5.5, c: q.lit || [0.62, 0.5, 0.4], pri: 9 }); else { const u = this.hs && this.hs.gone ? 0.25 : 1; L.push({ x: X, y: ch + 0.95, z: Z + 0.4, r: 1.9, c: [0.3 * u, 0.27 * u, 0.33 * u], pri: 6 }); } if (!q) this.fx.rings3D(F); if (!q) for (const n of peekersOf(this)) if (n.peek && /scan|found/.test(n.peek.ph)) beamDraw(this, F, L, n); if (!q) for (const d of this.drops) { dropDraw(F, d, d.k === 'can' ? 0.12 : 0.075); }
   if (this.lowDust && !q) { const du = this.lowDust; du.t += dt; if (du.t > 0.7) this.lowDust = null; else for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, k = du.t / 0.7; glowQuad(F.soft, du.x + Math.cos(a) * (0.2 + k * 0.4), 0.06 + k * 0.1, du.z + Math.sin(a) * 0.12, 0.08 + k * 0.14, [0.75, 0.72, 0.68, 0.4 * (1 - k)]); } }
   if (!q && sc.mode === 'zone' && low < 0.97) for (const n of this.eyes.length ? [...this.folk, ...this.eyes] : this.folk) this.coneDraw(n, F, 1 - low);
-  const E = D.env ? D.env(this) : {}, env = Object.assign({ clear: [0.03, 0.025, 0.05], amb: [0.15, 0.125, 0.18], sky: [0.03, 0.028, 0.045], sunDir: [0.42, 0.9, 0.5], sunCol: [0.2, 0.17, 0.24], toon: 0.14, shadow: 11, ao: 0.55, cloud: 0, rim: [0.95, 0.8, 0.85, 0.8], wet: 0, mist: [0.2, 0.15, 0.24, 0.05] }, E, { points: R3.pickLights(L, NPL), spots: R3.pickLights(S, NSL) });
+  const env = Object.assign({ clear: [0.03, 0.025, 0.05], amb: [0.15, 0.125, 0.18], sky: [0.03, 0.028, 0.045], sunDir: [0.42, 0.9, 0.5], sunCol: [0.2, 0.17, 0.24], toon: 0.14, shadow: 11, ao: 0.55, cloud: 0, rim: [0.95, 0.8, 0.85, 0.8], wet: 0, mist: [0.2, 0.15, 0.24, 0.05] }, E, { points: R3.pickLights(L, NPL), spots: R3.pickLights(S, NSL) });
   if (q) { R3.render(st, F, env, Object.assign({ bloom: 0.62, thresh: 0.74, tilt: [0, 1], vig: 0.2, grade: [1.03, 1, 0.98], sat: 1.08, film: 1, exp: 1.12 }, D.post ? D.post(this) : {}, { tilt: [0, 1], vig: 0.2 })); st.walls.forEach((w, i) => { w.k = q.wk[i]; }); return; }
   R3.render(st, F, env, lowDress(this, F, st, env, Object.assign({ bloom: 0.62, thresh: 0.74, tilt: [0.13, 0.93], vig: 0.52, grade: [1.03, 1, 0.98], sat: 1.08, film: 1, exp: 1.05 }, D.post ? D.post(this) : {})));
   if (this.snapReq) duoSnap(this);   // 拍照：趁畫面還在，剪下來
@@ -34384,8 +34475,6 @@ class Cloth {
   }
   draw(hm, F, dy = 0) { if (dy > 2) return; if (this.still < 3 || !this.made || Math.floor(this.t * 20) !== this.lt) { this.lt = Math.floor(this.t * 20); this.shape(hm.event === 'rain' ? 2.4 : 1); this.made = 1; } F.lit.push({ mesh: this.mesh, img: this.art(), sh: true, o: { off: [0, -dy, 0], alphaTest: 0.45, fat: 0.006 } }); }
 }
-// 網子的點動過了：把新的位置送上顯示卡
-function meshDirty(m) { const g = GL3.gl; if (g && m.buf && m.gen === GL3.gen) { g.bindBuffer(g.ARRAY_BUFFER, m.buf); g.bufferSubData(g.ARRAY_BUFFER, 0, m.data); } }
 // ---------- 抽屜 ----------
 // 抽屜裡面裝的東西（從上面看下去）
 const DRAWER_ART = {
@@ -36171,7 +36260,7 @@ Object.assign(HAND_OF, { sofayay: HAND_OF.cheeks, lapyay: HAND_OF.wave, deskyay:
   // 坐著不動的花喵，正在看橘貓的人不會當一回事；在他面前走來走去還是會被看到
   const sn = Home.prototype.seen; Home.prototype.seen = function (n) { const D = this.duo, c = this.cat; if (D && D.calmT > 0) return 0;   // 剛拍完照：讓你好好走開
     if (D && n.pin && D.mate === n && !c.moving && !c.jump && (D.shot || (photoOf(D.job) && D.got()))) return 0; return sn.call(this, n); };
-  const ov = P.over; P.over = function (g, W, H, s) { ov.call(this, g, W, H, s); if (this.cnt > 0 && !this.hm.card) { const k = 1 - (this.cnt % 1); CM.text(g, W / 2, H * 0.27, String(Math.ceil(this.cnt)), '#fff6dc', 54 - k * 14, 1 - k * 0.6); } if (this.flash > 0) { g.save(); g.fillStyle = `rgba(255,255,255,${clamp(this.flash / 0.34, 0, 1) * 0.92})`; g.fillRect(0, 0, W, H); g.restore(); } };
+  const ov = P.over; P.over = function (g, W, H, s) { ov.call(this, g, W, H, s); if (this.cnt > 0 && !this.hm.card) { const k = 1 - (this.cnt % 1); CM.text(g, W / 2, H * 0.27, String(Math.ceil(this.cnt)), '#fff6dc', 54 - k * 14, 1 - k * 0.6); } if (this.flash > 0) { g.save(); g.fillStyle = `rgba(255,255,255,${Prefs81.flashAlpha(this.flash / 0.34)})`; g.fillRect(0, 0, W, H); g.restore(); } };
 }
 function* photoTime(n, hm, D, p) {
   const c = hm.cat, first = !photosOf(hm.run)[p.id], seat = dt => { if (n.sitK > 0 || n.wantSit) n.seatStep(dt); n.lookAng = undefined; n.eyeOn(0.3, 1.2); }, front = dt => { if (n.at || n === hm.butler) { n.ang = angTurn(n.ang, Math.PI / 2, dt * 4); n.dir = 'down'; if (!n.at) n.turning = 0.1; } }; D.timer(12); n.setEmote('ex', 1.1); SFX.play('ex'); n.talk(p.L[0], 1.9); yield* n.wait(1.9, dt => { seat(dt); n.feel('shock', n.at ? (hm.D.id === 'wang' ? 'sofa' : p.id === 'lap' ? 'lapcat' : p.id === 'keys' ? 'deskstop' : 'deskup') : 'waitb'); });
@@ -37448,7 +37537,7 @@ class StaffJob {
   }
   draw(F) { if (this.D.draw) this.D.draw(this, F); }
   over(g, W, H) {
-    const s = clamp((R3.ppu || 60) / 100, 0.8, 1.7); if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash})`; g.fillRect(0, 0, W, H); }
+    const s = clamp((R3.ppu || 60) / 100, 0.8, 1.7); if (this.flash > 0 && !Prefs81.dimFlashes) { g.fillStyle = `rgba(255,255,255,${this.flash * 0.3})`; g.fillRect(0, 0, W, H); }
     if (this.D.over && this.ph !== 'in') this.D.over(this, g, W, H, s);
     for (const p of this.pops) { const [x, y] = R3.at(p.x * TS, p.z * TS, p.h * Math.cos(R3.pitch)), k = Math.min(1, p.t / 0.14), hw = Math.min(W / 2, [...p.s].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1 : 0.58), 0) * p.size * 0.5 + 10); CM.text(g, clamp(x, hw, W - hw), Math.max(y - p.t * 26, sfTop(W, H) + 62), p.s, p.col, p.size * (1.5 - 0.5 * k), clamp((p.life - p.t) * 4, 0, 1)); }
     if (this.ph === 'in') sfTitle(this, g, W, H); else if (this.ph === 'go') sfHud(this, g, W, H); else sfResult(this, g, W, H);
@@ -38872,7 +38961,7 @@ MUSIC.M.mskui = { bpm: 128, ch: [[53, 57, 60, 64], [55, 59, 62, 67], [52, 55, 59
     env: hm => ({ clear: [0.06, 0.03, 0.05], amb: [0.24, 0.17, 0.2], sky: [0.05, 0.035, 0.05], sunCol: [0.26, 0.2, 0.24], mist: [0.36, 0.2, 0.28, 0.05] }),
     light(hm, st, F, L) {
       const t = hm.t, on = hm.unlit ? 0 : hm.tilt ? 0.35 : 1, G2 = hm.gift > 0 ? 1 : 0, pc = [[1, 0.5, 0.7], [0.5, 0.8, 1], [1, 0.9, 0.5]][Math.floor(t * 5) % 3]; if (!hm.chasing) { L.push({ x: KU_CAM.x, y: 2.1, z: 3.9, r: 4.8, c: [0.42 * on, 0.37 * on, 0.35 * on], pri: 6 }); groundQuad(F.decalGlow, 4.0, 3.2, 4.4, 3.2, 0, [1, 0.94, 0.88, 0.07 * on], 0.018); } L.push({ x: 1.4, y: 1.9, z: 0.9, r: 3.0, c: [0.9, 0.34, 0.5], pri: 3 }, { x: 6.7, y: 1.5, z: 8.3, r: 3.0, c: [0.4, 0.62, 0.95], pri: 3 }, { x: 2.6, y: 2.2, z: 10.2, r: 4.2, c: [0.66, 0.48, 0.42], pri: 2 }, { x: 6.8, y: 2.2, z: 2.2, r: 3.0, c: [0.6, 0.42, 0.4], pri: 2 });
-      if (G2) L.push({ x: 4.0, y: 1.6, z: 3.0, r: 4.2, c: pc.map(v => v * 0.8), pri: 7 }); if (hm.flashT > 0) { hm.flashT -= R3.dt; L.push({ x: hm.pal.X, y: 1.2, z: hm.pal.Z + 0.8, r: 3, c: [2, 2, 2.1], pri: 9 }); }
+      if (G2) L.push({ x: 4.0, y: 1.6, z: 3.0, r: 4.2, c: pc.map(v => v * 0.8), pri: 7 }); if (hm.flashT > 0) { hm.flashT -= R3.dt; if (!Prefs81.dimFlashes) L.push({ x: hm.pal.X, y: 1.2, z: hm.pal.Z + 0.8, r: 3, c: [2, 2, 2.1], pri: 9 }); }
       for (let i = 0; i < 16; i++) { const x = 0.3 + i * 0.51; glowQuad(F.glow, x, 2.92 + Math.sin(i * 1.3) * 0.06, 0.2, 0.13, [1, 0.8, 0.5, 0.5 + 0.35 * Math.sin(t * 2.4 + i * 1.7)]); }
     },
     draw(hm, st, F, L, vis) {
@@ -40433,7 +40522,7 @@ function ptSnap(hm) {
 }
 { const d0 = duoSnap; duoSnap = function (hm) { if (hm.snapReq && hm.snapReq.pt) { ptSnap(hm); return; } d0(hm); }; }
 function partyOver(hm, g, W, H) {
-  for (const P of hm.pals) P.over(g, W, H); const S = hm.tr; if (S && S.cnt > 0 && !hm.card) { const k = 1 - (S.cnt % 1); CM.text(g, W / 2, H * 0.2, String(Math.ceil(S.cnt)), '#fff6dc', 60 - k * 14, 1 - k * 0.6); } if (hm.flash > 0) { g.save(); g.fillStyle = `rgba(255,255,255,${clamp(hm.flash / 0.4, 0, 1) * 0.94})`; g.fillRect(0, 0, W, H); g.restore(); }
+  for (const P of hm.pals) P.over(g, W, H); const S = hm.tr; if (S && S.cnt > 0 && !hm.card) { const k = 1 - (S.cnt % 1); CM.text(g, W / 2, H * 0.2, String(Math.ceil(S.cnt)), '#fff6dc', 60 - k * 14, 1 - k * 0.6); } if (hm.flash > 0) { g.save(); g.fillStyle = `rgba(255,255,255,${Prefs81.flashAlpha(hm.flash / 0.4)})`; g.fillRect(0, 0, W, H); g.restore(); }
 }
 const PT_LAMP = [[-1.36, 0.62, 0.32], [-0.92, 1.42, 0.2], [0.86, 0.98, 0.3], [1.62, 0.92, 0.36], [1.2, 1.62, 0.12], [-0.3, 1.86, 0.1]];
 function partyDraw(hm, F, L, vis) {
@@ -41996,7 +42085,7 @@ AL.paris = {
     // 夫人在看哪裡
     const s = hm.sp1; if (s.k > 0.02 && hm.pmd === 'show') { const on = s.st === 'on', c = on ? [1, 0.42, 0.36] : [1, 0.85, 0.5]; groundQuad(F.decalGlow, s.x, s.z, 2.6, 2.3, 0, [...c, 0.5 * s.k], 0.03); ringVerts(F.decalAdd, s.x, s.z, 1.05, on ? 0.09 : 0.05, [...c, s.k * 0.9]); }
     // 閃光燈
-    for (const f of hm.flash) if (f.t > 0) { const k = 1 - f.t / 0.3; glowQuad(F.glow, f.x, f.y, f.z, 1.5 * k + 0.3, [1, 1, 1, k]); glowQuad(F.soft, f.x, f.y, f.z, 0.2 * k, [1, 1, 1, 1]); L.push({ x: f.x, y: f.y, z: f.z, r: 4, c: [0.7 * k, 0.7 * k, 0.75 * k], pri: 9 }); } for (const [k, x, z] of [['teacher', 1.5, 9.3], ['aman', 6.5, 9.2], ['libboy', 6.75, 10.4]]) { const h = (hm.ph2 = hm.ph2 || {})[x] || (hm.ph2[x] = { key: k, dir: 'up', moving: false, t: 0, ang: x < 4 ? -0.6 : Math.PI + 0.6, act: { m: 'smile', g: 'photo' }, live: 0 }); h.t += R3.dt; void h; if (hm.pmd !== 'x') { pushSprite(F.sprites, ART.human(h), x * TS, z * TS, { minLight: [0.3, 0.26, 0.34] }); shadowAt(F, x * TS, z * TS, 0.6, 0.24); } }
+    for (const f of hm.flash) if (f.t > 0 && !Prefs81.dimFlashes) { const k = 0.55 * Math.sin(Math.PI * f.t / 0.3); glowQuad(F.glow, f.x, f.y, f.z, 1.5 * k + 0.3, [1, 1, 1, k]); glowQuad(F.soft, f.x, f.y, f.z, 0.2 * k, [1, 1, 1, 1]); L.push({ x: f.x, y: f.y, z: f.z, r: 4, c: [0.7 * k, 0.7 * k, 0.75 * k], pri: 9 }); } for (const [k, x, z] of [['teacher', 1.5, 9.3], ['aman', 6.5, 9.2], ['libboy', 6.75, 10.4]]) { const h = (hm.ph2 = hm.ph2 || {})[x] || (hm.ph2[x] = { key: k, dir: 'up', moving: false, t: 0, ang: x < 4 ? -0.6 : Math.PI + 0.6, act: { m: 'smile', g: 'photo' }, live: 0 }); h.t += R3.dt; void h; if (hm.pmd !== 'x') { pushSprite(F.sprites, ART.human(h), x * TS, z * TS, { minLight: [0.3, 0.26, 0.34] }); shadowAt(F, x * TS, z * TS, 0.6, 0.24); } }
     // 慕斯的花束：越來越大
     const bow = hm.pmd === 'bow', bx = bow ? 4.0 : PRS.bq[0], bz = bow ? 9.35 : PRS.bq[1], N = Math.min(hm.bq.length, 34); if (N) { shadowAt(F, bx * TS, bz * TS, 0.5 + N * 0.015, 0.3, 0.9); for (let i = 0; i < N; i++) { const r = Math.sqrt(i / 34) * 0.42, a = i * 2.4, ly = 0.34 + (0.2 - r * 0.35) + (i % 3) * 0.02; pushSprite(F.sprites, alSprig(hm.bq[hm.bq.length - 1 - i], 0.36), (bx + Math.cos(a) * r) * TS, (bz + Math.sin(a) * r * 0.4) * TS, { lift: ly * cp - 0.12, minLight: [0.55, 0.52, 0.55] }); } const w = prLathe('prwrap', [[0.3, 0.42, 9, 0.03], [0.2, 0.2], [0.09, 0.06], [0.13, 0]], 256, 64, g => { g.fillStyle = '#fff4f0'; g.fillRect(0, 0, 1, 1); g.fillStyle = '#f0a8bc'; for (let i = 0; i < 9; i++) g.fillRect(i / 9, 0, 0.03, 0.7); g.fillStyle = '#e8436a'; g.fillRect(0, 0.84, 1, 0.16); }), k = 0.8 + Math.min(1, N / 24) * 0.75; F.lit.push({ mesh: w.mesh, img: w.img, sh: true, o: { off: [bx, 0.01, bz + 0.02], scl: [k, 1, k * 0.8], minLight: [0.5, 0.46, 0.5] } }); }
     for (const f of hm.fly2) if (f.t > 0) { const u = f.t / 0.85, e = u * u * (3 - 2 * u); pushSprite(F.sprites, alSprig(f.k, 0.4), lerp(f.x, bx, e) * TS, lerp(f.z, bz, e) * TS, { lift: (lerp(f.y, 0.3, e) + Math.sin(u * Math.PI) * 0.7) * cp, minLight: [0.6, 0.56, 0.6] }); }
@@ -42009,7 +42098,7 @@ AL.paris = {
     if (hm.ph !== 'play') return; const c = hm.cat, r = hm.ride, s = (R3.ppu || 60) / 60, wd = W > H; if (hm.tg && !hm.jmp && r && r.st !== 'pose') { const q = this.seat(hm.tg), [x, y] = GL3.project(q[0], q[1] + 0.42, q[2]), b = Math.sin(hm.t * 8) * 4; g.save(); g.fillStyle = '#ffe27a'; g.strokeStyle = '#2a1c30'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - 11, y - 14 + b); g.lineTo(x + 11, y - 14 + b); g.lineTo(x, y + b); g.closePath(); g.stroke(); g.fill(); g.restore(); }
     const [x, y] = GL3.project(c.x / TS, c.h + 0.24, c.y / TS); if (r && r.st === 'pose' && !r.done && r.t > PRS.fl - 0.75) { const k = clamp((PRS.fl - r.t) / 0.75, 0, 1), R = 34 * s; g.save(); g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke(); g.lineWidth = 6; g.strokeStyle = k < 0.17 ? '#ffe27a' : '#ff8ab0'; g.beginPath(); g.arc(x, y, R + k * 66 * s, 0, 7); g.stroke(); g.restore(); CM.text(g, x, y + R + 20, '閃光燈！點！', '#ffe27a', 17, 1); }
     else if (r && hm.frz <= 0 && this.watched(hm, r.x, r.z)) CM.text(g, x, y + 34 * s, '（我是帽子）', '#ffb0a0', 16, 1); else if (r && r.st === 'back' && r.z < 3.3) CM.text(g, x, y - 40 * s, '快換一頂！', Math.floor(hm.t * 6) % 2 ? '#ff9a8a' : '#ffe27a', 17, 1);
-    if (hm.flash.some(f => f.t > 0 && f.t < 0.1)) { g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(0, 0, W, H); } if (hm.sp1.st !== 'off') { const M = hm.lady, [mx, my] = GL3.project(M.x / TS, 2.4, M.y / TS); CM.emote(g, clamp(mx, 30, W - 34), clamp(my, 120, H - 160), hm.sp1.st === 'on' ? 'ex' : 'q', 1.1); } if (hm.tml > this.time - 5) alHint(g, W, H, '點一下，跳到發亮的帽子', wd ? 0.8 : 0.8);
+    if (hm.sp1.st !== 'off') { const M = hm.lady, [mx, my] = GL3.project(M.x / TS, 2.4, M.y / TS); CM.emote(g, clamp(mx, 30, W - 34), clamp(my, 120, H - 160), hm.sp1.st === 'on' ? 'ex' : 'q', 1.1); } if (hm.tml > this.time - 5) alHint(g, W, H, '點一下，跳到發亮的帽子', wd ? 0.8 : 0.8);
   },
 };
 Object.assign(MUSIC.M, { trpr: { bpm: 122, ch: [[53, 60, 64, 69], [50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64]], sc: [77, 79, 81, 84, 86, 89], d: 0.72, w: 'triangle', v: 0.046, pad: 0.016 }, trprc: { bpm: 84, ch: [[53, 60, 64, 69], [50, 57, 60, 65], [55, 58, 62, 65], [48, 55, 58, 64]], sc: [77, 79, 81, 84, 86], d: 0.42, w: 'sine', v: 0.046, pad: 0.022 } });
@@ -42364,7 +42453,7 @@ Object.assign(MUSIC.M, { trny: { bpm: 132, ch: [[53, 57, 60, 64], [50, 57, 60, 6
 const DBT = { W: 12, L: 10, z: 5, s: 0.8, bloom: 9, C: 12, ZS: [0.5, 1.2, 2.0, 2.9, 3.7, 4.4, 5, 6, 7.4, 9.5, 13, 22] };
 {
   const K = TPK, mk = (k, o, parts, pat, trim, face, she) => K.add(k, Object.assign({ skin: '#c88a5c', hair: '#1c1418', pants: '#f4efe4', shoes: '#8a5a34' }, o), parts, { pat, trim, shine: 0.3, pal: { red: trim, button: '#e8b84a', brass: '#e8b84a' }, face: { ...(she ? K.W : K.M), iris: '#3a2414', ...face } }, she);
-  mk('d_yusuf', { hairStyle: 'cap', shirt: '#fbf7ee', extra: '#e8ddc4', hair: '#fbf7ee' }, [...K.HO, ['hair_cap', 'white', 'head'], ['mustache2', 'brow', 'head'], ...K.plain('m'), ['shawl', 'extra', 'torso'], ...K.legs, ...K.shoe], K.cloth(), '#c8963a', { ...K.O });
+  mk('d_yusuf', { hairStyle: 'cap', cap: '#f6f4ee', shirt: '#fbf7ee', extra: '#e8ddc4', hair: '#fbf7ee' }, [...K.HO, ['hair_cap', 'white', 'head'], ['mustache2', 'brow', 'head'], ...K.plain('m'), ['shawl', 'extra', 'torso'], ...K.legs, ...K.shoe], K.cloth(), '#c8963a', { ...K.O });
   mk('d_omar', { hairStyle: 'short', shirt: '#fbf7ee', extra: '#2f8a8a', pants: '#fbf7ee' }, [['head_kid', 'skin', 'head'], ...K.hair('short'), ...K.plain('m'), ['vest', 'extra', 'torso'], ...K.legs, ...K.shoe], K.cloth(), '#2f8a8a', {});
   mk('d_layla', { hairStyle: 'pony', shirt: '#7a3a8a', extra: '#e8b84a', pants: '#5a2a6a' }, [...K.H, ...K.pony(1), ...K.blouse, ['shawl', 'extra', 'torso'], ...K.legs, ...K.shoe], K.cloth(), '#e8b84a', { lip: '#c83a5a' }, true);
 }
@@ -42382,7 +42471,7 @@ const dbKx = () => (R3.W > R3.H ? 1.05 : 2.45);   // 演戲的時候駱駝站的
 function dbSand() { if (TEX.dbsd) return TEX.dbsd; const c = makeCanvas(1024, 1024), g = c.getContext('2d'), R = rng(5); g.fillStyle = '#e8b078'; g.fillRect(0, 0, 1024, 1024); for (let j = 0; j < 90; j++) { const y = j * 11.4, a = 3 + R() * 5, p = R() * 7; g.strokeStyle = j % 2 ? 'rgba(255,226,170,0.42)' : 'rgba(170,96,60,0.28)'; g.lineWidth = 2.5 + R() * 3; g.beginPath(); for (let x = 0; x <= 1024; x += 16) g.lineTo(x, y + Math.sin(x / 1024 * TAU * 3 + p) * a + Math.sin(x / 1024 * TAU * 7 + p * 2) * a * 0.4); g.stroke(); } for (let i = 0; i < 5000; i++) { g.fillStyle = R() < 0.5 ? 'rgba(255,240,200,0.25)' : 'rgba(150,80,50,0.18)'; g.fillRect(R() * 1024, R() * 1024, 2, 2); } c.__mip = true; return (TEX.dbsd = c); }
 function dbChunk(i) {
   const M = TEX.dbch || (TEX.dbch = new Map()); let m = M.get(i); if (m) return m; const V = [], Z = DBT.ZS, x0 = i * DBT.C, N = 24, st = DBT.C / N, nrm = (x, z) => { const e = 0.12, a = (dbZ(x + e, z) - dbZ(x - e, z)) / (2 * e), b = (dbZ(x, z + e) - dbZ(x, z - e)) / (2 * e); return V3.norm([-a, 1, -b]); }, P = (k, j) => { const x = x0 + k * st, z = Z[j], n = nrm(x, z); return [k * st, dbZ(x, z), z, n[0], n[1], n[2], k / N, clamp(z / 22, 0, 1)]; };
-  for (let j = 0; j < Z.length - 1; j++) for (let k = 0; k < N; k++) { const a = P(k, j), b = P(k + 1, j), c = P(k + 1, j + 1), d = P(k, j + 1); V.push(...a, ...d, ...c, ...a, ...c, ...b); } m = GL3.mesh(new Float32Array(V)); M.set(i, m); if (M.size > 14) { const k = M.keys().next().value, o = M.get(k); if (o.buf) { GL3.gl.deleteBuffer(o.buf); o.buf = null; } M.delete(k); } return m;
+  for (let j = 0; j < Z.length - 1; j++) for (let k = 0; k < N; k++) { const a = P(k, j), b = P(k + 1, j), c = P(k + 1, j + 1), d = P(k, j + 1); V.push(...a, ...d, ...c, ...a, ...c, ...b); } m = GL3.mesh(new Float32Array(V)); M.set(i, m); if (M.size > 14) { const k = M.keys().next().value, o = M.get(k); if (o.buf && o.gen === GL3.gen) { GL3.gl.deleteBuffer(o.buf); o.buf = null; } M.delete(k); } return m;
 }
 // 繞 z 軸轉的模型（駱駝的身體、腿）
 function dbRot(k, a, s) { const i = Math.round(a * 22), key = 'rz|' + k + '|' + i + '|' + s; let m = MDL.cache.get(key); if (!m) { const V = MDL.verts(k, 0, 0, 0, PROP_S[k] * s, 0), o = new Float32Array(V), q = i / 22, c = Math.cos(q), n = Math.sin(q); for (let p = 0; p < o.length; p += 8) { const x = V[p], y = V[p + 1], a1 = V[p + 3], b1 = V[p + 4]; o[p] = x * c - y * n; o[p + 1] = x * n + y * c; o[p + 3] = a1 * c - b1 * n; o[p + 4] = a1 * n + b1 * c; } m = GL3.mesh(o); MDL.cache.set(key, m); } return m; }
@@ -43348,6 +43437,10 @@ function rtOver(hm, g, W, H) {
 // 「世界」按鈕上的小標籤：今天還沒送花
 for (const U of [streetUI, townUI]) { const u0 = U.draw; U.draw = function (S) { u0.call(this, S); const el = this.el, run = S && S.run; if (!el || el.hidden || !run || !rtFree(run)) return; const b = el.querySelector('.tw-globe, [data-globe]'); if (b) b.classList.add('rt-new'); }; }
 
+// 閃電只改變光線，危險的雲層、位置和判定獨立保留。
+function skyFlash86(hm) {
+  return hm.fls > 0 && !Prefs81.dimFlashes ? .52 * Math.sin(Math.PI * hm.fls) : 0;
+}
 // ================= 花路上的天空 =================
 // 紙箱在雲海上飛。手指上下拖，紙箱跟著走；飄過來的花接進箱子裡，到了多賣一點。
 // 飛到一半一定會出一件事（突發狀況）：海鷗搶花、打雷、鯨魚、候鳥、流星。不想玩可以睡一覺，醒來就到了，什麼都不會少
@@ -43402,9 +43495,9 @@ const SKV = {
     begin(hm, V) { V.G = []; V.nx = 0.5; V.n = 0; V.ok = 0; },
     play(hm, V, dt) {
       hm.drk += ((V.t < 9.6 ? 1 : 0) - hm.drk) * Math.min(1, dt * 1.6); if (V.t > V.nx && V.n < 5) { V.n++; V.nx = V.t + 1.75; const p = V.G.length ? V.G[V.G.length - 1].c : hm.by; V.G.push({ x: 16, c: clamp(p + (Math.random() < 0.5 ? -1 : 1) * rnd(1.8, 3.4), 3.4, hm.top9 - 1.3), t: 0, i: V.n }); }
-      for (const q of V.G) { q.x -= 6.4 * dt; q.t += dt; if (!q.z && q.t > 0.9 + (q.i % 2) * 0.2) { q.z = 1; SFX.noise(0.7, { vol: 0.12, freq: 180 }); hm.fls = 1; } if (!q.d && Math.abs(q.x - hm.bx) < 0.75) { const y = hm.by + 0.55; if (Math.abs(y - q.c) > 1.62) { q.d = 2; hm.zap = 1.1; const n = Math.min(2, Math.max(0, hm.n9 - 10)); hm.n9 -= n; hm.msg3 = { s: '滋滋滋——', t: 0, c: '#fff08a' }; SFX.noise(0.4, { vol: 0.2, freq: 1800 }); vibrate([30, 20, 30, 20, 60]); CATV.say('mew', { vol: 0.8 }); hm.shk = 0.5; } } if (!q.d && q.x < hm.bx - 0.75) { q.d = 1; V.ok++; hm.gain(3, hm.bx + 0.4, hm.by + 1.4); hm.msg3 = { s: V.ok > 1 ? `鑽過去！ ×${V.ok}` : '鑽過去！', t: 0, c: '#a8f0ff' }; SFX.tone(600 + V.ok * 90, 0.16, { vol: 0.09, type: 'triangle' }); } } V.G = V.G.filter(q => q.x > -5); if (V.t > 9.6 && !V.rb) { V.rb = 1; hm.rb9 = 0.001; hm.shout('彩虹！', 1.2, '#ffd0e0'); SFX.play('chime'); hm.gain(V.ok * 2, hm.bx, hm.by + 1.4); }
+      for (const q of V.G) { q.x -= 6.4 * dt; q.t += dt; if (!q.z && q.t > 0.9 + (q.i % 2) * 0.2) { q.z = 1; SFX.noise(0.7, { vol: 0.12, freq: 180 }); hm.fls = Prefs81.dimFlashes ? 0 : 1; } if (!q.d && Math.abs(q.x - hm.bx) < 0.75) { const y = hm.by + 0.55; if (Math.abs(y - q.c) > 1.62) { q.d = 2; hm.zap = 1.1; const n = Math.min(2, Math.max(0, hm.n9 - 10)); hm.n9 -= n; hm.msg3 = { s: '滋滋滋——', t: 0, c: '#fff08a' }; SFX.noise(0.4, { vol: 0.2, freq: 1800 }); vibrate([30, 20, 30, 20, 60]); CATV.say('mew', { vol: 0.8 }); hm.shk = 0.5; } } if (!q.d && q.x < hm.bx - 0.75) { q.d = 1; V.ok++; hm.gain(3, hm.bx + 0.4, hm.by + 1.4); hm.msg3 = { s: V.ok > 1 ? `鑽過去！ ×${V.ok}` : '鑽過去！', t: 0, c: '#a8f0ff' }; SFX.tone(600 + V.ok * 90, 0.16, { vol: 0.09, type: 'triangle' }); } } V.G = V.G.filter(q => q.x > -5); if (V.t > 9.6 && !V.rb) { V.rb = 1; hm.rb9 = 0.001; hm.shout('彩虹！', 1.2, '#ffd0e0'); SFX.play('chime'); hm.gain(V.ok * 2, hm.bx, hm.by + 1.4); }
     },
-    draw(hm, F, V) { for (const q of V.G) for (const d of [1, -1]) for (let i = 0; i < 4; i++) { const y = q.c + d * (2.75 + i * 1.7), x = q.x + Math.sin(i * 2.1 + q.i) * 0.35; if (y < 0.5 || y > hm.top9 + 5) continue; const m = skCloud((q.i + i) % 4, 1), fl = hm.fls > 0.2 && (i + q.i) % 2 ? 1.5 : 1; F.blend.push({ mesh: m.mesh, img: m.img, o: { unlit: 1, off: [x, y, 5.6 + i * 0.05], scl: [0.86, 0.92, 1], tint: [fl, fl, fl, 1], alpha: 0.999, alphaTest: 0.02 } }); if (i === 0 && q.z) { const a = 0.5 + 0.5 * Math.sin(q.t * 31 + d), s = d * -1; if (a > 0.3) for (let k = 0; k < 3; k++) { let X = x + (k - 1) * 0.7, Y = y - d * 0.95; for (let j = 0; j < 4; j++) { const X2 = X + (j % 2 ? 0.2 : -0.16) + Math.sin(q.t * 20 + k) * 0.06, Y2 = Y + s * 0.24; skLine(F.flat, X, Y, X2, Y2, 5.9, 0.1, [1, 0.97, 0.6, 1]); if (j === 1) glowQuad(F.glow, X, Y, 5.8, 0.5, [1, 0.85, 0.3, 0.22]); X = X2; Y = Y2; } } } } },
+    draw(hm, F, V) { for (const q of V.G) for (const d of [1, -1]) for (let i = 0; i < 4; i++) { const y = q.c + d * (2.75 + i * 1.7), x = q.x + Math.sin(i * 2.1 + q.i) * 0.35; if (y < 0.5 || y > hm.top9 + 5) continue; const m = skCloud((q.i + i) % 4, 1), fl = 1 + (i + q.i) % 2 * skyFlash86(hm) * .5; F.blend.push({ mesh: m.mesh, img: m.img, o: { unlit: 1, off: [x, y, 5.6 + i * 0.05], scl: [0.86, 0.92, 1], tint: [fl, fl, fl, 1], alpha: 0.999, alphaTest: 0.02 } }); if (i === 0 && q.z) { const a = 0.5 + 0.5 * Math.sin(q.t * 31 + d), s = d * -1; if (a > 0.3) for (let k = 0; k < 3; k++) { let X = x + (k - 1) * 0.7, Y = y - d * 0.95; for (let j = 0; j < 4; j++) { const X2 = X + (j % 2 ? 0.2 : -0.16) + Math.sin(q.t * 20 + k) * 0.06, Y2 = Y + s * 0.24; skLine(F.flat, X, Y, X2, Y2, 5.9, 0.1, [1, 0.97, 0.6, 1]); if (j === 1) glowQuad(F.glow, X, Y, 5.8, 0.5, [1, 0.85, 0.3, 0.22]); X = X2; Y = Y2; } } } } },
     bot(hm, V) { const q = V.G.find(q => q.x > hm.bx - 0.6); return q ? q.c - 0.55 : null; },
   },
   whale: {
@@ -43444,7 +43537,7 @@ AL.sky = {
   city: '花路', unit: '花', time: 20, cat: [3, 5, 0], song: 'rtsky', calm: 'rtsky', next: ['', '', ''], fail: '', line: () => '', stars: () => 0,
   pal: hm => new TpPal(hm, 'sky9', '', { fur: '#dcbc8a', furL: '#f0d8ac', furD: '#b8925e', stripe: '#b08850', cream: '#fff6e4', creamS: '#e8d8b8', eye: '#7ad0b0', eyeD: '#3a8a6a', ear: '#e8b0a0' }, {}), bumps: () => [],
   set(hm) { const O = RT_ARG || { w: { from: 'taipei', to: 'tokyo', fl: 'tulip', hot: 1, seed: 1 } }; Object.assign(hm, { free: false, lock: true, w9: O.w, ek: O.ev || skPick(hm.run, O.w), n9: 10, bx: -3, by: 4, vy9: 0, tx9: 3.2, ty9: 5.4, ang9: 0, drk: 0, fls: 0, zap: 0, paw9: 0, spd: 1, sx: 0, FL: [], fy: [], pops: [], msg3: null, pow: null, shk: 0, rb9: 0, mk9: 0, cmY: 6, top9: 10.4, V9: null, nap: 0, dr: null, nz: 0, wv: 0, bot9x: null }); hm.mood = SKV[hm.ek].mood || ['day', 'dusk', 'day', 'dusk', 'night'][O.w.seed % 5]; if (hm.mood === 'night' && hm.ek === 'storm') hm.mood = 'dusk'; hm.pal.off = 1; hm.pal.put(-30, 5, 0, 'left'); hm.pal.home = () => { }; hm.gain = (n, x, y) => { if (!n) return; hm.n9 = Math.min(99, hm.n9 + n); hm.pops.push({ n, x, y, t: 0 }); }; },
-  env: (hm, e) => { const M = SKM[hm.mood], d = 1 - hm.drk * 0.42, f = hm.fls * 0.5; hm.liftK = 1; return Object.assign(e, { clear: hexRGB(M.g[M.g.length - 1][0]).map(v => v / 255), amb: M.amb.map(v => v * d + f), sky: [0.08, 0.08, 0.12], sunDir: [0.45, 0.6, 0.66], sunCol: M.sun.map(v => v * d), toon: 0.12, shadow: 0, ao: 0, mist: [0.5, 0.4, 0.6, 0], rim: M.rim, cloud: 0, fog: [500, 600], sat: 1.12 }); },
+  env: (hm, e) => { const M = SKM[hm.mood], d = 1 - hm.drk * 0.42, f = skyFlash86(hm) * 0.5; hm.liftK = 1; return Object.assign(e, { clear: hexRGB(M.g[M.g.length - 1][0]).map(v => v / 255), amb: M.amb.map(v => v * d + f), sky: [0.08, 0.08, 0.12], sunDir: [0.45, 0.6, 0.66], sunCol: M.sun.map(v => v * d), toon: 0.12, shadow: 0, ao: 0, mist: [0.5, 0.4, 0.6, 0], rim: M.rim, cloud: 0, fog: [500, 600], sat: 1.12 }); },
   cam(hm, snap) { const wd = R3.W > R3.H, y = wd ? 4.2 + (hm.by - 4.2) * 0.55 : 6.0 + (hm.by - 5.6) * 0.35; hm.top9 = wd ? 7.6 : 10.4; hm.cmY = snap ? y : hm.cmY + (y - hm.cmY) * Math.min(1, R3.dt * 3); hm.tilt2 = 0.13; hm.focus = { x: wd ? 6 : 4.7, z: 4.6, zoom: wd ? 1.36 : 1.24 }; hm.fcK = 1; },
   // 花一串一串飄過來：弧線、波浪、直直往上
   wave(hm) { const k = hm.wv++, y0 = clamp(hm.by + 0.7 + rnd(-2.4, 2.4), 2.4, hm.top9 - 1.2), n = 5; for (let i = 0; i < n; i++) hm.FL.push({ x: 13.5 + i * 0.95, y: clamp(y0 + [Math.sin(i / (n - 1) * Math.PI) * 1.4, Math.sin(i * 1.3) * 0.9, (i - 2) * 0.62][k % 3], 2, hm.top9), i: i + k }); },
@@ -43466,7 +43559,7 @@ AL.sky = {
   press(hm, k) { if (k === 'act' && hm.ph === 'play' && !hm.nap) { hm.nap = 1; hm.over2 = true; } },
   bot(hm, sk) { hm.bot9x = null; let y = hm.V9 && hm.V9.t < SKV[hm.ek].dur ? SKV[hm.ek].bot(hm, hm.V9) : null; if (y === null) { const f = hm.FL.filter(f => f.x > hm.bx - 0.2).sort((a, b) => a.x - b.x)[0]; if (f) y = f.y - 0.75; } if (y !== null && Math.random() < sk) hm.ty9 = clamp(y, 1.9, hm.top9 - 1.1); if (hm.bot9x !== null) hm.tx9 += (clamp(hm.bot9x, 2.5, R3.W > R3.H ? 9 : 6.6) - hm.tx9) * 0.2; else hm.tx9 += (3.2 - hm.tx9) * 0.05; },
   draw(hm, F, L) {
-    const t = hm.t, cp = Math.cos(R3.pitch), M = SKM[hm.mood], by = (R3.cam.ty || 6) * 0.86 - 4.4, dk = 1 - hm.drk * 0.5, T = (c, k = 1) => [c[0] * dk * k + hm.fls * 0.25, c[1] * dk * k + hm.fls * 0.25, c[2] * (1 - hm.drk * 0.38) * k + hm.fls * 0.25, 1], W = this; void L; { const p = GL3.project(0, 5, 5), q = GL3.project(1, 5, 5); hm.px9 = Math.abs(q[0] - p[0]) || 30; }
+    const t = hm.t, cp = Math.cos(R3.pitch), M = SKM[hm.mood], by = (R3.cam.ty || 6) * 0.86 - 4.4, dk = 1 - hm.drk * 0.5, glint = skyFlash86(hm) * .25, T = (c, k = 1) => [c[0] * dk * k + glint, c[1] * dk * k + glint, c[2] * (1 - hm.drk * 0.38) * k + glint, 1], W = this; void L; { const p = GL3.project(0, 5, 5), q = GL3.project(1, 5, 5); hm.px9 = Math.abs(q[0] - p[0]) || 30; }
     const s = skSky(hm.mood); F.lit.push({ mesh: s.mesh, img: s.img, o: { unlit: 1, minLight: [1, 1, 1], off: [6, by - 1.5, 0], tint: [dk, dk, 1 - hm.drk * 0.34, 1] } });
     const row = (k, sp, z, y, c, a = 0.999, sc = 1) => { const m = skRow(k), W0 = 40 * sc, o = ((hm.sx * sp) % W0 + W0) % W0; for (let i = 0; i < 2; i++) { const x = -17 - o + i * W0; if (x > 34 || x + W0 < -16) continue; F.blend.push({ mesh: m.mesh, img: m.img, o: { unlit: 1, off: [x, y, z], scl: [sc, sc, 1], tint: T(c), alpha: a, alphaTest: 0.02 } }); } };
     if (hm.rb9) { const m = skRainbow(); F.blend.push({ mesh: m.mesh, img: m.img, o: { unlit: 1, off: [7, by + 2.4, 0.3], scl: [1.5, 1.6, 1], alpha: hm.rb9 * 0.85 } }); }
@@ -45077,7 +45170,18 @@ Soundscape.load();
 
 // 偏好跟著裝置，不隨遊戲進度匯入或回溯。
 const Prefs81 = {
-  distance: 1, haptic: 1,
+  distance: 1, haptic: 1, reduceFlashes: false,
+  motion86: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),
+  get dimFlashes() { return this.reduceFlashes || !!this.motion86?.matches; },
+  // 一次性快門和技能特效也避免把整個螢幕洗成白色。
+  flashAlpha(remaining) {
+    return this.dimFlashes ? 0 : .3*Math.sin(Math.PI*clamp(remaining,0,1));
+  },
+  write() {
+    const {distance,haptic,reduceFlashes}=this;
+    try { localStorage.setItem('thm-prefs',JSON.stringify({distance,haptic,reduceFlashes})); }
+    catch (_) { UI.toast('裝置空間不足或禁止儲存，這次的設定只在本頁生效。'); }
+  },
   modes: { auto: '自動', ultra: '極致', balanced: '均衡', eco: '省電' },
   tips: {
     auto: '依裝置的幀率調整細節。',
@@ -45088,6 +45192,7 @@ const Prefs81 = {
   read() {
     try {
       const p = JSON.parse(localStorage.getItem('thm-prefs'));
+      this.reduceFlashes = p?.reduceFlashes === true;
       if (Number.isFinite(p?.distance)) this.distance = clamp(p.distance, .85, 1.25);
       if (Number.isFinite(p?.haptic)) this.haptic = clamp(p.haptic, 0, 1);
     } catch (_) {}
@@ -45109,9 +45214,13 @@ const Prefs81 = {
     const samples = {
       '左前方': [-1.6, -1.2, 0], '右後方': [1.6, 1.2, 0], '頭頂': [0, -0.1, 2]
     };
-    UI.modal(`<p class="eyebrow">這台裝置</p><h2>遊戲設定</h2>
+    UI.modal(`<p class="eyebrow">這台裝置　·　V86.2</p><h2>遊戲設定</h2>
       ${R3.on ? `<section><h3>畫質</h3><nav class="nav81">${choices}</nav><p id="tip81">${this.tips[mode]}</p>
         ${range('distance','鏡頭距離',this.distance,85,125)}</section>` : ''}
+      <section><h3>閃光效果</h3>
+        <nav class="nav81" aria-label="閃光效果">
+          <button data-flash="auto">跟隨系統</button><button data-flash="reduce">減少閃光</button>
+        </nav><p>減少雷電、拍照和技能的全畫面亮光，保留危險提示。開啟系統的減少動態效果時會自動套用。</p></section>
       <section><h3>慣用手</h3>
         <nav class="nav81 padChoices83" aria-label="按鈕位置">
           <button data-hand="left">左手</button><button data-hand="right">右手</button>
@@ -45157,6 +45266,14 @@ const Prefs81 = {
       <section>${range('haptic','震動強度',this.haptic)}<p>以震動長短調整手感，0% 關閉。${navigator.vibrate?'':'此瀏覽器不支援震動。'}</p></section>`,
       [{ label: '完成', primary: true, onClick: () => { Soundscape.stopPreview(); back(); } }], { cls: 'folio81', pause:true, cancel:0 });
     const card = UI.cardEl;
+    const flashes=card.querySelectorAll('[data-flash]');
+    const flashState=()=>flashes.forEach(b=>b.setAttribute('aria-pressed',this.reduceFlashes===(b.dataset.flash==='reduce')));
+    flashState();
+    for (const b of flashes) b.onclick=()=>{
+      this.reduceFlashes=b.dataset.flash==='reduce';
+      flashState();
+      this.write();
+    };
     const hands = card.querySelectorAll('[data-hand]');
     const handState = () => {
       const left = Access83.prefs.hand === 'left';
@@ -45236,7 +45353,7 @@ const Prefs81 = {
     };
     const tabs = card.querySelectorAll('[data-mode]');
     for (const b of tabs) b.onclick = () => {
-      R3.setQ(b.dataset.mode);
+      R3.setQ(b.dataset.mode,true);
       tabs.forEach(el => el.setAttribute('aria-pressed',el===b));
       card.querySelector('#tip81').textContent = this.tips[b.dataset.mode];
     };
@@ -45248,7 +45365,7 @@ const Prefs81 = {
         if (k in Soundscape.levels) Soundscape.setLevel(k,v);
         else {
           this[k] = v;
-          try { localStorage.setItem('thm-prefs',JSON.stringify({ distance:this.distance,haptic:this.haptic })); } catch (_) {}
+          this.write();
         }
       };
       if (k === 'haptic') i.onchange = () => vibrate(70);
@@ -45693,8 +45810,8 @@ function weatherLight81(sc,F,env) {
   } else if (w.id==='full') {
     env.amb=[.135,.17,.26]; env.sunCol=[.41,.48,.68];
     env.mist=[.16,.2,.36,.16];
-  } else if (w.flash>0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const k=w.flash*w.flash;
+  } else if (w.flash>0 && !Prefs81.dimFlashes) {
+    const k=w.flash*w.flash*smooth(clamp((1-w.flash)*6,0,1));
     env.sunCol=env.sunCol.map(v=>v+k*.34);
     env.amb=env.amb.map(v=>v+k*.12);
   }
@@ -46264,8 +46381,32 @@ const Bond82 = {
 const Scenery82 = {
   // 射線先測共用網格的局部包圍盒。確實擋住貓的物件才移去透明批次，
   // 著色器再依相機射線與貓的距離，保留前景周圍的輪廓。
-  clearSight(sc,st,F,env) {
-    const c = sc.cat;
+  // 同材質的圍牆、花架常合併成橫跨整條街的網格。先用局部包圍盒排除空隙，
+  // 比對時涵蓋著色器的最外圈淡化半徑，避免換批次時出現突然消失的物件。
+  nearSight86(m,o,d,r) {
+    if (m.n<180) return true;
+    if (!m.sight86) {
+      const groups=new Map(), v=m.data;
+      for (let i=0;i<v.length;i+=24) {
+        // 每個三角形依中心分到 1.5 格的區塊，包圍盒包含完整三角形。
+        const x=Math.floor((v[i]+v[i+8]+v[i+16])/4.5);
+        const z=Math.floor((v[i+2]+v[i+10]+v[i+18])/4.5);
+        const key=x+','+z;
+        let b=groups.get(key);
+        if (!b) {
+          b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+          groups.set(key,b);
+        }
+        for(let j=i;j<i+24;j+=8) for(let a=0;a<3;a++) {
+          b[a]=Math.min(b[a],v[j+a]);b[a+3]=Math.max(b[a+3],v[j+a]);
+        }
+      }
+      m.sight86=Array.from(groups.values());
+    }
+    const pad=r*1.9+.01;
+    return m.sight86.some(b=>rayHitsBox(o,d,[b[0]-pad,b[1]-pad,b[2]-pad,b[3]+pad,b[4]+pad,b[5]+pad]));
+  },
+  clearSight(sc,st,F,env,c=sc.cat) {
     if (!F.player || c.und || sc.mode === 'raid' || Film.k > 0.4) return;
     const o = [c.x/TS, (c.h || 0)+0.32+(c.hop || 0)/TS, c.y/TS+0.045];
     const d = GL3.camPos.map((v,i) => v-o[i]);
@@ -46289,6 +46430,7 @@ const Scenery82 = {
     for(const part of st.statics) {
       const b=GL3.bounds82(part.mesh);
       if(b[4]<o[1]-0.35 || !rayHitsBox(o,d,[b[0]-0.3,b[1]-0.35,b[2]-0.2,b[3]+0.3,b[4]+0.35,b[5]+0.2]))continue;
+      if (!this.nearSight86(part.mesh,o,d,sc.reveal86)) continue;
       (env.late82 ||= new Set()).add(part.mesh);
       faded.push({...part,pre:true,o:{reveal:true,alphaTest:0.02}});
     }
@@ -46316,8 +46458,7 @@ const Scenery82 = {
     env.amb=env.amb.map((v,i)=>v+[0.065,0.008,-0.038][i]*k);
     env.sunDir=[0.45-k*1.12,0.77-k*0.44,0.56];
     env.windowLight=0.42-1.03*k;
-    if (!GL3.q) return;
-    this.street(sc,F,st,k);
+    if (GL3.sceneLight86) this.street(sc,F,st,k);
   },
   night(sc,st,F,env) {
     Air83.prepare(sc,st,F,env);
@@ -46359,7 +46500,7 @@ const Scenery82 = {
   },
   rain(sc,F,st) {
     const c=sc.cat,x=c.x/TS,z=c.y/TS,t=c.t;
-    if (GL3.q) {
+    if (GL3.sceneLight86) {
     if (!st.pools82) st.pools82=PUDDLES.map(([x,z,r])=>{
       const m=new MeshBuilder(), h=0.016, d=r*0.76;
       m.quad(GL3.white,[x-r,h,z-d],[x+r,h,z-d],[x+r,h,z+d],[x-r,h,z+d],[0,1,0]);
@@ -46430,12 +46571,12 @@ const Scenery82 = {
       groundQuad(F.decalGlow,x+2.2,z,2.4,1.12,0,[1,0.83,0.57,0.52*k],0.032);
     }
     // 從屋內看向街上時看見真車，從街上看才有這層玻璃反光。
-    if (GL3.camPos[2] < 16.31) return;
+    if (F.paneAlpha86===0 || GL3.camPos[2] < 16.31) return;
     for(const a of [1,8]) {
       const inside=Math.min(x-a,a+6-x)-0.85;
       if (inside<=0) continue;
       F.blend.push({...this.van,o:{off:[x,0.56,16.32],scl:[0.85,0.85,1],
-        unlit:1,alpha:smooth(clamp(inside,0,1))*0.35,tint}});
+        unlit:1,alpha:(F.paneAlpha86??1)*smooth(clamp(inside,0,1))*0.35,tint}});
     }
   },
   neighbors(sc,F,st,dawn) {
@@ -47190,7 +47331,7 @@ const SecretArt82={
         disc('#bd7536',x,.62,t,.27,.07);disc('#ffb65b',x,.91,t,.155,.16);
       } else lantern(x,.17,t);
     }
-    return this.meshes[z.id]={kind:'secret',ground:ground.build(),blocks:[],statics:m.build(),glass:glass.build()};
+    return this.meshes[z.id]={kind:'secret',shadowCenter86:[4.5,5.5],ground:ground.build(),blocks:[],statics:m.build(),glass:glass.build()};
   },
   hud(z,g,W,H) {
     const d=z.def;
@@ -47233,7 +47374,7 @@ const SecretArt82={
     finally{c.x=ox;c.y=oy;}
     // 使用區域動畫時間，暫停或掉幀後，雲影不會跳到另一個位置。
     const env={...NIGHT_ENV,time85:t,amb:[.24,.25,.36],sunCol:[.39,.43,.62],points:R3.pickLights(L,NPL),spots:[],fog:[GL3.dist+2,GL3.dist+9],fogCol:[.08,.09,.19]};
-    Scenery82.clearSight({cat:{x:z.cx*TS,y:z.cy*TS,running:c.running}},st,F,env);
+    Scenery82.clearSight(z,st,F,env,{x:z.cx*TS,y:z.cy*TS,running:c.running});
     R3.render(st,F,env,{...NIGHT_POST,exp:1.03});
     const g=R3.ovBegin();if(!g)return;
     this.hud(z,g,R3.W,R3.H);
@@ -47995,7 +48136,7 @@ if (typeof Cat!=='undefined') {
         rig.ink83=rig.t;
       }
       g.save();
-      if(catInvPulse(this))g.globalAlpha=.55+.3*Math.sin(this.t*20);
+      g.globalAlpha*=catProtectionAlpha(this);
       g.drawImage(cv,this.x-20.5,this.y-21.5-(this.hop||0)-(s.act?.lift||0)*TS,41,34);
       g.restore();
     } else oldDraw83.call(this,g);
@@ -48154,11 +48295,11 @@ const Air83 = {
       const trunk=near<2.6?{alpha:smooth((near-1.7)/0.9),blend:'alpha',alphaTest:0.08}:{};
       F.lit.push({...wood.trunk,o:{...trunk,off,minLight:shade},sh:true});
       const gain=smooth(clamp((near-2.77)/1.51,0,1));
-      if(gain>0.04 && GL3.q) {
+      if(gain>0.04 && GL3.sceneLight86) {
         const o={off,minLight:night?[0.64,0.61,0.79]:[0.78,0.79,0.81],flex83,a2c:true};
         if(gain<0.999)Object.assign(o,{alpha:gain,blend:'alpha',alphaTest:0.09});
         F.lit.push({mesh:wood.crowns[i===3?1:0],img:art.canopy,tree83:true,o,sh:true});
-      } else if(!GL3.q && gain>0.5) {
+      } else if(!GL3.sceneLight86 && gain>0.5) {
         const leaf=billboard(art.canopy,x,z,2.6,1.85,{lift:1.14*Math.cos(R3.pitch),unlit:0.55});
         leaf.noShadow=true;F.sprites.push(leaf);
       }
@@ -49022,7 +49163,7 @@ const Air84 = {
     const night=st.kind==='night';
     const body=this.body(sc);
     this.distance(sc,env,night);
-    if(!night && GL3.q)this.windows(sc,st,F);
+    if(!night && GL3.sceneLight86)this.windows(sc,st,F);
     if(night && GL3.q) {
       if(!st.meadow84)st.meadow84=this.meadow(st);
       F.lit.push(...st.meadow84);
@@ -49053,9 +49194,9 @@ const Air84 = {
     return m.build()[0];
   },
   windows(sc,st,F) {
-    if(!st.glassMeshes?.length || !GL3.photo82 && R3.cam.z<7)return;
+    if(F.paneAlpha86===0 || !st.glassMeshes?.length || !GL3.photo82 && R3.cam.z<7)return;
     if(!st.etch84)st.etch84=this.etching();
-    F.blend.push({...st.etch84,o:{unlit:1,alpha:0.72}});
+    F.blend.push({...st.etch84,o:{unlit:1,alpha:0.72*(F.paneAlpha86??1)}});
     // 鏡頭在店內時，虛像朝鏡頭，位置由玻璃平面反射取得。共用當幀角色圖，
     // 不需額外渲染整家店。只畫和鏡頭在櫥窗同一側的角色。
     const eye=GL3.camPos;
@@ -49076,7 +49217,7 @@ const Air84 = {
       if(d<0.04 || d>5.2 || !h || !w)continue;
       F.blend.push({mesh:st.glassMeshes[0].mesh,img:p.img,
         o:{keepSolid:true,mirror84:[x,z,v[6]>v[22]?w:-w,-h],basis:[0,0,v[9]],
-          alpha:(p===F.player?0.67:0.31)*smooth(clamp((5.2-d)/2,0,1))}});
+          alpha:(F.paneAlpha86??1)*(p===F.player?0.67:0.31)*smooth(clamp((5.2-d)/2,0,1))}});
     }
   },
   canopy(sc,F,env) {
@@ -50572,7 +50713,7 @@ const NeighborhoodArt85={
     finally{c.x=ox;c.y=oy;}
     // 使用區域動畫時間，暫停或掉幀後，雲影不會跳到另一個位置。
     const env={...NIGHT_ENV,time85:t,amb:[.24,.28,.39],sunCol:[.43,.46,.69],points:R3.pickLights(L,NPL),spots:[],fog:[GL3.dist+2,GL3.dist+9],fogCol:[.08,.09,.19]};
-    Scenery82.clearSight({cat:{x:z.cx*TS,y:z.cy*TS,running:c.running}},st,F,env);
+    Scenery82.clearSight(z,st,F,env,{x:z.cx*TS,y:z.cy*TS,running:c.running});
     R3.render(st,F,env,{...NIGHT_POST,exp:1.09});
     const g=R3.ovBegin();if(!g)return;
     const W=R3.W,H=R3.H,y=H<480?50:82,w=Math.min(310,W-22);
@@ -51362,7 +51503,8 @@ function boot(data) {
   Input.onWait = () => Flow.wait();
   Input.onSkill = i => Flow.skill(i);
   Input.onPause = () => UI.pause();
-  window.addEventListener('resize', () => View.resize());
+  // 修改 canvas 的尺寸會清空內容，延到可以立即重畫的那一格執行。
+  window.addEventListener('resize', () => {R3.resizePending86=true;});
   document.addEventListener('visibilitychange', () => { if (document.hidden) { SFX.tickSpace(); Day84.flush(); } if (document.hidden && G.scene && G.scene.kind === 'night' && G.scene.mode === 'play') UI.pause(); });
 
   window.addEventListener('pagehide', () => Day84.flush());
@@ -51385,9 +51527,13 @@ function boot(data) {
       if (G.scene && G.scene.kind === 'title' && UI.modalOpen && UI.cardEl.classList.contains('title')) showTitle(c);
     });
   }
-  let last = performance.now(), nextFrame = 0, lastScene = null;
+  let last = performance.now(), nextFrame = 0, lastScene = null, lastZone = null, lastPaused = false, rafCount=0;
   const loop = now => {
-    if (document.hidden) { last = now; requestAnimationFrame(loop); return; }
+    if (document.hidden || (R3.on && !GL3.ok)) {
+      last=now;rafCount=0;nextFrame=0;requestAnimationFrame(loop);return;
+    }
+    if (R3.resizePending86) {R3.resizePending86=false;View.resize();nextFrame=0;}
+    rafCount++;
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
     // 更新和畫面分開接錯：其中一邊出錯，另一邊照樣跑，不會整個卡住
     try { if (G.scene && !G.paused) {
@@ -51411,12 +51557,15 @@ function boot(data) {
       }
     } catch (err) { reportErr(err, 'journey'); }
     try {
-      if (G.scene && (G.scene !== lastScene || now >= nextFrame - 0.5)) {
-        lastScene = G.scene;
+      const changed=G.scene && (G.scene!==lastScene || G.scene.zone!==lastZone || G.paused!==lastPaused);
+      if (G.scene && (changed || R3.redraw86 || now >= nextFrame - .5)) {
+        lastScene=G.scene;lastZone=G.scene.zone;lastPaused=G.paused;
         // 只限制繪製頻率，偵測、輸入及空間音訊仍逐幀更新。
         const hz = GL3.photo82 ? 30 : G.paused ? 6 : Progress86.rate(G.scene,now) || ( (R3.qMode === 'eco' || (R3.qMode==='auto' && R3.qLow===3 && typeof Air84!=='undefined' && Air84.guard84()>0)) ? 30 : R3.qMode === 'balanced' ? 45 : 0);
-        nextFrame = hz ? Math.max(now, Math.min(nextFrame + 1000/hz, now + 1000/hz)) : now;
-        if (R3.on && G.scene.render3D) G.scene.render3D();
+        if (changed || R3.redraw86 || now-nextFrame>1000/(hz||60)) nextFrame=now;
+        nextFrame=hz ? nextFrame+1000/hz : now;
+        R3.cap86=hz;R3.rafCount86=rafCount;rafCount=0;
+        if (R3.on && G.scene.render3D) { G.scene.render3D(); R3.redraw86=false; }
         else { G.scene.render(View.ctx); View.present(); }
       }
     } catch (err) { reportErr(err, 'r'); }

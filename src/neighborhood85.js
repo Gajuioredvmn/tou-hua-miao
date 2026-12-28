@@ -484,7 +484,7 @@ const NeighborhoodArt85={
     finally{c.x=ox;c.y=oy;}
     // 使用區域動畫時間，暫停或掉幀後，雲影不會跳到另一個位置。
     const env={...NIGHT_ENV,time85:t,amb:[.24,.28,.39],sunCol:[.43,.46,.69],points:R3.pickLights(L,NPL),spots:[],fog:[GL3.dist+2,GL3.dist+9],fogCol:[.08,.09,.19]};
-    Scenery82.clearSight({cat:{x:z.cx*TS,y:z.cy*TS,running:c.running}},st,F,env);
+    Scenery82.clearSight(z,st,F,env,{x:z.cx*TS,y:z.cy*TS,running:c.running});
     R3.render(st,F,env,{...NIGHT_POST,exp:1.09});
     const g=R3.ovBegin();if(!g)return;
     const W=R3.W,H=R3.H,y=H<480?50:82,w=Math.min(310,W-22);

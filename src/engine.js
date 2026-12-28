@@ -39,7 +39,7 @@ const SFX = {
   },
   at(name, source, height = 0.5, preview = false, channel = name === 'ex' || name === 'q' ? 'people' : 'ambient') {
     const ctx = this.ctx, scene = G.scene;
-    if (!ctx || this.muted || document.hidden || (G.paused && !preview)) return;
+    if (!ctx || this.muted || document.hidden || R3.cover86 || (G.paused && !preview)) return;
     if (preview) Soundscape.stopPreview();
     const play = () => typeof name === 'function' ? name() : this.play(name);
     if (!scene || (!preview && !scene.cat) || !source || !Number.isFinite(source.x + source.y)) return play();
@@ -127,7 +127,7 @@ const SFX = {
     if (!this.emitters.size) return;
     const now = this.ctx.currentTime;
     for (const e of this.emitters) {
-      if (this.muted || document.hidden || (G.paused && !e.preview) || now >= e.end || e.speaker !== (Soundscape.output === 'speaker') || G.scene !== e.scene || e.zone !== e.scene.zone) {
+      if (this.muted || document.hidden || R3.cover86 || (G.paused && !e.preview) || now >= e.end || e.speaker !== (Soundscape.output === 'speaker') || G.scene !== e.scene || e.zone !== e.scene.zone) {
         (e.pan || e.filter).disconnect();
         this.emitters.delete(e);
       } else if (now - e.updated >= 1 / 40) this.place(e, false);
@@ -236,6 +236,7 @@ const Input = {
       if (this.stick && this.stick.id === e.pointerId) { this.stick = null; this.showStick(false); }
     });
     window.addEventListener('keydown', e => {
+      if (R3.cover86) return;
       const k = e.key.toLowerCase();
       if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
       // 對話框優先，避免操作穿透到背後的小遊戲，長按也只能選一次。

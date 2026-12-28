@@ -241,7 +241,7 @@ function moonEnv(sc, env) {
   const M = sc.mn; if (!M || !M.rush) return env; const R = M.rush, a = Math.min(1, R.a / 0.5) * Math.min(1, R.t / 0.6), mx = (p, q) => p.map((v, i) => lerp(v, q[i], a));
   env.sunCol = mx(env.sunCol, [0.46, 0.36, 0.6]); env.amb = mx(env.amb, [0.12, 0.085, 0.2]); env.cloud = 0; env.mist = [0.62, 0.4, 0.66, 0.3 * a + 0.1]; env.rim = [1, 0.85, 1, 1]; return env;
 }
-function moonPost(sc, p) { const M = sc.mn; if (!M || !M.rush) return p; const f = Math.max(0, 1 - M.rush.a / 0.35), a = Math.min(1, M.rush.a / 0.5) * Math.min(1, M.rush.t / 0.6); p.bloom = lerp(p.bloom, 0.62, a); p.thresh = lerp(p.thresh, 0.86, a); p.vig = lerp(p.vig, 0.62, a); p.sat = lerp(p.sat, 1.28, a); p.pulse = [0.35, 0.28, 0.4, 0.75 * f]; return p; }
+function moonPost(sc, p) { const M = sc.mn; if (!M || !M.rush) return p; const f = Prefs81.dimFlashes ? 0 : Math.max(0, 1 - M.rush.a / 0.35) * smooth(clamp(M.rush.a * 10, 0, 1)), a = Math.min(1, M.rush.a / 0.5) * Math.min(1, M.rush.t / 0.6); p.bloom = lerp(p.bloom, 0.62, a); p.thresh = lerp(p.thresh, 0.86, a); p.vig = lerp(p.vig, 0.62, a); p.sat = lerp(p.sat, 1.28, a); p.pulse = [0.35, 0.28, 0.4, 0.75 * f]; return p; }
 function moonOverlay(sc, g) {
   const M = sc.mn; if (!M || sc.mode !== 'play') return; const c = sc.cat, W = R3.W, H = R3.H;
   // 煙火（畫在天空＝畫面上方）

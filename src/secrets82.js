@@ -240,7 +240,7 @@ const SecretArt82={
         disc('#bd7536',x,.62,t,.27,.07);disc('#ffb65b',x,.91,t,.155,.16);
       } else lantern(x,.17,t);
     }
-    return this.meshes[z.id]={kind:'secret',ground:ground.build(),blocks:[],statics:m.build(),glass:glass.build()};
+    return this.meshes[z.id]={kind:'secret',shadowCenter86:[4.5,5.5],ground:ground.build(),blocks:[],statics:m.build(),glass:glass.build()};
   },
   hud(z,g,W,H) {
     const d=z.def;
@@ -283,7 +283,7 @@ const SecretArt82={
     finally{c.x=ox;c.y=oy;}
     // 使用區域動畫時間，暫停或掉幀後，雲影不會跳到另一個位置。
     const env={...NIGHT_ENV,time85:t,amb:[.24,.25,.36],sunCol:[.39,.43,.62],points:R3.pickLights(L,NPL),spots:[],fog:[GL3.dist+2,GL3.dist+9],fogCol:[.08,.09,.19]};
-    Scenery82.clearSight({cat:{x:z.cx*TS,y:z.cy*TS,running:c.running}},st,F,env);
+    Scenery82.clearSight(z,st,F,env,{x:z.cx*TS,y:z.cy*TS,running:c.running});
     R3.render(st,F,env,{...NIGHT_POST,exp:1.03});
     const g=R3.ovBegin();if(!g)return;
     this.hud(z,g,R3.W,R3.H);

@@ -5,7 +5,18 @@ const use3 = () => USE3 && CG.init();
 const cgw = () => { if (!GL3.gl2 || !GL3.ok) return false; if (CGW.gen !== GL3.gen) { CGW.gen = GL3.gen; try { CGW.setup(GL3.gl); } catch (e) { console.error(e); CGW.ok = false; } } return CGW.ok; };
 // 動作一秒畫幾張：主角每一格都畫、其他貓和人 30 張；手機跟不上就自動降一級（降到底也還是立體的）
 let C3LV = 2, C3A = 0, C3N = 0; const C3FPS = [[24, 14.5, 12], [31, 20, 20], [0, 30, 30]], c3gap = i => { const f = C3FPS[C3LV][i]; return f ? 1 / f - 0.002 : 0; };
-const c3watch = dt => { if (!(dt > 0) || dt >= 0.099 || C3LV === 0) return; C3A += dt; if (++C3N < 90) return; const a = C3A / C3N; C3A = C3N = 0; if (a > 0.029) C3LV--; };
+let c3Fast86=0;
+const c3watch = dt => {
+  // 標題、暫停和相機會刻意降低繪製頻率，不能因此永久降低角色動作更新率。
+  if (!(dt>0) || dt>=.099 || G.paused || GL3.photo82 || G.scene?.kind==='title') return;
+  C3A+=R3.cap86===30 ? Math.max(.016,dt-1/60) : dt;
+  if (++C3N<90) return;
+  const mean=C3A/C3N;
+  C3A=C3N=0;
+  if (mean>.029 && C3LV>0) C3LV--;
+  c3Fast86=mean<.019 && C3LV<2 ? c3Fast86+1 : 0;
+  if (c3Fast86>=5) {C3LV++;c3Fast86=0;}
+};
 // 一張角色圖：要放進 3D 場景就直接畫在顯示卡裡；要畫在疊上去的畫面才轉成畫布
 class Pic3 {
   constructor() { this.width = this.height = 1; this.v = 0; this.cv = null; this.cvV = -1; this.tg = null; this.tgV = -1; this.gen = -1; this.job = null; }

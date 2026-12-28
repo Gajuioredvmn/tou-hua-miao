@@ -8,12 +8,14 @@ function angTurn(a, b, st) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2
 const DIR_ANG = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 const tileC = (tx, ty) => [(tx + 0.5) * TS, (ty + 0.5) * TS];
 
-// 暗巷不扣主街的保護時間，探索模式則永久保護。兩種情況都不應一直閃爍。
-function catInvPulse(c) {
-  if (!(c.inv > 0)) return false;
-  if (G.scene?.cat !== c) return true;
-  const area = G.scene.zone?.def;
-  return !G.explore86 && !area?.lane85 && !area?.secret82;
+// 保護期間維持穩定輪廓，最後 0.4 秒平順恢復。劇情和探索會鎖住計時，保留原貌。
+function catProtectionAlpha(c) {
+  if (!(c.inv > 0) || c.calm) return 1;
+  if (G.scene?.cat === c) {
+    const area = G.scene.zone?.def;
+    if (G.explore86 || area?.lane85 || area?.secret82 || G.scene.zone?.cine) return 1;
+  }
+  return 1 - .22 * smooth(Math.min(1, c.inv / .4));
 }
 
 class Cat {
@@ -174,7 +176,7 @@ class Cat {
     const behind = this.dir === 'up' && !loaf;
     if (behind) this.drawCarry(ctx);
     const w = this.wiggle ? Math.round(Math.sin(this.t * 40) * 1.5) : 0;
-    ctx.globalAlpha = catInvPulse(this) ? 0.55 + 0.3 * Math.sin(this.t * 20) : 1;
+    ctx.globalAlpha = catProtectionAlpha(this);
     drawSpr(ctx, this.sprite(), this.x + w, this.y + 1 - hop + this.bob());
     ctx.globalAlpha = 1;
     if (!behind) this.drawCarry(ctx);

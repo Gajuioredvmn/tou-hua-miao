@@ -76,7 +76,7 @@ const Greenery = {
   },
   bucket(F, dsp, t, style, n, tint) {
     const h = dsp.h || 0, y = dsp.y + 0.5, lift = h * Math.cos(R3.pitch);
-    if (!GL3.q || (t !== 'empty' && t !== 'wilt' && !BUNCH[t] && !FLOWERS[t])) {
+    if (!GL3.sceneLight86 || (t !== 'empty' && t !== 'wilt' && !BUNCH[t] && !FLOWERS[t])) {
       pushSprite(F.sprites, ART.bucket(t, style, n), dsp.x, y, { lift, minLight: [0.6, 0.56, 0.52], tint });
       shadowAt(F, dsp.x, y, 0.7, 0.32, 1, h); return;
     }

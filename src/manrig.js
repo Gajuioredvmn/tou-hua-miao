@@ -165,10 +165,11 @@ function drawManHead(g, J, q, S, o) {
       if (L.length > 1) { curvePath(g, L.concat(T.reverse()), true); g.strokeStyle = ink; g.lineWidth = I * 2; g.stroke(); g.fillStyle = hair; g.fill(); g.strokeStyle = hexA(shade(hair, -0.28), 0.6); g.lineWidth = 0.7; for (const a of G2) { const p = [[4, 10.3], [-8, 10.5], [-19, 10.2]].map(([e, r], i) => { const d = headDir((a + i * 3) * D2R, e * D2R); return J.hj(d[0] * r, d[1] * r, d[2] * r); }); curvePath(g, p); g.stroke(); } } }
     for (const s of [-1, 1]) if (J.hn(s, 0, 0) > 0.3) ear(s); }
   else if (st === 'cap') {
+    const cap = S.cap || S.pal?.cap || '#444444';
     fillHair('capHair', R + 0.35, hair); for (const s of [-1, 1]) if (J.hn(s, 0, 0) > 0.3) ear(s);
     // 帽簷在前面的時候要先畫（背對時被帽子擋住）
-    const visor = () => { const L = [], T = []; for (let a = -58; a <= 58; a += 11.6) { const d = headDir(a * D2R, 13 * D2R), k = 1.0 + 0.5 * Math.cos(a * D2R * 1.35); L.push(J.hj(d[0] * 10.6, d[1] * 10.6 + 1.6, d[2] * 10.6)); T.push(J.hj(d[0] * 10.4 * k, d[1] * 10.4 + 0.7, d[2] * 10.4 * k)); } curvePath(g, L.concat(T.reverse()), true); g.strokeStyle = ink; g.lineWidth = I * 2; g.stroke(); g.fillStyle = shade(S.cap, -0.2); g.fill(); };
-    if (front <= 0.05) visor(); const P = fillHair('cap', R + 1.5, S.cap); if (P) { g.save(); g.clip(P); const a = J.hj(-3, 9, 5), gr = g.createRadialGradient(a[0], a[1], 0.5, a[0], a[1], 9); gr.addColorStop(0, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fill(P); g.restore(); } if (front > 0.05) visor();
+    const visor = () => { const L = [], T = []; for (let a = -58; a <= 58; a += 11.6) { const d = headDir(a * D2R, 13 * D2R), k = 1.0 + 0.5 * Math.cos(a * D2R * 1.35); L.push(J.hj(d[0] * 10.6, d[1] * 10.6 + 1.6, d[2] * 10.6)); T.push(J.hj(d[0] * 10.4 * k, d[1] * 10.4 + 0.7, d[2] * 10.4 * k)); } curvePath(g, L.concat(T.reverse()), true); g.strokeStyle = ink; g.lineWidth = I * 2; g.stroke(); g.fillStyle = shade(cap, -0.2); g.fill(); };
+    if (front <= 0.05) visor(); const P = fillHair('cap', R + 1.5, cap); if (P) { g.save(); g.clip(P); const a = J.hj(-3, 9, 5), gr = g.createRadialGradient(a[0], a[1], 0.5, a[0], a[1], 9); gr.addColorStop(0, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fill(P); g.restore(); } if (front > 0.05) visor();
     if (J.hn(0, 0.55, 1) > 0.15) { const p = J.hj(0, 7.4, 8.4), w = Math.max(0.3, J.hn(0, 0.4, 1)); _ell(g, p[0], p[1], 2.4 * w + 0.5, 2.3, ink); _ell(g, p[0], p[1], 2.4 * w, 1.8, '#ffd84d'); } const b = J.hj(0, 11, 0); _ell(g, b[0], b[1], 1.3, 0.9, ink);
   }
   if (S.towel) { // 毛巾捲起來綁在額頭上，旁邊打一個結

@@ -67,7 +67,8 @@ function boot(data) {
   Input.onWait = () => Flow.wait();
   Input.onSkill = i => Flow.skill(i);
   Input.onPause = () => UI.pause();
-  window.addEventListener('resize', () => View.resize());
+  // 修改 canvas 的尺寸會清空內容，延到可以立即重畫的那一格執行。
+  window.addEventListener('resize', () => {R3.resizePending86=true;});
   document.addEventListener('visibilitychange', () => { if (document.hidden) { SFX.tickSpace(); Day84.flush(); } if (document.hidden && G.scene && G.scene.kind === 'night' && G.scene.mode === 'play') UI.pause(); });
 
   window.addEventListener('pagehide', () => Day84.flush());
@@ -90,9 +91,13 @@ function boot(data) {
       if (G.scene && G.scene.kind === 'title' && UI.modalOpen && UI.cardEl.classList.contains('title')) showTitle(c);
     });
   }
-  let last = performance.now(), nextFrame = 0, lastScene = null;
+  let last = performance.now(), nextFrame = 0, lastScene = null, lastZone = null, lastPaused = false, rafCount=0;
   const loop = now => {
-    if (document.hidden) { last = now; requestAnimationFrame(loop); return; }
+    if (document.hidden || (R3.on && !GL3.ok)) {
+      last=now;rafCount=0;nextFrame=0;requestAnimationFrame(loop);return;
+    }
+    if (R3.resizePending86) {R3.resizePending86=false;View.resize();nextFrame=0;}
+    rafCount++;
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
     // 更新和畫面分開接錯：其中一邊出錯，另一邊照樣跑，不會整個卡住
     try { if (G.scene && !G.paused) {
@@ -116,12 +121,15 @@ function boot(data) {
       }
     } catch (err) { reportErr(err, 'journey'); }
     try {
-      if (G.scene && (G.scene !== lastScene || now >= nextFrame - 0.5)) {
-        lastScene = G.scene;
+      const changed=G.scene && (G.scene!==lastScene || G.scene.zone!==lastZone || G.paused!==lastPaused);
+      if (G.scene && (changed || R3.redraw86 || now >= nextFrame - .5)) {
+        lastScene=G.scene;lastZone=G.scene.zone;lastPaused=G.paused;
         // 只限制繪製頻率，偵測、輸入及空間音訊仍逐幀更新。
         const hz = GL3.photo82 ? 30 : G.paused ? 6 : Progress86.rate(G.scene,now) || ( (R3.qMode === 'eco' || (R3.qMode==='auto' && R3.qLow===3 && typeof Air84!=='undefined' && Air84.guard84()>0)) ? 30 : R3.qMode === 'balanced' ? 45 : 0);
-        nextFrame = hz ? Math.max(now, Math.min(nextFrame + 1000/hz, now + 1000/hz)) : now;
-        if (R3.on && G.scene.render3D) G.scene.render3D();
+        if (changed || R3.redraw86 || now-nextFrame>1000/(hz||60)) nextFrame=now;
+        nextFrame=hz ? nextFrame+1000/hz : now;
+        R3.cap86=hz;R3.rafCount86=rafCount;rafCount=0;
+        if (R3.on && G.scene.render3D) { G.scene.render3D(); R3.redraw86=false; }
         else { G.scene.render(View.ctx); View.present(); }
       }
     } catch (err) { reportErr(err, 'r'); }
