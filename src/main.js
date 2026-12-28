@@ -69,9 +69,7 @@ function boot(data) {
   Input.onPause = () => UI.pause();
   // 修改 canvas 的尺寸會清空內容，延到可以立即重畫的那一格執行。
   window.addEventListener('resize', () => {R3.resizePending86=true;});
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { SFX.tickSpace(); Day84.flush(); } if (document.hidden && G.scene && G.scene.kind === 'night' && G.scene.mode === 'play') UI.pause(); });
-
-  window.addEventListener('pagehide', () => Day84.flush());
+  Pause87.init();
 
   // 換版時保留進度（只在 claude 檢視器裡有用）
   try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({ run: G.run, kind: G.scene && G.scene.kind, n: G.scene && G.scene.n })); } catch (e) { }
@@ -93,7 +91,7 @@ function boot(data) {
   }
   let last = performance.now(), nextFrame = 0, lastScene = null, lastZone = null, lastPaused = false, rafCount=0;
   const loop = now => {
-    if (document.hidden || (R3.on && !GL3.ok)) {
+    if (document.hidden || Pause87.screen || Save87.pending || (R3.on && !GL3.ok)) {
       last=now;rafCount=0;nextFrame=0;requestAnimationFrame(loop);return;
     }
     if (R3.resizePending86) {R3.resizePending86=false;View.resize();nextFrame=0;}

@@ -2,6 +2,7 @@
 const Archive85={
   pending:Promise.resolve(),db:null,openTask:null,items:{},unavailable:false,blocked:false,
   key(){return ACTIVE83===1?'thm-save-before-v86':SAVE_KEY+'-before-v86';},
+  key87(){return ACTIVE83===1?'thm-save-before-v87':SAVE_KEY+'-before-v87';},
   get(k){try{return localStorage.getItem(k);}catch(_){this.blocked=true;return null;}},
   summary(d){
     const r=d.run,st=r.store||{};
@@ -44,7 +45,7 @@ const Archive85={
   init(){
     this.queue(db=>new Promise((resolve,reject)=>{
       const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
-      for(const k of ['protected','last','prior','rescue','upgrade','upgrade86','favorite86']){
+      for(const k of ['protected','last','prior','rescue','upgrade','upgrade86','upgrade87','favorite86']){
         const get=store.get(SAVE_KEY+'/'+k);
         get.onsuccess=()=>{
           this.items[k]=get.result||null;
@@ -68,6 +69,21 @@ const Archive85={
     });
   },
   backup(raw,d){
+    // 不搬移、不改寫任何舊欄位。保留首次開啟 V87 時的原文，資料庫副本也只建立一次。
+    if(!d.revision87){
+      let source=this.get(this.key87());
+      if(!source){
+        source=raw;
+        try{localStorage.setItem(this.key87(),raw);}catch(_){Safe83.backupFailed=true;}
+      }
+      this.queue(db=>new Promise((resolve,reject)=>{
+        const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves');
+        const key=SAVE_KEY+'/upgrade87',old=store.get(key);
+        old.onsuccess=()=>{if(!old.result)store.put(source,key);};
+        tx.oncomplete=()=>{this.items.upgrade87=old.result||source;resolve();};
+        tx.onabort=()=>reject(tx.error);
+      }));
+    }
     if((d.release||0)>=86)return;
     const key=this.key();
     try{
@@ -94,7 +110,8 @@ const Archive85={
     add('本機獨立副本',Safe83.inspect(this.items.last));
     add('主檔異常前',Safe83.inspect(this.items.protected));
     add('重開或還原前',Safe83.inspect(this.get(SAVE_KEY+'-prior85'))||Safe83.inspect(this.items.prior));
-    add('升級前副本',Safe83.inspect(this.get(this.key()))||Safe83.inspect(this.items.upgrade86));
+    add('V87 更新前',Safe83.inspect(this.get(this.key87()))||Safe83.inspect(this.items.upgrade87));
+    add('V86 更新前',Safe83.inspect(this.get(this.key()))||Safe83.inspect(this.items.upgrade86));
     add('V85 更新前',Safe83.inspect(this.get(ACTIVE83===1?'thm-save-before-v85':SAVE_KEY+'-before-v85'))||Safe83.inspect(this.items.upgrade));
     add('手動珍藏',Progress86.favorite());
     for(const d of Vault81.history())add('最近的歷史紀錄',d);

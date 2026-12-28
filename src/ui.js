@@ -105,6 +105,7 @@ const UI = {
     this.setSkills(sc.canBouquet && sc.canBouquet() ? [{ id: 'bouquet', label: '包花束', n: sc.sellableCount() }] : []);
   },
   toast(msg, ms = 2600) {
+    if(Save87.pending)return;
     const el = this.toastEl;
     el.textContent = msg; el.hidden = false; const z = G.scene && G.scene.zone; el.classList.toggle('low', !!(z && z.cs && z.camY !== undefined && (z.cy - z.camY) * z.cs < 230));   // 貓就在畫面最上面的時候，提示放低一點，不要蓋住牠
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
@@ -112,6 +113,7 @@ const UI = {
     this.toastTimer = setTimeout(() => { el.hidden = true; }, ms);
   },
   banner(text) {
+    if(Save87.pending)return;
     const el = this.bannerEl;
     el.textContent = text; el.hidden = false;
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
@@ -375,7 +377,7 @@ const UI = {
   shop(run, done, n) {
     // 月初從上一個月的第 5 天進入這裡，存的是即將出門的那一晚。
     if(G.scene?.kind==='day')G.scene.finished84=true;
-    const checkpoint = () => saveGame('shop', n);
+    const checkpoint = () => saveGame('shop', n, undefined, undefined, ()=>render(false));
     const st = storeOf(run);
     let tab = 'store', pickIdx = -1, BD = {};
     const render = (save = true) => {
@@ -422,7 +424,7 @@ const UI = {
           <div class="cat-looks"><figure class="look-tab"><canvas class="cat-look" data-who="tab"></canvas><figcaption></figcaption></figure>${run.upg.orange ? '<figure><canvas class="cat-look" data-who="orange"></canvas><figcaption>橘貓夥伴</figcaption></figure>' : ''}</div>
           <ul class="ups">${rows}</ul>${skillTreeHTML(run)}${gangShopHTML(run)}${expedHTML(run)}`;
       }
-      checkAchievements(run); if (save) checkpoint();
+      checkAchievements(run); if (save && !checkpoint()) return false;
       const html = `<p class="eyebrow">傍晚</p><h2>${tab === 'store' ? '美玲的花店' : tab === 'garden' ? '頂樓花園' : tab === 'nm' ? '夜市花攤' : '巷口・老貓的攤子'}</h2>
         <div class="tabs" role="tablist">${(() => { BD = shopBadges(run); return ''; })()}
           <button type="button" class="tab ${tab === 'store' ? 'on' : ''} ${BD.store ? 'dot' : ''}" data-tab="store" role="tab" aria-selected="${tab === 'store'}">花店升級<small>現金 ${Math.round(run.money).toLocaleString('en-US')}</small></button>
@@ -430,7 +432,7 @@ const UI = {
           ${nmOpen(run) ? `<button type="button" class="tab ${tab === 'nm' ? 'on' : ''} ${BD.nm ? 'dot' : ''}" data-tab="nm" role="tab" aria-selected="${tab === 'nm'}">夜市<small>${nmOf(run).lv ? NM_LV[nmOf(run).lv - 1].cap + ' 朵' : '還沒擺'}</small></button>` : ''}
           <button type="button" class="tab ${tab === 'cat' ? 'on' : ''} ${BD.cat ? 'dot' : ''}" data-tab="cat" role="tab" aria-selected="${tab === 'cat'}">老貓攤<small>罐罐 ${run.cans}</small></button>
         </div>${tab==='store'?'<div class="door84"><button class="entry83" data-hub83>四季花語</button><button class="entry83" data-hub84>巷口拾光</button><button class="entry83" data-hub85>巷弄日記</button><button class="entry83" data-life86>第二人生</button><button class="entry83" data-yard85>花喵庭院</button></div>':''}${body}`;
-      this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), checkpoint) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
+      this.modal(html, [{ label: '布置', keep: true, onClick: () => Layout81.open(run, () => render(false), () => saveGame('shop',n)) }, { label: '圖鑑', keep: true, onClick: () => UI.book(run, () => render(), 'bq') }, { label: '天黑了，出門', primary: true, onClick: done }], { cls: 'shop' });
       const life=this.cardEl.querySelector("[data-life86]");
       if(life)life.onclick=()=>Life86.open(run,()=>render(false));
       const open85=this.cardEl.querySelector('[data-hub85]'),yard85=this.cardEl.querySelector('[data-yard85]');
@@ -442,11 +444,11 @@ const UI = {
       if(open83)open83.onclick=()=>Lounge83.open(run,()=>render(false));
       this.cardEl.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { SFX.play('ui'); tab = b.dataset.tab; pickIdx = -1; render(false); }));
       // 頂樓花園
-      const keep = () => { const sc = this.cardEl.scrollTop; render(); this.cardEl.scrollTop = sc; };
+      const keep = () => { const sc = this.cardEl.scrollTop; if(render()===false)return false; this.cardEl.scrollTop = sc; return true; };
       this.cardEl.querySelectorAll('canvas.garden-art').forEach(cv => drawGardenArt(cv, run));
       drawGangFaces(this.cardEl);
       this.cardEl.querySelectorAll('[data-gacha]').forEach(b => b.addEventListener('click', () => {
-        const res = pullGacha(run, b.dataset.gacha === '10'); if (!res) return; checkAchievements(run); checkpoint();
+        const res = pullGacha(run, b.dataset.gacha === '10'); if (!res) return; checkAchievements(run); if(!checkpoint())return;
         SFX.play('buy'); setTimeout(() => SFX.play(res.some(x => x.it.r === 'SSR') ? 'heart' : 'chime'), 300);
         const wdOpen = true;
         this.modal(gachaResultHTML(res), [{ label: '好', primary: true, onClick: () => { render(); const d = this.cardEl.querySelector('details.wd'); if (d && wdOpen) d.open = true; } }], { cls: 'small' });
@@ -455,35 +457,33 @@ const UI = {
       this.cardEl.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => { if (exchangeOutfit(run, b.dataset.ex)) { SFX.play('buy'); this.toast(`用閃亮點數換到了${outfitById(b.dataset.ex).name}！`, 2400); } else { SFX.play('nope'); this.toast(`閃亮點數不夠（要 ${RARITY[outfitById(b.dataset.ex).r].ex} 點）`, 2000); } const sc = this.cardEl.scrollTop; render(); const d = this.cardEl.querySelector('details.wd'); if (d) d.open = true; this.cardEl.scrollTop = sc; }));
       this.cardEl.querySelectorAll('[data-item]').forEach(b => b.addEventListener('click', () => {
         const r = buyItem(run, b.dataset.item); if (!r) return;
-        SFX.play(r.none ? 'nope' : 'buy'); this.toast(r.msg, 2600); keep();
+        if(keep()){SFX.play(r.none ? 'nope' : 'buy'); this.toast(r.msg, 2600);}
       }));
       this.cardEl.querySelectorAll('[data-win]').forEach(b => b.addEventListener('click', () => {
-        if (setWindow(run, b.dataset.win)) { SFX.play('buy'); this.toast(`櫥窗換成「${winTheme(run).name}」！主題花 ×${WINDOW_MULT}`, 2600); }
-        keep();
+        if (setWindow(run, b.dataset.win) && keep()) { SFX.play('buy'); this.toast(`櫥窗換成「${winTheme(run).name}」！主題花 ×${WINDOW_MULT}`, 2600); }
       }));
       this.cardEl.querySelectorAll('canvas.nm-art').forEach(cv => drawNmArt(cv, run));
       this.cardEl.querySelectorAll('[data-nm="up"]').forEach(b => b.addEventListener('click', () => {
         const N = nmOf(run), nx = NM_LV[N.lv]; if (!nx || run.money < nx.cost || (run.month || 1) < nx.mon) return;
-        run.money -= nx.cost; N.lv++; if (!N.star) N.star = 'rose'; SFX.play('buy');
-        this.toast(`${nx.name}擺好了！${nx.look}`, 3000); keep();
+        run.money -= nx.cost; N.lv++; if (!N.star) N.star = 'rose'; if(!keep())return; SFX.play('buy');
+        this.toast(`${nx.name}擺好了！${nx.look}`, 3000);
       }));
       this.cardEl.querySelectorAll('[data-star]').forEach(b => b.addEventListener('click', () => { nmOf(run).star = b.dataset.star; SFX.play('ui'); keep(); }));
       this.cardEl.querySelectorAll('[data-gang]').forEach(b => b.addEventListener('click', () => {
         const m = GANG.find(x => x.id === b.dataset.gang);
-        if (recruitGang(run, b.dataset.gang)) { SFX.play('meowG'); this.toast(`${m.name}加入花喵幫了！晚上出門前可以派牠出去`, 2800); }
-        keep();
+        if (recruitGang(run, b.dataset.gang) && keep()) { SFX.play('meowG'); this.toast(`${m.name}加入花喵幫了！晚上出門前可以派牠出去`, 2800); }
       }));
       this.cardEl.querySelectorAll('[data-garden="up"]').forEach(b => b.addEventListener('click', () => {
         const g = gardenOf(run), nx = GARDEN_LV[g.lv]; if (!nx || run.money < nx.cost) return;
-        run.money -= nx.cost; g.lv++; SFX.play('buy');
+        run.money -= nx.cost; g.lv++; if(!keep())return; SFX.play('buy');
         this.toast(`${nx.name}蓋好了！${nx.look}${g.story[g.lv] ? '' : '（明天早上有人會注意到）'}`, 3200);
-        keep();
       }));
       bindBreed(this.cardEl, run, keep); bindExped(this.cardEl, run, keep); bindSkillTree(this.cardEl, run, keep); bindFlora(this.cardEl, run, keep);
       this.cardEl.querySelectorAll('[data-pot]').forEach(b => b.addEventListener('click', () => { SFX.play('ui'); pickIdx = pickIdx === +b.dataset.pot ? -1 : +b.dataset.pot; keep(); }));
       this.cardEl.querySelectorAll('[data-plant]').forEach(b => b.addEventListener('click', () => {
-        if (plantPot(run, pickIdx, b.dataset.plant)) { SFX.play('buy'); this.toast(`種下${FLOWERS[b.dataset.plant].name}，${growNights(run, b.dataset.plant)} 晚後開花`, 2200); }
-        pickIdx = -1; keep();
+        const planted=plantPot(run,pickIdx,b.dataset.plant);
+        pickIdx=-1;
+        if (keep() && planted) { SFX.play('buy'); this.toast(`種下${FLOWERS[b.dataset.plant].name}，${growNights(run, b.dataset.plant)} 晚後開花`, 2200); }
       }));
       this.cardEl.querySelectorAll('[data-pull]').forEach(b => b.addEventListener('click', () => {
         const i = +b.dataset.pull, p = gardenOf(run).plots[i]; if (!p) return;
@@ -499,7 +499,7 @@ const UI = {
         if (tab === 'store') {
           const u = STORE_UPGRADES.find(x => x.id === b.dataset.id), lv = st[u.id] || 0;
           if (lv >= u.max || run.money < u.cost[lv] || (u.mon && (run.month || 1) < u.mon[lv])) return;
-          run.money -= u.cost[lv]; st[u.id] = lv + 1; checkpoint();
+          run.money -= u.cost[lv]; st[u.id] = lv + 1; checkAchievements(run); if(!checkpoint())return;
           SFX.play('buy');
           if (G.scene && G.scene.reveal) {
             this.closeModal();
@@ -512,12 +512,12 @@ const UI = {
           const lv = run.upg[u.id] || 0;
           const sc2 = skillCost(run, u, lv);
           if (lv >= u.max || run.cans < sc2 || (u.mon && (run.month || 1) < u.mon[lv])) return;
-          run.cans -= sc2; run.upg[u.id] = lv + 1;
+          run.cans -= sc2; run.upg[u.id] = lv + 1; checkAchievements(run); if(!checkpoint())return;
           SFX.play('buy');
           const m = u.lv[lv].match(/（(.+?)）/);
           this.lookProp = PROP_KEY[u.id] ? u.id : null; if (m) this.toast('新道具：' + m[1] + '！', 2600);
         }
-        const sc = this.cardEl.scrollTop; render(); this.cardEl.scrollTop = sc;
+        const sc = this.cardEl.scrollTop; render(false); this.cardEl.scrollTop = sc;
       }));
     };
     render();
@@ -672,8 +672,9 @@ const Cloud = {
     } catch (e) { return null; }
   },
 };
-function saveGame(kind, n, mid82, day84) {
-  if (!G.run||Safe83.conflict||G.explore86) return false;
+function saveGame(kind, n, mid82, day84, retry) {
+  if (!G.run||Save87.pending||G.explore86) return false;
+  if(Safe83.conflict){if(retry)Save87.hold(null,retry);return false;}
   Season83.make(G.run);
   const p = { v: 1, release: 86, kind, n, t: Date.now(), run: G.run, mid82, day84 };
   let stored = false;
@@ -683,13 +684,12 @@ function saveGame(kind, n, mid82, day84) {
     Vault81.write(snapshot); stored = true; Vault81.rescue84=null;
   } catch (e) {
     // 配額不足或瀏覽器禁止寫入時，仍可在這個分頁匯出最近的完整快照。
-    if(!Safe83.conflict&&snapshot){
-      try{Vault81.rescue84=Vault81.parse(snapshot);Archive85.mirror(Safe83.pack(Vault81.rescue84),"rescue");}catch(_){}
-    }
+    if(retry){Save87.hold(snapshot,retry);return false;}
+    if(!Safe83.conflict&&snapshot)Save87.rescue(snapshot);
     if (!Safe83.conflict && !window.claude?.use) UI.toast(Vault81.rescue84?
       '寫入失敗。離開前請到「存檔」匯出救援檔。':'無法儲存，請檢查裝置空間與網站權限。',5200);
   }
-  if (!Safe83.conflict && snapshot && window.claude && window.claude.use) Cloud.save(JSON.parse(snapshot));
+  if (stored && snapshot && window.claude && window.claude.use) Cloud.save(JSON.parse(snapshot));
   Day84.status(stored);
   return stored;
 }
@@ -725,13 +725,16 @@ function loadSave(backupLegacy = false) {
       } catch (e) { /* 備份失敗不影響讀檔 */ }
     }
     return save;
-  } catch (e) { Archive85.blocked=true;return null; }
+  } catch (e) {
+    if(backupLegacy)Safe83.unread87=true;
+    Archive85.blocked=true;return null;
+  }
 }
-function clearSave() { try { Safe83.guard();Archive85.pin();localStorage.removeItem(SAVE_KEY); Safe83.written(null); } catch (e) { return; } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
+function clearSave() { if(Save87.pending)return; try { Safe83.guard();Archive85.pin();localStorage.removeItem(SAVE_KEY); Safe83.written(null); } catch (e) { return; } Cloud.doc().then(d => { if (d) d.delete().catch(() => { }); }); }
 function saveLabel(d) {
   const m = d.run.month || 1, n = d.n || 1;
   if (d.kind === 'shop') return `第${cn(m)}個月・第${NUM[n]}天傍晚`;
-  if (d.kind === 'night' && d.mid82) return `第${cn(m)}個月・第${NUM[n]}晚 ${fmtTime(d.mid82.time)}`;
+  if (d.kind === 'night' && d.mid82) return `第${cn(m)}個月・第${NUM[n]}晚 ${fmtTime(d.mid82.time)}`+(Neighborhood85.name87(d.mid82.lane87)?'・'+Neighborhood85.name87(d.mid82.lane87):'');
   if (d.kind === 'night') return `第${cn(m)}個月・第${NUM[n]}晚出門前`;
   if (d.day84?.step===86) return '第'+cn(m)+'個月・租金已結算';
   if (d.day84) return '第'+cn(m)+'個月・第'+NUM[n]+'天'+(d.day84.step>=81?'收店':'營業中');
@@ -835,7 +838,8 @@ const Flow = {
       } else if (d.kind==='night' && d.mid82) {
         const sc = Journey82.restore(d);
         setScene(sc, undefined, true);
-        UI.toast('接續 '+fmtTime(sc.time)+' 的夜行，已送回 '+sc.deposited.length+' 朵花。');
+        if(sc.zone?.def?.lane85){Input.release();sc.zone.findTarget();moonBtn(sc);}
+        UI.toast('接續 '+fmtTime(sc.time)+' 的'+(sc.zone?.def?.lane85?sc.zone.def.name:'夜行')+'，已送回 '+sc.deposited.length+' 朵花。');
       } else setScene(d.kind === 'night' ? new NightScene(d.n) : new DayScene(d.n, d.kind === 'shop'));
       if (d.kind === 'shop') this.dayDone(d.n);
     });

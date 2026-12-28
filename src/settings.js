@@ -44,7 +44,7 @@ const Prefs81 = {
     const samples = {
       '左前方': [-1.6, -1.2, 0], '右後方': [1.6, 1.2, 0], '頭頂': [0, -0.1, 2]
     };
-    UI.modal(`<p class="eyebrow">這台裝置　·　V86.2</p><h2>遊戲設定</h2>
+    UI.modal(`<p class="eyebrow">這台裝置　·　V87</p><h2>遊戲設定</h2>
       ${R3.on ? `<section><h3>畫質</h3><nav class="nav81">${choices}</nav><p id="tip81">${this.tips[mode]}</p>
         ${range('distance','鏡頭距離',this.distance,85,125)}</section>` : ''}
       <section><h3>閃光效果</h3>

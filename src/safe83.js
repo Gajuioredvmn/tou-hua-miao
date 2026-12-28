@@ -45,7 +45,7 @@ const Safe83={
   },
   read(boot=false) {
     const raw=localStorage.getItem(SAVE_KEY);
-    if(boot||this.known===undefined)this.known=raw;
+    if(boot||this.known===undefined&&!this.unread87)this.known=raw;
     const d=this.inspect(raw);
     if(boot&&d)Archive85.backup(raw,d);
     if(boot&&!d&&raw){
@@ -67,7 +67,7 @@ const Safe83={
     return Vault81.history()[0]||this.backup();
   },
   backup(){
-    try{return this.inspect(localStorage.getItem(Archive85.key()))||this.inspect(localStorage.getItem(this.upgrade()))||this.inspect(localStorage.getItem(this.before()));}catch(_){return null;}
+    try{return this.inspect(localStorage.getItem(Archive85.key87()))||this.inspect(localStorage.getItem(Archive85.key()))||this.inspect(localStorage.getItem(this.upgrade()))||this.inspect(localStorage.getItem(this.before()));}catch(_){return null;}
   },
   changed(){
     this.conflict=true;Day84.status(false);
@@ -77,7 +77,7 @@ const Safe83={
     const raw=localStorage.getItem(SAVE_KEY);
     if(G.explore86)throw Error('自由探索不會寫入進度');
     if(this.future)throw Error('存檔版本較新，已停止寫入。');
-    if(this.conflict||this.known!==undefined&&this.known!==raw) {
+    if(this.conflict||(this.unread87&&this.known===undefined&&raw!==null)||(this.known!==undefined&&this.known!==raw)) {
       this.changed();throw Error('請重新載入最新存檔。');
     }
     if(this.damaged&&raw){

@@ -92,6 +92,31 @@ const Neighborhood85={
     const d=this.places[i],[fur,furL,furD,stripe,eye]=d.coat;
     return {id:'lane'+i,scarf:d.scarf,pal:{fur,furL,furD,stripe,eye,eyeD:stripe,cream:'#fff2dc',creamS:'#e8c7ae'}};
   },
+  capture87(z){
+    return {id:z.id,turn:z.turn85,x:z.cx,y:z.cy,dir:z.sc.cat.dir,t:z.t,
+      seat:z.seat85.slice(),leading:!!z.guide85?.length};
+  },
+  name87(m){
+    return typeof m?.id==='string'&&/^(lane|grove)85[0-2]$/.test(m.id)?ZONES[m.id].name:'';
+  },
+  restore87(s,m){
+    // 只使用本晚到訪過的地圖。座標不合法就沿用主街出口，保留花朵和本晚進度。
+    if(!this.name87(m)||m.turn!==this.turn(s)||!Number.isFinite(m.x)||!Number.isFinite(m.y))return;
+    const def=ZONES[m.id],f=s.run.neighborhood85?.folk[def.i];
+    if(f?.visits!==m.turn||(def.garden&&f.met!==m.turn))return;
+    const z=new Zone(s,m.id);
+    if(z.catSolid(m.x,m.y))return;
+    z.place(m.x,m.y);z.snap=true;
+    if(Number.isFinite(m.t)&&m.t>=0&&m.t<1e6)z.t=m.t;
+    if(!def.garden&&f.met===m.turn&&Array.isArray(m.seat)&&m.seat.length===2&&
+        m.seat.every(Number.isFinite)&&!z.solidAt(...m.seat)){
+      z.seat85=m.seat.slice();z.friend85.x=m.seat[0]*TS;z.friend85.y=m.seat[1]*TS;
+      if(m.leading===true)z.guide85=z.path(...m.seat,4.5,2.5);
+    }
+    Object.assign(s.cat,{moving:false,running:false,hidden:false,home:false,pose:null,h:0,
+      dir:['up','down','left','right'].includes(m.dir)?m.dir:'up'});
+    s.mode='zone';s.zone=z;s.target=null;s.snapCam=true;
+  },
   enter(s,i,garden=false){
     if(s.waiting)s.stopWait();
     // 使用短暫的 Zone，永久紀錄留在 run。離開後可直接在原來的位置續玩。

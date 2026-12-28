@@ -8,23 +8,16 @@ const Vault81 = {
     } catch (_) { return []; }
   },
   write(raw) {
+    if(Save87.pending&&Save87.pending.snapshot!==raw)throw Error('請先處理尚未寫入的進度。');
     Safe83.guard();
     const input=Safe83.unpack(JSON.parse(raw));
+    input.revision87=1;
     raw=Safe83.pack(input);
     const current = Safe83.inspect(raw);
     if (!current) throw Error('無法儲存進度。');
     const old = loadSave(), previous = this.history();
-    try { localStorage.setItem(SAVE_KEY,raw); }
-    catch (e) {
-      if (e.name !== 'QuotaExceededError' || !previous.length) throw e;
-      const backup = localStorage.getItem(this.key);
-      localStorage.removeItem(this.key);
-      try { localStorage.setItem(SAVE_KEY,raw); }
-      catch (err) {
-        try { if (backup) localStorage.setItem(this.key,backup); } catch (_) {}
-        throw err;
-      }
-    }
+    // 寫入本身是單鍵原子操作。不可先刪歷史騰空間，因為配額用完時可能連還原也會失敗。
+    localStorage.setItem(SAVE_KEY,raw);
     if(localStorage.getItem(SAVE_KEY)!==raw){
       Safe83.changed();throw Error('寫入後核對失敗。');
     }
@@ -50,13 +43,23 @@ const Vault81 = {
     }
   },
   // 分店、跨城送花、旅行等都在同一個檢查點更新。一次寫完，避免中途的狀態佔掉備份。
-  patch(run, keys) {
-    const d=loadSave();
-    if (!d||Safe83.conflict||G.explore86) return false;
+  patch(run, keys, retry) {
+    const d=loadSave()||(retry&&Archive85.blocked?Safe83.inspect(Safe83.known):null);
+    if (Save87.pending||G.explore86)return false;
+    if (!d||Safe83.conflict) {
+      if(retry)Save87.hold(null,retry);
+      return false;
+    }
     for (const key of keys) d.run[key]=run[key];
     d.t=Date.now(); d.release=86;
-    try { this.write(JSON.stringify(d)); Cloud.save(d); return true; }
-    catch (_) { UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500); return false; }
+    let snapshot;
+    try { snapshot=JSON.stringify(d); this.write(snapshot); }
+    catch (_) {
+      if(retry)Save87.hold(snapshot,retry);
+      else {Day84.status(false);UI.toast('無法儲存進度，請檢查瀏覽器儲存空間。',4500);}
+      return false;
+    }
+    Cloud.save(d);return true;
   },
   parse(raw, fromFile=false) {
     if (typeof raw !== 'string' || !raw || raw.length > 2*1024*1024) throw Error('檔案大小不符。');
@@ -194,7 +197,7 @@ const Vault81 = {
     const now=card.querySelector('[data-now82]');
     if (now) now.onclick=()=>{
       const result=Day84.flush();
-      this.open(back,result===true?(G.scene.kind==='day'?'已儲存花店營收、庫存和目前進度。':'已記錄 '+fmtTime(G.scene.time)+' 的位置和花朵。'):result===false?'無法寫入，請檢查儲存空間。':G.scene.kind==='day'?'劇情或帳款結算中。完成後會自動存檔，中途離開會從上個存檔點續玩。':'請先回到巷子，等花喵站穩、脫離追逐再儲存。');
+      this.open(back,result===true?(G.scene.kind==='day'?'已儲存花店營收、庫存和目前進度。':'已記錄 '+fmtTime(G.scene.time)+(G.scene.zone?.def?.lane85?' '+G.scene.zone.def.name:'')+' 的位置和花朵。'):result===false?'無法寫入，請檢查儲存空間。':G.scene.kind==='day'?'劇情或帳款結算中。完成後會自動存檔，中途離開會從上個存檔點續玩。':'請先回到巷子，等花喵站穩、脫離追逐再儲存。');
     };
     const choose = (s, verb) => {
       UI.confirm(verb+'這份進度？',saveLabel(s)+'，現金 '+money(s.run.money)+'。將取代目前的自動存檔，並回到標題畫面。未存檔的進度會消失。',verb,'取消',ok=>{

@@ -37,6 +37,8 @@ const Journey82 = {
         const [x,y]=inside==='home'?z.D.alley.out:Neighborhood85.places[z.def.i].gate;
         Object.assign(mid.cat,{x:x*TS,y:y*TS,dir:'down',h:0,top:false,hidden:false,home:false});
         mid.box=null;
+        // 主街出口另存，舊版仍可在入口接續。室內與街道使用不同的座標單位。
+        if(inside==='lane')mid.lane87=Neighborhood85.capture87(z);
       }else if(inside==='expo')mid.expo85=z.checkpoint85();
       if(!this.valid(mid)) return;
       const ok=saveGame('night',s.n,mid);
@@ -46,7 +48,13 @@ const Journey82 = {
     } catch(e) { reportErr(e,'night-save'); return false; }
   },
   tick(s,dt) {
-    if (s.kind!=='night' || s.mode!=='play') return;
+    if (s.kind!=='night') return;
+    if(s.mode==='zone'&&s.zone?.def?.lane85){
+      s.since82=(s.since82||0)+dt;
+      if(s.since82>=12){s.since82=0;this.save(s);}
+      return;
+    }
+    if(s.mode!=='play')return;
     s.since82=(s.since82||0)+dt;
     if (s.since82>=20 || (s.deposited.length>(s.savedCount82||0) && s.since82>1) || s.saveSoon82) {
       if (this.ready(s)) { this.save(s); s.saveSoon82=false; s.since82=0; }
@@ -229,7 +237,7 @@ const Journey82 = {
       s.venueIn=true;s.jhInited=s.jhShopInited=true;s.jh=s.jhShop=null;
       s.zone=new Expo(s);s.zone.restore85(m.expo85);
       s.mode='zone';s.snapCam=true;
-    }
+    }else if(m.lane87)Neighborhood85.restore87(s,m.lane87);
     s.savedAt82=s.time; s.savedCount82=s.deposited.length;
     return s;
   }

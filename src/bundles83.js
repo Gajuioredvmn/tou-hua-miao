@@ -21,6 +21,7 @@ const Bundles83 = {
         resolve(ok&&keys.every(k=>!!MODEL_DATA[k]));
       };
       const timer=setTimeout(()=>done(false),30000);
+      if(typeof HASH87!=='undefined'&&HASH87[file])script.integrity='sha256-'+HASH87[file];
       script.src=file;script.onload=()=>done(true);script.onerror=()=>done(false);
       document.head.appendChild(script);
     });
@@ -91,6 +92,7 @@ const Offline84={
   init(){
     if(!this.supported)return;
     this.registration=navigator.serviceWorker.register('./sw84.js',{scope:'./',updateViaCache:'none'}).catch(()=>null);
+    window.addEventListener('online',()=>{if(this.incomplete87)this.get();});
   },
   message(t){
     this.text=t;
@@ -99,18 +101,15 @@ const Offline84={
   },
   async current(reg){
     if(!reg.active||typeof THM_BUILD85==='undefined')return false;
-    const key='thm-page-'+reg.scope+THM_BUILD85;
-    if(!await caches.has(key))return false;
-    const version=await new Promise(resolve=>{
+    const ask=(msg,ms)=>new Promise(resolve=>{
       const channel=new MessageChannel();
       const done=id=>{clearTimeout(timer);channel.port1.close();resolve(id);};
-      const timer=setTimeout(()=>done(null),800);
+      const timer=setTimeout(()=>done(null),ms);
       channel.port1.onmessage=e=>done(e.data);
-      reg.active.postMessage('thm-build85',[channel.port2]);
+      reg.active.postMessage(msg,[channel.port2]);
     });
-    if(version!==THM_BUILD85)return false;
-    const res=await caches.match(reg.scope+'index.html',{cacheName:key});
-    return !!res&&res.ok&&(await res.text()).includes('const THM_BUILD85="'+version+'";const PROP_PACKS83=');
+    if(await ask('thm-build85',3000)!==THM_BUILD85)return false;
+    return await ask('thm-check87-'+THM_BUILD85,30000)===true;
   },
   async get(){
     if(!this.supported||this.running)return;
@@ -134,10 +133,13 @@ const Offline84={
         while(todo.length){
           const file=todo.shift();
           try{
-            if(!await cache.match(file)){
-              const r=await fetch(file,{signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(30000):undefined});
-              if(!r.ok||!r.headers.get('content-type')?.includes('javascript'))continue;
+            const prev=await cache.match(file);
+            if(!await Integrity87.pack(prev,file)){
+              if(prev)await cache.delete(file);
+              const r=await fetch(file,{cache:'reload',signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(30000):undefined});
+              if(!await Integrity87.pack(r,file))continue;
               if(!await cache.match(file))await cache.put(file,r);
+              if(!await Integrity87.pack(await cache.match(file),file))continue;
             }
             this.message('已備妥 '+(++count)+' / '+total+' 個場景檔');
           }catch(_){}
@@ -145,9 +147,9 @@ const Offline84={
       };
       await Promise.all([job(),job(),job()]);
       if(count!==total||!await this.current(reg))throw Error();
-      this.running=false;this.message('✓ 已可離線遊玩　·　重新檢查');
+      this.incomplete87=false;this.running=false;this.message('✓ 已可離線遊玩　·　重新檢查');
     }catch(_){
-      this.running=false;this.message('未完成，請檢查網路和空間後重試');
+      this.incomplete87=true;this.running=false;this.message('未完成，請檢查網路和空間後重試');
     }
   }
 };

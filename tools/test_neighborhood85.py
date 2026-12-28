@@ -90,7 +90,9 @@ with sync_playwright() as pw:
       const carrySave=V.parse(localStorage.getItem('thm-save-v1'),true);
       ok(carrySave.mid82.carry[0]?.t==='sunwheel85','pick checkpoint');
       Flow.resume(carrySave);s=G.scene;
-      ok(!s.zone&&s.mode==='play','restored to street');
+      ok(s.mode==='zone'&&s.zone?.id==='grove850'&&s.zone.cx===6.25&&s.zone.cy===3.5,'restore inside garden');
+      ok(s.zone.pots.every(p=>!p.avail),'no double harvest on restore');
+      leave();
       ok(s.cat.carry[0]?.t==='sunwheel85','keep flower on restore');
       s.depositAll();ok(s.deposited.some(x=>x.t==='sunwheel85')&&J.save(s),'deliver and save');
       ok(V.parse(localStorage.getItem('thm-save-v1'),true).run.neighborhood85.found===23,'export/import');

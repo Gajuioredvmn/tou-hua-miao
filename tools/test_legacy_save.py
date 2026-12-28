@@ -1,4 +1,4 @@
-"""Run with a V79–V86.1 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
+"""Run with a V79–V86.2 index.html and optionally the new HTML as arguments. Only uses an isolated local server."""
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -79,10 +79,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
       return result;
     }""")
     server.version_html = new
+    protected87=samples[-1]["raw"]
     for sample in reversed(samples):
         raw = sample['raw']
         before = json.loads(raw)
-        # V86 maintenance releases keep the existing save schema and upgrade snapshot.
+        # V87 keeps the V86 schema and writes a separate one-time snapshot for each slot.
         upgrade = None if before.get('release') == 86 else raw
         if sample is not samples[-1]:
             p.evaluate("""raw => {
@@ -93,6 +94,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
             }""", raw)
         load()
         assert p.evaluate("localStorage.getItem('thm-save-v1')") == raw
+        assert p.evaluate("localStorage.getItem('thm-save-before-v87')")==protected87
         assert p.evaluate("localStorage.getItem('thm-save-before-v86')")==upgrade
         if before.get('release')==83:
             assert p.evaluate("localStorage.getItem('thm-save-before-v84')")==raw
@@ -126,6 +128,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Game) as server, sync_playwright() as
             }""",[i,key,original])
             load()
             assert p.evaluate("k=>localStorage.getItem(k)",key)==original
+            assert p.evaluate("k=>localStorage.getItem(k+'-before-v87')",key)==original
             assert p.evaluate("k=>localStorage.getItem(k+'-before-v86')",key)==copy
             p.keyboard.press('Enter')
             p.wait_for_function("__TH.G.scene.kind==='night'",polling=25)

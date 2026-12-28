@@ -1,4 +1,4 @@
-"""Check the built site and three slots each from V85 and V86.1 in a fresh browser. Never access a real profile."""
+"""Check the built site and three slots each from V85, V86.1 and V86.2 in a fresh browser. Never access a real profile."""
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -99,6 +99,7 @@ def upgrade(b,label,previous=None):
         }""",[raw,previous])
     p.close()
     def archives(n):
+        assert p.evaluate('localStorage.getItem(__TH.Archive85.key87())')==raw[n-1]
         assert p.evaluate('localStorage.getItem(__TH.Archive85.key())')==(previous or raw)[n-1]
         if previous:
             assert p.evaluate('localStorage.getItem(__TH.Progress86.key)')==raw[n%3]
@@ -144,5 +145,6 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=which('chromium'),args=['--disable-webgl'])
     old=upgrade(b,'V85')
     upgrade(b,'V86.1',old)
+    upgrade(b,'V86.2',old)
     b.close()
 if not opt.live:server.shutdown()
