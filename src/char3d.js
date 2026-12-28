@@ -207,6 +207,8 @@ class CharGL {
   // tgt：畫進場景用的貼圖（沒有就畫在自己的畫布，回傳畫布）
   draw(o, tgt) {
     if (!this.ok) return null;  this.n++; const gl = this.gl, W = o.W, H = o.H, L = o.L, th = o.th, ct = Math.cos(th), st = Math.sin(th), Y0 = tgt ? 0 : (this.cv.width < W || this.cv.height < H ? (this.cv.width = Math.max(this.cv.width, W + 2), this.cv.height = Math.max(this.cv.height, H + 2)) : 0, this.cv.height - H), fy = tgt ? -1 : 1;
+    const ms = tgt && this.msaa(W, H);
+    if (tgt && !ms) return null;
     const V = o.list.map(p => this.vao(p.m)), fT = o.face ? this.faceTex(o.face) : null, cT = o.coat ? this.coatTex(o.coat) : null;
     // 影子圖：光的方向（畫面座標）換回世界
     const lv = L.v || (L.v = V3.norm(L.dir)), lw = [lv[0], lv[1] * ct + lv[2] * st, -lv[1] * st + lv[2] * ct], c = o.center || [0, 27, 0], R = o.rad || 34, up = Math.abs(lw[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], X = V3.norm(V3.cross(up, lw)), Y = V3.cross(lw, X), SM = new Float32Array([X[0] / R, Y[0] / R, -lw[0] / R, 0, X[1] / R, Y[1] / R, -lw[1] / R, 0, X[2] / R, Y[2] / R, -lw[2] / R, 0, -V3.dot(X, c) / R, -V3.dot(Y, c) / R, V3.dot(lw, c) / R, 1]);
@@ -221,7 +223,7 @@ class CharGL {
       } if (!vis) gl.colorMask(true, true, true, true);
     };
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shf); gl.viewport(0, 0, this.shN, this.shN); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(this.shp.p); gl.uniform4fv(this.shp.u.uB, o.bones); gl.uniformMatrix4fv(this.shp.u.uSM, false, SM); gl.cullFace(gl.FRONT); each(this.shp, this.shp.u, false);
-    const lc = o.lineC || CG_LINE; if (tgt) { const ms = this.msaa(W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f); gl.clearColor(lc[0], lc[1], lc[2], 0); } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); }
+    const lc = o.lineC || CG_LINE; if (tgt) { gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f); gl.clearColor(lc[0], lc[1], lc[2], 0); } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); }
     gl.viewport(0, Y0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.max(0, Y0 - 2), W + 2, H + 2); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.scissor(0, Y0, W, H); const P = this.main, u = P.u; gl.useProgram(P.p); gl.uniform4fv(u.uB, o.bones);
     gl.uniform4f(u.uV, o.ox, o.oy, o.k, 1 / 80); gl.uniform4f(u.uW, 2 / W, fy * 2 / H, -1, -fy); gl.uniform2f(u.uPit, ct, st); gl.uniformMatrix4fv(u.uSM, false, SM); gl.uniform1f(u.uShPx, 1 / this.shN); gl.uniform3fv(u.uL, lv); gl.uniform3fv(u.uKey, L.key); gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGnd, L.gnd); gl.uniform4fv(u.uRim, L.rim); gl.uniform3fv(u.uRimD, L.rv || (L.rv = V3.norm(L.rimD))); gl.uniform3fv(u.uShT, L.sh);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sht); gl.uniform1i(u.uSh, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fT || this.blankT); gl.uniform1i(u.uFace, 1); gl.uniform1f(u.uFaceOn, fT ? o.faceK || 1 : 0); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cT || this.blankT); gl.uniform1i(u.uCoat, 2); if (o.bump) gl.uniform4fv(u.uBmp, o.bump); gl.uniform1f(u.uMo, o.mo || 0); gl.uniform1f(u.uFlr, o.floor === undefined ? -1e4 : o.floor); if (o.leg) gl.uniform4fv(u.uLeg, o.leg);
@@ -233,8 +235,45 @@ class CharGL {
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, tgt.f); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return tgt;
   }
   msaa(W, H) {
-    const gl = this.gl; let m = this.ms; if (m && m.w >= W && m.h >= H) return m; const w = Math.max(512, W, m ? m.w : 0), h = Math.max(512, H, m ? m.h : 0), n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0); if (m) { gl.deleteRenderbuffer(m.c); gl.deleteRenderbuffer(m.d); gl.deleteFramebuffer(m.f); } m = this.ms = { w, h, f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() };
-    gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.bindRenderbuffer(gl.RENDERBUFFER, m.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, m.c); gl.bindRenderbuffer(gl.RENDERBUFFER, m.d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, m.d); return m;
+    const gl = this.gl;
+    let m = this.ms;
+    if (m && m.w >= W && m.h >= H) return m;
+    const w = Math.max(512, W, m ? m.w : 0), h = Math.max(512, H, m ? m.h : 0);
+    if (m) {
+      gl.deleteRenderbuffer(m.c); gl.deleteRenderbuffer(m.d); gl.deleteFramebuffer(m.f);
+    }
+    // SwiftShader 在移動中的角色重新取樣時可能中斷。只改角色中間貼圖，
+    // 場景、陰影、毛色和角色本身的解析度仍由原本的畫質設定決定。
+    let n = 0;
+    if (!GL3.software86) {
+      const counts = fmt => gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES) || [];
+      const ds = counts(gl.DEPTH_COMPONENT24);
+      n = counts(gl.RGBA8).find(v => v > 1 && v <= 4 && ds.includes(v)) || 0;
+    }
+    m = this.ms = { w, h, n, f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, m.f);
+    const attach = (buffer, format, slot) => {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
+      if (m.n) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, m.n, format, w, h);
+      else gl.renderbufferStorage(gl.RENDERBUFFER, format, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, slot, gl.RENDERBUFFER, buffer);
+    };
+    const allocate = () => {
+      attach(m.c, gl.RGBA8, gl.COLOR_ATTACHMENT0);
+      attach(m.d, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    };
+    allocate();
+    const complete = () => gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    if (n && !complete()) { m.n = 0; allocate(); }
+    if (!complete()) {
+      // 共用目標連單次取樣也無法配置時，保留另一張畫布上的立體角色。
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteRenderbuffer(m.c); gl.deleteRenderbuffer(m.d); gl.deleteFramebuffer(m.f);
+      this.ok = false;
+      return this.ms = null;
+    }
+    return m;
   }
 }
 const CG_LINE = [0.16, 0.08, 0.12, 0.45], CG = new CharGL(), CGW = new CharGL({ shN: 512, coatN: 1024, coatMax: 10, coatS: 1024, faceN: 256, faceMax: 32 });   // CG：疊在上面的 2D 畫面；CGW：3D 場景裡

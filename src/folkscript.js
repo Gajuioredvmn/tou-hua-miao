@@ -83,7 +83,9 @@ const FOLK_PLAY = {
 };
 GEST.pat = t => ({ R: [12.4, 11.6 + Math.sin(t * 5) * 0.9, 3.4 + Math.sin(t * 5) * 1.2], L: [4, 12, -7.6], py: -5.8, ln: 0.5, hp: -0.18 });
 // ---------- 點居民：演給你看 ----------
+const folkText86 = folkTalk;
 folkTalk = function (S, p) {
+  if (!R3.on) return folkText86(S,p);
   const run = S.run, st = folkState(run, p), i = folkStep(run, p), T = townOf(run); if (st === 'no' || S.play || Film.on || S.leaving || S.phase !== 'idle') return; const nm = p.name;
   const fin = () => {
     folkOf(run)[p.id] = i + 1; (T.folkDay || (T.folkDay = {}))[p.id] = dayKey(run); SFX.play('heart'); const C = p.ch[i];
@@ -94,7 +96,7 @@ folkTalk = function (S, p) {
   else if (st === 'wait') { const mem = folkMemo(p, i); fn = function* (A) { mem(A); A.start = 'happy wave'; yield* A.enter(); yield A.n(`${nm}向花喵揮揮手。明天再來聊吧。`, 'happy wave', { shot: 'withcat' }); }; }
   else if (st === 'end') { const mem = folkMemo(p, 4); fn = function* (A) { mem(A); A.start = 'laugh wave'; yield* A.enter(); A.pose('rub', {}, 1, 0.2); yield A.n(p.ch[3].t[p.ch[3].t.length - 1].replace(/「|」/g, ''), 'laugh wave', { shot: 'withcat' }); A.free(); yield A.n(p.gift, 'tender pat', { shot: 'withcat' }); }; }
   else { fn = FOLK_PLAY[p.id][i]; done = fin; }
-  if (!R3.on) { done(); return; } townUI.hide(); new FolkPlay(S, p, Math.min(i, 3), fn, done);
+  townUI.hide(); new FolkPlay(S, p, Math.min(i, 3), fn, done);
 };
 // 聊過的事會留在身上：帽子上的花、畫架上的畫、亮起來的招牌
 function folkMemo(p, i) { return A => { if (p.id === 'zhou' && i >= 2) A.h.deco = capFlower('sunflower'); if (p.id === 'hua') A.prop(PROP.easel(Math.min(3, Math.max(0, i - 1))), 1.05, -0.08, 1.15); if (p.id === 'shui') { const s = A.prop(PROP.sign(i >= 4 ? 1 : 0, 1), 1.0, -0.2, 1.2); s.lit = 1; } }; }

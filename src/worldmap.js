@@ -79,6 +79,9 @@ WorldScene.prototype.render3D = function () {
   const env = { clear: [0.035, 0.03, 0.09], amb: [0.3, 0.3, 0.42], sky: [0.06, 0.06, 0.1], sunDir: [0.5, 0.45, 0.74], sunCol: [0.95, 0.88, 0.75], toon: 0, points: [], spots: [] };
   R3.render(st, F, env, { bloom: 0.55, thresh: 0.85, tilt: [-0.3, 1.4], vig: 0.35, grade: [1, 1, 1], sat: 1.15, film: 1, exp: 1.0 });
   const g = R3.ovBegin(); if (!g) return; fireworks2D(this, g, R3.W, R3.H);
-  if (worldUI.el && !worldUI.el.hidden) for (const [q, p] of PP) { const b = worldUI.el.querySelector(`[data-c="${q.id}"]`); if (!b) continue; const [sx, sy] = GL3.project(p[0], p[1] + 0.12, p[2]); b.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; b.style.opacity = p[3] ? 1 : 0; b.style.pointerEvents = p[3] ? 'auto' : 'none'; }
+  if (worldUI.el && !worldUI.el.hidden && !worldUI.el.classList.contains('index86')) {
+    const rect=worldUI.el.getBoundingClientRect();
+    for (const [q, p] of PP) { const b = worldUI.el.querySelector(`[data-c="${q.id}"]`); if (!b) continue; const [sx, sy] = GL3.project(p[0], p[1] + 0.12, p[2]); b.style.transform = `translate(${(sx-rect.left).toFixed(1)}px, ${(sy-rect.top).toFixed(1)}px) translate(-50%, -100%)`; b.style.opacity = p[3] ? 1 : 0; b.style.pointerEvents = p[3] ? 'auto' : 'none'; b.tabIndex=p[3]?0:-1; }
+  }
 };
-WorldScene.prototype.render = function (ctx) { ctx.fillStyle = '#0a0a20'; ctx.fillRect(0, 0, View.w, View.h); };
+WorldScene.prototype.render = function (ctx) { Atlas86.paint(this,ctx); };

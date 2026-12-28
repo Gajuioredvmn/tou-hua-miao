@@ -71,7 +71,18 @@ const streetUI = {
     el.innerHTML = `<div class="tw-top"><div class="tw-goal"><span>花街　插旗 ${N} / 10</span><div class="tw-bar"><i style="width:${N * 10}%"></i></div><small class="px">現金 ${f(run.money)}</small></div><div class="tw-side"><small>星星 ${alStars(run)} / 30</small><small>統治率 ${worldPct(run)}%</small></div></div>${pins}<div class="tw-card">${card}</div>`;
     const on = (q, fn) => el.querySelectorAll(q).forEach(b => b.addEventListener('click', () => { SFX.init(); SFX.resume(); SFX.play('ui'); fn(b); })); on('.tw-pin', b => { S.sel = S.sel === b.dataset.k ? null : b.dataset.k; S.ui(); }); on('[data-x]', () => { S.sel = null; S.ui(); }); on('[data-go]', () => S.play(S.sel)); on('[data-out]', () => S.go()); el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation())); this.place();
   },
-  place() { if (!this.el || this.el.hidden || !R3.on) return; const top = this.el.querySelector('.tw-top'), lim = top ? top.offsetHeight + 12 : 0, cd = this.el.querySelector('.tw-card'), bot = cd ? cd.offsetTop - 4 : 9999; this.el.querySelectorAll('.tw-pin').forEach(p => { const [x, y, z] = alPos(p.dataset.k), [sx, sy] = GL3.project(x, y + 0.1, z + 1.35); p.style.visibility = sy < lim || sy + p.offsetHeight * 0.5 > bot ? 'hidden' : ''; p.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`; }); },
+  place() {
+    const el=this.el;
+    if (!el || el.hidden || !R3.on || !GL3.VP || el.classList.contains('index86')) return;
+    const box=el.getBoundingClientRect(), top=el.querySelector('.tw-top'), card=el.querySelector('.tw-card');
+    const lim=top ? top.offsetTop+top.offsetHeight+4 : 0, bot=card ? card.offsetTop-4 : box.height;
+    for (const p of el.querySelectorAll('.tw-pin')) {
+      const [x,y,z]=alPos(p.dataset.k), [px,py]=GL3.project(x,y+.1,z+1.35);
+      const sx=px-box.left, sy=py-box.top, half=p.offsetHeight/2;
+      p.style.visibility=sy-half<lim || sy+half>bot ? 'hidden' : '';
+      p.style.transform=`translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`;
+    }
+  },
 };
 { const h0 = UI.hud; UI.hud = function (m) { streetUI.hide(); return h0.call(this, m); }; }
 
@@ -127,7 +138,7 @@ StreetScene.prototype.render3D = function () {
   if (ALL && f.d && f.t < ST_ALL.T + 0.4) for (const id of MS_IDS) { const t1 = f.d[id]; if (t1 === undefined || f.t - t1 > 1.9) continue; const [x, y, z] = alPos(id), sd = x < 6.5 ? 1 : -1, [sx, sy] = GL3.project(x + sd * 1.05, y + 1.75, z + 1.62), k = Math.min(1, (f.t - t1) / 0.18), a = Math.min(1, (1.9 - f.t + t1) / 0.3); g.save(); g.globalAlpha = a; g.font = `900 16px ${BOLD_FONT}`; const s = ST_ALL.say[id], w = g.measureText(s).width + 26, q = clamp(sx, w / 2 + 8, R3.W - w / 2 - 8); g.translate(q, sy - 18); g.scale(k, k); g.fillStyle = '#fffdf6'; g.strokeStyle = '#2a1c34'; g.lineWidth = 3; g.beginPath(); g.moveTo(sx - q - 7, 14); g.lineTo(sx - q, 26); g.lineTo(sx - q + 8, 14); CM.rr(g, -w / 2, -18, w, 35, 17); g.stroke(); g.fill(); g.fillStyle = '#2a1c34'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 0, 0); g.restore(); }
   for (const c of this.coins) { const [x, y0, z] = alPos(c.id), [sx, sy] = GL3.project(x, y0 + 2, z), a = Math.min(1, (2.1 - c.t) / 0.4); CM.text(g, sx, sy - c.t * 15, '+' + c.v.toLocaleString('en-US'), '#ffe27a', 12 + 6 * Math.min(1, c.t / 0.2), a); }
 };
-StreetScene.prototype.render = function (ctx) { ctx.fillStyle = '#4a7450'; ctx.fillRect(0, 0, View.w, View.h); };
+StreetScene.prototype.render = function (ctx) { Atlas86.paint(this,ctx); };
 
 // ---------- 接到傍晚 ----------
 function alStreet(run, n, town, at) { return MDL.only('street').then(ok => ok && setScene(new StreetScene(run, n, { town, at }), 'none')); }

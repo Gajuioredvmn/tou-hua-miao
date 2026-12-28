@@ -104,6 +104,23 @@ with sync_playwright() as pw:
           await matrix86.enter(k);R3.tune83(2);G.paused=k==='expo-1';
           stepAt86();
           if(GL3.gl.getError())throw Error('bad initial frame '+k);
+          if(k==='world'){
+            __TH.TW.worldOf(G.run).paris=1;
+            G.scene.ui();
+            const root=document.getElementById('world'), switcher=root.querySelector('.mapToggle86');
+            if(switcher?.getAttribute('aria-expanded')!=='false')throw Error('3D map toggle missing');
+            switcher.click();
+            if(!root.classList.contains('index86')||root.querySelectorAll('.locations86 .tw-pin').length!==8)
+              throw Error('world directory');
+            const trends=root.querySelector('.locations86 .td-chip'),city=root.querySelector('[data-c="taipei"]');
+            if(!trends||trends.getBoundingClientRect().bottom>city.getBoundingClientRect().top)
+              throw Error('trends overlap cities');
+            root.querySelector('[data-c="moon"]').click();
+            if(G.scene.sel!=='moon'||!root.classList.contains('index86'))throw Error('lost selection');
+            root.querySelector('[data-x]').click();
+            root.querySelector('.mapToggle86').click();
+            if(root.classList.contains('index86')||G.scene.sel)throw Error('return to globe');
+          }
           const old=clock86();
           Input.keys.add('w');
           window.before86=GL3.gen;

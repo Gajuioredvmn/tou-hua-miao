@@ -39,7 +39,10 @@ with sync_playwright() as pw:
       function sample(sc){
         calls=[];player=null;
         sc.render3D();
-        const z=sc.zone.id;
+        const z=sc.zone.id+' frame '+frames+' '+R3.qMode;
+        check(!gl.isContextLost(),z+' draw interrupted');
+        check(gl.drawingBufferWidth>0&&gl.drawingBufferHeight>0,z+" drawing buffer");
+        if(GL3.software86&&C3.CGW.ms)check(C3.CGW.ms.n===0,z+' unexpected actor samples');
         check(calls.join(',')==='scene,hud',z+' draw order '+calls);
         check(player&&(player.alpha??1)===1,z+' protection pulsing '+player?.alpha);
         const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,pixels=new Uint8Array(w*h*4);
@@ -103,7 +106,7 @@ with sync_playwright() as pw:
       }
       check(largest<8,'stationary brightness jump '+largest);
       check(!localStorage.getItem('thm-err'),'runtime error');
-      return [frames+' complete frames, 3 lanes, 3 gardens, shrine, no extra clears or pulses',largest,qualityJump];
+      return [frames+' complete frames, 3 lanes, 3 gardens, shrine, no extra clears or pulses',largest,qualityJump,{software:GL3.software86}];
     }"""),flush=True)
     assert not errors, errors
     browser.close()

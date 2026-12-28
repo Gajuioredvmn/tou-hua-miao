@@ -461,6 +461,12 @@ const GL3 = {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     this.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
     const attr = gl.getContextAttributes();
+    // 僅用來選擇角色貼圖的取樣方式，不儲存或傳出繪圖裝置資訊。
+    this.software86 = false;
+    try {
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      this.software86 = !!info && /SwiftShader/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    } catch (_) { /* 隱私設定可能封鎖這項擴充，沿用標準 WebGL。 */ }
     this.aa = !!(attr && attr.antialias) && (gl.getParameter(gl.SAMPLES) || 0) > 1;
     this.fbos = null; this.post = !!(this.ppDown && this.ppBlur && this.ppComp);
     this.ok = true;
@@ -861,7 +867,7 @@ const GL3 = {
       F.f = f; F.depth = depth;
       // 高像素密度螢幕省下多重取樣的記憶體。
       if (!this.frugal83 && this.aa && W * H <= 1100000 && this.pr < 1.6) {
-        const counts = fmt => gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES);
+        const counts = fmt => gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES) || [];
         const ds = counts(gl.DEPTH_COMPONENT24), n = counts(gl.RGBA8).find(v => v > 1 && v <= 4 && ds.includes(v));
         if (n) {
           const ms = { f: gl.createFramebuffer(), n };

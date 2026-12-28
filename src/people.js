@@ -104,7 +104,7 @@ function townTap(S, sx, sy) {
     saveEvening(run);
   }
 }
-document.addEventListener('click', e => { const s = G.scene; if (!s || s.kind !== 'town' || s.phase !== 'idle' || s.leaving || s.play || Film.on || UI.modalOpen || s.finale || !R3.on || (e.target.closest && e.target.closest('button, .tw-card, .tw-top, #modal'))) return; const r = GL3.cv.getBoundingClientRect(); townTap(s, e.clientX - r.left, e.clientY - r.top); });
+document.addEventListener('click', e => { const s = G.scene; if (!s || s.kind !== 'town' || s.phase !== 'idle' || s.leaving || s.play || Film.on || UI.modalOpen || s.finale || !R3.on || !GL3.VP || townUI.el?.classList.contains('index86') || (e.target.closest && e.target.closest('button, .tw-card, .tw-top, .locations86, #modal'))) return; const r = GL3.cv.getBoundingClientRect(); townTap(s, e.clientX - r.left, e.clientY - r.top); });
 // 小鎮畫面：居民、光點、發現
 function folkRender(S, F) {
   const run = S.run, t = S.t; for (const p of FOLK) { const s = folkState(run, p); if (s === 'no') continue; const A = ART.human({ key: p.skin, dir: 'down', moving: false, t: t + p.pos[0], mood: folkIdle(p, s, t), moodT: 1 }), k = 0.78 * (PEOPLE[p.skin].kid || 1); pushSprite(F.sprites, Object.assign({}, A, { w: A.w * k, h: A.h * k, lift: A.lift * k }), p.pos[0] * TS, p.pos[1] * TS, { minLight: [0.62, 0.58, 0.56] }); if (s === 'talk' || s === 'want') { if (s === 'talk') ringVerts(F.decalAdd, p.pos[0], p.pos[1], 0.5 + (t % 1.2) * 0.4, 0.07, [1, 0.85, 0.4, 0.8 * (1 - (t % 1.2) / 1.2)]); } }

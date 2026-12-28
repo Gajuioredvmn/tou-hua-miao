@@ -1204,6 +1204,104 @@ body:has(#modal:not([hidden])) .save84{visibility:hidden}
   background:#151831ed;color:#ffe7ab;text-align:center;line-height:1.7;
   padding:8vw;touch-action:none;
 }
+/* 地圖投影以整個遊戲畫布為準。清單沿用同一組按鈕，在安全區內獨立捲動。 */
+.locations86,.places86{display:contents}
+.placeIcon86{display:none}
+#world:not(.index86) .tw-pin{transition:opacity .18s}
+#town:not(.index86) :is(.tw-pin,.tw-folk){transition:transform .13s ease-out}
+:is(#town,#world,#alst) .mapToggle86{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:4px 7px;min-width:46px;border-radius:14px;border:2px solid var(--edge);
+  background:var(--panel);color:#ffdd99;font-size:14px;line-height:1.2;
+}
+.mapToggle86 svg{width:20px;height:20px}
+:is(#town,#world,#alst) .tw-card{
+  box-sizing:border-box;max-height:48%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+:is(#town,#world,#alst) .tw-card .tw-h:has([data-x]){
+  position:sticky;top:-12px;background:var(--panel);z-index:1;min-height:36px
+}
+:is(#town,#world,#alst).index86:not([hidden]){
+  display:grid;grid-template:"stats" auto "places" minmax(0,1fr) "details" auto / 100%;
+  box-sizing:border-box;width:min(100%,484px);margin:auto;gap:9px;padding:10px 0;
+}
+.index86 .tw-top{position:static;grid-area:stats;gap:6px}
+.index86 .tw-side{padding:6px 9px}
+.index86 .tw-goal{font-size:14px}
+.index86 .tw-goal .tw-bar{height:6px;margin:4px 0 2px}
+:is(#town,#world,#alst).index86 .tw-card{
+  grid-area:details;position:relative;inset:auto;margin:0;width:100%;max-width:none;max-height:42vh;
+}
+.index86 .locations86{
+  display:flex;grid-area:places;flex-direction:column;gap:9px;overflow-y:auto;pointer-events:auto;
+  touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;align-self:center;
+  max-height:100%;box-sizing:border-box;padding:10px;min-height:0;margin:0;
+  border:2px solid #10132c;border-radius:20px;background:#151838db;
+  box-shadow:0 4px 0 #10132c42,inset 0 1px #fff2;
+}
+.index86 .places86{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.index86 .travel86{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.index86 .placeIcon86{display:block;width:24px;height:24px;flex:none;margin:0 auto 3px;color:#f8d399}
+.index86 .home .placeIcon86{color:#ffe9fb}
+.index86 .own .placeIcon86{color:#fff0d1}
+.index86 .can .placeIcon86,.tw-pin.can i{color:#573415}
+.index86 .tw-pin.own:not(.can){background:#ab325d}
+.index86 .tw-pin i{font-size:11px}
+.index86 .locations86 .rt-new::after{top:2px;right:3px;font-size:10px;padding:1px 3px}
+#world.index86 .td-chip{justify-content:center;border-radius:14px}
+#world.index86 .td-chip span{display:flex;align-items:center;gap:9px}
+#world.index86 .td-chip small{font-size:13px;color:#823252}
+#world.index86 .td-chip img{width:26px;height:26px}
+#world.index86 .td-chip i{display:flex}
+:is(#town,#world,#alst).index86 .locations86 button{
+  position:relative;inset:auto!important;transform:none!important;margin:0;visibility:visible!important;
+  opacity:1!important;pointer-events:auto!important;will-change:auto;font-size:14px;
+  min-width:0;min-height:44px;box-sizing:border-box;line-height:1.25;padding:6px 2px;
+  border:1px solid #ffffff40;border-radius:12px;box-shadow:0 2px 0 #090b20;
+  white-space:normal;overflow-wrap:anywhere;touch-action:pan-y;
+}
+.index86 .tw-pin:not(.home,.own,.can){background:#373b68;color:#fff7ea}
+.index86 .locations86 .tw-pin.on{outline:2px solid #ffeb99;outline-offset:1px}
+.index86 .places86 button:active{filter:brightness(1.1)}
+.index86 .locals86{padding-top:8px;border-top:1px solid #f7f6ff33}
+.index86 .locations86 .tw-folk{font-size:12px!important;background:#fff1d2;color:#85502e}
+.index86 .tw-folk b{font-size:14px;margin-top:2px}
+.index86 .locations86 .tw-folk.want{background:#ffdadc}
+#world.index86 .locations86 .tw-pin{flex-wrap:wrap}
+#world.index86 .locations86 .tw-pin :is(.rt-p,.bx-tag,.ga-tag,.fs-tag){
+  position:static;transform:none;margin:0;animation:none;max-width:100%;box-sizing:border-box
+}
+#world.index86 .tw-pin :is(.bx-tag,.ga-tag,.fs-tag){font-size:11px;padding:2px 4px}
+.index86 .tw-pin .rt-p{width:20px;height:20px}
+.index86 .tw-pin .rt-p img{max-width:100%;max-height:100%}
+#world.index86 .stores86,#alst.index86 .stores86{grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(#world,#alst).index86 .locations86 .tw-pin{
+  display:flex;align-items:center;justify-content:center;gap:5px;min-height:50px
+}
+:is(#world,#alst).index86 .placeIcon86{margin:0;width:21px;height:21px}
+@media(max-width:390px){
+ :is(#world,#town,#alst) .tw-top{left:0;right:0;gap:5px}
+ :is(#world,#town,#alst) .tw-goal{padding:7px 9px;font-size:14px}
+ :is(#world,#town,#alst) .tw-side{padding:5px 7px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ :is(#town,#world,#alst).index86:not([hidden]){
+   width:min(100%,970px);grid-template:"stats stats" auto "places details" minmax(0,1fr) / minmax(0,1fr) minmax(0,1.04fr);gap:8px;padding:6px 0
+ }
+ .index86 .tw-goal{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 10px}
+ .index86 .tw-goal .tw-bar{flex:1}
+ .index86 .tw-side{padding:4px 8px}
+ :is(#town,#world,#alst) .mapToggle86{flex-direction:row;gap:5px}
+ :is(#town,#world,#alst).index86 .tw-card{max-height:100%;min-height:0;align-self:center}
+ .index86 .locations86{align-self:center;padding:8px;gap:6px}
+ .index86 .placeIcon86{width:20px;height:20px}
+ .index86 .places86{gap:6px}
+ .index86 .locals86{padding-top:6px}
+ :is(#town,#world,#alst):not(.index86) .tw-card{width:min(46%,356px);max-height:61%}
+}
+@media(prefers-reduced-motion:reduce){
+ #town:not(.index86) :is(.tw-pin,.tw-folk),#world:not(.index86) .tw-pin{transition:none}
+}
 
 </style>
 <div id="app">
@@ -5164,6 +5262,12 @@ const GL3 = {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     this.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
     const attr = gl.getContextAttributes();
+    // 僅用來選擇角色貼圖的取樣方式，不儲存或傳出繪圖裝置資訊。
+    this.software86 = false;
+    try {
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      this.software86 = !!info && /SwiftShader/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    } catch (_) { /* 隱私設定可能封鎖這項擴充，沿用標準 WebGL。 */ }
     this.aa = !!(attr && attr.antialias) && (gl.getParameter(gl.SAMPLES) || 0) > 1;
     this.fbos = null; this.post = !!(this.ppDown && this.ppBlur && this.ppComp);
     this.ok = true;
@@ -5564,7 +5668,7 @@ const GL3 = {
       F.f = f; F.depth = depth;
       // 高像素密度螢幕省下多重取樣的記憶體。
       if (!this.frugal83 && this.aa && W * H <= 1100000 && this.pr < 1.6) {
-        const counts = fmt => gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES);
+        const counts = fmt => gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES) || [];
         const ds = counts(gl.DEPTH_COMPONENT24), n = counts(gl.RGBA8).find(v => v > 1 && v <= 4 && ds.includes(v));
         if (n) {
           const ms = { f: gl.createFramebuffer(), n };
@@ -6664,7 +6768,7 @@ Object.assign(MODEL_DATA,{"truck": {"s": 1.8534287214279175, "nv": 7453, "nf": 2
 const PROP_S = {"truck": 1.8534, "truckw": 1.21, "teatable": 1.0035, "stool": 0.445, "hatch": 0.6813, "sofa": 1.505, "ctable": 0.93, "tvcab": 1.275, "tv": 1.0, "flamp": 1.886, "shoecab": 1.02, "plant": 1.7213, "dtable": 1.2093, "bowls": 0.8361, "stobox": 0.41, "dchair": 1.3484, "counter": 1.55, "fridge": 2.25, "cupboard": 1.505, "bed": 1.8143, "quilt": 1.52, "quiltb": 1.52, "nstand": 1.26, "dresser": 2.1146, "vstool": 0.555, "wardrobe": 2.62, "toybench": 0.94, "bear": 0.4887, "bunny": 0.6782, "desk": 1.3, "monitor2": 1.055, "gchair": 1.2872, "lbed": 1.6584, "lquilt": 1.51, "lquiltb": 1.51, "lsofa": 1.27, "lctable": 0.8, "island": 1.2706, "bstool": 0.6991, "lcounter": 1.3466, "lfridge": 2.13, "sideb": 1.42, "robot": 0.2765, "rdock": 0.44, "dogbed": 0.5278, "monstera": 1.5219, "bookcase": 2.288, "triplamp": 1.6576, "foodbin": 0.502, "carton": 0.6316, "rattan": 1.1877, "altar": 1.7273, "basen": 0.82, "orchidst": 1.146, "orchidpt": 0.2882, "radiocab": 1.5282, "efan": 1.0868, "gauze": 2.0982, "tansu": 1.069, "trunk": 0.468, "bobed": 1.605, "chabu": 0.76, "sidet": 0.5381, "bbench": 0.9, "domeped": 0.9184, "plinth": 0.86, "console": 1.0, "jar": 0.62, "dumbw": 3.1, "ydesk": 0.95, "scope": 1.5755, "ybed": 1.6705, "yquilt": 1.51, "yquiltb": 1.51, "ynight": 0.608, "toyb": 0.52, "tent": 1.8468, "tallbook": 2.42, "pdesk": 1.3, "mchair": 1.4804, "globe": 0.806, "globeb": 0.3401, "firepl": 1.315, "mside": 0.9, "ltable": 2.482, "hbchair": 1.2918, "gstair": 3.2, "gclock": 2.5512, "chand": 0.6922, "piano": 0.996, "pbench": 0.5, "settee": 1.3447, "throwb": 0.8462, "armour": 1.9417, "mondesk": 1.55, "mstool": 0.5089, "kcount": 1.3, "stove": 1.22, "icebox": 1.8468, "wtable": 1.4, "sstair": 3.204, "winch": 3.1588, "basket": 0.5311, "chutep": 3.2724, "wrack": 1.706, "barrel": 0.85, "wcrate": 0.56, "jtable": 1.6, "jpole": 2.4288, "jroof": 2.488, "jfish": 0.7983, "jboard": 1.736, "jcrate": 0.96, "jreel": 0.6688, "jcool": 0.4602, "rcage": 2.1268, "rbase": 0.9, "rbuck": 0.9419, "rgram": 2.0243, "rthorn": 1.12, "rrack": 1.9148, "kring": 2.2617, "ktable": 0.94, "karch": 2.6292, "krack": 1.7439, "ktree": 1.4921, "qbench": 1.43, "qrack": 1.8081, "qbasin": 0.6, "qstep": 0.4452, "qjar": 1.0778, "gsieve": 1.44, "gheap": 0.9036, "gtree": 2.4925, "gsteam": 1.7497, "gjars": 1.8, "vconv": 1.0, "vgate": 1.6881, "vkiosk": 1.6298, "vlabel": 1.2795, "vagv": 0.4592, "vshelf": 1.92, "vcase": 0.807, "wped": 0.78, "wsand": 0.86, "wsofa": 1.1949, "wtrol": 1.7293, "wshelf": 1.8, "orock": 2.5356, "ostep": 0.6899, "oturt": 0.9074, "opad": 0.458, "olotus": 0.9778, "olant": 1.5031, "obench": 1.4499, "obell": 1.6087, "opipe": 0.9273, "ohang": 1.985, "obask": 1.1934, "ojar": 1.5737, "pvan": 2.24, "pmir": 1.9378, "pmirc": 1.82, "pped": 0.9399, "ppouf": 0.5172, "pscr": 1.74, "pvase": 1.9946, "pbox": 0.806, "pform": 1.9931, "stree": 2.7145, "sstump": 0.4613, "shut": 2.0998, "sfeast": 1.1, "aji": 2.0027, "arose": 2.45, "akui": 2.7, "aliu": 2.8543, "agui": 2.6991, "akevin": 2.33, "abai": 2.2878, "alin": 2.8493, "apeony": 2.6489, "asaint": 2.5165, "asign": 2.3098, "ttaxi": 1.6, "tmaneki": 0.6874, "tstall": 2.03, "tkasa": 2.0305, "tvend": 1.9, "tsig": 2.4, "nmill": 3.3172, "nclog": 1.401, "nbike": 1.19, "bneko": 4.0292, "bpaw": 1.6482, "btorii": 3.994, "bsaku": 3.8767, "bbrid": 1.3893, "phorse": 3.4413, "pstat": 3.2411, "nlib": 4.3989, "dcam": 2.7338, "dcleg": 1.2627, "dpalm": 3.2743, "rgull": 0.79, "rgoose": 1.1961, "rwing": 1.1558, "rwhale": 3.6013};   // 原尺寸（1＝一格）
 const PROP_HOME = {"wang": ["sofa", "ctable", "tvcab", "tv", "flamp", "shoecab", "plant", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "nstand", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"], "lin": ["desk", "monitor2", "gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin", "carton", "shoecab", "nstand"], "bo": ["rattan", "altar", "basen", "orchidst", "orchidpt", "radiocab", "efan", "gauze", "tansu", "trunk", "bobed", "chabu", "sidet", "bbench", "shoecab"], "mansion": ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "mchair", "globe", "globeb", "firepl", "mside", "ltable", "hbchair", "gstair", "gclock", "chand", "piano", "pbench", "settee", "throwb", "armour", "mondesk", "mstool", "kcount", "stove", "icebox", "wtable", "sstair", "winch", "basket", "chutep", "wrack", "barrel", "wcrate", "plant"], "s_ji": ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel", "jcool"], "s_rose": ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack", "mchair", "mside", "wtable"], "s_kui": ["kring", "ktable", "karch", "krack", "ktree", "desk", "monitor2", "carton"], "s_liu": ["qbench", "qrack", "qbasin", "qstep", "qjar", "gclock", "tansu", "mstool", "bbench", "wcrate"], "s_gui": ["gsieve", "gheap", "gtree", "gsteam", "gjars", "efan", "rattan", "basket", "wtable", "wcrate"], "s_kevin": ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase", "monitor2", "desk", "jcool"], "s_bai": ["wped", "wsand", "wsofa", "wtrol", "wshelf", "mstool"], "s_lin": ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar", "mstool", "sidet"], "s_peony": ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform", "mstool", "settee", "mside"], "s_saint": ["stree", "sstump", "shut", "sfeast", "carton"], "street": ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"], "s_tokyo": ["ttaxi", "tmaneki", "tstall", "tkasa", "tvend", "tsig"], "s_ams": ["nmill", "nclog", "nbike"], "s_b_tokyo": ["bneko", "bpaw", "btorii", "bsaku", "bbrid", "tmaneki", "rwing"], "s_b_paris": ["phorse", "pstat", "rwing"], "s_b_ams": ["nmill", "nclog", "rwing"], "s_b_ny": ["nlib", "piano", "ttaxi", "rwing"], "s_dubai": ["dcam", "dcleg", "dpalm"], "s_b_dubai": ["dcam", "dcleg", "dpalm", "rwing"], "s_sky": ["rgull", "rgoose", "rwing", "rwhale"], "s_ga_ams": ["bneko", "rwhale", "nlib"], "s_ga_paris": [], "s_ga_ny": ["nlib"], "s_bx": [], "s_bz": ["bneko", "bpaw", "rwing", "rgull"]};   // 每一家要用的家具
 
-const THM_BUILD85="6c569916389cbd67";const PROP_PACKS83={"wang": [["assets/props/ed69726a796de4b2.js", ["sofa", "ctable", "tvcab", "tv", "flamp", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"]], ["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]]], "lin": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]], ["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/b3081d08780389a1.js", ["gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin"]], ["assets/props/58e3550425948ec1.js", ["carton"]]], "bo": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/ad24a93d4e1eb6e4.js", ["altar", "basen", "orchidst", "orchidpt", "radiocab", "gauze", "trunk", "bobed", "chabu"]], ["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/59053f1b64489514.js", ["sidet"]]], "mansion": [["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/4fa33f23d3d7e3d3.js", ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "globe", "globeb", "firepl", "ltable", "hbchair", "gstair", "chand", "pbench", "throwb", "armour", "mondesk", "kcount", "stove", "icebox", "sstair", "winch", "chutep", "wrack", "barrel"]], ["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]]], "s_ji": [["assets/props/dc62e8bbdc4ba0fb.js", ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]]], "s_rose": [["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/bdee67182b02c4e9.js", ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack"]]], "s_kui": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/f25a9c9add05a97c.js", ["kring", "ktable", "karch", "krack", "ktree"]]], "s_liu": [["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/c6909f04e0e5a504.js", ["qbench", "qrack", "qbasin", "qstep", "qjar"]]], "s_gui": [["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/fe6d77fdea6ff0f2.js", ["gsieve", "gheap", "gtree", "gsteam", "gjars"]]], "s_kevin": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]], ["assets/props/b899a433305a1c86.js", ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase"]]], "s_bai": [["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/8bf626863d33c5e7.js", ["wped", "wsand", "wsofa", "wtrol", "wshelf"]]], "s_lin": [["assets/props/59053f1b64489514.js", ["sidet"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/dec442e98853aff8.js", ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar"]]], "s_peony": [["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/7667aeeb6092a8c6.js", ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform"]]], "s_saint": [["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/28eeecfff0d20520.js", ["stree", "sstump", "shut", "sfeast"]]], "street": [["assets/props/9c99f3b7ccff4da8.js", ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"]]], "s_tokyo": [["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/405ab31e8918932b.js", ["tstall", "tkasa", "tvend", "tsig"]]], "s_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/40312f7a14ef7b8d.js", ["nbike"]]], "s_b_tokyo": [["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/3eb311febf7c25be.js", ["btorii", "bsaku", "bbrid"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_paris": [["assets/props/af7420e4804031b7.js", ["phorse", "pstat"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ny": [["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]]], "s_b_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_sky": [["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/19e35d16d7430e3d.js", ["rgoose"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_ams": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_paris": [], "s_ga_ny": [["assets/props/b14b619047b97f55.js", ["nlib"]]], "s_bx": [], "s_bz": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]]};
+const THM_BUILD85="0ffefe66eed20718";const PROP_PACKS83={"wang": [["assets/props/ed69726a796de4b2.js", ["sofa", "ctable", "tvcab", "tv", "flamp", "dtable", "bowls", "stobox", "dchair", "counter", "fridge", "cupboard", "bed", "quilt", "quiltb", "dresser", "vstool", "wardrobe", "toybench", "bear", "bunny"]], ["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]]], "lin": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/292b7e88d6372d83.js", ["nstand"]], ["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/b3081d08780389a1.js", ["gchair", "lbed", "lquilt", "lquiltb", "lsofa", "lctable", "island", "bstool", "lcounter", "lfridge", "sideb", "robot", "rdock", "dogbed", "monstera", "bookcase", "triplamp", "foodbin"]], ["assets/props/58e3550425948ec1.js", ["carton"]]], "bo": [["assets/props/9ffae08530ea20ba.js", ["shoecab"]], ["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/ad24a93d4e1eb6e4.js", ["altar", "basen", "orchidst", "orchidpt", "radiocab", "gauze", "trunk", "bobed", "chabu"]], ["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/59053f1b64489514.js", ["sidet"]]], "mansion": [["assets/props/8dd653cf376b8873.js", ["plant"]], ["assets/props/4fa33f23d3d7e3d3.js", ["domeped", "plinth", "console", "jar", "dumbw", "ydesk", "scope", "ybed", "yquilt", "yquiltb", "ynight", "toyb", "tent", "tallbook", "pdesk", "globe", "globeb", "firepl", "ltable", "hbchair", "gstair", "chand", "pbench", "throwb", "armour", "mondesk", "kcount", "stove", "icebox", "sstair", "winch", "chutep", "wrack", "barrel"]], ["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]]], "s_ji": [["assets/props/dc62e8bbdc4ba0fb.js", ["jtable", "jpole", "jroof", "jfish", "jboard", "jcrate", "jreel"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]]], "s_rose": [["assets/props/334b753b739044dc.js", ["mchair"]], ["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/bdee67182b02c4e9.js", ["rcage", "rbase", "rbuck", "rgram", "rthorn", "rrack"]]], "s_kui": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/f25a9c9add05a97c.js", ["kring", "ktable", "karch", "krack", "ktree"]]], "s_liu": [["assets/props/479f5cc471e9cfe5.js", ["tansu", "bbench"]], ["assets/props/cedadfa4575fd3d6.js", ["gclock"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/c6909f04e0e5a504.js", ["qbench", "qrack", "qbasin", "qstep", "qjar"]]], "s_gui": [["assets/props/d5f75d243b50e273.js", ["rattan", "efan"]], ["assets/props/0dda9d838904ba18.js", ["wtable"]], ["assets/props/01d9a0eac6681f2c.js", ["basket"]], ["assets/props/48375c47ac121266.js", ["wcrate"]], ["assets/props/fe6d77fdea6ff0f2.js", ["gsieve", "gheap", "gtree", "gsteam", "gjars"]]], "s_kevin": [["assets/props/e5ef2a5c4405a6ef.js", ["desk", "monitor2"]], ["assets/props/ae93088bc20e1158.js", ["jcool"]], ["assets/props/b899a433305a1c86.js", ["vconv", "vgate", "vkiosk", "vlabel", "vagv", "vshelf", "vcase"]]], "s_bai": [["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/8bf626863d33c5e7.js", ["wped", "wsand", "wsofa", "wtrol", "wshelf"]]], "s_lin": [["assets/props/59053f1b64489514.js", ["sidet"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/dec442e98853aff8.js", ["orock", "ostep", "oturt", "opad", "olotus", "olant", "obench", "obell", "opipe", "ohang", "obask", "ojar"]]], "s_peony": [["assets/props/390ed6c252fe4b39.js", ["mside"]], ["assets/props/ee9c022f19187971.js", ["settee"]], ["assets/props/5326bcd70a38d0fa.js", ["mstool"]], ["assets/props/7667aeeb6092a8c6.js", ["pvan", "pmir", "pmirc", "pped", "ppouf", "pscr", "pvase", "pbox", "pform"]]], "s_saint": [["assets/props/58e3550425948ec1.js", ["carton"]], ["assets/props/28eeecfff0d20520.js", ["stree", "sstump", "shut", "sfeast"]]], "street": [["assets/props/9c99f3b7ccff4da8.js", ["aji", "arose", "akui", "aliu", "agui", "akevin", "abai", "alin", "apeony", "asaint", "asign"]]], "s_tokyo": [["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/405ab31e8918932b.js", ["tstall", "tkasa", "tvend", "tsig"]]], "s_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/40312f7a14ef7b8d.js", ["nbike"]]], "s_b_tokyo": [["assets/props/3dab18aa6e3f13dd.js", ["tmaneki"]], ["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/3eb311febf7c25be.js", ["btorii", "bsaku", "bbrid"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_paris": [["assets/props/af7420e4804031b7.js", ["phorse", "pstat"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ams": [["assets/props/c8e0fcd264859c6e.js", ["nmill", "nclog"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_b_ny": [["assets/props/bb7f05e6207a4582.js", ["piano"]], ["assets/props/a53a001b6bd2f80a.js", ["ttaxi"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]]], "s_b_dubai": [["assets/props/89615718f9ee35b3.js", ["dcam", "dcleg", "dpalm"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]], "s_sky": [["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/19e35d16d7430e3d.js", ["rgoose"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_ams": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/b14b619047b97f55.js", ["nlib"]], ["assets/props/c1015bbbf1bdc110.js", ["rwhale"]]], "s_ga_paris": [], "s_ga_ny": [["assets/props/b14b619047b97f55.js", ["nlib"]]], "s_bx": [], "s_bz": [["assets/props/92efe7c8eb38363e.js", ["bneko"]], ["assets/props/d00194b6691456e2.js", ["bpaw"]], ["assets/props/7e085b6a9ee5ac3b.js", ["rgull"]], ["assets/props/0809edc1cb65e7bb.js", ["rwing"]]]};
 // 道具分包只影響網站版。單檔版沿用原先的 MODEL_DATA。
 const Bundles83 = {
   inflight:new Map(),
@@ -27067,7 +27171,7 @@ const townUI = {
     el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation()));
     this.place();
   },
-  place() { if (!this.el || this.el.hidden || !R3.on) return; const lim = this.el.querySelector('.tw-top') ? this.el.querySelector('.tw-top').offsetHeight + 12 : 0, up = (b, y) => { b.style.visibility = y - b.offsetHeight < lim ? 'hidden' : ''; }; this.el.querySelectorAll('.tw-folk').forEach(b => { const p = FOLK.find(q => q.id === b.dataset.f), [sx, sy] = GL3.project(p.pos[0], 1.75, p.pos[1]); up(b, sy); b.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); this.el.querySelectorAll('.tw-pin').forEach(p => { const B = TBR.find(b => b.id === p.dataset.b), [x, z] = B ? B.pos : TOWN_HOME, h = B && p.classList.contains('own') ? 3.4 : 2.5; const [sx, sy] = GL3.project(x, h, z); up(p, sy); p.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); },
+  place() { Atlas86.town(this.el); },
 };
 { const _h = UI.hud; UI.hud = function (m) { townUI.hide(); return _h.call(this, m); }; }
 
@@ -27204,7 +27308,7 @@ TownScene.prototype.render3D = function () {
   for (const c of this.coins) { const [x, y] = GL3.project(c.x, 2.4, c.z), k = Math.min(1, c.t / 0.2), a = Math.min(1, (2.2 - c.t) / 0.4); CM.text(g, x, y - 74 - c.t * 16, '+' + Math.round(c.v).toLocaleString('en-US'), '#ffe27a', 13 + 8 * k, a); if (c.hit) CM.text(g, x, y - 54 - c.t * 16, `有缺的花！×${[1, 1.5, 2][Math.min(2, c.hit)]}`, '#ff9fcb', 13, a); }
   if (this.finale) { this.finale += R3.dt; const k = Math.min(1, this.finale / 0.6); CM.text(g, W / 2, H * 0.62, '全鎮的花，都是妳的', '#fff0f6', 18 + 14 * k, Math.min(1, Math.max(0, 8.6 - this.finale))); }
 };
-TownScene.prototype.render = function (ctx) { ctx.fillStyle = '#7fae62'; ctx.fillRect(0, 0, View.w, View.h); };
+TownScene.prototype.render = function (ctx) { Atlas86.paint(this,ctx); };
 // 煙火（小鎮用）
 function fireworks2D(o, g, W, H) {
   for (const w of o.works) {
@@ -27518,9 +27622,12 @@ WorldScene.prototype.render3D = function () {
   const env = { clear: [0.035, 0.03, 0.09], amb: [0.3, 0.3, 0.42], sky: [0.06, 0.06, 0.1], sunDir: [0.5, 0.45, 0.74], sunCol: [0.95, 0.88, 0.75], toon: 0, points: [], spots: [] };
   R3.render(st, F, env, { bloom: 0.55, thresh: 0.85, tilt: [-0.3, 1.4], vig: 0.35, grade: [1, 1, 1], sat: 1.15, film: 1, exp: 1.0 });
   const g = R3.ovBegin(); if (!g) return; fireworks2D(this, g, R3.W, R3.H);
-  if (worldUI.el && !worldUI.el.hidden) for (const [q, p] of PP) { const b = worldUI.el.querySelector(`[data-c="${q.id}"]`); if (!b) continue; const [sx, sy] = GL3.project(p[0], p[1] + 0.12, p[2]); b.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; b.style.opacity = p[3] ? 1 : 0; b.style.pointerEvents = p[3] ? 'auto' : 'none'; }
+  if (worldUI.el && !worldUI.el.hidden && !worldUI.el.classList.contains('index86')) {
+    const rect=worldUI.el.getBoundingClientRect();
+    for (const [q, p] of PP) { const b = worldUI.el.querySelector(`[data-c="${q.id}"]`); if (!b) continue; const [sx, sy] = GL3.project(p[0], p[1] + 0.12, p[2]); b.style.transform = `translate(${(sx-rect.left).toFixed(1)}px, ${(sy-rect.top).toFixed(1)}px) translate(-50%, -100%)`; b.style.opacity = p[3] ? 1 : 0; b.style.pointerEvents = p[3] ? 'auto' : 'none'; b.tabIndex=p[3]?0:-1; }
+  }
 };
-WorldScene.prototype.render = function (ctx) { ctx.fillStyle = '#0a0a20'; ctx.fillRect(0, 0, View.w, View.h); };
+WorldScene.prototype.render = function (ctx) { Atlas86.paint(this,ctx); };
 
 // ================= 街坊故事：小鎮居民的支線 =================
 // 每個人四段。頭上有光點就是有話想說；有的人想要一種花，昨晚偷到了，今天傍晚就能拿給他。
@@ -27628,7 +27735,7 @@ function townTap(S, sx, sy) {
     saveEvening(run);
   }
 }
-document.addEventListener('click', e => { const s = G.scene; if (!s || s.kind !== 'town' || s.phase !== 'idle' || s.leaving || s.play || Film.on || UI.modalOpen || s.finale || !R3.on || (e.target.closest && e.target.closest('button, .tw-card, .tw-top, #modal'))) return; const r = GL3.cv.getBoundingClientRect(); townTap(s, e.clientX - r.left, e.clientY - r.top); });
+document.addEventListener('click', e => { const s = G.scene; if (!s || s.kind !== 'town' || s.phase !== 'idle' || s.leaving || s.play || Film.on || UI.modalOpen || s.finale || !R3.on || !GL3.VP || townUI.el?.classList.contains('index86') || (e.target.closest && e.target.closest('button, .tw-card, .tw-top, .locations86, #modal'))) return; const r = GL3.cv.getBoundingClientRect(); townTap(s, e.clientX - r.left, e.clientY - r.top); });
 // 小鎮畫面：居民、光點、發現
 function folkRender(S, F) {
   const run = S.run, t = S.t; for (const p of FOLK) { const s = folkState(run, p); if (s === 'no') continue; const A = ART.human({ key: p.skin, dir: 'down', moving: false, t: t + p.pos[0], mood: folkIdle(p, s, t), moodT: 1 }), k = 0.78 * (PEOPLE[p.skin].kid || 1); pushSprite(F.sprites, Object.assign({}, A, { w: A.w * k, h: A.h * k, lift: A.lift * k }), p.pos[0] * TS, p.pos[1] * TS, { minLight: [0.62, 0.58, 0.56] }); if (s === 'talk' || s === 'want') { if (s === 'talk') ringVerts(F.decalAdd, p.pos[0], p.pos[1], 0.5 + (t % 1.2) * 0.4, 0.07, [1, 0.85, 0.4, 0.8 * (1 - (t % 1.2) / 1.2)]); } }
@@ -30279,7 +30386,9 @@ const FOLK_PLAY = {
 };
 GEST.pat = t => ({ R: [12.4, 11.6 + Math.sin(t * 5) * 0.9, 3.4 + Math.sin(t * 5) * 1.2], L: [4, 12, -7.6], py: -5.8, ln: 0.5, hp: -0.18 });
 // ---------- 點居民：演給你看 ----------
+const folkText86 = folkTalk;
 folkTalk = function (S, p) {
+  if (!R3.on) return folkText86(S,p);
   const run = S.run, st = folkState(run, p), i = folkStep(run, p), T = townOf(run); if (st === 'no' || S.play || Film.on || S.leaving || S.phase !== 'idle') return; const nm = p.name;
   const fin = () => {
     folkOf(run)[p.id] = i + 1; (T.folkDay || (T.folkDay = {}))[p.id] = dayKey(run); SFX.play('heart'); const C = p.ch[i];
@@ -30290,7 +30399,7 @@ folkTalk = function (S, p) {
   else if (st === 'wait') { const mem = folkMemo(p, i); fn = function* (A) { mem(A); A.start = 'happy wave'; yield* A.enter(); yield A.n(`${nm}向花喵揮揮手。明天再來聊吧。`, 'happy wave', { shot: 'withcat' }); }; }
   else if (st === 'end') { const mem = folkMemo(p, 4); fn = function* (A) { mem(A); A.start = 'laugh wave'; yield* A.enter(); A.pose('rub', {}, 1, 0.2); yield A.n(p.ch[3].t[p.ch[3].t.length - 1].replace(/「|」/g, ''), 'laugh wave', { shot: 'withcat' }); A.free(); yield A.n(p.gift, 'tender pat', { shot: 'withcat' }); }; }
   else { fn = FOLK_PLAY[p.id][i]; done = fin; }
-  if (!R3.on) { done(); return; } townUI.hide(); new FolkPlay(S, p, Math.min(i, 3), fn, done);
+  townUI.hide(); new FolkPlay(S, p, Math.min(i, 3), fn, done);
 };
 // 聊過的事會留在身上：帽子上的花、畫架上的畫、亮起來的招牌
 function folkMemo(p, i) { return A => { if (p.id === 'zhou' && i >= 2) A.h.deco = capFlower('sunflower'); if (p.id === 'hua') A.prop(PROP.easel(Math.min(3, Math.max(0, i - 1))), 1.05, -0.08, 1.15); if (p.id === 'shui') { const s = A.prop(PROP.sign(i >= 4 ? 1 : 0, 1), 1.0, -0.2, 1.2); s.lit = 1; } }; }
@@ -30870,6 +30979,8 @@ class CharGL {
   // tgt：畫進場景用的貼圖（沒有就畫在自己的畫布，回傳畫布）
   draw(o, tgt) {
     if (!this.ok) return null;  this.n++; const gl = this.gl, W = o.W, H = o.H, L = o.L, th = o.th, ct = Math.cos(th), st = Math.sin(th), Y0 = tgt ? 0 : (this.cv.width < W || this.cv.height < H ? (this.cv.width = Math.max(this.cv.width, W + 2), this.cv.height = Math.max(this.cv.height, H + 2)) : 0, this.cv.height - H), fy = tgt ? -1 : 1;
+    const ms = tgt && this.msaa(W, H);
+    if (tgt && !ms) return null;
     const V = o.list.map(p => this.vao(p.m)), fT = o.face ? this.faceTex(o.face) : null, cT = o.coat ? this.coatTex(o.coat) : null;
     // 影子圖：光的方向（畫面座標）換回世界
     const lv = L.v || (L.v = V3.norm(L.dir)), lw = [lv[0], lv[1] * ct + lv[2] * st, -lv[1] * st + lv[2] * ct], c = o.center || [0, 27, 0], R = o.rad || 34, up = Math.abs(lw[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], X = V3.norm(V3.cross(up, lw)), Y = V3.cross(lw, X), SM = new Float32Array([X[0] / R, Y[0] / R, -lw[0] / R, 0, X[1] / R, Y[1] / R, -lw[1] / R, 0, X[2] / R, Y[2] / R, -lw[2] / R, 0, -V3.dot(X, c) / R, -V3.dot(Y, c) / R, V3.dot(lw, c) / R, 1]);
@@ -30884,7 +30995,7 @@ class CharGL {
       } if (!vis) gl.colorMask(true, true, true, true);
     };
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shf); gl.viewport(0, 0, this.shN, this.shN); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(this.shp.p); gl.uniform4fv(this.shp.u.uB, o.bones); gl.uniformMatrix4fv(this.shp.u.uSM, false, SM); gl.cullFace(gl.FRONT); each(this.shp, this.shp.u, false);
-    const lc = o.lineC || CG_LINE; if (tgt) { const ms = this.msaa(W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f); gl.clearColor(lc[0], lc[1], lc[2], 0); } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); }
+    const lc = o.lineC || CG_LINE; if (tgt) { gl.bindFramebuffer(gl.FRAMEBUFFER, ms.f); gl.clearColor(lc[0], lc[1], lc[2], 0); } else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); }
     gl.viewport(0, Y0, W, H); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.max(0, Y0 - 2), W + 2, H + 2); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.scissor(0, Y0, W, H); const P = this.main, u = P.u; gl.useProgram(P.p); gl.uniform4fv(u.uB, o.bones);
     gl.uniform4f(u.uV, o.ox, o.oy, o.k, 1 / 80); gl.uniform4f(u.uW, 2 / W, fy * 2 / H, -1, -fy); gl.uniform2f(u.uPit, ct, st); gl.uniformMatrix4fv(u.uSM, false, SM); gl.uniform1f(u.uShPx, 1 / this.shN); gl.uniform3fv(u.uL, lv); gl.uniform3fv(u.uKey, L.key); gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGnd, L.gnd); gl.uniform4fv(u.uRim, L.rim); gl.uniform3fv(u.uRimD, L.rv || (L.rv = V3.norm(L.rimD))); gl.uniform3fv(u.uShT, L.sh);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sht); gl.uniform1i(u.uSh, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fT || this.blankT); gl.uniform1i(u.uFace, 1); gl.uniform1f(u.uFaceOn, fT ? o.faceK || 1 : 0); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cT || this.blankT); gl.uniform1i(u.uCoat, 2); if (o.bump) gl.uniform4fv(u.uBmp, o.bump); gl.uniform1f(u.uMo, o.mo || 0); gl.uniform1f(u.uFlr, o.floor === undefined ? -1e4 : o.floor); if (o.leg) gl.uniform4fv(u.uLeg, o.leg);
@@ -30896,8 +31007,45 @@ class CharGL {
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.ms.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, tgt.f); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return tgt;
   }
   msaa(W, H) {
-    const gl = this.gl; let m = this.ms; if (m && m.w >= W && m.h >= H) return m; const w = Math.max(512, W, m ? m.w : 0), h = Math.max(512, H, m ? m.h : 0), n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) || 0); if (m) { gl.deleteRenderbuffer(m.c); gl.deleteRenderbuffer(m.d); gl.deleteFramebuffer(m.f); } m = this.ms = { w, h, f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() };
-    gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.bindRenderbuffer(gl.RENDERBUFFER, m.c); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, m.c); gl.bindRenderbuffer(gl.RENDERBUFFER, m.d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, m.d); return m;
+    const gl = this.gl;
+    let m = this.ms;
+    if (m && m.w >= W && m.h >= H) return m;
+    const w = Math.max(512, W, m ? m.w : 0), h = Math.max(512, H, m ? m.h : 0);
+    if (m) {
+      gl.deleteRenderbuffer(m.c); gl.deleteRenderbuffer(m.d); gl.deleteFramebuffer(m.f);
+    }
+    // SwiftShader 在移動中的角色重新取樣時可能中斷。只改角色中間貼圖，
+    // 場景、陰影、毛色和角色本身的解析度仍由原本的畫質設定決定。
+    let n = 0;
+    if (!GL3.software86) {
+      const counts = fmt => gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES) || [];
+      const ds = counts(gl.DEPTH_COMPONENT24);
+      n = counts(gl.RGBA8).find(v => v > 1 && v <= 4 && ds.includes(v)) || 0;
+    }
+    m = this.ms = { w, h, n, f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer() };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, m.f);
+    const attach = (buffer, format, slot) => {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
+      if (m.n) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, m.n, format, w, h);
+      else gl.renderbufferStorage(gl.RENDERBUFFER, format, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, slot, gl.RENDERBUFFER, buffer);
+    };
+    const allocate = () => {
+      attach(m.c, gl.RGBA8, gl.COLOR_ATTACHMENT0);
+      attach(m.d, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    };
+    allocate();
+    const complete = () => gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    if (n && !complete()) { m.n = 0; allocate(); }
+    if (!complete()) {
+      // 共用目標連單次取樣也無法配置時，保留另一張畫布上的立體角色。
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteRenderbuffer(m.c); gl.deleteRenderbuffer(m.d); gl.deleteFramebuffer(m.f);
+      this.ok = false;
+      return this.ms = null;
+    }
+    return m;
   }
 }
 const CG_LINE = [0.16, 0.08, 0.12, 0.45], CG = new CharGL(), CGW = new CharGL({ shN: 512, coatN: 1024, coatMax: 10, coatS: 1024, faceN: 256, faceMax: 32 });   // CG：疊在上面的 2D 畫面；CGW：3D 場景裡
@@ -31602,7 +31750,7 @@ class Pic3 {
   constructor() { this.width = this.height = 1; this.v = 0; this.cv = null; this.cvV = -1; this.tg = null; this.tgV = -1; this.gen = -1; this.job = null; }
   set(w, h, job) { this.width = w; this.height = h; this.job = job; this.v++; return this; }
   canvas() { if (this.cvV !== this.v) { const c = this.cv || (this.cv = document.createElement('canvas')); if (c.width !== this.width || c.height !== this.height) { c.width = this.width; c.height = this.height; } const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); this.job.paint(g); c.__dirty = true; this.cvV = this.v; } return this.cv; }
-  world() { if (CG.spy && this.job.gl) CG.spy(this.job.gl()); if (CGW.skip || !this.job.gl || !cgw() || (this.tgV === this.v && this.gen === GL3.gen)) return; if (this.gen !== GL3.gen) { this.tg = {}; this.gen = GL3.gen; } CGW.draw(this.job.gl(), this.tg); this.tgV = this.v; }
+  world() { if (CG.spy && this.job.gl) CG.spy(this.job.gl()); if (CGW.skip || !this.job.gl || !cgw() || (this.tgV === this.v && this.gen === GL3.gen)) return; if (this.gen !== GL3.gen) { this.tg = {}; this.gen = GL3.gen; } if (CGW.draw(this.job.gl(), this.tg)) this.tgV = this.v; }
   free() { try { if (this.tg && this.tg.t && this.gen === GL3.gen) { GL3.gl.deleteTexture(this.tg.t); GL3.gl.deleteFramebuffer(this.tg.f); } const e = this.cv && GL3.texMap && GL3.texMap.get(this.cv); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(this.cv); } } catch (e) { } if (this.cv) this.cv.width = this.cv.height = 1; this.cv = this.tg = null; this.cvV = this.tgV = -1; }
 }
 {
@@ -41569,7 +41717,18 @@ const streetUI = {
     el.innerHTML = `<div class="tw-top"><div class="tw-goal"><span>花街　插旗 ${N} / 10</span><div class="tw-bar"><i style="width:${N * 10}%"></i></div><small class="px">現金 ${f(run.money)}</small></div><div class="tw-side"><small>星星 ${alStars(run)} / 30</small><small>統治率 ${worldPct(run)}%</small></div></div>${pins}<div class="tw-card">${card}</div>`;
     const on = (q, fn) => el.querySelectorAll(q).forEach(b => b.addEventListener('click', () => { SFX.init(); SFX.resume(); SFX.play('ui'); fn(b); })); on('.tw-pin', b => { S.sel = S.sel === b.dataset.k ? null : b.dataset.k; S.ui(); }); on('[data-x]', () => { S.sel = null; S.ui(); }); on('[data-go]', () => S.play(S.sel)); on('[data-out]', () => S.go()); el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation())); this.place();
   },
-  place() { if (!this.el || this.el.hidden || !R3.on) return; const top = this.el.querySelector('.tw-top'), lim = top ? top.offsetHeight + 12 : 0, cd = this.el.querySelector('.tw-card'), bot = cd ? cd.offsetTop - 4 : 9999; this.el.querySelectorAll('.tw-pin').forEach(p => { const [x, y, z] = alPos(p.dataset.k), [sx, sy] = GL3.project(x, y + 0.1, z + 1.35); p.style.visibility = sy < lim || sy + p.offsetHeight * 0.5 > bot ? 'hidden' : ''; p.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`; }); },
+  place() {
+    const el=this.el;
+    if (!el || el.hidden || !R3.on || !GL3.VP || el.classList.contains('index86')) return;
+    const box=el.getBoundingClientRect(), top=el.querySelector('.tw-top'), card=el.querySelector('.tw-card');
+    const lim=top ? top.offsetTop+top.offsetHeight+4 : 0, bot=card ? card.offsetTop-4 : box.height;
+    for (const p of el.querySelectorAll('.tw-pin')) {
+      const [x,y,z]=alPos(p.dataset.k), [px,py]=GL3.project(x,y+.1,z+1.35);
+      const sx=px-box.left, sy=py-box.top, half=p.offsetHeight/2;
+      p.style.visibility=sy-half<lim || sy+half>bot ? 'hidden' : '';
+      p.style.transform=`translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -50%)`;
+    }
+  },
 };
 { const h0 = UI.hud; UI.hud = function (m) { streetUI.hide(); return h0.call(this, m); }; }
 
@@ -41625,7 +41784,7 @@ StreetScene.prototype.render3D = function () {
   if (ALL && f.d && f.t < ST_ALL.T + 0.4) for (const id of MS_IDS) { const t1 = f.d[id]; if (t1 === undefined || f.t - t1 > 1.9) continue; const [x, y, z] = alPos(id), sd = x < 6.5 ? 1 : -1, [sx, sy] = GL3.project(x + sd * 1.05, y + 1.75, z + 1.62), k = Math.min(1, (f.t - t1) / 0.18), a = Math.min(1, (1.9 - f.t + t1) / 0.3); g.save(); g.globalAlpha = a; g.font = `900 16px ${BOLD_FONT}`; const s = ST_ALL.say[id], w = g.measureText(s).width + 26, q = clamp(sx, w / 2 + 8, R3.W - w / 2 - 8); g.translate(q, sy - 18); g.scale(k, k); g.fillStyle = '#fffdf6'; g.strokeStyle = '#2a1c34'; g.lineWidth = 3; g.beginPath(); g.moveTo(sx - q - 7, 14); g.lineTo(sx - q, 26); g.lineTo(sx - q + 8, 14); CM.rr(g, -w / 2, -18, w, 35, 17); g.stroke(); g.fill(); g.fillStyle = '#2a1c34'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 0, 0); g.restore(); }
   for (const c of this.coins) { const [x, y0, z] = alPos(c.id), [sx, sy] = GL3.project(x, y0 + 2, z), a = Math.min(1, (2.1 - c.t) / 0.4); CM.text(g, sx, sy - c.t * 15, '+' + c.v.toLocaleString('en-US'), '#ffe27a', 12 + 6 * Math.min(1, c.t / 0.2), a); }
 };
-StreetScene.prototype.render = function (ctx) { ctx.fillStyle = '#4a7450'; ctx.fillRect(0, 0, View.w, View.h); };
+StreetScene.prototype.render = function (ctx) { Atlas86.paint(this,ctx); };
 
 // ---------- 接到傍晚 ----------
 function alStreet(run, n, town, at) { return MDL.only('street').then(ok => ok && setScene(new StreetScene(run, n, { town, at }), 'none')); }
@@ -51433,6 +51592,206 @@ const Progress86={
   },
   exit(){Journey82.replacing=true;location.reload();}
 };
+
+// 原本就有的地圖按鈕也可按地點瀏覽。沿用每顆按鈕的事件、門檻與交易，不複製遊戲狀態。
+const Atlas86 = {
+  install(ui) {
+    const draw=ui.draw;
+    ui.draw=function(s,...args) {
+      const top=this.el?.querySelector('.locations86')?.scrollTop || 0;
+      const result=draw.call(this,s,...args), el=this.el;
+      if(el && !el.hidden && G.scene===s && !el.querySelector('.locations86')) {
+        Atlas86.attach(s,el);
+        el.querySelector('.locations86').scrollTop=top;
+      }
+      return result;
+    };
+  },
+  attach(s,el) {
+    const head=el.querySelector('.tw-top'), card=el.querySelector('.tw-card');
+    const nav=document.createElement('nav');
+    nav.id=el.id+'-locations';nav.className='locations86';
+    nav.setAttribute('aria-label',el.id==='world'?'世界地圖':el.id==='town'?'小鎮地點':'花街店家');
+    const group=(selector,type,label)=>{
+      const buttons=el.querySelectorAll(selector);
+      if(!buttons.length)return;
+      const section=document.createElement('div');
+      section.className='places86 '+type;
+      section.setAttribute('role','group');section.setAttribute('aria-label',label);
+      for(const b of buttons){
+        section.append(b);
+        if(b.classList.contains('tw-pin')){
+          b.setAttribute('aria-pressed',b.classList.contains('on'));
+          const id=b.dataset.b||b.dataset.c||b.dataset.k;
+          b.insertAdjacentHTML('afterbegin',this.icon(id));
+        }
+      }
+      nav.append(section);
+    };
+    group('.tw-globe,.td-chip','travel86','地圖與流行');
+    group('.tw-pin','stores86','店面與地點');
+    group('.tw-folk','locals86','街坊');
+    el.insertBefore(nav,card);
+    if(R3.on){
+      const b=document.createElement('button');
+      b.type='button';b.className='mapToggle86';b.setAttribute('aria-controls',nav.id);
+      b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 5h13M8 12h13M8 19h13M3 5h.6M3 12h.6M3 19h.6"/></svg><span></span>';
+      b.onpointerdown=e=>e.stopPropagation();
+      b.onclick=()=>{
+        s.list86=!el.classList.contains('index86');
+        this.layout(s,el);
+        SFX.play('ui');
+      };
+      head.append(b);
+    }
+    this.layout(s,el);
+  },
+  layout(s,el) {
+    const open=!R3.on || (s.list86 ?? (innerWidth>innerHeight && innerHeight<=580));
+    el.classList.toggle('index86',open);
+    const b=el.querySelector('.mapToggle86');
+    if(b){
+      b.setAttribute('aria-expanded',open);
+      b.querySelector('span').textContent=open?'地圖':'地點';
+      b.setAttribute('aria-label',open?'返回立體地圖':'顯示全部地點');
+    }
+    if(open) {
+      for(const p of el.querySelectorAll('.tw-pin,.tw-folk'))p.tabIndex=0;
+    }else if(el===townUI.el)this.town(el);
+    else R3.redraw86=true;
+  },
+  // 相機投影使用全畫面座標，地圖按鈕卻在安全區內。地標排在前，再將街坊避開既有的按鈕。
+  town(el) {
+    if(!R3.on||!GL3.VP||!el||el.hidden||el.classList.contains('index86'))return;
+    const r=el.getBoundingClientRect(), top=el.querySelector('.tw-top'), card=el.querySelector('.tw-card');
+    if(!top||!card)return;
+    const y0=top.offsetTop+top.offsetHeight+5, y1=card.offsetTop-5;
+    const taken=[];
+    for(const b of el.querySelectorAll('.tw-globe')){
+      if(b.style.top!==y0+'px') b.style.top=y0+'px';
+      taken.push([b.offsetLeft,y0,b.offsetLeft+b.offsetWidth,y0+b.offsetHeight]);
+    }
+    const all=[...el.querySelectorAll('.tw-pin,.tw-folk')].map(b=>[b,b.offsetWidth,b.offsetHeight]);
+    for(const [b,w,h] of all){
+      const folk=b.dataset.f && FOLK.find(f=>f.id===b.dataset.f), shop=TBR.find(t=>t.id===b.dataset.b);
+      const [x,z]=folk?.pos || shop?.pos || TOWN_HOME;
+      const [px,py]=GL3.project(x,folk?1.75:shop&&b.classList.contains('own')?3.4:2.5,z);
+      const left=px-r.left-w/2, y=py-r.top-h;
+      const x0=clamp(left,1,r.width-w-1), a=clamp(y,y0,y1-h);
+      let best=Infinity, bx, by;
+      const test=(u,v)=>{
+        if(u<0||u+w>r.width||v<y0||v+h>y1)return;
+        const cost=(u-left)**2+(v-y)**2;
+        if(cost>=best||taken.some(q=>u+w+3>q[0]&&u<q[2]+3&&v+h+3>q[1]&&v<q[3]+3))return;
+        best=cost;bx=u;by=v;
+      };
+      test(x0,a);
+      if(!Number.isFinite(best))for(const q of taken){
+        test(q[0]-w-4,a); test(q[2]+4,a); test(x0,q[1]-h-4); test(x0,q[3]+4);
+      }
+      const limit=Math.max(90,h*2)**2;
+      if(best>=limit){
+        // 對齊已排好的相鄰兩邊，讓窄螢幕也能用到四個角落。
+        const xs=[1,r.width-w-1],ys=[y0,y1-h];
+        for(const q of taken){xs.push(q[0]-w-4,q[2]+4);ys.push(q[1]-h-4,q[3]+4);}
+        for(const u of xs)if((u-left)**2<limit)for(const v of ys)test(u,v);
+      }
+      const ok=best<limit;
+      b.style.visibility=ok?'':'hidden';
+      if(ok){
+        taken.push([bx,by,bx+w,by+h]);
+        b.style.transform='translate('+bx.toFixed(1)+'px,'+by.toFixed(1)+'px)';
+      }
+    }
+  },
+  icon(id) {
+    const signs={
+      station:'<rect x="7" y="2" width="14" height="17" rx="3"/><path d="M9 6h10v6H9zM10 16h1m6 0h1M10 19l-4 5m12-5 4 5M8 22h12"/>',
+      school:'<path d="M2 9 14 3l12 6-12 6zM7 12v6q7 5 14 0v-6M25 10v9"/>',
+      hospital:'<path d="M4 23V6h20v17zM11 6V2h6v4"/><path fill="currentColor" d="M13 10h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>',
+      nightm:'<path d="M11 4h6m-6 15h6m-3 0v5M9 6h10q6 6 0 11H9Q3 12 9 6Z"/><path d="M12 6q-3 6 0 11m4-11q3 6 0 11"/>',
+      villa:'<path d="M2 13 14 3l12 10M6 10v12h16V10m-10 12v-8h4v8M19 7V4h3v6"/>',
+      moon:'<path d="M16 2A10.5 10.5 0 1 0 24 17 10 10 0 0 1 16 2ZM20 8h6m-3-3v6"/>',
+      south:'<path d="M2 21 12 5l4 7 3-3 7 12Zm6-9 4 2 3-3m0 2 5 8"/>',
+      paris:'<path d="M14 2q-1 13-9 21h5q4-9 8 0h5q-8-8-9-21M9 15h10m-8-5h6"/>',
+      tokyo:'<path d="M3 5q11 4 22 0M5 11h18M9 7 7 23M19 7l2 16M14 7v4"/>',
+      ams:'<path d="M8 23 11 12h6l3 11zM14 12 6 6l1-2 7 8 8-6 1 2-9 4m0 0 7 4m-7-4-8 4"/>',
+      ny:'<path d="M4 23V10h6v13m0-17h8v17h-8zM14 2v4m4 7h6v10h-6M4 23h20"/>',
+      dubai:'<path d="M6 23h16m-14 0V13h4V7h2V2m0 5 2 5v11m0-8h4v8"/>',
+      taipei:'<path d="M14 2v4M8 6h12l-1 5H9zm0 5h12l-1 5H9zm0 5h12l-1 5H9zm-2 7h16"/>'
+    };
+    const shop='<path d="M3 10 6 4h16l3 6q0 5-5 2-3 3-6 0-3 3-6 0-5 3-5-2ZM6 13v10h16V13m-12-3 1-5m7 5-1-5M11 23v-6h6v6"/>';
+    return '<svg class="placeIcon86" aria-hidden="true" viewBox="0 0 28 27" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+(signs[id]||shop)+'</svg>';
+  },
+  // 純 2D 裝置用相同的地圖入口。背景只在首次進入、購店或轉向時製作。
+  paint(s,g) {
+    const w=View.w,h=View.h, world=s.kind==='world', key=w+'x'+h+':'+(world?worldPct(s.run):brN(s.run));
+    if(s.baseMap86?.key!==key) {
+      const [cv,c]=cvs(w,h), R=rng(861);
+      const sky=c.createLinearGradient(0,0,0,h);
+      for(const [y,k] of (world?[[0,'#101433'],[.5,'#324b85'],[1,'#121738']]:
+        [[0,'#333355'],[.31,'#a8718a'],[.5,'#ffb67d'],[.75,'#695777'],[1,'#211c44']]))sky.addColorStop(y,k);
+      c.fillStyle=sky;c.fillRect(0,0,w,h);
+      for(let n=0;n<95;n++){c.fillStyle=n%3?'#fff7d684':'#fff7e440';c.fillRect(R()*w,R()*h*(world?1:.42),1,1);}
+      const circle=(x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill()};
+      if(world) {
+        const x=w/2,y=h*.47,r=Math.min(h*.4,w*.48);
+        circle(x,y,r+4,'#8adaff26');circle(x,y,r+1,'#b3e6ff');circle(x,y,r,'#3f8bbe');
+        c.save();c.clip();
+        for(const shape of LAND){
+          c.beginPath();
+          for(const [lon,lat] of shape)c.lineTo(x+r*lon/172,y-r*lat/95);
+          c.closePath();c.fillStyle='#74bd94';c.fill();c.strokeStyle='#b8ddac';c.stroke();
+        }
+        const shade=c.createRadialGradient(x-r*.42,y-r*.47,0,x,y,r);
+        shade.addColorStop(0,'#d8fefe54');shade.addColorStop(.65,'#15365410');shade.addColorStop(1,'#13133896');
+        c.fillStyle=shade;c.fillRect(0,0,w,h);c.restore();
+        for(const a of CITIES)if(a.ll&&worldOf(s.run)[a.id])circle(x+r*a.ll[1]/172,y-r*a.ll[0]/95,2,'#ffe282');
+        circle(w*.83,h*.18,12,'#ffedd0');
+      }else{
+        const y=h*.43;
+        circle(w*.74,y-18,31,'#ffe2bc32');circle(w*.74,y-18,17,'#ffdc9b');
+        for(let i=0;i<9;i++){
+          const x=R()*w,z=R()*y;
+          c.fillStyle='#f6bbbf4f';c.fillRect(x,z,R()*32+19,1);c.fillRect(x+6,z-2,17,2);
+        }
+        for(let b=0;b<3;b++){
+          const foot=y+h*(.16+b*.22);
+          for(let x=-4;x<w;){
+            const m=10+Math.floor(R()*17),top=foot-h*(.1+.16*R());
+            c.fillStyle=['#765379','#4b416a','#2a2b54'][b];c.fillRect(x,top,m,h-top);
+            c.fillRect(x+3,top-3,m-6,4);
+            if(R()<.34)c.fillRect(x+m*.5,top-9,1,9);
+            for(let dx=3;dx<m-2;dx+=5) for(let dy=4;dy<foot-top;dy+=7){
+              c.fillStyle=R()<.36?'#ffcf77':'#201c434d';c.fillRect(x+dx,top+dy,2,3);
+            }
+            x+=m+2;
+          }
+        }
+        for(let x=-9,i=0;x<w;x+=34,i++){
+          const z=h*.71+Math.sin(i*4)*9;
+          c.fillStyle='#352d51';c.fillRect(x,z,32,h-z);
+          for(let j=0;j<5;j++){c.fillStyle=j%2?'#ffdfb4':i%2?'#e26c77':'#4aaca1';c.fillRect(x+6*j,z,6,6);}
+          c.fillStyle='#ffbb64';c.fillRect(x+3,z+8,15,13);c.fillRect(x+20,z+8,7,23);
+        }
+      }
+      s.baseMap86={key,cv};
+    }
+    g.drawImage(s.baseMap86.cv,0,0);
+    if(s.works?.length)fireworks2D(s,g,w,h);
+    if(s.fly){
+      const u=clamp(s.fly.t/s.fly.d,0,1),t=s.fly.back?1-u:u;
+      CM.text(g,w/2,h*.74,s.fly.back?'回到小鎮':'前往'+(CITIES.find(c=>c.id===s.fly.id)?.name||'目的地'),'#fff2ce',11);
+      g.fillStyle='#ffe39a';g.fillRect(w*.15,h*.79,w*.7*u,2);
+      drawSpr(g,G.S.icon.rose,w*(.15+.7*t),h*(.54-.19*Math.sin(t*Math.PI)));
+    }
+  }
+};
+for(const ui of [townUI,worldUI,streetUI])Atlas86.install(ui);
+window.addEventListener('resize',()=>{
+  const s=G.scene,el=s?.kind==='world'?worldUI.el:s?.kind==='town'?(s.al?streetUI.el:townUI.el):null;
+  if(el&&!el.hidden)Atlas86.layout(s,el);
+});
 
 // ================= 啟動 =================
 const G = { S: null, maps: {}, bg: {}, run: null, scene: null, icons: {}, paused: false };

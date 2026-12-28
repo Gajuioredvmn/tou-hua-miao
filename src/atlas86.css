@@ -1,0 +1,98 @@
+/* 地圖投影以整個遊戲畫布為準。清單沿用同一組按鈕，在安全區內獨立捲動。 */
+.locations86,.places86{display:contents}
+.placeIcon86{display:none}
+#world:not(.index86) .tw-pin{transition:opacity .18s}
+#town:not(.index86) :is(.tw-pin,.tw-folk){transition:transform .13s ease-out}
+:is(#town,#world,#alst) .mapToggle86{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:4px 7px;min-width:46px;border-radius:14px;border:2px solid var(--edge);
+  background:var(--panel);color:#ffdd99;font-size:14px;line-height:1.2;
+}
+.mapToggle86 svg{width:20px;height:20px}
+:is(#town,#world,#alst) .tw-card{
+  box-sizing:border-box;max-height:48%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+:is(#town,#world,#alst) .tw-card .tw-h:has([data-x]){
+  position:sticky;top:-12px;background:var(--panel);z-index:1;min-height:36px
+}
+:is(#town,#world,#alst).index86:not([hidden]){
+  display:grid;grid-template:"stats" auto "places" minmax(0,1fr) "details" auto / 100%;
+  box-sizing:border-box;width:min(100%,484px);margin:auto;gap:9px;padding:10px 0;
+}
+.index86 .tw-top{position:static;grid-area:stats;gap:6px}
+.index86 .tw-side{padding:6px 9px}
+.index86 .tw-goal{font-size:14px}
+.index86 .tw-goal .tw-bar{height:6px;margin:4px 0 2px}
+:is(#town,#world,#alst).index86 .tw-card{
+  grid-area:details;position:relative;inset:auto;margin:0;width:100%;max-width:none;max-height:42vh;
+}
+.index86 .locations86{
+  display:flex;grid-area:places;flex-direction:column;gap:9px;overflow-y:auto;pointer-events:auto;
+  touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;align-self:center;
+  max-height:100%;box-sizing:border-box;padding:10px;min-height:0;margin:0;
+  border:2px solid #10132c;border-radius:20px;background:#151838db;
+  box-shadow:0 4px 0 #10132c42,inset 0 1px #fff2;
+}
+.index86 .places86{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.index86 .travel86{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.index86 .placeIcon86{display:block;width:24px;height:24px;flex:none;margin:0 auto 3px;color:#f8d399}
+.index86 .home .placeIcon86{color:#ffe9fb}
+.index86 .own .placeIcon86{color:#fff0d1}
+.index86 .can .placeIcon86,.tw-pin.can i{color:#573415}
+.index86 .tw-pin.own:not(.can){background:#ab325d}
+.index86 .tw-pin i{font-size:11px}
+.index86 .locations86 .rt-new::after{top:2px;right:3px;font-size:10px;padding:1px 3px}
+#world.index86 .td-chip{justify-content:center;border-radius:14px}
+#world.index86 .td-chip span{display:flex;align-items:center;gap:9px}
+#world.index86 .td-chip small{font-size:13px;color:#823252}
+#world.index86 .td-chip img{width:26px;height:26px}
+#world.index86 .td-chip i{display:flex}
+:is(#town,#world,#alst).index86 .locations86 button{
+  position:relative;inset:auto!important;transform:none!important;margin:0;visibility:visible!important;
+  opacity:1!important;pointer-events:auto!important;will-change:auto;font-size:14px;
+  min-width:0;min-height:44px;box-sizing:border-box;line-height:1.25;padding:6px 2px;
+  border:1px solid #ffffff40;border-radius:12px;box-shadow:0 2px 0 #090b20;
+  white-space:normal;overflow-wrap:anywhere;touch-action:pan-y;
+}
+.index86 .tw-pin:not(.home,.own,.can){background:#373b68;color:#fff7ea}
+.index86 .locations86 .tw-pin.on{outline:2px solid #ffeb99;outline-offset:1px}
+.index86 .places86 button:active{filter:brightness(1.1)}
+.index86 .locals86{padding-top:8px;border-top:1px solid #f7f6ff33}
+.index86 .locations86 .tw-folk{font-size:12px!important;background:#fff1d2;color:#85502e}
+.index86 .tw-folk b{font-size:14px;margin-top:2px}
+.index86 .locations86 .tw-folk.want{background:#ffdadc}
+#world.index86 .locations86 .tw-pin{flex-wrap:wrap}
+#world.index86 .locations86 .tw-pin :is(.rt-p,.bx-tag,.ga-tag,.fs-tag){
+  position:static;transform:none;margin:0;animation:none;max-width:100%;box-sizing:border-box
+}
+#world.index86 .tw-pin :is(.bx-tag,.ga-tag,.fs-tag){font-size:11px;padding:2px 4px}
+.index86 .tw-pin .rt-p{width:20px;height:20px}
+.index86 .tw-pin .rt-p img{max-width:100%;max-height:100%}
+#world.index86 .stores86,#alst.index86 .stores86{grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(#world,#alst).index86 .locations86 .tw-pin{
+  display:flex;align-items:center;justify-content:center;gap:5px;min-height:50px
+}
+:is(#world,#alst).index86 .placeIcon86{margin:0;width:21px;height:21px}
+@media(max-width:390px){
+ :is(#world,#town,#alst) .tw-top{left:0;right:0;gap:5px}
+ :is(#world,#town,#alst) .tw-goal{padding:7px 9px;font-size:14px}
+ :is(#world,#town,#alst) .tw-side{padding:5px 7px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ :is(#town,#world,#alst).index86:not([hidden]){
+   width:min(100%,970px);grid-template:"stats stats" auto "places details" minmax(0,1fr) / minmax(0,1fr) minmax(0,1.04fr);gap:8px;padding:6px 0
+ }
+ .index86 .tw-goal{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 10px}
+ .index86 .tw-goal .tw-bar{flex:1}
+ .index86 .tw-side{padding:4px 8px}
+ :is(#town,#world,#alst) .mapToggle86{flex-direction:row;gap:5px}
+ :is(#town,#world,#alst).index86 .tw-card{max-height:100%;min-height:0;align-self:center}
+ .index86 .locations86{align-self:center;padding:8px;gap:6px}
+ .index86 .placeIcon86{width:20px;height:20px}
+ .index86 .places86{gap:6px}
+ .index86 .locals86{padding-top:6px}
+ :is(#town,#world,#alst):not(.index86) .tw-card{width:min(46%,356px);max-height:61%}
+}
+@media(prefers-reduced-motion:reduce){
+ #town:not(.index86) :is(.tw-pin,.tw-folk),#world:not(.index86) .tw-pin{transition:none}
+}

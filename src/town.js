@@ -182,7 +182,7 @@ const townUI = {
     el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation()));
     this.place();
   },
-  place() { if (!this.el || this.el.hidden || !R3.on) return; const lim = this.el.querySelector('.tw-top') ? this.el.querySelector('.tw-top').offsetHeight + 12 : 0, up = (b, y) => { b.style.visibility = y - b.offsetHeight < lim ? 'hidden' : ''; }; this.el.querySelectorAll('.tw-folk').forEach(b => { const p = FOLK.find(q => q.id === b.dataset.f), [sx, sy] = GL3.project(p.pos[0], 1.75, p.pos[1]); up(b, sy); b.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); this.el.querySelectorAll('.tw-pin').forEach(p => { const B = TBR.find(b => b.id === p.dataset.b), [x, z] = B ? B.pos : TOWN_HOME, h = B && p.classList.contains('own') ? 3.4 : 2.5; const [sx, sy] = GL3.project(x, h, z); up(p, sy); p.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`; }); },
+  place() { Atlas86.town(this.el); },
 };
 { const _h = UI.hud; UI.hud = function (m) { townUI.hide(); return _h.call(this, m); }; }
 
@@ -319,7 +319,7 @@ TownScene.prototype.render3D = function () {
   for (const c of this.coins) { const [x, y] = GL3.project(c.x, 2.4, c.z), k = Math.min(1, c.t / 0.2), a = Math.min(1, (2.2 - c.t) / 0.4); CM.text(g, x, y - 74 - c.t * 16, '+' + Math.round(c.v).toLocaleString('en-US'), '#ffe27a', 13 + 8 * k, a); if (c.hit) CM.text(g, x, y - 54 - c.t * 16, `有缺的花！×${[1, 1.5, 2][Math.min(2, c.hit)]}`, '#ff9fcb', 13, a); }
   if (this.finale) { this.finale += R3.dt; const k = Math.min(1, this.finale / 0.6); CM.text(g, W / 2, H * 0.62, '全鎮的花，都是妳的', '#fff0f6', 18 + 14 * k, Math.min(1, Math.max(0, 8.6 - this.finale))); }
 };
-TownScene.prototype.render = function (ctx) { ctx.fillStyle = '#7fae62'; ctx.fillRect(0, 0, View.w, View.h); };
+TownScene.prototype.render = function (ctx) { Atlas86.paint(this,ctx); };
 // 煙火（小鎮用）
 function fireworks2D(o, g, W, H) {
   for (const w of o.works) {

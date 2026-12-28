@@ -22,7 +22,7 @@ class Pic3 {
   constructor() { this.width = this.height = 1; this.v = 0; this.cv = null; this.cvV = -1; this.tg = null; this.tgV = -1; this.gen = -1; this.job = null; }
   set(w, h, job) { this.width = w; this.height = h; this.job = job; this.v++; return this; }
   canvas() { if (this.cvV !== this.v) { const c = this.cv || (this.cv = document.createElement('canvas')); if (c.width !== this.width || c.height !== this.height) { c.width = this.width; c.height = this.height; } const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); this.job.paint(g); c.__dirty = true; this.cvV = this.v; } return this.cv; }
-  world() { if (CG.spy && this.job.gl) CG.spy(this.job.gl()); if (CGW.skip || !this.job.gl || !cgw() || (this.tgV === this.v && this.gen === GL3.gen)) return; if (this.gen !== GL3.gen) { this.tg = {}; this.gen = GL3.gen; } CGW.draw(this.job.gl(), this.tg); this.tgV = this.v; }
+  world() { if (CG.spy && this.job.gl) CG.spy(this.job.gl()); if (CGW.skip || !this.job.gl || !cgw() || (this.tgV === this.v && this.gen === GL3.gen)) return; if (this.gen !== GL3.gen) { this.tg = {}; this.gen = GL3.gen; } if (CGW.draw(this.job.gl(), this.tg)) this.tgV = this.v; }
   free() { try { if (this.tg && this.tg.t && this.gen === GL3.gen) { GL3.gl.deleteTexture(this.tg.t); GL3.gl.deleteFramebuffer(this.tg.f); } const e = this.cv && GL3.texMap && GL3.texMap.get(this.cv); if (e) { GL3.gl.deleteTexture(e); GL3.texMap.delete(this.cv); } } catch (e) { } if (this.cv) this.cv.width = this.cv.height = 1; this.cv = this.tg = null; this.cvV = this.tgV = -1; }
 }
 {
